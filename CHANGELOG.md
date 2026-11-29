@@ -8,6 +8,9 @@ below (see "Releasing" in the README).
 
 ## [Unreleased]
 
+- License: PolyForm Noncommercial → AGPL-3.0-only, with alternative commercial licensing by agreement. Previously released versions retain their original licenses.
+
+
 ### Added
 
 - **The bookmaker's name in the odds records.** Schema v1's `Odds` and `OddsLine` have a new field
