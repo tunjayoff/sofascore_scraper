@@ -85,7 +85,7 @@ RUN pip install --no-deps -e . \
 LABEL org.opencontainers.image.title="SofaScore Scraper" \
       org.opencontainers.image.description="Download match data of 21 sports from SofaScore and browse it in a web app" \
       org.opencontainers.image.source="https://github.com/tunjayoff/sofascore_scraper" \
-      org.opencontainers.image.licenses="PolyForm-Noncommercial-1.0.0"
+      org.opencontainers.image.licenses="AGPL-3.0-only"
 
 USER app
 

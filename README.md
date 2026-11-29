@@ -3,7 +3,7 @@
 **English** · [Türkçe](README.tr.md)
 
 [![CI](https://github.com/tunjayoff/sofascore_scraper/actions/workflows/ci.yml/badge.svg)](https://github.com/tunjayoff/sofascore_scraper/actions/workflows/ci.yml)
-[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 
 **A self-hosted data platform for SofaScore match data.** Follow leagues, teams, players or single matches in 21 sports, download their history into a local store, and take it out as CSV, JSONL, Parquet or SQLite.
@@ -368,7 +368,7 @@ For collaborations, project-based work (custom scrapers, data pipelines, integra
 
 ## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE): use, change and share it for **noncommercial purposes** (personal use, study, research, hobby projects, charities, education, public bodies). Commercial use needs a separate license; see [Contact](#contact). Versions released before this license remain available under the MIT license.
+Copyright (c) 2025–2026 Tuncay EŞSİZ. The current source is licensed under the [GNU Affero General Public License v3.0 only](LICENSE) (AGPL-3.0-only), including commercial use under its terms. If you modify the program and let users interact with it remotely over a network, you must offer them the corresponding source under the AGPL. Alternative commercial licensing is available by agreement; see [Contact](#contact). Previously released versions retain their original MIT or PolyForm Noncommercial licenses. This license covers the software, not rights to SofaScore data.
 
 ## Disclaimer
 

@@ -3,7 +3,7 @@
 [English](README.md) · **Türkçe**
 
 [![CI](https://github.com/tunjayoff/sofascore_scraper/actions/workflows/ci.yml/badge.svg)](https://github.com/tunjayoff/sofascore_scraper/actions/workflows/ci.yml)
-[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 
 **SofaScore maç verileri için kendi sunucunuzda çalışan bir veri platformu.** 21 sporda ligleri, takımları, oyuncuları ya da tek tek maçları takip edin, geçmişlerini yerel bir depoya indirin ve CSV, JSONL, Parquet ya da SQLite olarak dışarı alın.
@@ -372,7 +372,7 @@ Bir katkı gönderdiğinizde, katkının projenin lisansıyla lisanslanmasını 
 
 ## Lisans
 
-[PolyForm Noncommercial 1.0.0](LICENSE): **ticari olmayan amaçlarla** (kişisel kullanım, öğrenim, araştırma, hobi projeleri, hayır kurumları, eğitim kurumları, kamu kurumları) kullanabilir, değiştirebilir ve paylaşabilirsiniz. Ticari kullanım ayrı bir lisans gerektirir; [İletişim](#iletisim) bölümüne bakın. Bu lisanstan önce yayımlanmış sürümler MIT lisansıyla kullanılabilir olmaya devam eder.
+Telif hakkı (c) 2025–2026 Tuncay EŞSİZ. Güncel kaynak kodu [GNU Affero Genel Kamu Lisansı sürüm 3](LICENSE) (AGPL-3.0-only) ile lisanslanır; lisans koşullarına uygun ticari kullanım da serbesttir. Programı değiştirip kullanıcıların ağ üzerinden uzaktan etkileşimine açarsanız ilgili kaynak kodunu AGPL kapsamında sunmanız gerekir. Ayrı ticari lisans anlaşmayla mümkündür; [İletişim](#iletisim) bölümüne bakın. Önceden yayımlanan sürümler kendi MIT veya PolyForm Noncommercial lisanslarını korur. Bu lisans yazılımı kapsar, SofaScore verileri üzerinde hak vermez.
 
 ## Sorumluluk reddi
 
