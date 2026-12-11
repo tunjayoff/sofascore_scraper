@@ -20,6 +20,10 @@ below (see "Releasing" in the README).
   of API v1 return it, and the `odds` export dataset has a `provider_name` column after `provider_id`.
   An added field is free in schema v1, so `schema_version` stays 1.
 
+### Removed
+
+- Internal design documents, research recordings, and research scripts; the data schema reference now lives at `docs/schema-v1.md`.
+
 ## [3.2.0] - 2026-11-20
 
 3.2.0 removes the four 2.x environment names that 3.1 still read with a warning; set without their new

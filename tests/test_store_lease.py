@@ -1,5 +1,5 @@
 """
-sofascore_scraper/store/lease.py ve iş deposunun kilitlerle çalışması (docs/design/01-storage.md bölüm 6.1; plan maddesi ST-10).
+sofascore_scraper/store/lease.py ve iş deposunun kilitlerle çalışması.
 
 Kilit tablosu (kim kimi dışlar), sahip bilgisi, temiz kapanmama işareti, bekleme ve iki süreçli durumlar:
 ikinci yazar sahibin bilgisiyle reddedilir, süreç öldürülünce kilit boşalır, `maintenance` yazarı ve

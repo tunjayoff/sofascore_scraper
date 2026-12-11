@@ -1,5 +1,5 @@
 """
-Canlı indirgeyicinin goldenları (plan maddesi P23; docs/design/02-services.md bölüm 8.1).
+Canlı indirgeyicinin goldenları.
 
 Senaryolar 2.x izleyicisinin testlerindeki durumlardan ve iki boşluk durumundan (ara kareler görülmeden
 canlı → bitti; birden çok adım sıçrayan skor) kurulur. Her adım bir gözlemdir: (maç nesnesi, hangi istek
@@ -376,7 +376,7 @@ TN_LIVE = "tennis/A_inprogress-9-2nd-set__17208186"
                                             ("table-tennis/A_inprogress-9-2nd-set__17220178", "table-tennis")])
 def test_a_set_sport_emits_a_score_change_only_when_a_set_is_won(rel: str, sport: str) -> None:
     """
-    FX-27 V7: `live.score_changed` ana skoru izler (02-services.md 5.1, 04-schema-v1.md "LiveEvent data"); set
+    `live.score_changed` ana skoru izler (docs/schema-v1.md, "LiveEvent data"); set
     sporlarında ana skor kazanılan setlerdir. Set içindeki oyun ya da sayı olay değildir; olayın `score` alanı
     o anki set skorlarını taşır.
     """

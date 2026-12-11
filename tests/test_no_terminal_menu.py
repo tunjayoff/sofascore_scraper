@@ -1,5 +1,5 @@
 """
-Terminal menüsü 3.0'da kaldırıldı (plan maddesi P26; docs/design/02-services.md bölüm 7): insanlar web arayüzünü,
+Terminal menüsü 3.0'da kaldırıldı: insanlar web arayüzünü,
 sunucular ve otomasyon komut satırını (`ssc`) kullanır.
 
   * sofascore_scraper/ui/ ve sofascore_scraper/SofaScoreUi.py yok ve hiçbir modül onları içe aktarmaz;

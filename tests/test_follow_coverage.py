@@ -1,5 +1,5 @@
 """
-Takip başına kapsam ve oyuncu takibinin maçları (B2; uçtan uca test bulgusu F23, docs/design/05-web-ui.md G40):
+Takip başına kapsam ve oyuncu takibinin maçları:
 
   * oyuncu takibinin eşitlemesi listesinin maç kimliklerini saklar (`store.runtime`, `follow_sync.remember_listing`):
     tam okunan liste öncekinin yerine geçer, yarım kalan öncekiyle birleşir;

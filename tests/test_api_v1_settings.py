@@ -1,5 +1,5 @@
 """
-API v1: ayarlar ve overrides.json'ın yazarı (plan maddesi P20; docs/design/02-services.md 4.3 ve 6, karar D4).
+API v1: ayarlar ve overrides.json'ın yazarı.
 
   * GET her ayarı değeri, katmanı, kilidi ve yazılabilirliğiyle verir; gizli değerler maskelidir;
   * PATCH `CONFIG_DIR/overrides.json`'a yazar: değer hemen geçerlidir, `null` siler, istek bütündür;

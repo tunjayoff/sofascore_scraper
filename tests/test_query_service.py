@@ -5,7 +5,7 @@ Depodan okunan maç kayıtları (plan maddeleri RD-1 ve RD-2): eski düzenin her
 
   1. Maçın saklanan detayı, 2.x'in detay yanıtı biçiminde (tests/detail_fetch.py `legacy_detail`; 3.1'e kadar
      `QueryService.match_detail_legacy`). Bugünkü kodun yazdığı dizinlerde sonuç, dizindeki dosyaların kendisidir
-     (anahtar sırasıyla); eski biçimlerde tasarımın üç düzeltmesi görünür (docs/design/01-storage.md 5.1 ve 5.2).
+     (anahtar sırasıyla); eski biçimlerdeki üç uyumluluk düzeltmesi de korunur.
   2. Kaydın yeri, ihtiyacı ve gözlemi katalogdan okunur (tests/detail_fetch.py `Details`; 3.1'e kadar
      MatchDataFetcher); detay aşaması (sofascore_scraper/services/detail_phase.py) yalnızca ihtiyaçları önbellekte tutar.
 
@@ -147,7 +147,7 @@ def test_slice_file_holding_json_null_is_kept_as_none(canonical: sf.LegacyFixtur
     assert list(detail) == ["basic", *sf.REQUIRED_SLICES]
 
 
-# --- eski biçimler: tasarımın düzeltmeleri (01-storage.md 5.1, 5.2) ---------------------------------------
+# --- eski biçimler: uyumluluk düzeltmeleri ----------------------------------------------------------------
 
 def test_directory_with_only_the_combined_file_is_an_event(old_forms: sf.LegacyFixture) -> None:
     """Düzeltme 1: yalnızca `<id>/<id>.json` olan dizin de maçtır; eski okuyucu 404 veriyordu."""

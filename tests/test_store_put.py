@@ -1,7 +1,6 @@
 """
 v3 yazıcısı: `EventStore.put` / `observe` / `reset_empty_markers` / `delete`, değişiklik günlüğü parçaları ve
-artımlı dizini, doğrulamanın I7 kuralı, yarım yazmaların toparlanması (plan maddesi ST-20;
-docs/design/01-storage.md bölüm 2.3, 3.4-3.6, 4.4, 6.2 ve 8.5).
+artımlı dizini, doğrulamanın I7 kuralı, yarım yazmaların toparlanması.
 
 Ölçütler:
 

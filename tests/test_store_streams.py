@@ -1,6 +1,5 @@
 """
-sofascore_scraper/store/streams.py ve sofascore_scraper/store/watch.py: sıra numaralı olay akışları, sink konumları ve izleyici durumu
-(docs/design/01-storage.md bölüm 2.3 ve 9.3; plan maddesi ST-18).
+sofascore_scraper/store/streams.py ve sofascore_scraper/store/watch.py: sıra numaralı olay akışları, sink konumları ve izleyici durumu.
 
 Süreçler arası testler gerçek ikinci süreçler başlatır (aynı state.db'ye ekleyen iki süreç, başka sürecin
 eklemesiyle uyanan `wait`). Canlı servisin durumu ve olayları tests/test_live_service.py'dedir (2.x izleyicisi,

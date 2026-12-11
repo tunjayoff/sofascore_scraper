@@ -1209,7 +1209,7 @@ def test_watch_state_files(tmp_path: Path) -> None:
         ("watch_state_football.json", "corrupt"), ("watch_state_tennis.json", "corrupt")]
 
 
-# --- bugünkü gezginlerle karşılaştırma (01-storage.md, bölüm 1.2) -------------------------------
+# --- eski gezginlerle karşılaştırma -------------------------------------------------------------
 
 def _csv_export_ids(fetcher: Details) -> List[str]:
     """CSV dışa aktarmasının (`legacy-wide-csv`, ExportService) satırlarındaki maç kimlikleri."""
@@ -1402,7 +1402,7 @@ def test_module_has_no_writing_call() -> None:
 
 
 def test_module_imports_only_what_the_store_may_import() -> None:
-    """Katman kuralı (01-storage.md 2.1): Store yalnızca sports, status, slices, exceptions, version'ı içe aktarır."""
+    """Katman kuralı: Store yalnızca sports, status, slices, exceptions, version'ı içe aktarır."""
     allowed = {"sofascore_scraper.sports", "sofascore_scraper.status", "sofascore_scraper.slices", "sofascore_scraper.exceptions", "sofascore_scraper.version"}
     tree = ast.parse(LEGACY_SOURCE.read_text(encoding="utf-8"))
     imported = set()

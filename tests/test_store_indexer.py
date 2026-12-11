@@ -1,6 +1,5 @@
 """
-sofascore_scraper/store/indexer.py ve sofascore_scraper/store/verify.py: maçların ve dilimlerinin dizinlenmesi, yeniden kurma, doğrulama
-(plan maddesi ST-07; docs/design/01-storage.md bölüm 3.4, 3.6, 5.2).
+sofascore_scraper/store/indexer.py ve sofascore_scraper/store/verify.py: maçların ve dilimlerinin dizinlenmesi, yeniden kurma, doğrulama.
 
 Altın dosyalar tests/golden/catalog/<dizin>.json, `tests/store_fixtures.py`'nin kurduğu her veri dizini
 için yeniden kurmanın yazdığı satırları tutar (`sig` hariç: dizin mtime'ına bağlıdır). Çıktı bilerek

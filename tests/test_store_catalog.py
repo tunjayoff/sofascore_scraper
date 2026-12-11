@@ -1,6 +1,6 @@
 """
 sofascore_scraper/store/catalog.py ve sofascore_scraper/store/schema/catalog.sql: katalog şeması, bağlantılar, sürüm denetimi,
-BEGIN IMMEDIATE yardımcısı (docs/design/01-storage.md, bölüm 3.2, 3.3, 6.2, 6.3, 7.2).
+BEGIN IMMEDIATE yardımcısı.
 
 Ağ yok. İki süreçli testler çocuğu `subprocess` ile başlatır ve boru üzerinden satır satır konuşur;
 Linux, macOS ve Windows'ta aynı biçimde çalışır.
@@ -11,7 +11,6 @@ import errno
 import json
 import logging
 import os
-import re
 import sqlite3
 import subprocess
 import sys
@@ -27,7 +26,6 @@ from sofascore_scraper.store import CatalogCorrupt, StoreBusy, StoreError, catal
 from sofascore_scraper.store.catalog import Catalog
 
 ROOT = Path(__file__).resolve().parent.parent
-DESIGN = ROOT / "docs" / "design" / "01-storage.md"
 STATUS_FIXTURES = sorted((Path(__file__).parent / "fixtures" / "status").glob("*/*.json"))
 
 TABLES = ["meta", "sports", "categories", "tournaments", "seasons", "participants", "players", "events",
@@ -70,23 +68,9 @@ def _pragma(conn: sqlite3.Connection, name: str):
 
 # --- şema -------------------------------------------------------------------------------------------
 
-def _normalise_ddl(sql: str) -> list[str]:
-    """Yorumlar ve boşluk farkları atılmış deyimler (belgedeki blok ile dosya böyle karşılaştırılır)."""
-    without_comments = "\n".join(line.split("--", 1)[0] for line in sql.splitlines())
-    return [re.sub(r"\s+", " ", s).strip() for s in without_comments.split(";") if s.strip()]
-
-
-def test_schema_file_is_the_ddl_printed_in_the_design():
-    """Bölüm 3.3'teki katalog DDL'i ile sofascore_scraper/store/schema/catalog.sql aynı deyimlerden oluşur."""
-    if not DESIGN.is_file():
-        pytest.skip("tasarım belgesi bu dağıtımda yok")
-    text = DESIGN.read_text(encoding="utf-8")
-    start = text.index("```sql", text.index("### 3.3 DDL")) + len("```sql")
-    printed = text[start:text.index("```", start)]
-    shipped = Path(catalog.SCHEMA_FILE).read_text(encoding="utf-8")
-
-    assert _normalise_ddl(shipped) == _normalise_ddl(printed)
-    assert len(_normalise_ddl(shipped)) == len(TABLES) + len(INDEXES) == len(catalog.schema_statements())
+def test_schema_file_has_one_statement_per_table_and_index():
+    """sofascore_scraper/store/schema/catalog.sql her tablo ve dizin için tam bir deyim içerir."""
+    assert len(catalog.schema_statements()) == len(TABLES) + len(INDEXES)
 
 
 def test_prepare_creates_every_table_and_index(cat):

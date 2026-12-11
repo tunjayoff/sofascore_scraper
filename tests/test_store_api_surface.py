@@ -1,5 +1,5 @@
 """
-Store'un açık API'sinin anlık görüntüsü (plan maddesi ST-04; docs/design/01-storage.md bölüm 2.4, dördüncü test).
+Store'un açık API'sinin anlık görüntüsü.
 
 `sofascore_scraper.store.__all__` içindeki her ad için `tests/fixtures/store_api/<Ad>.txt` dosyası durur: sınıfın tabanları,
 açık yöntemlerinin imzaları, alanları ve `__init__` içinde atanan açık öznitelikleri (işlevler için imza,

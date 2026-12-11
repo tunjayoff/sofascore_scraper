@@ -1,5 +1,5 @@
 """
-`direct` canlı kaynağı açık seçimdir (docs/design/02-services.md 8.3; plan maddesi P31, kabul ölçütleri).
+`direct` canlı kaynağı açık seçimdir.
 
   * Yalnızca yapılandırma kelimesi kelimesine `direct` dediğinde (bayrak, yapılandırma dosyası, ortam) push
     istemcisi kurulur. Başka her yapılandırmada, `page` kaynağı açılamasa ya da çökse de, push sunucusuna

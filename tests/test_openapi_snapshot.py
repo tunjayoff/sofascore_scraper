@@ -1,5 +1,5 @@
 """
-API v1'in OpenAPI kaydı (plan maddesi P20; docs/design/02-services.md bölüm 6 ve 6.1).
+API v1'in OpenAPI kaydı.
 
 `docs/api/openapi-v1.json` sözleşmenin kaydıdır: bu test onu uygulamanın ürettiği belgeyle karşılaştırır ve
 bildirilmemiş her değişiklikte düşer. Sözleşme bilerek değiştirildiyse dosya şöyle yeniden üretilir:

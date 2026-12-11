@@ -835,7 +835,7 @@ def _imports_of(path: Path) -> List[str]:
 
 
 def test_the_client_package_imports_neither_the_store_nor_a_face() -> None:
-    """docs/design/02-services.md 2.1: sofascore_scraper/client ve sofascore_scraper/store birbirini içe aktarmaz; istemci yüzleri de bilmez."""
+    """sofascore_scraper/client ve sofascore_scraper/store birbirini içe aktarmaz; istemci yüzleri de bilmez."""
     forbidden = ("sofascore_scraper.store", "sofascore_scraper.web", "sofascore_scraper.services", "sofascore_scraper.jobs", "sofascore_scraper.utils", "sofascore_scraper.config_files")
     problems = [
         f"{path.name}: {module}"

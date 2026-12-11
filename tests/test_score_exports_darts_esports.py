@@ -5,7 +5,7 @@ Fikstürler araştırma örneklerinden gelen gerçek SofaScore olay yükleridir:
 
   * dart 17236047 (`tests/fixtures/fx26`): bestOfSets 1, bestOfLegs 7, current 4-0, periodN yok. Eski kural
     (bestOfSets > 0) `format: legs` ile kazanılan leg'leri kazanılan set diye verirdi;
-  * dart 17099318 (`tests/golden/schema/inputs`, research/all_sports/samples/darts/event-id__1.json): bestOfSets 5,
+  * dart 17099318 (`tests/golden/schema/inputs`): bestOfSets 5,
     set usulü maç; setleri kalır;
   * e-spor 17264020 (`tests/fixtures/fx26`): bitmiş CS2 serisi, periodN haritaların raunt skoru (7-13, 13-9, 11-13);
   * e-spor 17223320 (`tests/golden/schema/inputs`): canlı seri, periodN oyunu kimin aldığı (1 / 0), süren oyun 0-0.

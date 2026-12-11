@@ -1,6 +1,5 @@
 """
-sofascore_scraper/store/errors.py ve sofascore_scraper/store/files.py: Store hata sınıfları ve dosya ilkelleri
-(docs/design/01-storage.md, bölüm 2.3 ve 4.4).
+sofascore_scraper/store/errors.py ve sofascore_scraper/store/files.py: Store hata sınıfları ve dosya ilkelleri.
 
 Config dosyalarının yazımı (2.x'in sofascore_scraper/fsutil.py'si) sofascore_scraper/config_files.py'dedir; testleri
 tests/test_config_files.py'de. Buradaki testler Store katmanını dener: StoreError çevirisi, Windows'taki yeniden

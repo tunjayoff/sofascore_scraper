@@ -1,6 +1,5 @@
 """
-Eski düzendeki bir maça yazma: v3'e yükseltme (plan maddesi ST-20; docs/design/01-storage.md bölüm 5.3 ve
-5.4 adım 3) ve hazırlık alanının sahiplerine göre temizlenmesi (karar S16, bölüm 9.3).
+Eski düzendeki bir maça yazma: v3'e yükseltme ve hazırlık alanının sahiplerine göre temizlenmesi.
 
 Yükseltmenin ölçütleri:
 

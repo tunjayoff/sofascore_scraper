@@ -1,5 +1,5 @@
 """
-API v1 işlerinin FX-13 eklemeleri (docs/design/05-web-ui.md 7.3: G12, G14, G15, G16, G23; plan maddesi FX-13).
+API v1 işlerinin ek özellikleri (veri işleri, yenileme, takip ve indirme).
 Tümü çevrimdışı: işin gövdesi (servis çağrısı) sahtedir.
 
   * `sync` + `only: "seasons"`: yalnızca sezon listeleri (G15);

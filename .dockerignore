@@ -1,5 +1,5 @@
 # Build context is an allowlist: everything is left out unless listed below.
-# Keeps user state (.env, config/leagues.txt, data/), research material, tests and
+# Keeps user state (.env, config/leagues.txt, data/), tests and
 # local build output (.venv, node_modules, frontend/dist) out of the image and the context.
 *
 

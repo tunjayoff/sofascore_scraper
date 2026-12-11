@@ -1,6 +1,5 @@
 """
-API v1: takipler ve turnuva araması (plan maddesi P21; docs/design/02-services.md 2.7, 4.3 ve 6;
-docs/design/01-storage.md 2.3 "Follows"). Tümü çevrimdışı: SofaScore'un araması sahtedir.
+API v1: takipler ve turnuva araması. Tümü çevrimdışı: SofaScore'un araması sahtedir.
 
   * liste, tek takip, ekleme, değiştirme, kaldırma; kimlik `<kind>:<id>`;
   * kaynak kuralları: leagues.txt'in takibi (yapılandırma dosyası yok) dosyaya yazılır ve yalnızca ad ve spor
@@ -123,7 +122,7 @@ def test_list_filters(leagues: Path, store: Store) -> None:
 
 
 def test_follows_by_sport(leagues: Path, store: Store, monkeypatch: pytest.MonkeyPatch) -> None:
-    """05-web-ui.md G18 (FX-13): kaydedilen spor, yoksa turnuvanın katalogdaki sporu; bilinmeyen spor 400."""
+    """Kaydedilen spor, yoksa turnuvanın katalogdaki sporu; bilinmeyen spor 400."""
     store.follows.add(FollowSpec(kind="team", entity_id=42, name="Lakers", sport="basketball"), origin="api")
     store.follows.add(FollowSpec(kind="tournament", entity_id=8, name="LaLiga"), origin="api")
     store.follows.add(FollowSpec(kind="tournament", entity_id=132, name="NBA"), origin="api")

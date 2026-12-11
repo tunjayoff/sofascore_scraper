@@ -1,7 +1,6 @@
 """
 Listelerin, sezon listelerinin ve değişiklik günlüğünün dizinlenmesi: sofascore_scraper/store/entities.py,
-sofascore_scraper/store/changes.py ve bunları sıraya koyan sofascore_scraper/store/indexer.py (plan maddesi ST-08;
-docs/design/01-storage.md bölüm 3.4, 5.2, 8.2 ve 8.5).
+sofascore_scraper/store/changes.py ve bunları sıraya koyan sofascore_scraper/store/indexer.py.
 
 Altın dosyalar tests/golden/catalog_listings/<dizin>.json, `tests/store_fixtures.py`'nin kurduğu her veri
 dizininin **tamamı** için yeniden kurmanın yazdığı satırları tutar: liste satırları (olay yükü olmayan

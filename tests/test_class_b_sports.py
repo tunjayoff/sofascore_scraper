@@ -6,7 +6,7 @@ B sınıfı sporlar (plan maddesi SP-3): beyzbol, kriket, e-spor, dart ve MMA u�
   * Dilim yalnızca e-sporda ve maç başlayınca istenir.
   * Kriketin gün sonu (`willcontinue`) katalogda canlıdır; maçın kesinliği açık kalır.
 
-Yükler research/all_sports'tan alınmış gerçek yanıtlardır (tests/golden/schema/inputs, tests/fixtures/status).
+Yükler kayıtlı gerçek yanıtlardır (tests/golden/schema/inputs, tests/fixtures/status).
 Ağ yok.
 """
 from __future__ import annotations
@@ -25,7 +25,7 @@ INPUTS = Path(__file__).parent / "golden" / "schema" / "inputs"
 FIXTURES = Path(__file__).parent / "fixtures" / "status"
 T0 = dt.datetime(2026, 10, 1, 12, 57, 6, tzinfo=dt.timezone.utc)
 
-# research/all_sports/samples/esports/event-id-esports-games__1.json (aynı maçın, 17223320, oyunları)
+# 17223320 e-spor maçının oyunları (kayıtlı yanıt örneği)
 GAMES: Dict[str, Any] = {"games": [
     {"length": 2230, "status": {"code": 100, "description": "Ended", "type": "finished"}, "winnerCode": 1,
      "map": {"name": "Ancient", "id": 23}, "homeScore": {"display": 13, "period1": 11, "period2": 2},

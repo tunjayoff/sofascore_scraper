@@ -1,5 +1,5 @@
 """
-Veri yedeği (plan maddesi ST-19; docs/design/01-storage.md bölüm 9.1).
+Veri yedeği.
 
 Yedek biçim 2'dedir (ST-24): `backups/backup_<kapsam>[_with_env]_<zaman>.zip`; `backup.json`, ayar dosyaları
 `config/<ad>`, `.env` yalnızca istenirse `config/.env`, veri ağaçları veri dizinine göre (`seasons/...`).

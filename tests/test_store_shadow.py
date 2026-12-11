@@ -1,5 +1,5 @@
 """
-Gölge kip (plan maddesi ST-11; docs/design/01-storage.md bölüm 3.4 ve 3.5): depo açılışında kataloğun kurulması
+Gölge kip: depo açılışında kataloğun kurulması
 ve uzlaştırılması, yazıcılardan sonra kataloğun hali ve kataloğu yeniden kurulmuş haliyle karşılaştıran denetim.
 
 Ölçüt hep aynıdır: bir yazıcı yazdıktan sonra katalog, aynı ağacın sıfırdan kurulmuş haline eşittir

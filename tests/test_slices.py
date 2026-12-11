@@ -69,7 +69,7 @@ PRESENT: Dict[str, Any] = {
     "lineups": {"home": {"players": [{"player": {"id": 1}}]}, "away": {"players": []}},
     "incidents": {"incidents": [{"incidentType": "goal"}]},
     "point_by_point": {"pointByPoint": [{"games": []}]},
-    # research/all_sports/samples/esports/event-id-esports-games__1.json biçiminde, kısaltılmış
+    # /event/{id}/esports-games yanıtı biçiminde, kısaltılmış
     "esports_games": {"games": [{"id": 588243, "status": {"code": 100, "type": "finished"}, "winnerCode": 1}]},
     # tests/fixtures/sport_slices/cricket_innings__16526539.json biçiminde, kısaltılmış
     "innings": {"innings": [{"number": 1, "score": 285, "wickets": 4, "overs": 50}]},

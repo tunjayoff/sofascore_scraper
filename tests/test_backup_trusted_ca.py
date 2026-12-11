@@ -1,6 +1,5 @@
 """
-Güvenilen sertifikalar (`CONFIG_DIR/ca/*.pem`, #230) yedeğe girer ve geri yüklenir (docs/design/01-storage.md
-9.1 ve 9.2; plan bölüm 19'un "Backups do not include the `ca` folder" maddesi).
+Güvenilen sertifikalar (`CONFIG_DIR/ca/*.pem`) yedeğe girer ve geri yüklenir.
 
   * Ayar taşıyan kapsamlar (`all`, `state`) güven deposunun okuyacağı her `.pem` dosyasını `config/ca.<ad>`
     olarak alır; `backup.json` adlarını ve SHA-256'larını listeler, `verify` denetler. `.bundle/`, başka dosyalar

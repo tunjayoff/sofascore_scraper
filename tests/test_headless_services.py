@@ -1,5 +1,5 @@
 """
-Komut satırının çağırdığı servisler (plan maddesi P10; docs/design/02-services.md 2.7):
+Komut satırının çağırdığı servisler:
 
   * SyncSpec.export: okunmaz; işin CSV aşaması yok (EX-1: dışa aktarma istendiğinde üretilir);
   * SyncService'in yalnızca yenileme kipi (`mode="refresh"`): `main.py --refresh-only`nin satır içi kodundan taşınan

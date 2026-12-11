@@ -1,5 +1,5 @@
 """
-Eşzamanlı yazma ve okuma (plan maddesi ST-20; docs/design/01-storage.md bölüm 6.2 ve 6.3).
+Eşzamanlı yazma ve okuma.
 
   * İki süreç aynı maçın farklı dilimlerini 500'er kez yazar: manifest kataloğun yazma kilidi altında okunup
     yazıldığı için hiçbiri ötekinin kaydını kaybetmez.

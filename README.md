@@ -167,7 +167,7 @@ for event in query.events(EventFilter(tournament_ids=(17,)), limit=5).items:
 store.close()
 ```
 
-Records follow the data schema v1 ([docs/design/04-schema-v1.md](docs/design/04-schema-v1.md)). Run it from the project folder or after `pip install -e .`.
+Records follow the data schema v1 ([docs/schema-v1.md](docs/schema-v1.md)). Run it from the project folder or after `pip install -e .`.
 
 ## Configuration
 
@@ -370,8 +370,7 @@ Yes, with Docker or the systemd units. Set the access token and the allowed host
 | [docs/deploy/docker.md](docs/deploy/docker.md) | The Docker image and the Compose file |
 | [docs/deploy/watch.md](docs/deploy/watch.md) | The live service as a service, its sources and memory |
 | [docs/api/openapi-v1.json](docs/api/openapi-v1.json) | The HTTP API contract (also `/docs` on a running server) |
-| [docs/design/04-schema-v1.md](docs/design/04-schema-v1.md) | The data schema of the API and the exports, field by field |
-| [docs/design/README.md](docs/design/README.md) | The design of the 3.0.0 platform |
+| [docs/schema-v1.md](docs/schema-v1.md) | The data schema of the API and the exports, field by field |
 | [frontend/README.md](frontend/README.md) | The web app's code |
 | [CHANGELOG.md](CHANGELOG.md) | Changes per version |
 

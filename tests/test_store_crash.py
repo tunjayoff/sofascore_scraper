@@ -1,6 +1,5 @@
 """
-Yarıda kesilen yazmalar: `put`'un, yükseltmenin, `reset_empty_markers`'ın ve `delete`'in her adımında (plan
-maddesi ST-20; docs/design/01-storage.md bölüm 4.4, 5.4 "Crash safety" ve 6.2).
+Yarıda kesilen yazmalar: `put`'un, yükseltmenin, `reset_empty_markers`'ın ve `delete`'in her adımında.
 
 Adımlar `EventStore._checkpoint`'in bildirdikleridir; bunlara atomik yazmanın ortası da eklenir (geçici dosya
 yazıldı, yerine konmadı: `tmp:<dosya adı>`). İki tür kesinti sınanır:

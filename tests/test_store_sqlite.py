@@ -1,6 +1,5 @@
 """
-sofascore_scraper/store/sqlite.py: catalog.db ve state.db'nin ortak bağlantı katmanı (docs/design/01-storage.md bölüm 3.2;
-plan maddesi FX-3).
+sofascore_scraper/store/sqlite.py: catalog.db ve state.db'nin ortak bağlantı katmanı.
 
 ST-06 (catalog.py) ve ST-09 (state.py) paralel yazıldı ve her biri bağlantı kurallarının kendi kopyasını
 taşıyordu. Buradaki testler ortak kodu doğrudan dener ve iki modülün gerçekten aynı kodu kullandığını

@@ -196,7 +196,7 @@ def test_finished_records_follow_the_refill_and_refresh_rules(status_class: str)
 @pytest.mark.parametrize("status_class", ["not_started", "unknown"])
 def test_an_open_record_needs_nothing(status_class: str) -> None:
     """
-    ST-27: başlamamış ya da durumu bilinmeyen kayıt açıktır (01-storage.md 8.3): ne dilimi beklenir ne de
+    Başlamamış ya da durumu bilinmeyen kayıt açıktır: ne dilimi beklenir ne de
     yenilenir; liste maçı bitmiş gösterince kayıt bayatlar ve yenilenir (P13'te bu kayıtlar refill alıyordu).
     """
     due = complete(status_class=status_class, observed_at=START + 2 * HOUR, observed_gap=2 * HOUR)
