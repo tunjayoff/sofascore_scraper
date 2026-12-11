@@ -1,5 +1,5 @@
 """
-sofascore_scraper/store/codec.py: yük dosyalarının biçimi (docs/design/01-storage.md, bölüm 4.1).
+sofascore_scraper/store/codec.py: yük dosyalarının biçimi.
 
 Kurallı JSON baytları, belirlenimci gzip, sıkıştırılmamış baytların sha256'sı ve sonekten kodlama
 seçen okuyucu. Ağ yok; yükler tests/fixtures/status altındaki gerçek /event yanıtlarıdır.

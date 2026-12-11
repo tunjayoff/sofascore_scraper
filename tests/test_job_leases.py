@@ -1,5 +1,5 @@
 """
-İşin kilidi (docs/design/02-services.md 2.8, kilit tablosu; plan maddesi P21): indirmeler ve yedek `writer`,
+İşin kilidi: indirmeler ve yedek `writer`,
 temizleme ve katalog yeniden kurulumu `maintenance` tutar.
 
   * bakım işi sürerken başka iş başlamaz (bu süreçte `job_running`, başka bir süreçte `data_operation_running`);

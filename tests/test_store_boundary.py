@@ -1,6 +1,5 @@
 """
-Store sınırı: DATA_DIR'e yalnızca sofascore_scraper/store/ dokunur (docs/design/01-storage.md bölüm 2.1 ve 2.4; plan maddeleri
-ST-04 ve ST-28).
+Store sınırı: DATA_DIR'e yalnızca sofascore_scraper/store/ dokunur.
 
 İki denetim:
 
@@ -47,9 +46,7 @@ SRC_DIR = ROOT / "sofascore_scraper"
 BASELINE_DIR = Path(__file__).resolve().parent / "store_boundary" / "baseline"
 MODULE_SCOPE = "<module>"
 IMPORT_PREFIX = "import "
-DESIGN = "docs/design/01-storage.md bölüm 2.4"
-
-# Statik dosya sistemi kuralından muaf modüller (01-storage.md 2.4'teki liste ve ST-28'in ekledikleri): DATA_DIR
+# Statik dosya sistemi kuralından muaf modüller: DATA_DIR
 # dışındaki dosyalara meşru olarak dokunurlar. Muafiyet yalnızca dosya sistemi çağrılarını kapsar;
 # `sofascore_scraper.store.<altmodül>` içe aktarma kuralı ve çalışma zamanı denetimi bu modüller için de geçerlidir.
 FS_ALLOWLIST: Dict[str, str] = {
@@ -547,7 +544,7 @@ def test_static_no_violations():
     if found:
         shown = "\n".join(f"  {module}:{f.line}  {f.function}:{f.call}" for module, items in found.items() for f in items)
         pytest.fail(
-            f"Store sınırı: {sum(map(len, found.values()))} ihlal ({DESIGN}).\n{shown}\n"
+            f"Store sınırı: {sum(map(len, found.values()))} ihlal.\n{shown}\n"
             "sofascore_scraper/store/ dışındaki kod DATA_DIR'e dokunmaz ve yalnızca `from sofascore_scraper.store import ...` kullanır: erişimi\n"
             "Store üzerinden yapın. DATA_DIR dışındaki bir dosyaysa modülü FS_ALLOWLIST'e, kaçınılmaz bir veri\n"
             "dizini erişimiyse işlevi NAMED_EXCEPTIONS'a gerekçesiyle ekleyin (tests/test_store_boundary.py) ve\n"
@@ -625,7 +622,7 @@ def test_runtime_no_violations():
                              f"      ilk görüldüğü test: {test or '(test dışı: import/toplama)'}")
     if shown:
         pytest.fail(
-            f"Store sınırı: testler koşarken {len(shown)} ihlal görüldü ({DESIGN}).\n" + "\n".join(shown) + "\n"
+            f"Store sınırı: testler koşarken {len(shown)} ihlal görüldü.\n" + "\n".join(shown) + "\n"
             "Test veri dizinine sofascore_scraper/store/ dışındaki koddan erişildi: erişimi Store üzerinden yapın (kaçınılmazsa\n"
             "işlevi gerekçesiyle NAMED_EXCEPTIONS'a ekleyin ve PR açıklamasında anın).",
             pytrace=False,

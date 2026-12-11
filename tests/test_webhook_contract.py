@@ -1,5 +1,5 @@
 """
-Webhook sözleşmesi (plan maddesi P22; docs/design/02-services.md bölüm 5.3), bu makinede çalışan gerçek bir
+Webhook sözleşmesi, bu makinede çalışan gerçek bir
 HTTP sunucusuna karşı: gövde ve başlıklar, HMAC imzası, sıra, toplu gönderim, yeniden deneme (sahte saatle),
 yeniden başlamadan sonra yineleme, 410 ile kapanma, yaş sınırı ve tek seferlik komutun çıkıştaki teslimi.
 

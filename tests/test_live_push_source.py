@@ -2,7 +2,7 @@
 Push kaynağı `page` (sofascore_scraper/services/live/push_source.py) ve servisteki yeri (supervisor.py; plan maddesi P24).
 
 Gerçek tarayıcı ve ağ yok. Kareler kayıttandır: tests/fixtures/push/recorded_wire.jsonl, sitenin kendi
-bağlantısında dinlenmiş karelerin gövdeleri (research/all_sports/ws.jsonl) NATS metin protokolünde yeniden
+bağlantısında dinlenmiş karelerin gövdeleri NATS metin protokolünde yeniden
 yazılmış hali; kimlik bilgisi, istemci IP'si ve sunucu bilgisi içermez (INFO'dan yalnızca version,
 auth_required, tls_required). Sayfa, Playwright'ın olay arayüzünü taklit eden sahte bir sayfadır.
 

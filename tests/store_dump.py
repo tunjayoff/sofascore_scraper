@@ -1,6 +1,5 @@
 """
-Mantıksal döküm: bir veri dizininin düzenden bağımsız tarifi (docs/design/01-storage.md, bölüm 10;
-plan maddesi ST-05).
+Mantıksal döküm: bir veri dizininin düzenden bağımsız tarifi.
 
 Dökümde yol, dosya adı, dosya zamanı ve sıkıştırma yoktur; yalnızca saklanan şeyin kendisi vardır:
 

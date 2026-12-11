@@ -1,7 +1,6 @@
 """
 Dilim geçmişi: `EventStore.put(keep_history=...)`, geçmiş dosyaları, `slice_history` dizini ve yeniden kurulması,
-`HistoryStore` (index, snapshots, snapshot, prune), yarım kuyruk ve doğrulamanın I8 kuralı (plan maddesi ST-26;
-docs/design/01-storage.md bölüm 2.3, 3.4 adım 7, 3.6 ve 4.2).
+`HistoryStore` (index, snapshots, snapshot, prune), yarım kuyruk ve doğrulamanın I8 kuralı.
 
 Ölçütler: değişen N ve değişmeyen M yük N üye verir; dosyanın tamamı geçerli, çok üyeli bir gzip akışıdır;
 n. üye bayt aralığından tek başına açılır; son üyenin içinde kesilmiş dosyada ilk N-1 üye okunur ve sonraki

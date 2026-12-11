@@ -1,6 +1,5 @@
 """
-API v1: okuma kaynakları (plan maddesi P21; docs/design/02-services.md bölüm 6, docs/design/05-web-ui.md 7.2 ve
-7.3: G6, G7, G8). Tümü çevrimdışı; veri dizini `tests/store_fixtures.py`'nin `canonical` dizinidir.
+API v1: okuma kaynakları. Tümü çevrimdışı; veri dizini `tests/store_fixtures.py`'nin `canonical` dizinidir.
 
   * kayıtlar şema v1'indir: yanıt modelleri dataclass'lardan aynalanır ve aynı JSON'u verir (`status.class`);
   * `/events`: süzgeçler (spor, turnuva, sezon, yarışmacı, durum sınıfı, tarih, detay, ad, takip), iki sıra,
@@ -304,7 +303,7 @@ def test_a_tournament_has_its_category_when_the_catalog_knows_it(store: Store, m
 
 
 def test_the_counts_of_each_season(store: Store) -> None:
-    """05-web-ui.md G17 (FX-13): sezon başına maç, detay ve tamlık sayıları ve programın yaşı, katalogdan."""
+    """Sezon başına maç, detay ve tamlık sayıları ve programın yaşı, katalogdan."""
     seasons = data(client.get(f"/api/v1/tournaments/{PL}/seasons", params={"include": "counts"}))
     assert [s["id"] for s in seasons] == [96668, 76986, 61627]
     for season in seasons:
@@ -403,7 +402,7 @@ def test_changes_filters(store: Store) -> None:
 
 
 def test_changes_by_sport_and_regressed_with_the_names(store: Store) -> None:
-    """05-web-ui.md G19 (FX-13): spor ve "bitmişten geçersize döndü" süzgeçleri; satırda maçın yarışmacı adları."""
+    """Spor ve "bitmişten geçersize döndü" süzgeçleri; satırda maçın yarışmacı adları."""
     _more_changes(store, 4)
     liverpool = sf.event_id(sf.PL_LIV)
     store.changes.append({

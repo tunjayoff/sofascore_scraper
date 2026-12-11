@@ -1,5 +1,5 @@
 """
-sofascore_scraper/store/derive.py: yük → katalog satırı (docs/design/01-storage.md, bölüm 3.3).
+sofascore_scraper/store/derive.py: yük → katalog satırı.
 
 Altın dosya tests/golden/derive/event_rows.json, tests/fixtures/status altındaki her gerçek yanıt için
 `event_row` çıktısını tutar. Çıktı bilerek değiştirildiyse DERIVE_VERSION artırılır (katalog yeniden

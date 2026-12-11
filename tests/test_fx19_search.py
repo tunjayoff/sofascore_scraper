@@ -2,13 +2,12 @@
 SofaScore'da ada göre arama: turnuva, takım ve oyuncu (plan maddesi FX-19; `POST /api/v1/tournaments/search`).
 
   * yalnızca turnuva (varsayılan): `/search/unique-tournaments/{q}`, FX-13'teki gibi tek istek;
-  * takım ya da oyuncu istenince `/search/all?q=...&page=0` (docs/all-sports/endpoints.csv), yine tek istek; sonuçlar
+  * takım ya da oyuncu istenince `/search/all?q=...&page=0`, yine tek istek; sonuçlar
     `kind` ile tiplenir, sporu, ülkesi, oyuncunun takımı ve "zaten takipte" bilgisiyle;
   * 404 "bulunamadı"dır (boş liste), öteki hatalar FX-13'teki gibi tipli hatadır.
 
 Ağ yok: istekler tests/fakes/sofascore.py'nin sahte taşıyıcısına gider. `/search/all`'ın yanıtı
-tests/fixtures/fx19/search_all.json'dır (research/all_sports/samples/football/search-all__1.json; kısaltılmış
-örnekte yalnızca takım ve oyuncu var, turnuva sonucu sentetiktir).
+tests/fixtures/fx19/search_all.json'dır (kısaltılmış örnekte yalnızca takım ve oyuncu var, turnuva sonucu sentetiktir).
 """
 from __future__ import annotations
 

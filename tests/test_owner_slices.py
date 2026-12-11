@@ -1,11 +1,11 @@
 """
-Maç dışı dilimler (plan maddesi P28; docs/design/02-services.md 3.1 ve 3.2): sahibi sezon, takım, oyuncu ya da
+Maç dışı dilimler: sahibi sezon, takım, oyuncu ya da
 spor olan dilimler varsayılan olarak kapalıdır; seçilince planlayıcı maç başına değil sahip başına bir iş birimi
 üretir, boru hattı sahibin dilimlerini tek bir `store.entities.put` ile yazar, `max_age`'den eski dilim yeniden
 okunur (bitmiş sezonda okunmaz).
 
 Ağ yok: istekler tests/fakes/sofascore.py'nin sahte taşıyıcısına gider (G-01'in dünyası). Yanıt gövdeleri
-tests/fixtures/p28/ altında, research/all_sports örneklerinden.
+tests/fixtures/p28/ altındadır.
 """
 from __future__ import annotations
 

@@ -19,7 +19,7 @@ parquet = [
     "pyarrow>=16",
 ]
 
-# Yeni CLI (sofascore_scraper/cli; docs/design/02-services.md bölüm 4). Kurulum gerektirmeden: python -m sofascore_scraper.cli.main
+# CLI (sofascore_scraper/cli). Kurulum gerektirmeden: python -m sofascore_scraper.cli.main
 # `ssc` komutu için proje düzenlenebilir kipte kurulur: pip install -e .  (bağımlılıklar yine
 # requirements.txt + constraints.txt ile kurulur). Düzenlenebilir olmayan kurulum desteklenmez: sürüm
 # (pyproject.toml), çeviriler (locales/) ve web arayüzü (frontend/dist) proje klasöründen okunur.

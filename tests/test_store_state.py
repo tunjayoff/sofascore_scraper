@@ -1,6 +1,6 @@
 """
 sofascore_scraper/store/state.py ve sofascore_scraper/store/jobs.py: state.db, geçiş çalıştırıcısı, RuntimeFacts ve iş deposunun
-state.db'ye taşınması (docs/design/01-storage.md bölüm 3.1-3.3 ve 7.3; plan maddesi ST-09).
+state.db'ye taşınması.
 
 İş deposunun davranış testleri yerinde durur (tests/test_job_store.py, tests/test_job_guards.py). Buradaki
 testler yeni olanı dener: şema, bağlantı ayarları, geçişler (başarısız geçiş, sahte ikinci geçiş, daha yeni

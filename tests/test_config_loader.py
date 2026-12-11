@@ -1,5 +1,5 @@
 """
-Ayar modeli ve yükleyici (sofascore_scraper/config; plan maddesi P09, docs/design/02-services.md bölüm 4.3).
+Ayar modeli ve yükleyici (sofascore_scraper/config).
 
 Dört grup:
 
@@ -40,7 +40,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # `main()`i bu süreçte çalıştıran ve süreçteki izlerini geri alan fixture (tests/test_cli_skeleton.py)
 cli = skeleton.cli
 
-# docs/design/02-services.md bölüm 4.3'teki örnek dosya, olduğu gibi
+# Örnek sofascore.toml yapılandırma dosyası
 DESIGN_SAMPLE = '''
 schema = 1
 
@@ -1046,7 +1046,7 @@ def test_overrides_file(tmp_path):
 
 def test_warnings(tmp_path):
     """
-    `direct` canlı kaynağı yalnızca açıkça yazılırsa seçilir (02-services.md 8.3) ve seçildiği her yerde dört
+    `direct` canlı kaynağı yalnızca açıkça yazılırsa seçilir ve seçildiği her yerde dört
     uyarısı söylenir: dosyada, yeni ortam değişkeninde, bayrakta.
     """
     assert Settings().live.source == "page" and _load().warnings == ()
@@ -1510,3 +1510,17 @@ def test_schema_accepts_what_the_loader_accepts(tmp_path):
         assert set(table) <= set(properties["follow"]["items"]["properties"])
     for table in doc["sink"]:
         assert set(table) <= set(properties["sink"]["items"]["properties"])
+
+
+def test_no_script_uses_a_2x_environment_name():
+    """scripts/ altındaki Python betikleri 3.1'in okumadığı 2.x adlarını koymaz ve okumaz."""
+    scripts_dir = Path(ROOT) / "scripts"
+    offenders = []
+    for path in sorted(scripts_dir.glob("*.py")):
+        text = path.read_text(encoding="utf-8")
+        for legacy in loader.LEGACY_NAMES:
+            for quoted in (f'"{legacy}"', f"'{legacy}'"):
+                if quoted in text:
+                    offenders.append(f"{path.name}: {legacy}")
+    assert offenders == []
+    assert not (Path(ROOT) / "sofascore_scraper" / "challenge_solver.py").exists()

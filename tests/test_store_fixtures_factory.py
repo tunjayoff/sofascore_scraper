@@ -72,7 +72,7 @@ def test_factory_is_deterministic(name: str, tmp_path: Path) -> None:
 
 
 def test_factory_covers_every_legacy_form(tmp_path: Path) -> None:
-    """docs/design/01-storage.md bölüm 5.1'deki her biçim en az bir dizinde var."""
+    """Desteklenen her eski disk biçimi en az bir dizinde var."""
     canonical = sf.build_fixture("canonical", tmp_path / "canonical")
     legacy = sf.build_fixture("legacy", tmp_path / "legacy")
     files = set(_tree(canonical.data_dir)) | set(_tree(legacy.data_dir))

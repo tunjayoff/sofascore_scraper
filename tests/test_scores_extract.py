@@ -193,7 +193,7 @@ def test_tennis_match_tiebreak_heuristic():
     assert s.match_tiebreak
 
 
-# --- periyot tabanlı sporlar (plan maddesi SP-1; research/all_sports örnekleri) ---------------------------
+# --- periyot tabanlı sporlar ------------------------------------------------------------------------------
 
 def test_basketball_keeps_its_own_sheet_without_the_new_fields():
     s = extract_scores(_load("basketball/K1_overtime_finished__16346148"), "basketball")
@@ -277,7 +277,7 @@ def test_new_sports_are_no_longer_unsupported(caplog):
     assert caplog.text.count("unsupported sport") == 1 and "'waterpolo'" in caplog.text
 
 
-# --- set tabanlı sporlar (plan maddesi SP-2; research/all_sports örnekleri) ---------------------------------
+# --- set tabanlı sporlar ----------------------------------------------------------------------------------
 
 def test_tennis_keeps_its_own_sheet():
     s = extract_scores(_load("tennis/T2_retired__17081861"), "tennis")
@@ -367,7 +367,7 @@ def test_snooker_counts_frames_and_has_no_sets(rel, frames):
                                  "table-tennis/A_finished-91-walkover__17220159",
                                  "padel/A_finished-91-walkover__17213165"])
 def test_walkover_is_told_by_the_status_not_by_the_score(rel):
-    """04-schema-v1.md karar 10: tenis dışındaki set sporlarının çizelgesinde retired / walkover bayrağı yok."""
+    """Tenis dışındaki set sporlarının çizelgesinde retired / walkover bayrağı yok."""
     s = extract_scores(_load(rel), rel.split("/")[0])
     assert s.status_class is StatusClass.DECIDED_WITHOUT_PLAY
     assert not hasattr(s, "walkover") and not hasattr(s, "retired")
@@ -383,7 +383,7 @@ def test_set_sport_without_a_score(rel):
     assert s.sets_won is None and s.sets == {} and not s.match_tiebreak
 
 
-# --- B sınıfı sporlar (plan maddesi SP-3; research/all_sports örnekleri) ----------------------------------
+# --- B sınıfı sporlar -------------------------------------------------------------------------------------
 
 def test_baseball_innings_hits_and_errors():
     """MLB: `innings.inningN.run` ile `periodN` aynı değerler; isabet ve hata toplamı `inningsBaseball`'da."""
@@ -483,8 +483,8 @@ def test_esports_counts_games_won_and_keeps_each_game(rel, sets_won, games, live
 
 def test_esports_game_scores_match_the_games_slice():
     """Bitmiş serinin periodN'i /event/{id}/esports-games dilimindeki oyunların skoruyla aynıdır."""
-    root = Path(__file__).resolve().parents[1] / "research" / "all_sports" / "samples" / "esports"
-    games = json.loads((root / "event-id-esports-games__2.json").read_text(encoding="utf-8"))["body"]["games"]
+    path = Path(__file__).resolve().parent / "fixtures" / "sport_slices" / "esports_games__17264020.json"
+    games = json.loads(path.read_text(encoding="utf-8"))["body"]["games"]
     s = extract_scores(_load("esports/E1_finished_map_rounds__17264020"), "esports")
     assert [Pair(g["homeScore"]["display"], g["awayScore"]["display"]) for g in games] == list(s.sets.values())
     assert [g["winnerCode"] for g in games] == [1 if p.home > p.away else 2 for p in s.sets.values()]

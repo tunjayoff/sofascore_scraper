@@ -167,7 +167,7 @@ for event in query.events(EventFilter(tournament_ids=(17,)), limit=5).items:
 store.close()
 ```
 
-Kayıtlar veri şeması v1'e uyar ([docs/design/04-schema-v1.md](docs/design/04-schema-v1.md), İngilizce). Proje klasöründen ya da `pip install -e .` sonrasında çalıştırın.
+Kayıtlar veri şeması v1'e uyar ([docs/schema-v1.md](docs/schema-v1.md), İngilizce). Proje klasöründen ya da `pip install -e .` sonrasında çalıştırın.
 
 ## Yapılandırma
 
@@ -370,8 +370,7 @@ Evet, Docker ya da systemd birimleriyle. Önce erişim anahtarını ve izin veri
 | [docs/deploy/docker.md](docs/deploy/docker.md) | Docker imajı ve Compose dosyası |
 | [docs/deploy/watch.md](docs/deploy/watch.md) | Canlı servisin bir servis olarak çalıştırılması, kaynakları ve belleği |
 | [docs/api/openapi-v1.json](docs/api/openapi-v1.json) | HTTP API sözleşmesi (çalışan sunucuda `/docs` adresinde de) |
-| [docs/design/04-schema-v1.md](docs/design/04-schema-v1.md) | API'nin ve dışa aktarımların veri şeması, alan alan |
-| [docs/design/README.md](docs/design/README.md) | 3.0.0 platformunun tasarımı |
+| [docs/schema-v1.md](docs/schema-v1.md) | API'nin ve dışa aktarımların veri şeması, alan alan |
 | [frontend/README.md](frontend/README.md) | Web arayüzünün kodu |
 | [CHANGELOG.md](CHANGELOG.md) | Sürüm sürüm değişiklikler |
 

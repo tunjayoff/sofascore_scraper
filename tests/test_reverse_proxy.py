@@ -1,5 +1,5 @@
 """
-Ters vekil arkasında (B2; canlı doğrulamanın denetleyemediği madde, docs/design/03-implementation-plan.md bölüm 17):
+Ters vekil arkasında:
 
   * kök yol (`root_path`, uvicorn `--root-path`): ASGI'ye göre `path` kökü de içerir; güvenlik katmanı ve hata
     işleyicileri yönlendiricinin eşleştirdiği yolu okur (`route_path`). Önceden "/<kök>/api/v1/..." erişim

@@ -1,6 +1,5 @@
 """
-Dışa aktarma: `Exporter.raw` (ağaç ve JSONL) ve `Exporter.rows` (JSONL, CSV, SQLite, Parquet) (plan maddesi
-ST-25; docs/design/01-storage.md bölüm 4.5).
+Dışa aktarma: `Exporter.raw` (ağaç ve JSONL) ve `Exporter.rows` (JSONL, CSV, SQLite, Parquet).
 
 Ölçütler:
 

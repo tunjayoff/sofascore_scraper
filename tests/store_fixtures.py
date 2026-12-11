@@ -1,6 +1,6 @@
 """
-Eski (legacy) veri dizini fabrikası: `docs/design/01-storage.md` bölüm 5.1'deki her disk biçimini
-içeren `DATA_DIR` ağaçları kurar (plan maddesi G-02).
+Eski (legacy) veri dizini fabrikası: desteklenen her eski disk biçimini
+içeren `DATA_DIR` ağaçları kurar.
 
 Olayların durum / skor / zaman alanları `tests/fixtures/status/` altındaki gerçek SofaScore
 yanıtlarından gelir; turnuva, sezon ve takım zarfı burada eklenir. Detay dilimleri küçük ama
@@ -446,7 +446,7 @@ def season_dir(season: Season, name: Optional[str] = None) -> str:
 
 
 def detail_dir(detail: Detail) -> str:
-    """Maç dizininin `match_details/` altındaki yeri (01-storage.md 5.1, L1-L5)."""
+    """Maç dizininin `match_details/` altındaki yeri (L1-L5)."""
     ev = detail.ev
     eid = event_id(ev)
     season = f"season_{safe_name(ev.season.name)}"

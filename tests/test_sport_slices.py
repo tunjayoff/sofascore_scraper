@@ -1,9 +1,8 @@
 """
 Her spor SofaScore'un o sporda sunduğu detay dilimlerini ister (sofascore_scraper/sports.py, DETAIL_SLICES).
 
-Kanıt: sitenin maç sayfalarının istekleri ve aldığı yanıtlar (research/all_sports: PR #17'nin keşfi ve onarılmış
-keşif aracının koşusu lv-20261009, PR #183), spor ve uç nokta başına tests/fixtures/sport_slices/evidence.json'da
-(tests/sport_evidence.py türetir; hangi koşunun neyi kanıtladığı oradaki notta). Kurallar
+Kanıt: sitenin maç sayfalarının istekleri ve aldığı yanıtlar, spor ve uç nokta başına
+tests/fixtures/sport_slices/evidence.json'da kayıtlıdır. Kurallar
 (tests/sport_evidence.py `verdict`, sofascore_scraper/sports.py DETAIL_SLICES'ın üstündeki not):
 
   required   bitmiş maçta veriyle yanıtlandı, bitmiş maçta 404 almadı     → istenir, tamlık hesabına girer
@@ -15,25 +14,22 @@ keşif aracının koşusu lv-20261009, PR #183), spor ve uç nokta başına test
   unknown    kanıt yok ya da yetersiz                                     → ortak dilim değişmez; spora özel
                                                                             dilim istenmez
 
-Futbol, basketbol ve tenis için kanıtın önerdikleri (#121'in üç önerisi) canlı doğrulamadan sonra sahibin
-kararıyla (2026-10-08) uygulandı (FX-16): DECIDED'da durur. Kararın ek kanıtı uygulama tarafındandır: canlı
-doğrulamada her spordan bir bitmiş (2026-10-07, 20 spor) ve bir canlı maç (2026-10-08, 13 spor) bütün dilimleriyle
-tek maç takibi olarak indirildi; tablolar tests/fixtures/sport_slices/slice-matrix-{finished,live}.txt.
+Futbol, basketbol ve tenis için kanıtın önerdikleri canlı doğrulamadan sonra sahibin kararıyla uygulandı:
+DECIDED'da durur. Kararın ek kanıtı uygulama tarafındandır: canlı doğrulamada her spordan bir bitmiş (20 spor)
+ve bir canlı maç (13 spor) bütün dilimleriyle tek maç takibi olarak indirildi; tablolar
+tests/fixtures/sport_slices/slice-matrix-{finished,live}.txt.
 
-evidence.json onarılmış araçla (FX-29, FX-29b) yeniden üretildi (FX-31): kanıtın önerdikleri uygulandı (APPLIED).
-Ragbi, florbol, voleybol ve mini futbol için kanıtın önerdikleri (FX-31) sahibin kararını bekledi; en çok takip
-edilen üç ligin bitmiş maçlarıyla (koşu lv-20261009b) yeniden bakıldıktan sonra sahibin kararıyla (2026-10-09)
-uygulandı (FX-36): DECIDED'da durur. Kararın bir hücresi kanıtın kuralından ayrılır (florbol olayları:
-DECIDED_AGAINST_THE_RULE). docs/all-sports/README.md, "Karar".
+Ragbi, florbol, voleybol ve mini futbol için kanıtın önerdikleri en çok takip edilen üç ligin bitmiş
+maçlarıyla yeniden bakıldıktan sonra uygulandı: DECIDED'da durur. Kararın bir hücresi kanıtın kuralından
+ayrılır (florbol olayları: DECIDED_AGAINST_THE_RULE).
 
-FX-37: canlı maç sayfaları (lv-20261009c) ve aynı maçların bitmiş sayfaları (lv-20261009d) da onarılmış koşular.
+Canlı maç sayfaları (lv-20261009c) ve aynı maçların bitmiş sayfaları (lv-20261009d) da onarılmış koşulardır.
 Aynı maçta hiçbir dilimin yanıtı canlıdan bitmişe değişmedi (SAME_MATCH). Yeni yanıtlarla kural üç hücrede kayıt
-defterinden ayrılır; sahibin kararıyla (2026-10-09) üçü de zorunlu kalır (FX-38): DECIDED'da ve
-DECIDED_AGAINST_THE_RULE'da durur, yanıtları DECIDED_AGAINST_THE_RULE_ANSWERS'ta. Ağ yok.
+defterinden ayrılır; üçü de zorunlu kalır: DECIDED'da ve DECIDED_AGAINST_THE_RULE'da durur, yanıtları
+DECIDED_AGAINST_THE_RULE_ANSWERS'ta. Ağ yok.
 """
 from __future__ import annotations
 
-import collections
 import json
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Tuple
@@ -189,11 +185,6 @@ def _cells() -> List[Tuple[str, sports.SliceSpec, str]]:
 # --- kanıt tablosu -----------------------------------------------------------------------------------------
 
 
-@pytest.mark.skipif(not (evidence_mod.RESEARCH / "requests.jsonl").exists(), reason="research data not present")
-def test_the_evidence_table_is_derived_from_the_research_data():
-    assert json.loads(json.dumps(evidence_mod.derive())) == EVIDENCE
-
-
 def test_every_endpoint_in_the_evidence_is_a_slice_or_explained():
     paths = {_endpoint(spec) for spec in sports.DETAIL_SLICES}
     seen = {endpoint for by_endpoint in EVIDENCE["answers"].values() for endpoint in by_endpoint}
@@ -342,37 +333,7 @@ def test_the_app_side_evidence_saw_no_data_where_the_page_evidence_says_optional
             assert finished[sport][key] == "-", (sport, key)
 
 
-# --- FX-36: sahibin ragbi, voleybol, florbol ve mini futbol kararı (lv-20261009b) ------------------------------
-
-
-def _top_league_answers() -> Dict[str, Dict[str, List[str]]]:
-    """lv-20261009b'nin bitmiş maç sayfalarında sayfanın kendi maçının dört dilimine aldığı kodlar."""
-    keys = {"/statistics": "statistics", "/lineups": "lineups", "/incidents": "incidents",
-            "/pregame-form": "pregame_form"}
-    pages: Dict[Tuple[str, str], Dict[str, set]] = {}
-    with open(evidence_mod.RESEARCH / "requests.jsonl", encoding="utf-8") as f:
-        for line in f:
-            row = json.loads(line)
-            if row.get("run_id") != "lv-20261009b" or row.get("page_type") != "event-finished":
-                continue
-            page_id = row["page"].rsplit("#id:", 1)[-1]
-            pages.setdefault((row["sport"], page_id), {})
-            path = row["url"].split("?", 1)[0].split("/api/v1/event/", 1)[-1]
-            event_id, _, suffix = path.partition("/")
-            if event_id == page_id and "/" + suffix in keys and row.get("status") is not None:
-                pages[(row["sport"], page_id)].setdefault(keys["/" + suffix], set()).add(str(row["status"]))
-    table: Dict[str, Dict[str, List[str]]] = {}
-    for (sport, _page_id), by_key in pages.items():
-        for key in keys.values():
-            codes = by_key.get(key, {"-"})
-            assert len(codes) == 1, (sport, key, codes)  # GET ve HEAD aynı kodu aldı
-            table.setdefault(sport, {}).setdefault(key, []).extend(codes)
-    return {sport: {key: sorted(codes) for key, codes in by_key.items()} for sport, by_key in table.items()}
-
-
-@pytest.mark.skipif(not (evidence_mod.RESEARCH / "requests.jsonl").exists(), reason="research data not present")
-def test_the_top_league_pages_are_the_decisions_evidence():
-    assert _top_league_answers() == TOP_LEAGUE_ANSWERS
+# --- sahibin ragbi, voleybol, florbol ve mini futbol kararı (lv-20261009b) -------------------------------------
 
 
 def test_the_decision_follows_the_top_league_answers():
@@ -445,78 +406,9 @@ SAME_MATCH: Dict[str, Tuple[int, Dict[str, str]]] = {
     "volleyball": (17186419, {"statistics": "404", "team_streaks": "200", "pregame_form": "200", "h2h": "200",
                               "lineups": "404", "incidents": "200"}),
 }
-# Kayıt defterinde dilimi olmayan ve aynı maçta canlıdan bitmişe değişen uç noktalar: (spor, uç nokta) →
-# (canlı, bitmiş); "-": o ziyaret istemedi. /live-match-tracker yalnızca canlı sayfada istenir (11 maçın hepsinde).
-SAME_MATCH_OTHER: Dict[Tuple[str, str], Tuple[str, str]] = {
-    ("football", "/ai-insights/{lang}"): ("200", "-"),
-    ("football", "/ai-insights-postmatch/{lang}"): ("-", "200"),
-    ("football", "/highlights"): ("404", "200"),
-    ("football", "/media/summary/country/{cc}"): ("404", "200 404"),
-    ("football", "/sport-video-highlights/country/{cc}/extended"): ("-", "404"),
-    ("ice-hockey", "/highlights"): ("404", "200"),
-    ("ice-hockey", "/media/summary/country/{cc}"): ("404", "200"),
-    ("ice-hockey", "/sport-video-highlights/country/{cc}/extended"): ("-", "404"),
-    ("volleyball", "/graph/sequence"): ("200", "404"),
-}
 # lv-20261009c'nin "canlı" diye açtığı dart ve masa tenisi sayfalarının maçı sayfa açıldığında bitmişti (maçın kendi
 # /event/{id} yanıtı): bu iki sporda iki ziyaret de bitmiş maçtır
 FINISHED_ON_THE_LIVE_VISIT = ("darts", "table-tennis")
-
-
-def _own_page_answers(run_ids: Tuple[str, ...]) -> Dict[Tuple[str, str, int], Dict[str, set]]:
-    """(koşu, spor, sayfa) → uç nokta → HTTP kodları: maç sayfasının kendi maçı için aldıkları (oranlar hariç)."""
-    pages: Dict[Tuple[str, str, int], Dict[str, set]] = {}
-    with open(evidence_mod.RESEARCH / "requests.jsonl", encoding="utf-8") as f:
-        for line in f:
-            row = json.loads(line)
-            if row.get("run_id") not in run_ids or not str(row.get("page_type") or "").startswith("event"):
-                continue
-            page_id = int(row["page"].rsplit("#id:", 1)[-1])
-            found = evidence_mod._endpoint(row["url"])
-            if found is None or found[0] != page_id or row.get("status") is None:
-                continue
-            if evidence_mod._ODDS.search(found[1]):
-                continue
-            pages.setdefault((row["run_id"], row["sport"], page_id), {}).setdefault(found[1], set()).add(
-                str(row["status"]))
-    return pages
-
-
-def _finished_page_ids() -> Dict[int, str]:
-    """lv-20261009d'nin bitmiş maç sayfaları: maç → spor (sayfa adresinin #id:'si)."""
-    ids: Dict[int, str] = {}
-    with open(evidence_mod.RESEARCH / "requests.jsonl", encoding="utf-8") as f:
-        for line in f:
-            row = json.loads(line)
-            if row.get("run_id") == FINISHED_RUN and row.get("page_type") == "event-finished":
-                ids[int(row["page"].rsplit("#id:", 1)[-1])] = row["sport"]
-    return ids
-
-
-@pytest.mark.skipif(not (evidence_mod.RESEARCH / "requests.jsonl").exists(), reason="research data not present")
-def test_no_slice_answers_live_but_not_once_the_same_match_finished():
-    ids = _finished_page_ids()
-    assert ids == {event_id: sport for sport, (event_id, _codes) in SAME_MATCH.items()}
-    answers = _own_page_answers((LIVE_RUN, FINISHED_RUN))
-    paths = {_endpoint(spec): spec.key for spec in sports.DETAIL_SLICES}
-    other: Dict[Tuple[str, str], Tuple[str, str]] = {}
-    for event_id, sport in ids.items():
-        live, finished = answers[(LIVE_RUN, sport, event_id)], answers[(FINISHED_RUN, sport, event_id)]
-        slices_seen = {}
-        for endpoint in sorted(set(live) | set(finished)):
-            pair = tuple(" ".join(sorted(codes.get(endpoint, {"-"}))) for codes in (live, finished))
-            if endpoint in paths:
-                # Kayıt defterinin hiçbir dilimi canlıda 200 alıp bitmişte başka bir şey almadı
-                assert not (pair[0] == "200" and pair[1] != "200"), (sport, endpoint, pair)
-                assert pair[0] == pair[1], (sport, endpoint, pair)
-                slices_seen[paths[endpoint]] = pair[1]
-            elif pair[0] != pair[1]:
-                other[(sport, endpoint)] = pair
-        assert slices_seen == SAME_MATCH[sport][1], sport
-    lmt = "/live-match-tracker"
-    assert {cell for cell, pair in other.items() if cell[1] == lmt and pair[1] == "-"} == {
-        (sport, lmt) for sport in SAME_MATCH if sport not in FINISHED_ON_THE_LIVE_VISIT}
-    assert {cell: pair for cell, pair in other.items() if cell[1] != lmt} == SAME_MATCH_OTHER
 
 
 def test_the_same_match_was_live_then_finished():
@@ -533,24 +425,23 @@ def test_the_live_pages_back_the_not_in_rows():
     Tam canlı sayfaların hiçbiri kadro istemedi: tenis, badminton, MMA, florbol; olay istemedi: tenis, MMA, e-spor.
     Dart ve masa tenisinin lv-20261009c sayfaları bitmiş maçtı (FINISHED_ON_THE_LIVE_VISIT); onlar da istemedi.
     """
-    live_pages = [(row["run_id"], sport, row["event_id"]) for sport, rows in EVIDENCE["pages"].items() for row in rows
-                  if row["run_id"] in (LIVE_RUN, FINISHED_RUN) and row["state"] == "live" and row["complete"]]
-    answers = _own_page_answers((LIVE_RUN, FINISHED_RUN))
-    asked = collections.defaultdict(set)
-    for run_id, sport, event_id in live_pages:
-        asked[sport] |= set(answers.get((run_id, sport, event_id), {}))
-    assert {sport for sport in asked if "/lineups" not in asked[sport]} == {"tennis", "badminton", "mma", "floorball"}
-    assert {sport for sport in asked if "/incidents" not in asked[sport]} == {"tennis", "mma", "esports"}
-    for sport in ("tennis", "badminton", "mma", "floorball"):
+    live_sports = {
+        sport for sport, rows in EVIDENCE["pages"].items()
+        if any(row["run_id"] in (LIVE_RUN, FINISHED_RUN) and row["state"] == "live" and row["complete"] for row in rows)
+    }
+    assert {sport for sport in live_sports if "/lineups" not in EVIDENCE["answers"].get(sport, {})} == {
+        "tennis", "badminton", "mma", "floorball"}
+    assert {sport for sport in live_sports if "/incidents" not in EVIDENCE["answers"].get(sport, {})} == {
+        "tennis", "mma", "esports"}
+    for sport in ("tennis", "badminton", "mma", "floorball", "darts", "table-tennis"):
+        assert "/lineups" not in EVIDENCE["answers"].get(sport, {}), sport
         assert not sports.get_slice("lineups").applies_to(sport), sport
-    for sport in ("tennis", "mma", "esports"):
+    for sport in ("tennis", "mma", "esports", "darts"):
+        assert "/incidents" not in EVIDENCE["answers"].get(sport, {}), sport
         assert not sports.get_slice("incidents").applies_to(sport), sport
-    for sport, never in (("darts", {"/lineups", "/incidents"}), ("table-tennis", {"/lineups"})):
-        visited = [codes for key, codes in answers.items() if key[0] == LIVE_RUN and key[1] == sport]
-        assert len(visited) == 2 and not any(never & set(codes) for codes in visited), sport
 
 
-# --- FX-38: kuralın kayıt defterinden ayrıldığı üç hücre, sahibin kararıyla zorunlu ---------------------------
+# --- kuralın kayıt defterinden ayrıldığı üç hücre, sahibin kararıyla zorunlu ----------------------------------
 
 
 def test_the_cells_decided_against_the_live_runs_rule_stay_required():
@@ -558,29 +449,6 @@ def test_the_cells_decided_against_the_live_runs_rule_stay_required():
     for sport, key in DECIDED_AGAINST_THE_RULE_ANSWERS:
         spec = sports.get_slice(key)
         assert DECIDED[(sport, key)] == REQUIRED and spec.applies_to(sport) and spec.counts_in(sport), (sport, key)
-
-
-@pytest.mark.skipif(not (evidence_mod.RESEARCH / "requests.jsonl").exists(), reason="research data not present")
-def test_the_answers_behind_the_cells_decided_against_the_rule():
-    """FX-38'in üç hücresinin lv-20261009c/d'deki 200 dışı yanıtları; maçın durumu isteğin anındaki durum."""
-    events = evidence_mod._Events(evidence_mod.RESEARCH)
-    found: Dict[Tuple[str, str], set] = {cell: set() for cell in DECIDED_AGAINST_THE_RULE_ANSWERS}
-    endpoints = {_endpoint(sports.get_slice(key)): key for _sport, key in DECIDED_AGAINST_THE_RULE_ANSWERS}
-    with open(evidence_mod.RESEARCH / "requests.jsonl", encoding="utf-8") as f:
-        for line in f:
-            row = json.loads(line)
-            if row.get("run_id") not in (LIVE_RUN, FINISHED_RUN) or row.get("status") in (None, 200):
-                continue
-            if not str(row.get("page_type") or "").startswith("event"):
-                continue
-            hit = evidence_mod._endpoint(row["url"])
-            if hit is None or hit[1] not in endpoints:
-                continue
-            sport, state = events.at(hit[0], row["run_id"], float(row["ts"]), row["sport"])
-            if (sport, endpoints[hit[1]]) in found:
-                found[(sport, endpoints[hit[1]])].add(
-                    (row["run_id"], int(row["page"].rsplit("#id:", 1)[-1]), hit[0], state, str(row["status"])))
-    assert found == {cell: set(rows) for cell, rows in DECIDED_AGAINST_THE_RULE_ANSWERS.items()}
 
 
 @pytest.mark.parametrize("sport", ["football", "basketball", "tennis"])

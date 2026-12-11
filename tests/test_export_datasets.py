@@ -1,6 +1,5 @@
 """
-Normalleştirilmiş veri kümelerinin dışa aktarması (plan maddesi SC-2; docs/design/02-services.md 2.7,
-docs/design/04-schema-v1.md karar 19, 22 ve 23). Tümü çevrimdışı, `tests/store_fixtures.py` veri dizinleri üzerinde.
+Normalleştirilmiş veri kümelerinin dışa aktarması (docs/schema-v1.md). Tümü çevrimdışı, `tests/store_fixtures.py` veri dizinleri üzerinde.
 
   * sütunlar modellerden çıkar: her yaprak alan bir sütun, adı yolun `_` ile birleşimi; listeler JSON metni;
   * her veri kümesi (events, slices, changes) ve her biçim (JSONL, CSV, Parquet, SQLite) geri okunur ve

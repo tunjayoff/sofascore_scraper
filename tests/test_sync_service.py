@@ -1,5 +1,5 @@
 """
-SyncService, servis bağlamı ve CSV dışa aktarma servisi (plan maddesi P08; docs/design/02-services.md 2.3, 2.7).
+SyncService, servis bağlamı ve CSV dışa aktarma servisi.
 
 Web işinin akışı sofascore_scraper/web/fetch_job.py'den sofascore_scraper/services/sync.py'ye taşındı; iş kaydına yazılanlar G-01
 goldenlarıyla (tests/characterization/test_fetch_flows.py) ve tests/test_job_progress.py, test_breaker_phases.py,

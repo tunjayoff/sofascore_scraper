@@ -1,5 +1,5 @@
 """
-Kullanıcının seçtiği dilimler, uçtan uca (plan maddesi P27; docs/design/02-services.md 3.1 ve 3.2).
+Kullanıcının seçtiği dilimler, uçtan uca.
 
 Ağ yok: indirmeler tests/fakes/sofascore.py'deki sahte taşıyıcıya gider (G-01'in dünyası); istek katmanı,
 planlayıcı, boru hattı, yapılandırma yükleyicisi ve Store gerçektir. Sınananlar:

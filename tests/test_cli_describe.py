@@ -1,5 +1,5 @@
 """
-`describe`: CLI'nin makinece okunur öz tanımı (docs/design/02-services.md bölüm 4.1; plan maddesi P18).
+`describe`: CLI'nin makinece okunur öz tanımı.
 
 Çıktı elle yazılmış bir liste değildir; argparse ağacından, dilim kayıt defterinden, hata tablosundan ve ayar
 modelinden üretilir. Buradaki testler her bölümü kaynağıyla karşılaştırır: kaynak değişince çıktı da değişir,
@@ -129,7 +129,7 @@ def test_commands_are_generated_from_the_argparse_tree(described: Dict[str, Any]
 def test_global_options_are_the_ones_of_the_design(described: Dict[str, Any]):
     options = described["commands"]["global_options"]
     flags = [flag for option in options for flag in option["flags"]]
-    # docs/design/02-services.md bölüm 4.2 (--log-format, --wait ve --progress P19 ile geldi)
+    # Genel CLI bayrakları (--log-format, --wait ve --progress dahil)
     assert flags == [
         "--config", "--data-dir", "--json", "--output", "--quiet", "--verbose", "--log-level", "--log-format",
         "--no-color", "--lang", "--rate", "--ignore-breaker", "--wait", "--progress", "--version",
@@ -247,7 +247,7 @@ def test_config_is_the_schema_of_the_settings_model(described: Dict[str, Any]):
     assert doc["precedence"] == list(loader.LAYERS) == ["default", "overrides", "file", "env", "flag"]
     assert doc["environment_only"] == environment_only_keys()
     assert doc["search_order"] == ["--config", "SOFASCORE_CONFIG", "./sofascore.toml", "<config dir>/sofascore.toml"]
-    # Canlı kaynak seçenekleri ve `direct` uyarısı şemada (02-services.md 8.3)
+    # Canlı kaynak seçenekleri ve `direct` uyarısı şemada
     source = doc["schema"]["properties"]["live"]["properties"]["source"]
     assert source["enum"] == ["page", "direct", "poll"] and model.LIVE_DIRECT_WARNING in source["description"]
 

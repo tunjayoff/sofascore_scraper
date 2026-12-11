@@ -1,5 +1,5 @@
 """
-Eski iki detay hattının ayrıştığı yerler: docs/design/02-services.md, bölüm 1.4'teki tablonun her satırı bir test.
+Eski iki detay hattının ayrıştığı yerler: her fark bir test.
 
   eski async hat: MatchDataFetcher.fetch_detail_ids → fetch_matches_batch_async (lig/sezon planları)
   eski sync hat:  MatchDataFetcher.fetch_matches_batch, fetch_match_data, refill_missing_match_slices

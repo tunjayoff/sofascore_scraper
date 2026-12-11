@@ -1,5 +1,5 @@
 """
-API v1: ham yükler (plan maddesi P21; docs/design/04-schema-v1.md bölüm 7, docs/design/02-services.md bölüm 6).
+API v1: ham yükler (docs/schema-v1.md bölüm 7).
 
   * `/events/{id}/raw` maçın saklanan olay nesnesini, `/events/{id}/slices/{key}/raw` bir dilimin saklanan yükünü
     olduğu gibi verir: zarfsız, alan eklenmeden, `application/json`;

@@ -283,7 +283,7 @@ def test_wait_notifier_reaches_the_card(job_env, monkeypatch):
     assert request_ctx._wait_notifier.get() is None
 
 
-# --- istek sayaçları (B2; bulgu F17, 05-web-ui.md G41) ---------------------------------------------------
+# --- istek sayaçları -------------------------------------------------------------------------------------
 
 
 def test_the_request_counters_are_in_the_progress_and_the_result() -> None:

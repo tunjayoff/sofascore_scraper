@@ -1,5 +1,5 @@
 """
-Sink'ler (plan maddesi P22; docs/design/02-services.md bölüm 5): zarf, süzgeç, stdout ve dosya sink'leri,
+Sink'ler: zarf, süzgeç, stdout ve dosya sink'leri,
 dağıtıcı (konumlar, yeniden deneme, yaş sınırı, kilit, tek seferlik boşaltma), yapılandırmadan kurulum ve
 `ssc events` komutu. Tümü çevrimdışı; zamana bağlı her şey sahte saatle sınanır.
 
@@ -977,7 +977,7 @@ def test_the_dispatcher_prunes_the_log_once_per_hour(store: Store, clock: FakeCl
     dispatcher._prune_if_due()
     clock.advance(3599)
     dispatcher._prune_if_due()
-    assert calls == [{"max_age_s": 7 * DAY, "max_rows": 1_000_000}]  # 01-storage.md 9.3
+    assert calls == [{"max_age_s": 7 * DAY, "max_rows": 1_000_000}]
     clock.advance(1)
     dispatcher._prune_if_due()
     assert len(calls) == 2
@@ -1342,7 +1342,7 @@ def test_run_survives_errors_of_the_event_log_and_unexpected_errors(store: Store
 
 def test_only_the_long_running_holder_of_the_lease_prunes_the_log(store: Store, running: List[Any],
                                                                   monkeypatch: pytest.MonkeyPatch):
-    """01-storage.md 9.3: günlüğü `sinks` kilidinin sahibi budar; tek seferlik boşaltma ve kilitsiz izleme budamaz."""
+    """Günlüğü `sinks` kilidinin sahibi budar; tek seferlik boşaltma ve kilitsiz izleme budamaz."""
     calls: List[Any] = []
 
     def prune(**kwargs: Any) -> int:
@@ -1636,10 +1636,10 @@ def test_the_diagnostics_bundle_never_contains_a_webhook_address_beyond_its_host
     assert redact.mask_webhook_url("http://127.0.0.1:9000/hook") == "http://127.0.0.1:9000/***"
 
 
-# API v1'in tek sink rotası salt okunurdur: yapılandırmadaki sink'lerin konumu ve gecikmesi (docs/design/05-web-ui.md
-# 7.3, G1; plan maddesi P21). Sink kaydeden, değiştiren ya da silen bir rota yoktur.
+# API v1'in tek sink rotası salt okunurdur: yapılandırmadaki sink'lerin konumu ve gecikmesi.
+# Sink kaydeden, değiştiren ya da silen bir rota yoktur.
 READ_ONLY_SINK_ROUTE = "/api/v1/sinks"
-# FX-13: `/status`un salt okunur sink özeti (05-web-ui.md G22)
+# `/status`un salt okunur sink özeti
 READ_ONLY_SINK_SCHEMAS = ("SinkListResponse", "SinkStatus", "SinksSummary")
 
 

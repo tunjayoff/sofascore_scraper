@@ -1,6 +1,5 @@
 """
-sofascore_scraper/store/follows.py: `follows` tablosu ve onu dolduran üç yol (docs/design/01-storage.md bölüm 2.3;
-plan maddesi ST-17).
+sofascore_scraper/store/follows.py: `follows` tablosu ve onu dolduran üç yol.
 
   * FollowStore: ekleme, değiştirme, silme, `apply` (yinelenebilir; yalnızca kendi kaynağını budar),
     kaynaklar arası öncelik ve ad tekliği.
