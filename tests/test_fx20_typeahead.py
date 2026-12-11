@@ -269,7 +269,7 @@ class _Gone:
 @pytest.fixture
 def slow_budget(monkeypatch: pytest.MonkeyPatch) -> Any:
     """Ortak bütçe dolu: sıradaki istek 30 sn bekler. curl çağrısı sayılır ve reddedilir."""
-    lane = throttle.lane("fx20-test", 30.0, shared=False)
+    lane = throttle.RequestThrottle("fx20-test", 1.0 / 30.0, burst=1, shared=False)
     lane.reserve()  # ilk sıra alındı; sonraki 30 sn sonra
     monkeypatch.setattr(throttle, "reserve", lane.reserve)
     sent: List[str] = []

@@ -1247,7 +1247,14 @@ def test_one_cancelled_job_does_not_stop_a_shared_solve(monkeypatch):
 
 
 def _custom_lane(clock: "Clock", *, shared: bool = True) -> RequestThrottle:
-    return throttle.lane("custom", 1.0, shared=shared, clock=clock, sleep=clock.sleep)
+    return RequestThrottle(
+        "custom",
+        1.0,
+        burst=1,
+        shared=(lambda: throttle.configured_rate() > 0) if shared else False,
+        clock=clock,
+        sleep=clock.sleep,
+    )
 
 
 def test_a_private_lane_stays_in_process(shared_dir, tmp_path):

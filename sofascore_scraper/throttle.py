@@ -717,29 +717,6 @@ async def wait_async() -> float:
     return delay
 
 
-def lane(
-    name: str,
-    min_interval: float,
-    *,
-    shared: bool = True,
-    clock: Callable[[], float] = time.time,
-    sleep: Callable[[float], None] = time.sleep,
-) -> RequestThrottle:
-    """
-    Kendi alt bütçesi olan çağıranlar için (ör. istekler arası ≥ 1 sn). Şerit,
-    ortak bütçe açıkken süreçler arasıdır; `client.rate` 0 ile ortak bütçe kapatılırsa
-    aralık yine uygulanır ama yalnızca süreç içinde.
-    """
-    return RequestThrottle(
-        name,
-        1.0 / min_interval,
-        burst=1,
-        shared=(lambda: configured_rate() > 0) if shared else False,
-        clock=clock,
-        sleep=sleep,
-    )
-
-
 def status() -> Dict[str, Any]:
     """Tanılama (/health): ortak bütçenin ayarı ve dosyanın kullanılabilirliği."""
     t = api_throttle()

@@ -81,16 +81,6 @@ def _by_code(code: int) -> StatusClass:
     return StatusClass.UNKNOWN
 
 
-def classify_code(code: Any) -> StatusClass:
-    """
-    Yalnızca `status.code`'un sınıfı; loglamaz. Push karesinin tek başına kodunu yoklamak için (bilinmeyen kod
-    orada bir sınıflandırma hatası değildir; asıl sınıflandırma `classify_status` ile yapılır ve o loglar).
-    """
-    if isinstance(code, bool) or not isinstance(code, int):
-        return StatusClass.UNKNOWN
-    return _by_code(code)
-
-
 def classify_status(event: Optional[Dict[str, Any]]) -> StatusClass:
     """Karar sırası: status.type → status.code → description (yalnızca type ve code yoksa)."""
     status = (event or {}).get("status") or {}

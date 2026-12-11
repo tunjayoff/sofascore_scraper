@@ -203,17 +203,6 @@ def test_codes_added_after_the_live_validation_are_live_without_a_type(code):
     assert classify_status({"status": {"code": code}}) is StatusClass.LIVE
 
 
-def test_a_push_probe_of_an_unknown_code_logs_nothing(caplog):
-    """`classify_code` push karesinin kodunu yoklar: bilinmeyen kod UNKNOWN döner ama uyarı yazılmaz."""
-    from sofascore_scraper.status import classify_code
-
-    with caplog.at_level("WARNING", logger="sofascore_scraper.status"):
-        assert classify_code(555) is StatusClass.UNKNOWN
-        assert classify_code(None) is StatusClass.UNKNOWN and classify_code(True) is StatusClass.UNKNOWN
-        assert classify_code(2) is StatusClass.LIVE and classify_code(100) is StatusClass.COMPLETED
-    assert caplog.text == ""
-
-
 def test_unseen_inning_codes_stay_unknown_without_a_type():
     """22-27 (2.-7. inning) görülmedi: tipi olmayan yükte bilinmez kalır; tipiyle gelen yük zaten LIVE'dır."""
     assert classify_status({"status": {"code": 25}}) is StatusClass.UNKNOWN
