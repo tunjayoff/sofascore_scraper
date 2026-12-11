@@ -197,42 +197,44 @@ onMounted(() => {
         <TrustPanel :tls-failed="check?.cause === 'tls'" @checked="onTrustChecked" />
       </section>
 
-      <section class="u-card p-6 flex flex-col gap-4" data-testid="health-leases">
-        <h2 class="u-h3">{{ t('ui.health.leases') }}</h2>
-        <ul v-if="leases.length" class="m-0 p-0 list-none flex flex-col">
-          <li v-for="l in leases" :key="l.name" class="flex flex-wrap gap-x-4 gap-y-1 py-2" style="border-top: 1px solid var(--line)">
-            <span class="font-semibold min-w-[120px]">{{ leaseName(l.name) }}</span>
-            <span class="u-small flex-1">{{ [l.purpose, l.pid != null ? `pid ${l.pid}` : null, l.host].filter(Boolean).join(' · ') || '—' }}</span>
-            <span v-if="l.since_utc" class="u-small u-muted">{{ t('ui.health.since') }} <TimeText :value="l.since_utc" relative /></span>
-          </li>
-        </ul>
-        <p v-else class="m-0 u-muted">{{ t('ui.health.noLeases') }}</p>
-        <template v-if="s.active_job">
-          <p class="m-0 flex flex-wrap items-center gap-2 pt-2" style="border-top: 1px solid var(--line)">
-            <span class="u-muted">{{ t('ui.health.runningJob') }}</span>
-            <StatusBadge kind="job" :value="s.active_job.state" />
-            <RouterLink :to="`/jobs/${s.active_job.id}`" :title="s.active_job.id" data-testid="health-running-job">{{ jobKindText(s.active_job.kind, s.active_job.spec) }} · {{ jobTarget(s.active_job) }}</RouterLink>
-          </p>
-        </template>
-      </section>
+      <div class="flex flex-col gap-6">
+        <section class="u-card p-6 flex flex-col gap-4" data-testid="health-leases">
+          <h2 class="u-h3">{{ t('ui.health.leases') }}</h2>
+          <ul v-if="leases.length" class="m-0 p-0 list-none flex flex-col">
+            <li v-for="l in leases" :key="l.name" class="flex flex-wrap gap-x-4 gap-y-1 py-2" style="border-top: 1px solid var(--line)">
+              <span class="font-semibold min-w-[120px]">{{ leaseName(l.name) }}</span>
+              <span class="u-small flex-1">{{ [l.purpose, l.pid != null ? `pid ${l.pid}` : null, l.host].filter(Boolean).join(' · ') || '—' }}</span>
+              <span v-if="l.since_utc" class="u-small u-muted">{{ t('ui.health.since') }} <TimeText :value="l.since_utc" relative /></span>
+            </li>
+          </ul>
+          <p v-else class="m-0 u-muted">{{ t('ui.health.noLeases') }}</p>
+          <template v-if="s.active_job">
+            <p class="m-0 flex flex-wrap items-center gap-2 pt-2" style="border-top: 1px solid var(--line)">
+              <span class="u-muted">{{ t('ui.health.runningJob') }}</span>
+              <StatusBadge kind="job" :value="s.active_job.state" />
+              <RouterLink :to="`/jobs/${s.active_job.id}`" :title="s.active_job.id" data-testid="health-running-job">{{ jobKindText(s.active_job.kind, s.active_job.spec) }} · {{ jobTarget(s.active_job) }}</RouterLink>
+            </p>
+          </template>
+        </section>
 
-      <section class="u-card p-6 flex flex-col gap-4" data-testid="health-scheduler">
-        <header class="flex items-center gap-3">
-          <h2 class="u-h3 flex-1">{{ t('ui.health.scheduler') }}</h2>
-          <UiBadge :tone="s.capabilities.scheduler ? 'ok' : 'neutral'" :icon="s.capabilities.scheduler ? 'okCircle' : 'circle'">{{ s.capabilities.scheduler ? t('ui.common.on') : t('ui.common.off') }}</UiBadge>
-        </header>
-        <p class="m-0">{{ s.capabilities.scheduler ? t('ui.health.schedulerOn') : t('ui.health.schedulerOff') }}</p>
-        <ul v-if="s.schedule?.next_runs?.length" class="m-0 p-0 list-none flex flex-col gap-2" data-testid="scheduler-runs" :aria-label="t('ui.health.nextRuns')">
-          <li v-for="r in s.schedule.next_runs" :key="r.index" class="flex flex-wrap items-baseline gap-x-3 gap-y-1" :data-task="r.index">
-            <span class="font-semibold">{{ taskText(r) }}</span>
-            <span v-if="r.every" class="u-small u-muted" data-testid="task-every">{{ everyText(r.every) }}</span>
-            <span v-else class="u-small u-muted u-mono">{{ r.cron }}</span>
-            <span class="u-small">{{ t('ui.health.nextRun') }} <TimeText :value="r.next_run_at_utc" relative /></span>
-            <span v-if="r.last_result && r.last_result !== 'started'" class="u-small" style="color: var(--warn-fg)">{{ t(`ui.health.lastResult.${r.last_result}`) }}</span>
-          </li>
-        </ul>
-        <p v-else-if="s.capabilities.scheduler" class="m-0 u-small u-muted" data-testid="scheduler-no-tasks">{{ t('ui.health.noTasks') }}</p>
-      </section>
+        <section class="u-card p-6 flex flex-col gap-4" data-testid="health-scheduler">
+          <header class="flex items-center gap-3">
+            <h2 class="u-h3 flex-1">{{ t('ui.health.scheduler') }}</h2>
+            <UiBadge :tone="s.capabilities.scheduler ? 'ok' : 'neutral'" :icon="s.capabilities.scheduler ? 'okCircle' : 'circle'">{{ s.capabilities.scheduler ? t('ui.common.on') : t('ui.common.off') }}</UiBadge>
+          </header>
+          <p class="m-0">{{ s.capabilities.scheduler ? t('ui.health.schedulerOn') : t('ui.health.schedulerOff') }}</p>
+          <ul v-if="s.schedule?.next_runs?.length" class="m-0 p-0 list-none flex flex-col gap-2" data-testid="scheduler-runs" :aria-label="t('ui.health.nextRuns')">
+            <li v-for="r in s.schedule.next_runs" :key="r.index" class="flex flex-wrap items-baseline gap-x-3 gap-y-1" :data-task="r.index">
+              <span class="font-semibold">{{ taskText(r) }}</span>
+              <span v-if="r.every" class="u-small u-muted" data-testid="task-every">{{ everyText(r.every) }}</span>
+              <span v-else class="u-small u-muted u-mono">{{ r.cron }}</span>
+              <span class="u-small">{{ t('ui.health.nextRun') }} <TimeText :value="r.next_run_at_utc" relative /></span>
+              <span v-if="r.last_result && r.last_result !== 'started'" class="u-small" style="color: var(--warn-fg)">{{ t(`ui.health.lastResult.${r.last_result}`) }}</span>
+            </li>
+          </ul>
+          <p v-else-if="s.capabilities.scheduler" class="m-0 u-small u-muted" data-testid="scheduler-no-tasks">{{ t('ui.health.noTasks') }}</p>
+        </section>
+      </div>
 
       <section class="u-card p-6 flex flex-col gap-4 lg:col-span-2" data-testid="health-storage">
         <h2 class="u-h3">{{ t('ui.health.storage') }}</h2>
