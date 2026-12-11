@@ -9,8 +9,7 @@ argümanlara bakar: `ssc sync --recheck-unavailable` gibi bir komutun kendi seç
     --headless --csv-export                                          export
     --refresh-only [--league-id N] [--refresh-legacy]                refresh [--tournament N] [--include-legacy]
     --recheck-unavailable[=legacy|all] [--league-id N]               data recheck-unavailable [--all] [--tournament N]
-    --watch --sport S --league-ids A,B --event-ids X --watch-hours H watch --source poll --stdout --sport S
-                                                                     --tournament A --event X --hours H
+    --watch / --watch-hours                                          (canlı izleme kaldırıldı)
     --doctor [seçenekler]                                            doctor [seçenekler]
     --diagnostics [YOL]                                              diagnostics [--out YOL]
     --web [--host H] [--port P] [--dev] [--allow-any-host]           serve [--host H] [--port P] ...
@@ -27,7 +26,7 @@ ACTIONS: Tuple[Tuple[str, str], ...] = (
     ("--diagnostics", "diagnostics"),
     ("--doctor", "doctor"),
     ("--web", "serve"),
-    ("--watch", "watch --source poll --stdout"),
+    ("--watch", ""),
     ("--refresh-only", "refresh"),
     ("--update-all", "sync"),
     ("--csv-export", "export"),
@@ -41,9 +40,10 @@ OPTIONS: Tuple[Tuple[str, str], ...] = (
     ("--refresh-legacy", "--include-legacy"),
     ("--league-ids", "--tournament"),
     ("--event-ids", "--event"),
-    ("--watch-hours", "--hours"),
+    ("--watch-hours", ""),
     ("--ignore-rate-limit", "--ignore-breaker"),
 )
+WATCH_FLAGS = frozenset({"--watch", "--watch-hours"})
 REMOVED_FLAGS = frozenset(name for name, _new in (*ACTIONS, *OPTIONS))
 
 
@@ -66,6 +66,8 @@ def removed_in(argv: Sequence[str], commands: Iterable[str]) -> List[str]:
 
 def replacement(found: Sequence[str]) -> Optional[str]:
     """Kaldırılan bayrakların yerine geçen komut (`sync --tournament`); eylem bayrağı yoksa yalnızca seçenekler."""
+    if any(flag in WATCH_FLAGS for flag in found):
+        return None
     command = next((new for flag, new in ACTIONS if flag in found), None)
     options = [new for flag, new in OPTIONS if flag in found and new]
     parts = ([command] if command else []) + options
@@ -75,6 +77,8 @@ def replacement(found: Sequence[str]) -> Optional[str]:
 def message(found: Sequence[str], prog: str) -> str:
     """Kullanım hatasının iletisi (İngilizce, CLI'nin öteki hata iletileri gibi)."""
     flags = " ".join(found)
+    if any(flag in WATCH_FLAGS for flag in found):
+        return f"{flags}: live watching was removed (`{prog} --help` lists the commands)"
     instead = replacement(found)
     text = f"{flags}: the flags of `python main.py` were removed in 3.1 (deprecated in 3.0.0)"
     if instead:
@@ -82,4 +86,4 @@ def message(found: Sequence[str], prog: str) -> str:
     return text + f" (`{prog} --help` lists the commands)"
 
 
-__all__ = ["ACTIONS", "OPTIONS", "REMOVED_FLAGS", "message", "removed_in", "replacement"]
+__all__ = ["ACTIONS", "OPTIONS", "REMOVED_FLAGS", "WATCH_FLAGS", "message", "removed_in", "replacement"]

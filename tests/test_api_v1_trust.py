@@ -97,7 +97,7 @@ def network(monkeypatch: pytest.MonkeyPatch) -> Dict[str, Any]:
         if not trusted():
             raise NetworkError("Request failed: x: Failed to perform, curl: (60) SSL certificate OpenSSL verify "
                                "result: self signed certificate in certificate chain (19).")
-        return {"events": [{"id": 1}]}
+        return {"seasons": [{"id": 1}]}
 
     monkeypatch.setattr(trust, "probe", probe)
     monkeypatch.setattr("sofascore_scraper.client.transport.make_api_request", request)
@@ -162,7 +162,7 @@ def test_trusting_stores_the_presented_certificate_and_checks_the_connection(
     fingerprint = data(client.post("/api/v1/trust/probe", json=PROBE))["presented"]["sha256"]
     outcome = data(client.post("/api/v1/trust", json={"sha256": fingerprint}))
     assert outcome["stored"]["sha256"] == root().sha256 and outcome["stored"]["file"].startswith("trusted-")
-    assert (outcome["check"]["ok"], outcome["check"]["reason"], outcome["check"]["events_count"]) == (True, None, 1)
+    assert (outcome["check"]["ok"], outcome["check"]["reason"]) == (True, None)
     assert (outcome["browser_supported"], outcome["browser_restart_needed"]) == (True, False)
     assert restarts == [True]  # bu sürecin tarayıcısı yeni depoyla yeniden başlar
     assert (tmp_path / "config" / "ca" / outcome["stored"]["file"]).is_file()

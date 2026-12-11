@@ -2,7 +2,7 @@
 `status`: veri dizininin durumu (docs/design/02-services.md bölüm 4.1; plan maddesi P19). Yalnızca okur; kilit
 almaz, SofaScore'a istek atmaz.
 
-    ssc status                 veri özeti, depo sürümleri, kilitler, çalışan ve son iş, canlı servis, sink'ler
+    ssc status                 veri özeti, depo sürümleri, kilitler, çalışan ve son iş, sink'ler
                                ve gecikmeleri, son taşıma
     ssc status --coverage      ayrıca turnuva başına maç ve detay sayıları
     ssc status --disk          ayrıca veri klasörünün disk kullanımı (klasörü gezer; v3 ağacı dahil, FX-13)
@@ -10,8 +10,6 @@ almaz, SofaScore'a istek atmaz.
 
   * Henüz depo olmayan bir veri dizini (hiçbir komut çalışmamış) boş bir durumdur, hata değildir; hiçbir şey
     oluşturulmaz.
-  * Canlı servisin alanları `services.live.live_status`'tandır: kilit sahibi, kaynak, öndeki kaynak (spor
-    başına), son kaynak değişimi, son kalp atışı.
   * Sink'lerin konumu ve son hatası olay günlüğünün sink imleçlerindendir; gecikme (`lag_events`) günlüğün son
     sıra numarası eksi konumdur (plan maddesi FX-13).
   * Son taşıma (`ssc migrate`) `migration_runs`ın son gerçek çalışmasıdır (`Migrator.last_run`, FX-13).
@@ -106,15 +104,6 @@ def _jobs(store: Any) -> Dict[str, Any]:
             "_running": running, "_last": latest[0] if latest else None}
 
 
-def _live(store: Any) -> Optional[Dict[str, Any]]:
-    from sofascore_scraper.services.live.supervisor import live_status
-
-    try:
-        return live_status(store)
-    except Exception:
-        return None
-
-
 @command("status", help="ssc_help_cmd_status", configure=_arguments, settings=True)
 def status(inv: Invocation) -> CommandResult:
     from sofascore_scraper.services.status import StatusService
@@ -130,7 +119,6 @@ def status(inv: Invocation) -> CommandResult:
     info = store.info(sizes=False)
     summary = StatusService(store).summary(sizes=bool(inv.args.disk))
     jobs = _jobs(store)
-    live = _live(store)
     healthy = info.catalog_rebuild_reason is None
     data = {
         "data_dir": data_dir,
@@ -150,7 +138,6 @@ def status(inv: Invocation) -> CommandResult:
                  "only_finished": summary.only_finished},
         "leases": _leases(info),
         "jobs": {"running": jobs["running"], "last": jobs["last"]},
-        "live": live,
         "sinks": _sinks(store),
         "last_migration": _migration(store),
     }
@@ -183,12 +170,6 @@ def status(inv: Invocation) -> CommandResult:
                  else t("ssc_status_no_running_job"))
     if last is not None and (running is None or last.id != running.id):
         lines.append(t("ssc_status_last_job", job=job_line(t, last)))
-    if live is not None and live.get("running"):
-        leaders = ", ".join(f"{sport}: {source}" for sport, source in sorted((live.get("leaders") or {}).items()))
-        lines.append(t("ssc_status_live", pid=live.get("pid") or "?", source=live.get("source") or "?",
-                       sports=", ".join(live.get("sports") or []) or "-", leaders=leaders or "-"))
-    else:
-        lines.append(t("ssc_status_live_off"))
     for lease in data["leases"]:
         lines.append(t("ssc_status_lease", name=lease["name"], pid=lease["pid"] or "?", host=lease["host"] or "?",
                        purpose=lease["purpose"] or "?", since=lease["since"] or "?"))

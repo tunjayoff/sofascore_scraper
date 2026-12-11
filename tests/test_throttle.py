@@ -1243,63 +1243,58 @@ def test_one_cancelled_job_does_not_stop_a_shared_solve(monkeypatch):
             cs._run_sync(cs._wait_for_slot(), 5.0)
 
 
-# --- canlı servis: 1 sn aralık ortak bütçenin "watch" şeridinden gelir ---------------------------------
-# (sofascore_scraper/services/live/supervisor.py; 2.x izleyicisi sofascore_scraper/watcher.py aynı şeridi kullanıyordu)
+# --- özel şeritler: 1 sn aralık ortak bütçeden ayrı bir şeritten gelir ----------------------------------
 
 
-def _watch_lane(clock: "Clock", *, shared: bool = True) -> RequestThrottle:
-    from sofascore_scraper.services.live import supervisor
-
-    return throttle.lane(supervisor.WATCH_THROTTLE_LANE, supervisor.MIN_REQUEST_SPACING_SECONDS, shared=shared,
-                         clock=clock, sleep=clock.sleep)
+def _custom_lane(clock: "Clock", *, shared: bool = True) -> RequestThrottle:
+    return throttle.lane("custom", 1.0, shared=shared, clock=clock, sleep=clock.sleep)
 
 
-def test_the_watch_lane_with_an_injected_fetch_stays_in_process(shared_dir, tmp_path):
+def test_a_private_lane_stays_in_process(shared_dir, tmp_path):
     clock = Clock()
-    lane = _watch_lane(clock, shared=False)  # sahte fetch verilmiş servis: ortak dosyaya dokunmaz
+    lane = _custom_lane(clock, shared=False)
     for _ in range(3):
         lane.wait()
     assert clock.sleeps == [1.0, 1.0]
-    assert not os.path.exists(shared_dir / "watch.json")
+    assert not os.path.exists(shared_dir / "custom.json")
 
 
-def test_watch_lanes_of_separate_processes_share_one_second_spacing(shared_dir, tmp_path):
-    """Spor başına bir canlı süreç (issue #16): şerit paylaşılır, toplamda istekler arası ≥ 1 sn kalır."""
+def test_shared_lanes_of_separate_processes_share_one_second_spacing(shared_dir, tmp_path):
     clock = Clock()
     stamps = []
-    lanes = [_watch_lane(clock), _watch_lane(clock)]  # iki süreç
+    lanes = [_custom_lane(clock), _custom_lane(clock)]  # iki süreç
     for _ in range(3):
         for lane in lanes:
             lane.wait()
             stamps.append(clock())
     assert len(stamps) == 6
     assert all(b - a >= 1.0 for a, b in zip(stamps, stamps[1:], strict=False))
-    assert os.path.exists(shared_dir / "watch.json")
+    assert os.path.exists(shared_dir / "custom.json")
 
 
-def test_watch_lanes_keep_one_second_spacing_with_the_default_budget(shared_dir, tmp_path, monkeypatch):
+def test_shared_lanes_keep_one_second_spacing_with_the_default_budget(shared_dir, tmp_path, monkeypatch):
     """REQUEST_RATE_LIMIT verilmemişken (5 istek/sn) şerit değişmez: toplamda ≥ 1 sn, ortak dosya."""
     monkeypatch.delenv("SOFASCORE_CLIENT__RATE", raising=False)
     clock = Clock()
     stamps = []
-    lanes = [_watch_lane(clock), _watch_lane(clock)]
+    lanes = [_custom_lane(clock), _custom_lane(clock)]
     for _ in range(3):
         for lane in lanes:
             lane.wait()
             stamps.append(clock())
     assert [b - a for a, b in zip(stamps, stamps[1:], strict=False)] == [1.0] * 5
-    assert os.path.exists(shared_dir / "watch.json")
+    assert os.path.exists(shared_dir / "custom.json")
 
 
-def test_the_watch_lane_keeps_private_spacing_when_the_shared_budget_is_off(shared_dir, tmp_path, monkeypatch):
-    """client.rate = 0: ortak dosya yok, ama 1 sn aralık (eski davranış) sürer."""
+def test_a_lane_keeps_private_spacing_when_the_shared_budget_is_off(shared_dir, tmp_path, monkeypatch):
+    """client.rate = 0: ortak dosya yok, ama 1 sn aralık sürer."""
     monkeypatch.setenv("SOFASCORE_CLIENT__RATE", "0")
     clock = Clock()
-    lane = _watch_lane(clock)
+    lane = _custom_lane(clock)
     for _ in range(3):
         lane.wait()
     assert clock.sleeps == [1.0, 1.0]
-    assert not os.path.exists(shared_dir / "watch.json")
+    assert not os.path.exists(shared_dir / "custom.json")
 
 
 # --- ayarlar uç noktası -----------------------------------------------------------------------

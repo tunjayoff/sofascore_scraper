@@ -21,14 +21,13 @@ afterEach(() => w?.unmount())
 const jobsPage = (data = [job()]) => ({ data, page: { limit: 20, next_cursor: null } })
 const list = <T>(data: T[]) => ({ data, page: { limit: 0, next_cursor: null } })
 const follow = (id: number, sport = 'football') => ({
-  id: `tournament:${id}`, kind: 'tournament', entity_id: id, name: `T${id}`, sport, seasons: 'current', slices: null, live: false,
+  id: `tournament:${id}`, kind: 'tournament', entity_id: id, name: `T${id}`, sport, seasons: 'current', slices: null,
   enabled: true, origin: 'api', position: id, writable: ['name'], created_at_utc: null, updated_at_utc: null,
 })
 const sink = (over = {}) => ({
-  name: 'ops', type: 'webhook', target: 'hooks.example.org', events: ['live.*'], state: 'ok', served: true, cursor: 10, head_seq: 10,
+  name: 'ops', type: 'webhook', target: 'hooks.example.org', events: ['change.*'], state: 'ok', served: true, cursor: 10, head_seq: 10,
   lag_events: 0, lag_seconds: null, last_delivered_at_utc: '2026-10-02T09:59:00Z', last_error: null, dropped: 0, ...over,
 })
-const nowSec = () => Math.floor(Date.now() / 1000)
 
 describe('Health', () => {
   it('shows the connection, the request budget and the server from /status, read-only', async () => {
@@ -56,41 +55,8 @@ describe('Health', () => {
     expect(storage.text()).toContain('3.0.0 · API v1 · schema 1')
     expect(storage.find('[data-fact="size"]').text()).toContain('2.1 GB')
     expect(storage.find('[data-fact="index"]').text()).toContain(t('ui.health.indexCurrent'))
+    expect(w.find('[data-testid="health-live"]').exists()).toBe(false)
     expect(await axeViolations(w.element)).toEqual([])
-  })
-
-  it('the live service card: running with its sources, a direct warning, a stale heartbeat; never start or stop', async () => {
-    mockFetch({
-      'GET /api/v1/status': {
-        data: status({
-          live: {
-            running: true, pid: 4121, host: 'srv-1', source: 'page', sports: ['football', 'tennis'], heartbeat_at: nowSec() - 900, blocked: false,
-            leaders: { football: 'page', tennis: 'direct' }, last_switch: { sport: 'tennis', from: 'page', to: 'direct', reason: 'stale', at: nowSec() - 600 },
-          },
-        }),
-      },
-    })
-    ;({ w } = await mountScreen(HealthScreen, '/system/health'))
-    await flush()
-    const live = w.find('[data-testid="health-live"]')
-    expect(live.find('[data-status="live:running"]').exists()).toBe(true)
-    expect(live.find('[data-fact="by"]').text()).toContain('pid 4121 · srv-1')
-    expect(live.find('[data-fact="sports"]').text()).toBe(`${t('ui.health.liveSports')}${t('sport.football')}, ${t('sport.tennis')}`)
-    expect(live.find('[data-fact="source"]').text()).toContain(`${t('sport.tennis')} · ${t('ui.health.source.direct')}`)
-    expect(live.text()).toContain(t('ui.health.direct'))
-    expect(live.text()).toContain(t('ui.health.liveStale', { time: '15 min' }))
-    // the only button is the glossary's (i): nothing starts or stops the service
-    expect(live.findAll('button:not([data-testid="help-tip"])')).toHaveLength(0)
-  })
-
-  it('the live service not running: the command that starts it, paused by a block as attention', async () => {
-    mockFetch({ 'GET /api/v1/status': { data: status() } })
-    ;({ w } = await mountScreen(HealthScreen, '/system/health'))
-    await flush()
-    const live = w.find('[data-testid="health-live"]')
-    expect(live.find('[data-status="live:stopped"]').exists()).toBe(true)
-    expect(live.text()).toContain('ssc watch')
-    expect(live.findAll('button:not([data-testid="help-tip"])').map((b) => b.attributes('aria-label'))).toEqual([t('ui.common.copyCommand')])
   })
 
   it('names the browser profiles set aside after a challenge, and nothing while none is', async () => {
@@ -115,7 +81,7 @@ describe('Health', () => {
 
   it('runs the connection check only on click: one request, its result, a refusal by code', async () => {
     let answer: () => Response | object = () => ({
-      data: { ok: true, reason: null, message: 'ok', events_count: 37, checked_at_utc: '2026-10-02T10:00:00Z', bridge: status().bridge },
+      data: { ok: true, reason: null, message: 'ok', checked_at_utc: '2026-10-02T10:00:00Z', bridge: status().bridge },
     })
     const f = mockFetch({ 'GET /api/v1/status': { data: status() }, 'POST /api/v1/status/check': () => answer() })
     ;({ w } = await mountScreen(HealthScreen, '/system/health'))
@@ -126,13 +92,13 @@ describe('Health', () => {
     await card.find('button').trigger('click')
     await flush()
     expect(JSON.parse(String(callsTo(f, 'POST /api/v1/status/check')[0][1]!.body))).toEqual({ target: 'sofascore' })
-    expect(card.text()).toContain(t('ui.health.check.ok', { n: '37' }))
-    answer = () => ({ data: { ok: false, reason: 'blocked', message: 'x', events_count: null, checked_at_utc: '2026-10-02T10:01:00Z', bridge: status().bridge } })
+    expect(card.text()).toContain(t('ui.health.check.ok'))
+    answer = () => ({ data: { ok: false, reason: 'blocked', message: 'x', checked_at_utc: '2026-10-02T10:01:00Z', bridge: status().bridge } })
     await card.find('button').trigger('click')
     await flush()
     expect(card.text()).toContain(t('ui.health.check.failed', { reason: t('ui.health.check.reason.blocked') }))
     // a network failure names its kind when the server could tell (#225)
-    answer = () => ({ data: { ok: false, reason: 'network', cause: 'dns', message: 'x', events_count: null, checked_at_utc: '2026-10-02T10:02:00Z', bridge: status().bridge } })
+    answer = () => ({ data: { ok: false, reason: 'network', cause: 'dns', message: 'x', checked_at_utc: '2026-10-02T10:02:00Z', bridge: status().bridge } })
     await card.find('button').trigger('click')
     await flush()
     expect(card.text()).toContain(t('ui.health.check.failed', { reason: `${t('ui.health.check.reason.network')} (${t('ui.health.check.cause.dns')})` }))
@@ -147,7 +113,7 @@ describe('Health', () => {
     mockFetch({
       'GET /api/v1/status': {
         data: status({
-          leases: [{ name: 'writer', purpose: 'job', pid: 9, host: 'srv-1', since_utc: '2026-10-02T09:00:00Z' }, { name: 'watcher:football', pid: 10, host: 'srv-1' }],
+          leases: [{ name: 'writer', purpose: 'job', pid: 9, host: 'srv-1', since_utc: '2026-10-02T09:00:00Z' }, { name: 'sinks', pid: 10, host: 'srv-1' }],
           summary: summary({ catalog_rebuild_reason: 'schema_changed' }),
         }),
       },
@@ -157,7 +123,7 @@ describe('Health', () => {
     const leases = w.find('[data-testid="health-leases"]').text()
     expect(leases).toContain(t('ui.health.lease.writer'))
     expect(leases).toContain('job · pid 9 · srv-1')
-    expect(leases).toContain(t('ui.health.lease.watcher', { sport: t('sport.football') }))
+    expect(leases).toContain(t('ui.health.lease.sinks'))
     expect(w.find('[data-testid="health-storage"] a[href="/maintenance"]').exists()).toBe(true)
   })
 
@@ -192,7 +158,6 @@ describe('Overview', () => {
         'GET /api/v1/status': {
           data: status({
             throttle: { enabled: true, requests_per_second: 5, shared: true, error: 'no permission' },
-            live: { ...status().live!, running: true, blocked: true },
             summary: summary({ catalog_rebuild_reason: 'missing', legacy_events: 1204 }),
           }),
         },
@@ -209,7 +174,6 @@ describe('Overview', () => {
     const items = w.findAll('[data-testid="attention"] li').map((li) => li.text())
     expect(items).toEqual([
       expect.stringContaining(t('ui.health.budgetError')),
-      expect.stringContaining(t('ui.overview.attention.liveBlocked')),
       expect.stringContaining(t('ui.overview.attention.sink.retrying', { name: 'ops', n: '1,240' })),
       expect.stringContaining(t('ui.overview.attention.index')),
       expect.stringContaining(t('ui.overview.attention.legacy', { n: '1,204' })),

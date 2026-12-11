@@ -462,8 +462,8 @@ def test_a_follow_takes_a_selection(leagues: Path) -> None:
     assert changed.status_code == 200 and changed.json()["data"]["slices"] == {"enable": [], "disable": ["lineups"]}
     reset = client.patch("/api/v1/follows/team:42", json={"slices": None})
     assert reset.status_code == 200 and reset.json()["data"]["slices"] is None
-    untouched = client.patch("/api/v1/follows/team:42", json={"live": True})
-    assert untouched.json()["data"]["slices"] is None
+    untouched = client.patch("/api/v1/follows/team:42", json={"enabled": False})
+    assert untouched.status_code == 200 and untouched.json()["data"]["slices"] is None
 
 
 @pytest.mark.parametrize("slices", [{"include": ["nope"]}, {"include": ["h2h"], "enable": ["odds"]}, {"only": ["h2h"]}])

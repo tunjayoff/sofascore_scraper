@@ -127,8 +127,6 @@ def test_main_imports_only_the_cli_package_at_module_level() -> None:
     (["--headless", "--csv-export"], "ssc export"),
     (["--refresh-only", "--refresh-legacy"], "ssc refresh --include-legacy"),
     (["--recheck-unavailable", "all"], "ssc data recheck-unavailable"),
-    (["--watch", "--sport", "tennis", "--event-ids", "5", "--watch-hours", "2"],
-     "ssc watch --source poll --stdout --event --hours"),
     (["--diagnostics", "out/b.zip"], "ssc diagnostics"),
     (["--doctor"], "ssc doctor"),
     (["--web", "--host", "0.0.0.0"], "ssc serve"),
@@ -401,48 +399,3 @@ def test_the_refusal_names_the_holder_in_the_app_language(
 
     err = capsys.readouterr().err.splitlines()
     assert err[-2:] == [label, holder]
-
-
-# --- watch --source poll --------------------------------------------------------------------------------
-
-
-class FakeLiveService:
-    """LiveService'in yerine geçer: kapsamı, kaynağı ve süreyi kaydeder; hiçbir istek atmaz."""
-
-    seen: List[Dict[str, Any]] = []
-
-    def __init__(self, store: Any, scope: Any, **options: Any) -> None:
-        self.scope = scope
-        self.options = options
-        self.report = argparse.Namespace(rounds=0, requests=0, events=0, confirmed=0, to_dict=lambda: {})
-
-    def run(self, stop: Any, until_seconds: Optional[float] = None) -> None:
-        FakeLiveService.seen.append({
-            "sports": [sport.sport for sport in self.scope.sports],
-            "source": self.options.get("requested_source"),
-            "until": until_seconds,
-        })
-
-
-def test_watch_with_polling_runs_the_live_service_without_a_browser(
-    run_cli: RunCli, data_dir: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Karar D18: 2.x'in `--watch`ının yerine geçen `ssc watch --source poll --stdout` tarayıcı başlatmaz."""
-    FakeLiveService.seen = []
-    monkeypatch.setattr("sofascore_scraper.services.live.supervisor.LiveService", FakeLiveService)
-
-    assert run_cli("watch", "--source", "poll", "--stdout", "--sport", "tennis", "--event", "1", "--hours", "2") == 0
-
-    assert FakeLiveService.seen == [{"sports": ["tennis"], "source": "poll", "until": 7200.0}]
-
-
-def test_a_running_watcher_of_the_same_sport_refuses_the_run(
-    run_cli: RunCli, data_dir: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    initialise_store(data_dir)
-
-    with LeaseManager.for_data_dir(data_dir).acquire("watcher:tennis", purpose="watch"):
-        assert run_cli("watch", "--source", "poll", "--stdout", "--sport", "tennis", "--event", "1",
-                       "--hours", "0.0000001") == 6
-
-    assert "Another instance is running" in capsys.readouterr().err

@@ -590,8 +590,8 @@ def other_process(data_dir: Path, lease: str, purpose: str) -> Iterator[subproce
             proc.communicate()
 
 
-@pytest.mark.parametrize("lease,purpose", [("live", "live"), ("watcher:football", "watch"), ("writer", "job")])
-def test_a_run_is_refused_while_a_writer_live_service_or_watcher_runs(
+@pytest.mark.parametrize("lease,purpose", [("writer", "job")])
+def test_a_run_is_refused_while_a_writer_runs(
         lease: str, purpose: str, canonical: Tuple[sf.LegacyFixture, Store]) -> None:
     fx, store = canonical
     before = tree_hash(fx.data_dir)
@@ -600,7 +600,7 @@ def test_a_run_is_refused_while_a_writer_live_service_or_watcher_runs(
             store.migrate.run()
         assert store.migrate.plan().events == CANONICAL_EVENTS  # kuru çalıştırma kilit istemez
     assert tree_hash(fx.data_dir) == before
-    assert store.lease_holder("writer") is None and store.lease_holder("live") is None
+    assert store.lease_holder("writer") is None
     assert store.migrate.run().ok  # kilit bırakılınca çalışır
 
 

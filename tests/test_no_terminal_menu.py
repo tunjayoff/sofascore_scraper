@@ -75,8 +75,9 @@ def test_main_without_a_command_lists_the_commands_and_exits_2(
     out, err = capsys.readouterr()
     assert out == ""
     assert "a command is required" in err and "python main.py serve" in err and "ssc --help" in err
-    for name in ("backup", "export", "serve", "status", "sync", "watch"):
+    for name in ("backup", "export", "serve", "status", "sync"):
         assert name in err
+    assert "watch" not in err
     assert list(tmp_path.iterdir()) == []  # hiçbir şey oluşturulmadı
 
 

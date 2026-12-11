@@ -118,7 +118,7 @@ def test_a_request_the_breaker_held_back_says_nothing() -> None:
 
 
 def test_the_connection_check_reports_it(fake: FakeSofaScore, now: List[float]) -> None:
-    fake.add("/sport/football/events/live", {"events": [{"id": 1}]})
+    fake.add("/unique-tournament/17/seasons", {"seasons": [{"id": 1}]})
     assert connection()["last_check"] is None
     checked = client.post("/api/v1/status/check", json={"target": "sofascore"}).json()["data"]
     assert checked["ok"] is True and checked["connection"]["state"] == "ok"
@@ -127,7 +127,7 @@ def test_the_connection_check_reports_it(fake: FakeSofaScore, now: List[float]) 
     # Yanıttaki an, `/status`taki son denetimin anıdır: tek saat okuması (FX-30)
     assert checked["checked_at_utc"] == "2026-10-08T22:53:20Z"
     now[0] = START + 1
-    fake.disconnect("/sport/football/events/live")
+    fake.disconnect("/unique-tournament/17/seasons")
     failed = client.post("/api/v1/status/check", json={"target": "sofascore"}).json()["data"]
     assert failed["ok"] is False
     assert (failed["connection"]["state"], failed["connection"]["last_failure_reason"]) == ("failed", "network")
@@ -197,7 +197,7 @@ def test_a_failed_check_is_superseded_by_a_later_answer_in_the_same_second(fake:
     Başarısız denetimden sonra yanıt alan bir istek denetimi geçersiz kılar (`superseded`), zamanları eşit olsa
     da: arayüz onu "denetim başarısız" diye göstermez.
     """
-    fake.disconnect("/sport/football/events/live")
+    fake.disconnect("/unique-tournament/17/seasons")
     assert client.post("/api/v1/status/check", json={"target": "sofascore"}).json()["data"]["ok"] is False
     assert connection()["last_check"]["superseded"] is False
     assert Client().get_sync("/event/9100001").status == "ok"

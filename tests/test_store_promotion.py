@@ -324,10 +324,6 @@ def test_staging_entries_carry_the_name_of_their_holder(canonical: sf.LegacyFixt
     with store.lease("writer", purpose="job"):
         store.events.put(ids[1], {"lineups": gone()})  # yükseltme
         store.events.put(9_000_001, {"event": ok(basic_of(event_id=9_000_001))})  # yeni maç
-    with store.lease("live", purpose="watch"):
-        store.events.put(ids[2], {"lineups": gone()})
-    with store.lease("watcher:tennis"):
-        store.events.put(ids[3], {"lineups": gone()})
     # yazar kilidini aynı dizinin başka bir yöneticisi (iş deposununki) almış olabilir
     other = LeaseManager.for_data_dir(store.data_dir)
     held = other.acquire("writer")
@@ -337,7 +333,7 @@ def test_staging_entries_carry_the_name_of_their_holder(canonical: sf.LegacyFixt
         held.release()
     store.events.put(ids[5], {"lineups": gone()})
 
-    assert labels == ["put", "writer", "writer", "live", "put", "writer", "put"]
+    assert labels == ["put", "writer", "writer", "writer", "put"]
     assert staging(store) == []
     consistent(store)
 
@@ -360,15 +356,15 @@ def test_held_here_follows_the_leases_of_this_process(tmp_path: Path) -> None:
 
     lease = first.acquire("writer")
     assert first.held_here("writer") and second.held_here("writer") and not elsewhere.held_here("writer")
-    assert not first.held_here("live") and not first.held_here("maintenance")
+    assert not first.held_here("sinks") and not first.held_here("maintenance")
     lease.release()
     assert not first.held_here("writer") and not second.held_here("writer")
 
-    dropped = second.acquire("live")
-    assert first.held_here("live")
+    dropped = second.acquire("sinks")
+    assert first.held_here("sinks")
     del dropped  # bırakılmadan çöpe giden kilit de düşer
     gc.collect()
-    assert not first.held_here("live")
+    assert not first.held_here("sinks")
 
 
 def _aged(path: str, seconds: float) -> str:
@@ -386,8 +382,6 @@ def test_a_lease_purges_only_the_staging_entries_of_its_own_holder(tmp_path: Pat
         made = {
             "writer": os.path.basename(files.new_staging_dir(data_dir, "writer")),
             "writer_old": _aged(files.new_staging_dir(data_dir, "writer"), 3 * day),
-            "live": os.path.basename(files.new_staging_dir(data_dir, "live")),
-            "live_old": _aged(files.new_staging_dir(data_dir, "live"), 3 * day),
             "export": os.path.basename(files.new_staging_dir(data_dir, "export")),
             "export_old": _aged(files.new_staging_dir(data_dir, "export"), day + 60),
             "put": os.path.basename(files.new_staging_dir(data_dir, "put")),
@@ -407,21 +401,17 @@ def test_a_lease_purges_only_the_staging_entries_of_its_own_holder(tmp_path: Pat
     os.makedirs(os.path.join(trash, "16837335.abc"))
     everything = sorted(made)
 
-    for name in ("maintenance", "sinks", "watcher:tennis"):  # bu kilitler hiçbir şeyi silmez
+    for name in ("maintenance", "sinks"):  # bu kilitler hiçbir şeyi silmez
         with store.lease(name):
             assert left(made) == everything
     assert os.listdir(trash) == ["16837335.abc"]
 
-    with store.lease("live"):
-        assert left(made) == sorted(set(everything) - {"live", "live_old"})
-        assert os.listdir(trash) == ["16837335.abc"]
-
     made = populate()
     with store.lease("writer", purpose="job"):
-        # kendi girdileri (yaşına bakılmadan), kilide bağlı olmayan eski girdiler ve çöp; canlı servisinkiler durur
-        assert left(made) == ["export", "live", "live_old", "plain", "put"]
+        # kendi girdileri (yaşına bakılmadan), kilide bağlı olmayan eski girdiler ve çöp
+        assert left(made) == ["export", "plain", "put"]
         assert os.listdir(trash) == []
-    assert files.purge_staging(data_dir) >= 5 and tmp_entries(data_dir) == []
+    assert files.purge_staging(data_dir) >= 3 and tmp_entries(data_dir) == []
 
 
 def test_purge_staging_filters_by_holder_and_age(tmp_path: Path) -> None:

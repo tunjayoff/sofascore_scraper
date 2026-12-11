@@ -36,7 +36,7 @@ const probe = (over = {}) => ({
   error: 'self-signed certificate in certificate chain', browser_supported: true, ...over,
 })
 const checkResult = (over = {}) => ({
-  ok: false, reason: 'network', cause: 'tls', message: 'x', events_count: null, checked_at_utc: '2026-10-02T10:02:00Z',
+  ok: false, reason: 'network', cause: 'tls', message: 'x', checked_at_utc: '2026-10-02T10:02:00Z',
   bridge: status().bridge, connection: status().connection, ...over,
 })
 const list = <T>(data: T[]) => ({ data, page: { limit: data.length, next_cursor: null } })
@@ -73,7 +73,7 @@ describe('Health: trust the certificate of a network that inspects HTTPS', () =>
       'POST /api/v1/trust/probe': { data: probe() },
       'POST /api/v1/trust': () => {
         trustedNow = [stored]
-        return { data: { stored, check: checkResult({ ok: true, reason: null, cause: null, events_count: 12 }), browser_supported: true, browser_restart_needed: false } }
+        return { data: { stored, check: checkResult({ ok: true, reason: null, cause: null }), browser_supported: true, browser_restart_needed: false } }
       },
     })
     ;({ w } = await mountScreen(HealthScreen, '/system/health'))
@@ -186,7 +186,7 @@ describe('Health: trust the certificate of a network that inspects HTTPS', () =>
       'GET /api/v1/trust': list([]),
       'POST /api/v1/status/check': { data: checkResult() },
       'POST /api/v1/trust/probe': { data: probe({ presented: cert({ self_signed: false }), browser_supported: false }) },
-      'POST /api/v1/trust': { data: { stored, check: checkResult({ ok: true, reason: null, cause: null, events_count: 1 }), browser_supported: false, browser_restart_needed: true } },
+      'POST /api/v1/trust': { data: { stored, check: checkResult({ ok: true, reason: null, cause: null }), browser_supported: false, browser_restart_needed: true } },
     })
     ;({ w } = await mountScreen(HealthScreen, '/system/health'))
     await flush()

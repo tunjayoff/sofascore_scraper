@@ -69,7 +69,6 @@ sport = "football"
 tournament = 17
 seasons = "last:2"
 slices = ["core", "odds", "standings"]
-live = true
 
 [[follow]]
 event = 17124861
@@ -78,27 +77,18 @@ event = 17124861
 window_hours = 72
 min_interval_hours = 6
 
-[live]
-source = "page"           # page | direct | poll. Polling is always the fallback of page and direct.
-                          # "direct" uses SofaScore's own client credential outside its client, may break
-                          # without notice, may get the IP address blocked and is a terms-of-use grey area:
-                          # read section 8.3 before choosing it. It is never the default.
-poll_interval_seconds = 30
-detail_slices = []        # e.g. ["incidents", "statistics"] while an event is live
-detail_interval_seconds = 20
-
 [[sink]]
 name = "ops"
 type = "webhook"
 url = "https://example.org/hooks/sofascore"
 secret_env = "SOFASCORE_HOOK_SECRET"
-events = ["live.*", "job.finished"]
+events = ["change.*", "job.finished"]
 
 [[sink]]
 name = "feed"
 type = "file"
-path = "out/live.ndjson"
-events = ["live.*"]
+path = "out/events.ndjson"
+events = ["change.*"]
 
 [schedule]
 enabled = false
@@ -219,8 +209,17 @@ def test_every_documented_environment_key_is_modelled():
     assert len(keys) == len(set(keys))
     for key in keys:
         Settings().get(key)
-    assert [name for name, key in loader.LEGACY_NAMES.items() if key is None] == ["SAVE_EMPTY_ROUNDS"]
-    assert set(loader.RETIRED_SETTINGS) == {"fetch.save_empty_rounds"}
+    assert [name for name, key in loader.LEGACY_NAMES.items() if key is None] == [
+        "SAVE_EMPTY_ROUNDS", "WATCH_MAX_EVENT_POLLS",
+    ]
+    assert set(loader.RETIRED_SETTINGS) == {
+        "fetch.save_empty_rounds",
+        "live.source",
+        "live.poll_interval_seconds",
+        "live.detail_slices",
+        "live.detail_interval_seconds",
+        "live.max_event_polls",
+    }
 
 
 # === modüller ve 2.x adları ========================================================================
@@ -409,21 +408,18 @@ def test_design_sample_loads(tmp_path):
     assert s.follows == (
         model.FollowSpec(
             kind="tournament", entity_id=17, name="premier-league", sport="football", seasons="last:2",
-            slices={"include": ["core", "odds", "standings"]}, live=True,
+            slices={"include": ["core", "odds", "standings"]},
         ),
         # Adı ve sezon seçimi verilmeyen takip: ad türden ve id'den, sezonlar [defaults]'tan
         model.FollowSpec(kind="event", entity_id=17124861, name="event-17124861", seasons="current"),
     )
     assert (s.refresh.window_hours, s.refresh.min_interval_hours) == (72.0, 6.0)
-    assert (s.live.source, s.live.poll_interval_seconds, s.live.detail_slices, s.live.detail_interval_seconds) == (
-        "page", 30.0, (), 20.0,
-    )
     assert s.sinks == (
         model.SinkSpec(
-            name="ops", type="webhook", events=("live.*", "job.finished"), url="https://example.org/hooks/sofascore",
+            name="ops", type="webhook", events=("change.*", "job.finished"), url="https://example.org/hooks/sofascore",
             secret_env="SOFASCORE_HOOK_SECRET",
         ),
-        model.SinkSpec(name="feed", type="file", events=("live.*",), path=str(tmp_path / "out" / "live.ndjson")),
+        model.SinkSpec(name="feed", type="file", events=("change.*",), path=str(tmp_path / "out" / "events.ndjson")),
     )
     assert s.schedule == model.ScheduleSettings(
         enabled=False, tasks=(model.ScheduleTask(run="sync", every="6h", every_seconds=21600.0),),
@@ -543,11 +539,8 @@ def test_config_file_is_searched_in_the_documented_order(tmp_path, monkeypatch):
         ('[server]\ntoken = "x"\n', "read from the environment only"),
         ("[server]\nport = 70000\n", "must be at most 65535"),
         ('[server]\nallowed_hosts = "localhost"\n', "expected a list of strings"),
-        ("[live]\npoll_interval_seconds = 0\n", "must be greater than 0"),
-        ('[live]\nsource = "carrier-pigeon"\n', r"\[live\] source: expected one of page, direct, poll, got 'carrier-pigeon'"),
         ('[live]\nsources = ["page", "poll"]\n', r"\[live\]: unknown key 'sources'"),
         ("[live]\nenabled = true\n", r"\[live\]: unknown key 'enabled'"),
-        ('[live]\ndetail_slices = ["incidents", 5]\n', "detail_slices: expected a list of strings"),
         ('[log]\nlevel = "loud"\n', "expected one of DEBUG, INFO, WARNING, ERROR, CRITICAL"),
         ('[defaults]\nseasons = "last:0"\n', r'expected "current", "all", "last:N" or a list of season ids'),
         ("[defaults]\nseasons = []\n", "a list of season ids"),
@@ -685,8 +678,7 @@ def test_new_style_environment_variables(tmp_path):
         "SOFASCORE_CLIENT__USE_PROXY": "yes",
         "SOFASCORE_SERVER__PORT": "9000",
         "SOFASCORE_SERVER__ALLOWED_HOSTS": "localhost, my-server.lan",
-        "SOFASCORE_LIVE__SOURCE": "POLL",
-        "SOFASCORE_LIVE__DETAIL_SLICES": '["incidents", "statistics"]',
+        "SOFASCORE_DEFAULTS__SLICES": '["incidents", "statistics"]',
         "SOFASCORE_DEFAULTS__SEASONS": "[1, 2]",
         "SOFASCORE_STORAGE__DATA_DIR": data_dir,
         "SOFASCORE_LOG__LEVEL": "debug",
@@ -703,8 +695,8 @@ def test_new_style_environment_variables(tmp_path):
     s = loaded.settings
     assert (s.client.rate, s.client.use_proxy, s.server.port) == (0.0, True, 9000)
     assert s.server.allowed_hosts == ("localhost", "my-server.lan")
-    assert (s.live.source, s.defaults.seasons, s.storage.data_dir, s.log.level) == ("poll", (1, 2), data_dir, "DEBUG")
-    assert s.live.detail_slices == ("incidents", "statistics")
+    assert (s.defaults.seasons, s.storage.data_dir, s.log.level) == ((1, 2), data_dir, "DEBUG")
+    assert s.defaults.slices == ("incidents", "statistics")
     assert s.server.token == "from-env"
     # Listeler bütün olarak yer değiştirir; dilim seçimi spor spor birleşir
     assert [(f.kind, f.entity_id, f.seasons) for f in s.follows] == [("tournament", 17, (1, 2))]
@@ -728,8 +720,8 @@ def test_new_style_environment_variables(tmp_path):
         ({"SOFASCORE_CLINET__RATE": "1"}, "SOFASCORE_CLINET__RATE: unknown setting"),
         ({"SOFASCORE_CLIENT__RATE": "fast"}, "SOFASCORE_CLIENT__RATE: expected a number"),
         ({"SOFASCORE_CLIENT__USE_PROXY": "maybe"}, "SOFASCORE_CLIENT__USE_PROXY: expected true or false"),
-        ({"SOFASCORE_LIVE__DETAIL_SLICES": "[1"}, "SOFASCORE_LIVE__DETAIL_SLICES: expected a JSON list"),
-        ({"SOFASCORE_LIVE__SOURCE": "push"}, "SOFASCORE_LIVE__SOURCE: expected one of page, direct, poll"),
+        ({"SOFASCORE_DEFAULTS__SLICES": "[1"}, "SOFASCORE_DEFAULTS__SLICES: expected a JSON list"),
+        ({"SOFASCORE_LOG__FORMAT": "xml"}, "SOFASCORE_LOG__FORMAT: expected one of text, json"),
         ({"SOFASCORE_FOLLOWS": "{}"}, "SOFASCORE_FOLLOWS: expected a JSON list"),
         ({"SOFASCORE_FOLLOWS": "[1]"}, "SOFASCORE_FOLLOWS: expected a list of tables"),
         ({"SOFASCORE_FOLLOWS": '[{"tournament": 17, "event": 3}]'}, r"SOFASCORE_FOLLOWS: \[\[follow\]\] #1: give exactly one"),
@@ -1045,23 +1037,8 @@ def test_overrides_file(tmp_path):
 
 
 def test_warnings(tmp_path):
-    """
-    `direct` canlı kaynağı yalnızca açıkça yazılırsa seçilir ve seçildiği her yerde dört
-    uyarısı söylenir: dosyada, yeni ortam değişkeninde, bayrakta.
-    """
-    assert Settings().live.source == "page" and _load().warnings == ()
-    for chosen in (
-        _load(tmp_path, toml='[live]\nsource = "direct"\n'),
-        _load(env={"SOFASCORE_LIVE__SOURCE": "direct"}),
-        _load(flags={"live.source": "direct"}),
-    ):
-        assert chosen.settings.live.source == "direct"
-        assert [w.code for w in chosen.warnings] == ["live_direct_source"]
-        text = str(chosen.warnings[0])
-        for point in ("own client credential", "break without notice", "IP address blocked", "terms-of-use grey area"):
-            assert point in text
-    assert _load(tmp_path, toml='[live]\nsource = "poll"\n').warnings == ()
-    # 2.x adları için, yapılandırma dosyası olsun olmasın, yerini alan adı söyleyen uyarı (`.env`'dekiler dahil)
+    """2.x adları için, yapılandırma dosyası olsun olmasın, yerini alan adı söyleyen uyarı (`.env`'dekiler dahil)."""
+    assert _load().warnings == ()
     env = {"MAX_CONCURRENT": "5", "DATA_DIR": "d"}
     expected = [
         ("legacy_name", "DATA_DIR (set in .env) is no longer read since 3.1; "
@@ -1475,11 +1452,7 @@ def test_schema_is_generated_from_the_model():
     }
     assert client["max_concurrent"]["minimum"] == 1 and client["max_concurrent"]["type"] == "integer"
     assert client["proxy"]["x-secret"] is True
-    assert properties["live"]["properties"]["poll_interval_seconds"]["exclusiveMinimum"] == 0
-    live = properties["live"]["properties"]
-    assert set(live) == {"source", "poll_interval_seconds", "detail_slices", "detail_interval_seconds", "max_event_polls"}
-    assert live["source"]["enum"] == ["page", "direct", "poll"] and live["source"]["default"] == "page"
-    assert "IP address blocked" in live["source"]["description"]    # uyarı, kaynağın belgelendiği yerde de durur
+    assert "live" not in properties
     assert properties["log"]["properties"]["level"]["enum"] == list(model.LOG_LEVELS)
     assert "default" not in properties["display"]["properties"]["language"]
     assert properties["display"]["properties"]["language"]["x-env"] == "SOFASCORE_DISPLAY__LANGUAGE"

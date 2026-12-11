@@ -134,27 +134,18 @@ def test_compose_publishes_on_localhost_only():
     assert "shm_size" in text
 
 
-def test_compose_runs_serve_with_an_explicit_allow_list_and_watch_only_on_request():
-    """Karar D17: Compose örneği izin listesini açıkça verir. Canlı servis ayrı bir konteynerdir (`--profile live`)."""
+def test_compose_runs_serve_with_an_explicit_allow_list():
+    """Karar D17: Compose örneği izin listesini açıkça verir."""
     services = _services(_compose())
-    assert set(services) == {"sofascore-scraper", "sofascore-watch"}
-    web, watch = services["sofascore-scraper"], services["sofascore-watch"]
+    assert set(services) == {"sofascore-scraper"}
+    web = services["sofascore-scraper"]
     assert 'command: ["serve"]' in web
     assert re.search(r'^\s+SOFASCORE_SERVER__ALLOWED_HOSTS: "localhost,127\.0\.0\.1,\[::1\]"$', web, flags=re.M)
     assert "SOFASCORE_API_TOKEN:" not in web  # yalnızca yorumda: örnek belirteç yayımlanmaz
-    # --idle: without a live follow it waits instead of exiting with 2 and being restarted forever
-    assert 'command: ["watch", "--idle"]' in watch and 'profiles: ["live"]' in watch
-    assert "ports:" not in watch and "disable: true" in watch
 
 
 def test_compose_keeps_every_image_volume_in_a_named_volume():
-    """
-    İmajın VOLUME dizinleri (log dosyası dahil) her serviste adlandırılmış volume'da durur, anonim volume'da
-    değil. Canlı servis tarayıcı profilini ve log klasörünü sunucuyla paylaşmaz (Chromium profil başına tek süreç
-    açar; iki süreç tek log dosyasını döndürmemeli). Canlı sayfaların profili (`/app/browser-profile-live`,
-    imajın VOLUME'u değildir) de canlı serviste kendi volume'unda durur: çözülmüş challenge konteyner
-    yenilenince kaybolmaz (FX-22).
-    """
+    """İmajın VOLUME dizinleri (log dosyası dahil) adlandırılmış volume'da durur, anonim volume'da değil."""
     compose = _compose()
     declared = set(re.findall(r"^  ([a-z][a-z0-9-]*):\s*$", compose.split("\nvolumes:\n", 1)[1], flags=re.M))
     image_volumes = re.findall(r'"(/app/[a-z-]+)"', next(
@@ -162,20 +153,12 @@ def test_compose_keeps_every_image_volume_in_a_named_volume():
     ))
     assert sorted(image_volumes) == ["/app/browser-profile", "/app/config", "/app/data", "/app/logs"]
     used = set()
-    per_service = {}
-    extra = {"sofascore-scraper": [], "sofascore-watch": ["/app/browser-profile-live"]}
     for name, text in _services(compose).items():
         mounts = {path: volume for volume, path in
                   re.findall(r"^\s*-\s*([a-z][a-z0-9-]*):(/app/[a-z-]+)\b", text, flags=re.M)}
-        assert sorted(mounts) == sorted(image_volumes + extra[name]), name
-        per_service[name] = mounts
+        assert sorted(mounts) == sorted(image_volumes), name
         used |= set(mounts.values())
     assert used == declared
-    web, watch = per_service["sofascore-scraper"], per_service["sofascore-watch"]
-    assert web["/app/data"] == watch["/app/data"] and web["/app/config"] == watch["/app/config"]
-    assert web["/app/browser-profile"] != watch["/app/browser-profile"]
-    assert web["/app/logs"] != watch["/app/logs"]
-    assert watch["/app/browser-profile-live"] not in web.values()
 
 
 def test_image_uses_the_new_setting_name_for_the_browser_profile_and_serve_by_default():
@@ -185,8 +168,7 @@ def test_image_uses_the_new_setting_name_for_the_browser_profile_and_serve_by_de
     assert "SOFASCORE_CLIENT__BROWSER_PROFILE=/app/browser-profile" in env
     assert "SOFASCORE_BROWSER_PROFILE" not in env
     assert final_stage[-1] == 'CMD ["serve"]'
-    # `ssc watch`un kendi profili (<profil>-live) uygulama kullanıcısına ait bir dizindedir
-    assert any("/app/browser-profile-live" in ln and "chown app:app" in ln for ln in final_stage)
+    assert not any("/app/browser-profile-live" in ln for ln in final_stage)
 
 
 
@@ -260,34 +242,19 @@ def test_entrypoint_gives_the_loopback_names_when_the_config_search_is_off(tmp_p
 
 def test_entrypoint_passes_everything_else_to_the_cli(tmp_path: Path) -> None:
     assert _entrypoint(tmp_path, "--version")["argv"] == ["-m", "sofascore_scraper.cli.main", "--version"]
-    started = _entrypoint(tmp_path, "watch", "--source", "poll")
-    assert started["argv"] == ["-m", "sofascore_scraper.cli.main", "watch", "--source", "poll"]
+    started = _entrypoint(tmp_path, "sync", "--dry-run")
+    assert started["argv"] == ["-m", "sofascore_scraper.cli.main", "sync", "--dry-run"]
     assert started["hosts"] is None
 
 
 @pytest.mark.skipif(shutil.which("flock") is None, reason="flock yok")
-def test_entrypoint_clears_a_stale_chromium_lock_of_the_live_profile_for_watch(tmp_path: Path) -> None:
-    """
-    Compose örneği canlı sayfaların profilini (<profil>-live) bir volume'da tutar: yenilenen konteynerde orada da
-    eski konteynerin bayat SingletonLock'u kalır ve Chromium açılmaz. `watch` iki profilin de bayat kilidini
-    siler; başka komutlar canlı profile dokunmaz.
-    """
+def test_entrypoint_clears_a_stale_chromium_lock_of_the_profile(tmp_path: Path) -> None:
+    """Yenilenen konteynerde eski konteynerin bayat SingletonLock'u kalırsa Chromium açılmaz; giriş noktası siler."""
     if os.name == "nt":
         pytest.skip("needs a POSIX sh")
     profile = tmp_path / "profile"
-    live = tmp_path / "profile-live"
     env = {"SOFASCORE_CLIENT__BROWSER_PROFILE": str(profile)}
-
-    def stale() -> None:
-        for directory in (profile, live):
-            directory.mkdir(exist_ok=True)
-            (directory / "SingletonLock").unlink(missing_ok=True)
-            os.symlink("old-container-1234", directory / "SingletonLock")
-
-    stale()
+    profile.mkdir(exist_ok=True)
+    os.symlink("old-container-1234", profile / "SingletonLock")
     _entrypoint(tmp_path, "sync", env=env)
-    assert not (profile / "SingletonLock").is_symlink() and (live / "SingletonLock").is_symlink()
-
-    stale()
-    _entrypoint(tmp_path, "watch", env=env)
-    assert not (profile / "SingletonLock").is_symlink() and not (live / "SingletonLock").is_symlink()
+    assert not (profile / "SingletonLock").is_symlink()

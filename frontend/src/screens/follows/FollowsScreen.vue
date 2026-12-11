@@ -133,7 +133,6 @@ const columns = computed<Column<FollowRecord>[]>(() => [
   { key: 'coverage', label: t('ui.follows.col.coverage'), sortable: true, sortValue: (x) => coverageOf(x)?.coverage ?? -1 },
   { key: 'lastSync', label: t('ui.follows.col.lastSync'), card: 'meta', sortable: true, sortValue: (x) => lastSyncOf(x, syncs.value)?.finished_at ?? '' },
   { key: 'origin', label: t('ui.follows.col.origin'), card: 'badge' },
-  { key: 'live', label: t('ui.follows.col.live'), optional: true },
   { key: 'id', label: t('ui.follows.col.id'), optional: true, mono: true },
 ])
 
@@ -256,7 +255,6 @@ onMounted(() => {
         <span v-else class="u-muted">—</span>
       </template>
       <template #cell-origin="{ row }"><StatusBadge kind="origin" :value="row.origin" /></template>
-      <template #cell-live="{ row }">{{ row.live ? t('ui.follows.liveYes') : '—' }}</template>
       <template #cell-id="{ row }">{{ row.id }}</template>
       <template #row-actions="{ row }"><FollowActions :follow="row" compact @changed="load" @removed="load" /></template>
       <template #empty>

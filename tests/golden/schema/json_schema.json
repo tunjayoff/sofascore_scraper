@@ -13,7 +13,7 @@
   "Event",
   "Slice",
   "Change",
-  "LiveEvent",
+  "LogEvent",
   "Odds",
   "OddsLine",
   "StandingsRow"
@@ -1871,9 +1871,9 @@
     }
    }
   },
-  "LiveEvent": {
+  "LogEvent": {
    "type": "object",
-   "title": "LiveEvent",
+   "title": "LogEvent",
    "description": "An event of a stream: the envelope `sofascore.event/1` that sinks and `ssc events` write.",
    "required": [
     "stream",
@@ -1890,7 +1890,6 @@
     "stream": {
      "type": "string",
      "examples": [
-      "live",
       "change",
       "job",
       "system"
@@ -1906,15 +1905,9 @@
     "type": {
      "type": "string",
      "examples": [
-      "live.status_changed",
-      "live.score_changed",
-      "live.stuck",
       "change.recorded",
       "job.started",
       "job.finished",
-      "system.blocked",
-      "system.recovered",
-      "system.live_source_changed",
       "system.sink_dropped"
      ],
      "description": "Type of the event, prefixed with its stream.",
@@ -1957,8 +1950,6 @@
       "null"
      ],
      "examples": [
-      "push",
-      "poll",
       "job",
       "system"
      ],
@@ -1967,7 +1958,7 @@
     },
     "data": {
      "type": "object",
-     "description": "Type-specific content (see LiveEvent data).",
+     "description": "Type-specific content (see LogEvent data).",
      "x-source": "the producer"
     }
    }

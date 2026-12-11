@@ -179,7 +179,7 @@ def test_a_store_error_without_a_reason_keeps_the_stores_text_in_the_details(rai
     ("writer", "job", "job_running"),
     ("writer", "op:backup", "data_operation_running"),
     ("maintenance", "op:clear", "data_operation_running"),
-    ("live", "", "instance_running"),
+    ("sinks", "", "instance_running"),
 ])
 def test_a_held_lease_is_a_conflict_with_the_holder_in_the_details(name: str, purpose: str, code: str, raising: Any) -> None:
     raising(LeaseHeld(name=name, pid=4242, host="box", purpose=purpose, started_at=0.0))

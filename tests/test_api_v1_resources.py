@@ -87,7 +87,7 @@ def walk(path: str, params: Dict[str, Any]) -> List[Dict[str, Any]]:
 # --- kayıtların aynası --------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("record", [m for m in schema_models.MODELS if m is not schema_models.LiveEvent],
+@pytest.mark.parametrize("record", [m for m in schema_models.MODELS if m is not schema_models.LogEvent],
                          ids=lambda m: m.__name__)
 def test_every_mirrored_record_has_the_fields_of_the_schema(record: type) -> None:
     model = records.mirror(record)

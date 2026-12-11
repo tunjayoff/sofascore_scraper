@@ -7,7 +7,6 @@ class Store:
     self.follows
     self.runtime
     self.streams
-    self.watch
     self.events
     self.entities
     self.changes

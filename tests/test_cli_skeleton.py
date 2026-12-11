@@ -804,15 +804,15 @@ def test_config_validate(cli, tmp_path):
 
     config = write_config(
         tmp_path / "sofascore.toml",
-        'schema = 1\n[live]\nsource = "direct"\n[[follow]]\ntournament = 17\n[[follow]]\nevent = 5\n',
+        'schema = 1\n[fetch]\nsave_empty_rounds = true\n[[follow]]\ntournament = 17\n[[follow]]\nevent = 5\n',
     )
     valid = cli("config", "validate", "--json", "--config", config)
     assert valid.exit_code == 0
     assert (valid.data["config_file"], valid.data["follows"]) == (str(config), 2)
-    assert "live_direct_source" in [warning["code"] for warning in valid.json["warnings"]]
+    assert "retired_setting" in [warning["code"] for warning in valid.json["warnings"]]
     text = cli("config", "validate", "--config", config)
     assert text.stdout == f"The configuration is valid: {config}\n"
-    assert 'Warning: live.source is "direct"' in text.stderr  # uyarı metin kipinde stderr'e yazılır
+    assert "Warning:" in text.stderr and "save_empty_rounds" in text.stderr  # uyarı metin kipinde stderr'e yazılır
 
 
 def test_config_validate_does_not_touch_the_process(cli, tmp_path):
@@ -1426,15 +1426,15 @@ def test_an_invalid_log_level_falls_back_to_info_quietly(monkeypatch, capsys):
 
 
 def test_logs_go_to_stderr_and_stdout_stays_parseable(box: Sandbox):
-    config = write_config(box.root / "sofascore.toml", 'schema = 1\n[live]\nsource = "direct"\n')
+    config = write_config(box.root / "sofascore.toml", 'schema = 1\n[fetch]\nsave_empty_rounds = true\n')
     run = box.run("config", "show", "--json", "--config", str(config))
     assert run.exit_code == 0
     assert run.json["command"] == "config show"  # stdout yalnızca zarf
     assert not LOG_LINE.search(run.stdout)
     lines = [line for line in run.stderr.splitlines() if LOG_LINE.match(line)]
     assert any("Config: Config file loaded:" in line for line in lines)
-    assert any("WARNING" in line and 'live.source is "direct"' in line for line in lines)
-    assert run.json["warnings"][0]["code"] == "live_direct_source"
+    assert any("WARNING" in line and "save_empty_rounds" in line for line in lines)
+    assert run.json["warnings"][0]["code"] == "retired_setting"
 
     quiet = box.run("config", "show", "--json", "--config", str(config), "--quiet")
     assert quiet.exit_code == 0 and quiet.stderr == ""  # --quiet: yalnızca hatalar loglanır
@@ -1453,6 +1453,15 @@ def test_module_entry_point_runs_from_any_directory(box: Sandbox):
     assert not LOG_LINE.search(run.stdout)
     usage = box.run("--help")
     assert "usage: python -m sofascore_scraper.cli.main [global options] [--version] COMMAND ..." in usage.stdout
+
+
+def test_a_usage_error_through_main_py_points_to_ssc(capsys: pytest.CaptureFixture[str]) -> None:
+    """`main.py` kullanımdan kalkan yüzdür ve konteynerin giriş betiği onu çalıştırır: ipucu `ssc --help`'tir."""
+    assert cli_main.main(["sync", "--unknown-flag"], prog="python main.py") == 2
+    err = capsys.readouterr().err
+    assert "'ssc --help'" in err and "'python main.py --help'" not in err
+    assert cli_main.main(["sync", "--unknown-flag"], prog="python -m sofascore_scraper.cli.main") == 2
+    assert "'python -m sofascore_scraper.cli.main --help'" in capsys.readouterr().err
 
 
 def test_a_broken_config_in_a_real_process_has_no_traceback(box: Sandbox):

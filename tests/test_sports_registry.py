@@ -5,7 +5,6 @@ from pathlib import Path
 import pytest
 
 from sofascore_scraper import sports
-from sofascore_scraper.sports import WatcherParams
 
 REPO = Path(__file__).resolve().parent.parent
 ORIGINAL = ("football", "basketball", "tennis")
@@ -205,35 +204,6 @@ def test_exact_name_wins_over_legacy_substring_once_a_sport_is_registered(monkey
 ])
 def test_event_sport_slug(event, expected):
     assert sports.event_sport_slug(event) == expected
-
-
-# --- izleyici parametreleri -------------------------------------------------------------
-
-def test_watcher_params_per_sport():
-    assert sports.watcher_params("football") == WatcherParams("football_minute", 4 * 3600, False)
-    assert sports.watcher_params("basketball") == WatcherParams("played_ratio", 4 * 3600, False)
-    assert sports.watcher_params("tennis") == WatcherParams("last_set", 6 * 3600, True)
-    assert sports.watcher_params("american-football") == WatcherParams("played_ratio", 5 * 3600, False)
-    for sport in ("ice-hockey", "handball", "rugby", "minifootball"):
-        assert sports.watcher_params(sport) == WatcherParams("played_ratio", 4 * 3600, False)
-    for sport in ("aussie-rules", "futsal", "floorball"):  # kayıtlı yüklerde saat verisi yok
-        assert sports.watcher_params(sport) == WatcherParams("never", 4 * 3600, False)
-    assert sports.watcher_params("volleyball") == WatcherParams("last_set", 6 * 3600, False)
-    for sport in ("badminton", "table-tennis"):
-        assert sports.watcher_params(sport) == WatcherParams("last_set", 4 * 3600, False)
-    assert sports.watcher_params("padel") == WatcherParams("last_set", 6 * 3600, True)
-    assert sports.watcher_params("snooker") == WatcherParams("never", 6 * 3600, False)  # set kodu yok
-    # B sınıfı (SP-3): bitişe yakınlık kuralı yok; kriketin çok günlü maçları için 6 gün
-    assert sports.watcher_params("baseball") == WatcherParams("never", 6 * 3600, False)
-    assert sports.watcher_params("cricket") == WatcherParams("never", 6 * 86400, False)
-    assert sports.watcher_params("esports") == WatcherParams("never", 6 * 3600, False)
-    for sport in ("darts", "mma"):
-        assert sports.watcher_params(sport) == WatcherParams("never", 4 * 3600, False)
-
-
-@pytest.mark.parametrize("sport", ["waterpolo", "Tennis", "", None])
-def test_watcher_params_for_unregistered_sport_are_the_defaults(sport):
-    assert sports.watcher_params(sport) == WatcherParams("never", 4 * 3600, False)
 
 
 # --- dilim tablosu ----------------------------------------------------------------------

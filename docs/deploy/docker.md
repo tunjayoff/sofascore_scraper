@@ -16,7 +16,6 @@ or, with the repository's [`docker-compose.yml`](../../docker-compose.yml):
 
 ```bash
 docker compose up -d                       # ssc serve at http://127.0.0.1:8000
-docker compose --profile live up -d        # also the live service (ssc watch)
 docker compose run --rm --no-deps sofascore-scraper status      # any command of the CLI
 ```
 
@@ -25,7 +24,7 @@ docker compose run --rm --no-deps sofascore-scraper status      # any command of
 | Arguments after the image name | Runs |
 |---|---|
 | none, `serve [options]` | `ssc serve --host ${HOST:-0.0.0.0} --port ${PORT:-8000} [options]` |
-| anything else | `python -m sofascore_scraper.cli.main …`: a command of the CLI (`sync`, `watch`, `status`, `backup create`, …), `--version` or `--help`. The 2.x flags (`--headless --update-all`, `--web`, …) were removed in 3.1: each is a usage error (exit code 2) that names the command replacing it |
+| anything else | `python -m sofascore_scraper.cli.main …`: a command of the CLI (`sync`, `status`, `backup create`, …), `--version` or `--help`. The 2.x flags (`--headless --update-all`, `--web`, …) were removed in 3.1: each is a usage error (exit code 2) that names the command replacing it |
 
 ## Host allow-list and the access token
 
@@ -61,44 +60,8 @@ the page [`README.md`](README.md#behind-a-reverse-proxy) explains why, and what 
 The browser profile is set with `SOFASCORE_CLIENT__BROWSER_PROFILE` (the 2.x name `SOFASCORE_BROWSER_PROFILE`
 is not read since 3.1; an `.env` from 2.x is listed by `ssc doctor` with the new names). A
 Chromium profile can be used by one process at a time: a second container on the same profile volume logs a
-warning and cannot open its browser. Give every container that downloads or watches a profile volume of its
-own, as the Compose example does.
-
-## The live service in a container
-
-The Compose example has a second service, `sofascore-watch`, that runs `ssc watch` and starts only with
-`--profile live`. It shares the data and config volumes with the server, has a browser profile, a live
-browser profile and a log volume of its own, no published port and no health check. Read [`watch.md`](watch.md) first:
-
-- **Memory.** The default source, `page`, keeps one browser page per watched sport open: about 1.8 to 2.6 GB
-  per sport. Set `mem_limit` above the peak (about 2.6 GB per sport; three sports about 8 GB), and a larger
-  `shm_size` (the example has 2 GB). `command: ["watch", "--idle", "--source", "poll"]` needs no browser.
-- **Nothing followed live yet.** The example runs `command: ["watch", "--idle"]`: with no follow marked
-  `live = true` the service logs one line and waits, reading the follows again every 60 seconds, and starts
-  watching once one is added. Without `--idle`, `ssc watch` exits with code 2 when there is nothing to watch,
-  and the restart policy would restart it every few seconds.
-- **`direct`** (`command: ["watch", "--idle", "--source", "direct"]`, about 0.2 GB) uses SofaScore's own client
-  credential outside the site's client, may break without notice when the credential or the server changes,
-  may get your IP address blocked, and is a terms-of-use grey area that you choose knowingly. It is never
-  chosen for you.
-- The live source's browser profile (`/app/browser-profile-live`, the `page` and `direct` sources) is on a
-  volume of its own in the Compose example (`watch-browser-profile-live`), so a recreated container does not
-  solve the challenge again. With `docker run`, mount one there too
-  (`-v sofascore-watch-live:/app/browser-profile-live`); without it the profile lives in the container.
-
-```yaml
-  sofascore-watch:
-    # ...
-    volumes:
-      - data:/app/data
-      - config:/app/config
-      - watch-browser-profile:/app/browser-profile
-      - watch-browser-profile-live:/app/browser-profile-live
-      - watch-logs:/app/logs
-```
-
-The two containers can run at the same time on the same data volume: only `watch` runs the live service, and
-whichever of the two holds the `sinks` lock delivers the configured sinks.
+warning and cannot open its browser. Give every container that downloads a profile volume of its
+own.
 
 ## One-shot commands and schedules
 
@@ -169,8 +132,7 @@ certificate only if the network still presents that one), or `--yes`.
   only, so it survives a new container. The app reads the certificate from the network itself; it is never
   uploaded.
 - It takes effect at once for the HTTP client (every request reads the folder). The built-in browser of the
-  server restarts with it; a container that is already running `ssc watch` uses it for its browser after its
-  next restart.
+  server restarts with it.
 - The built-in browser verifies against the trusted certificate (on Linux, so in the image): a connection
   re-signed by somebody else is still refused, by the HTTP client and by the browser.
 - The button is offered only when it can work. Some inspection software does not send its CA certificate,
@@ -210,8 +172,7 @@ docker run … -e SSL_CERT_FILE=/etc/ssl/inspection-ca.pem \
   -v "$PWD/inspection-ca.pem:/etc/ssl/inspection-ca.pem:ro" ghcr.io/tunjayoff/sofascore_scraper:latest
 ```
 
-Set the variable in the container's environment, not in `.env`, and on every container that downloads (the
-`sofascore-watch` service too). Then run the connection check again.
+Set the variable in the container's environment, not in `.env`, and on every container that downloads. Then run the connection check again.
 
 - The file **replaces** the image's list of trusted CAs. That is right when everything the container sends is
   inspected. When only some connections are, append your CA to the image's list and mount the result instead:
@@ -236,7 +197,7 @@ Set the variable in the container's environment, not in `.env`, and on every con
 
 ### The built-in browser
 
-The app opens its browser when SofaScore asks for a challenge and for the `page` and `direct` live sources.
+The app opens its browser when SofaScore asks for a challenge.
 The browser refuses a certificate it cannot verify, and it does not read `SSL_CERT_FILE` or the system store.
 It does read the `ca` folder (ways 1 and 2): at its start the app writes those certificates into a
 certificate database of its own inside the browser profile, and the browser verifies against them. Without

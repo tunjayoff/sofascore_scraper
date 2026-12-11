@@ -1,8 +1,8 @@
 """
 Kalıcı olay akışları: sıra numaralı tek bir günlük (docs/design/01-storage.md, bölüm 2.3 "Event streams").
 
-Üreticiler bir akışa (`live`, `change`, `job`, `system`) olay ekler; her tüketici (`ssc events`,
-`watch --stdout`, sink dağıtıcısı) aynı günlüğü sıra numarasıyla okur. Satırlar state.db'nin
+Üreticiler bir akışa (`change`, `job`, `system`) olay ekler; her tüketici (`ssc events`,
+sink dağıtıcısı) aynı günlüğü sıra numarasıyla okur. Satırlar state.db'nin
 `stream_events` tablosundadır, sink'lerin konumları `sink_cursors` tablosunda.
 
 Sıra numaraları:
@@ -44,17 +44,16 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger("Store")
 
-LIVE_STREAM = "live"  # canlı servis: live.status_changed, live.score_changed, live.stuck ...
 CHANGE_STREAM = "change"  # değişiklik günlüğünün her satırı için bir bildirim: change.recorded
 JOB_STREAM = "job"  # job.started, job.finished
-SYSTEM_STREAM = "system"  # system.blocked, system.recovered, system.live_source_changed, system.sink_dropped
-STREAMS: Tuple[str, ...] = (LIVE_STREAM, CHANGE_STREAM, JOB_STREAM, SYSTEM_STREAM)
+SYSTEM_STREAM = "system"  # system.sink_dropped
+STREAMS: Tuple[str, ...] = (CHANGE_STREAM, JOB_STREAM, SYSTEM_STREAM)
 
 DEFAULT_READ_LIMIT = 500
 WAIT_POLL_SECONDS = 0.2  # başka süreçlerin eklemeleri bu aralıkla yoklanır
 
-# Günlüğün saklama süresi (docs/design/01-storage.md 9.3): `prune`'un varsayılanları. Budamayı `live` ya da
-# `sinks` kilidini tutan süreç saatte bir çalıştırır (sofascore_scraper/sinks/dispatcher.py, sofascore_scraper/services/live/supervisor.py).
+# Günlüğün saklama süresi (docs/design/01-storage.md 9.3): `prune`'un varsayılanları. Budamayı `sinks`
+# dağıtıcısı (sofascore_scraper/sinks/dispatcher.py) ya da `ssc serve` saatte bir çalıştırır.
 DEFAULT_PRUNE_MAX_AGE_SECONDS = 7 * 24 * 3600.0
 DEFAULT_PRUNE_MAX_ROWS = 1_000_000
 
@@ -81,12 +80,12 @@ class StreamEvent:
     ts: olayın kaydedildiği an (epoch saniye, UTC); None ise ekleme anı.
     """
 
-    type: str  # "live.status_changed", "job.finished" ...
+    type: str  # "change.recorded", "job.finished" ...
     data: Mapping[str, Any] = field(default_factory=dict)
     event_id: Optional[int] = None
     sport: Optional[str] = None
     tournament_id: Optional[int] = None
-    source: Optional[str] = None  # push | poll | job | system
+    source: Optional[str] = None  # job | system
     dedup_key: Optional[str] = None
     ts: Optional[float] = None
 
@@ -474,7 +473,6 @@ __all__ = [
     "DEFAULT_PRUNE_MAX_ROWS",
     "DEFAULT_READ_LIMIT",
     "JOB_STREAM",
-    "LIVE_STREAM",
     "STREAMS",
     "SYSTEM_STREAM",
     "WAIT_POLL_SECONDS",

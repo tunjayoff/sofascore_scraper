@@ -264,7 +264,6 @@ const facts = computed(() => {
     ...(f.kind !== 'event' ? [{ key: 'seasons', label: f.kind === 'tournament' ? t('ui.followDetail.fact.seasons') : t('ui.followEditor.window'), value: seasonsText(f.seasons, f.kind) }] : []),
     ...(f.kind === 'event' ? [{ key: 'match', label: t('ui.followDetail.fact.match') }] : []),
     { key: 'data', label: t('ui.followDetail.fact.data') },
-    { key: 'live', label: t('ui.followDetail.fact.live'), value: f.live ? t('ui.follows.liveYes') : t('ui.common.no') },
     { key: 'enabled', label: t('ui.followDetail.fact.enabled'), value: f.enabled ? t('ui.common.yes') : t('ui.common.no') },
     { key: 'lastSync', label: t('ui.followDetail.fact.lastSync') },
     ...(f.kind !== 'player' || followRow.value ? [{ key: 'coverage', label: t('ui.followDetail.fact.coverage') }] : []),

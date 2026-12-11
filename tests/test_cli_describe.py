@@ -247,9 +247,7 @@ def test_config_is_the_schema_of_the_settings_model(described: Dict[str, Any]):
     assert doc["precedence"] == list(loader.LAYERS) == ["default", "overrides", "file", "env", "flag"]
     assert doc["environment_only"] == environment_only_keys()
     assert doc["search_order"] == ["--config", "SOFASCORE_CONFIG", "./sofascore.toml", "<config dir>/sofascore.toml"]
-    # Canlı kaynak seçenekleri ve `direct` uyarısı şemada
-    source = doc["schema"]["properties"]["live"]["properties"]["source"]
-    assert source["enum"] == ["page", "direct", "poll"] and model.LIVE_DIRECT_WARNING in source["description"]
+    assert "live" not in doc["schema"]["properties"] and "live_sources" not in doc
 
 
 def test_schemas_describe_the_envelope(cli: CliRunner, described: Dict[str, Any]):

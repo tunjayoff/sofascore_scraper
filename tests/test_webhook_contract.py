@@ -176,9 +176,9 @@ def store(tmp_path: Path) -> Store:
     return open_store(data_dir)
 
 
-def emit(store: Store, type_: str = "live.status_changed", *, ts: Optional[float] = None, **fields: Any) -> int:
+def emit(store: Store, type_: str = "change.recorded", *, ts: Optional[float] = None, **fields: Any) -> int:
     data = fields.pop("data", {"from": "live", "to": "completed"})
-    event = StreamEvent(type=type_, data=data, ts=ts, source=fields.pop("source", "poll"), **fields)
+    event = StreamEvent(type=type_, data=data, ts=ts, source=fields.pop("source", "refresh"), **fields)
     seq = store.streams.append(type_.split(".")[0], [event])[0]
     assert seq is not None
     return seq
@@ -203,9 +203,9 @@ def last_error(store: Store, name: str = "ops") -> Optional[str]:
     return row[0] if row is not None else None
 
 
-def envelope(seq: int = 1, type_: str = "live.status_changed", stream_id: str = "abc") -> Envelope:
-    return Envelope(stream="live", seq=seq, type=type_, ts=T0, data={"n": seq}, event_id=7, sport="football",
-                    tournament_id=17, source="poll", stream_id=stream_id)
+def envelope(seq: int = 1, type_: str = "change.recorded", stream_id: str = "abc") -> Envelope:
+    return Envelope(stream="change", seq=seq, type=type_, ts=T0, data={"n": seq}, event_id=7, sport="football",
+                    tournament_id=17, source="refresh", stream_id=stream_id)
 
 
 # === istek =======================================================================================
@@ -385,7 +385,7 @@ def test_batch_size_is_between_1_and_100(size: int):
 
 
 def test_events_arrive_in_order_in_batches_with_their_sequence_range(store: Store, receiver: Receiver, clock: FakeClock):
-    sink = hook(receiver, clock, batch_size=2, events=("live.*",))
+    sink = hook(receiver, clock, batch_size=2, events=("change.*",))
     dispatcher = dispatch(store, sink, clock)
     seqs = []
     for n in range(5):
@@ -498,7 +498,7 @@ def test_events_are_replayed_after_a_crash_between_delivery_and_cursor(store: St
 
 def test_events_older_than_max_age_are_dropped_and_delivery_continues(store: Store, receiver: Receiver,
                                                                      clock: FakeClock):
-    sink = hook(receiver, clock, batch_size=2, max_age_seconds=DAY, events=("live.*", "system.sink_dropped"))
+    sink = hook(receiver, clock, batch_size=2, max_age_seconds=DAY, events=("change.*", "system.sink_dropped"))
     dispatcher = dispatch(store, sink, clock)
     old = [emit(store, ts=clock.time() - DAY - 1) for _ in range(3)]
     fresh = emit(store, ts=clock.time())

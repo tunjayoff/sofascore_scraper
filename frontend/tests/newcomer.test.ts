@@ -169,7 +169,7 @@ describe('quick search', () => {
     await app('/')
     key('k', { ctrlKey: true })
     await flush()
-    await w.find('input[role="combobox"]').setValue('canlı')
+    await w.find('input[role="combobox"]').setValue('sözlük')
     expect(w.find('[role="option"]').text()).toContain(t('ui.menu.help'))
     await w.find('input[role="combobox"]').trigger('keydown', { key: 'Enter' })
     await flush()
@@ -295,7 +295,6 @@ describe('the follow editor', () => {
     await flush()
     expect(w.text()).toContain(t('ui.followEditor.syncAfter'))
     expect(w.findAll('[data-testid="help-tip"]').map((b) => b.attributes('aria-label'))).toEqual([
-      t('ui.help.tipLabel', { term: t('ui.help.term.live.name') }),
       t('ui.help.tipLabel', { term: t('ui.help.term.download.name') }),
     ])
     expect(await axeViolations(w.element)).toEqual([])
@@ -450,8 +449,8 @@ describe('help', () => {
     await flush()
     const panel = w.find('[data-testid="help-panel"]')
     expect(panel.findAll('dt').map((x) => x.attributes('data-term'))).toEqual([...HELP_TERMS])
-    expect(panel.find('[data-term="live"] + dd').text()).toContain('ssc watch')
-    expect(panel.find('[data-term="live"] + dd').text()).toContain(t('ui.help.term.live.text'))
+    expect(panel.find('[data-term="outputs"] + dd').text()).toContain(t('ui.help.term.outputs.text'))
+    expect(panel.find('[data-term="live"]').exists()).toBe(false)
     expect(panel.find('[data-testid="getting-started"]').exists()).toBe(true)
     const readme = panel.find('[data-testid="help-readme"]')
     expect(readme.attributes('href')).toBe(readmeUrl('en'))
@@ -636,7 +635,7 @@ describe('the connection is not "Connected" before anything was answered', () =>
       'GET /api/v1/status': () => ({ data: status({ bridge: bridge({ last_success_at: null }), connection: (checked ? failed : never) as never }) }),
       'POST /api/v1/status/check': () => {
         checked = true
-        return { data: { ok: false, reason: 'upstream', message: 'x', events_count: null, checked_at_utc: '2026-10-02T11:00:00Z', bridge: bridge({ last_success_at: null }), connection: failed } }
+        return { data: { ok: false, reason: 'upstream', message: 'x', checked_at_utc: '2026-10-02T11:00:00Z', bridge: bridge({ last_success_at: null }), connection: failed } }
       },
     })
     const card = w.find('[data-testid="health-connection"]')

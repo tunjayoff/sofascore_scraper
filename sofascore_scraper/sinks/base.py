@@ -2,13 +2,12 @@
 Sink'lerin ortak parçaları (docs/design/02-services.md bölüm 5): zarf, süzgeç, hata sınıfları, protokoller.
 
 Üreticiler bir sink'i hiç çağırmaz: olayı `store.streams.append` ile kalıcı günlüğe ekler. Sink'ler aynı
-günlüğü sıra numarasıyla okuyan tüketicilerdir; canlı verinin süreçten çıktığı tek yol budur (HTTP uç
-noktası yoktur).
+günlüğü sıra numarasıyla okuyan tüketicilerdir.
 
 Zarf (`sofascore.event/1`), her sink'in yazdığı tek biçim:
 
-    {"stream": "live", "seq": 1842, "type": "live.status_changed", "ts": "2026-10-01T18:52:04.000Z",
-     "event_id": 17124861, "sport": "football", "tournament_id": 17, "source": "poll", "data": {...}}
+    {"stream": "change", "seq": 1842, "type": "change.recorded", "ts": "2026-10-01T18:52:04.000Z",
+     "event_id": 17124861, "sport": "football", "tournament_id": 17, "source": "job", "data": {...}}
 
   * `seq` bir veri dizininin bütün akışları için tek sıradır; kesin artar ama ardışık değildir. Tüketici
     `n`'den sonra `n + 1` geleceğini varsaymaz ve yinelenenleri `seq` ile ayıklar (teslim en az bir kezdir).
@@ -32,7 +31,7 @@ if TYPE_CHECKING:
 EVENT_SCHEMA = "sofascore.event/1"
 
 # Günlüğün akışları (sofascore_scraper/store/streams.py ile aynı; tests/test_sinks.py eşitliği sınar)
-STREAMS: Tuple[str, ...] = ("live", "change", "job", "system")
+STREAMS: Tuple[str, ...] = ("change", "job", "system")
 SYSTEM_STREAM = "system"
 SYSTEM_SOURCE = "system"
 # Bir sink'e teslim edilemeden bırakılan olayların kaydı: {sink, reason, first_seq, last_seq, count, ...}
@@ -132,7 +131,7 @@ _GLOB_CHARS = frozenset("*?[")
 
 class EventFilter:
     """
-    Bir sink'in istediği olaylar: tür kalıpları (`live.*`, `job.finished`, `*`) ve isteğe bağlı spor, turnuva,
+    Bir sink'in istediği olaylar: tür kalıpları (`change.*`, `job.finished`, `*`) ve isteğe bağlı spor, turnuva,
     maç süzgeçleri; hepsi birlikte uygulanır (VE). Kalıplar büyük/küçük harfe duyarlı kabuk kalıplarıdır
     (`*`, `?`, `[...]`); Store'un okuması tam ad eşleştirdiği için kalıp eşleştirmek sink'in işidir.
     """
@@ -141,7 +140,7 @@ class EventFilter:
                  tournament_ids: Iterable[int] = (), event_ids: Iterable[int] = ()) -> None:
         self.patterns: Tuple[str, ...] = tuple(dict.fromkeys(patterns))
         if not self.patterns or any(not isinstance(p, str) or not p.strip() for p in self.patterns):
-            raise ValueError("events: expected at least one event type or pattern such as \"live.*\"")
+            raise ValueError("events: expected at least one event type or pattern such as \"job.*\"")
         self._match_all = "*" in self.patterns
         self._exact = frozenset(p for p in self.patterns if not _GLOB_CHARS & set(p))
         self._globs = tuple(p for p in self.patterns if _GLOB_CHARS & set(p))

@@ -76,11 +76,6 @@ export const META: Record<string, Meta> = {
   'bridge.degraded_after': { section: 'server', control: int(1) },
   'bridge.blocked_after': { section: 'server', control: int(1) },
   'bridge.blocked_min_seconds': { section: 'server', control: float(0) },
-  'live.source': { section: 'server', control: text() },
-  'live.poll_interval_seconds': { section: 'server', control: float(0) },
-  'live.detail_slices': { section: 'server', control: list },
-  'live.detail_interval_seconds': { section: 'server', control: float(0) },
-  'live.max_event_polls': { section: 'server', control: int(1) },
   'schedule.enabled': { section: 'server', control: bool },
 }
 

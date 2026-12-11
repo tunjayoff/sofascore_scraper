@@ -5,7 +5,7 @@ import { ref } from 'vue'
  * to the project's README. The panel is opened from the ⋯ menu, the rail's foot, the phone's "More"
  * sheet and the quick search; the (i) tips next to the words read the same texts.
  */
-export const HELP_TERMS = ['follow', 'download', 'dataType', 'scoreChanges', 'outputs', 'cleanup', 'live'] as const
+export const HELP_TERMS = ['follow', 'download', 'dataType', 'scoreChanges', 'outputs', 'cleanup'] as const
 export type HelpTerm = (typeof HELP_TERMS)[number]
 
 /** Whether the help panel is open; one panel for the whole app (AppShell renders it). */

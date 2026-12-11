@@ -3,7 +3,7 @@ API v1: oturum, durum, bağlantı denetimi ve sink'ler. Tümü çevrimdışı: S
 
   * `/api/v1/auth*`: eski oturum yollarının halefleri; belirteçsiz yanıt verir, aynı cookie'yi kurar, başarısız
     giriş sınırını eski girişle paylaşır;
-  * `/status`: canlı servisin durumu, veri özeti (katalogdan), tutulan kilitler, eski düzendeki maç sayısı,
+  * `/status`: veri özeti (katalogdan), tutulan kilitler, eski düzendeki maç sayısı,
     isteğe bağlı yetenekler; depo açılamazsa yine yanıt verir; FX-13'ten beri dizinin yolu, v3'ü sayan disk
     toplamı, son taşıma ve sink'lerin özeti (G20, G21, G22);
   * `POST /status/check`: tek istek, istemcinin API köküyle; başarısızlık bir sonuçtur (200, `ok: false`);
@@ -217,28 +217,11 @@ def test_status_lists_followed_tournaments_without_matches(canonical: sf.LegacyF
 def test_status_names_the_holders_of_the_leases(canonical: sf.LegacyFixture) -> None:
     store = open_store(canonical.data_dir)
     assert data(client.get("/api/v1/status"))["leases"] == []
-    with store.lease("sinks", purpose="test dispatcher"), store.lease("watcher:tennis", purpose="watch"):
+    with store.lease("sinks", purpose="test dispatcher"), store.lease("export", purpose="op:export"):
         leases = data(client.get("/api/v1/status"))["leases"]
     assert [(lease["name"], lease["purpose"]) for lease in leases] == [
-        ("sinks", "test dispatcher"), ("watcher:tennis", "watch")]
+        ("sinks", "test dispatcher"), ("export", "op:export")]
     assert all(lease["pid"] and lease["host"] and lease["since_utc"].endswith("Z") for lease in leases)
-
-
-def test_status_shows_the_state_of_the_live_service(canonical: sf.LegacyFixture) -> None:
-    store = open_store(canonical.data_dir)
-    idle = data(client.get("/api/v1/status"))["live"]
-    assert idle == {"running": False, "pid": None, "host": None, "source": None, "sports": [],
-                    "heartbeat_at": None, "blocked": False, "leaders": {}, "last_switch": None}
-    store.runtime.set("live", {"source": "page", "sports": ["football"], "heartbeat_at": 1790856000.5,
-                               "blocked": False, "leaders": {"football": "page"},
-                               "last_switch": {"sport": "football", "to": "page"}})
-    ended = data(client.get("/api/v1/status"))["live"]
-    assert (ended["running"], ended["source"], ended["heartbeat_at"]) == (False, None, 1790856000.5)
-    with store.lease("live", purpose="watch"):
-        running = data(client.get("/api/v1/status"))["live"]
-    assert running["running"] is True and running["pid"] and running["source"] == "page"
-    assert running["sports"] == ["football"] and running["leaders"] == {"football": "page"}
-    assert running["last_switch"] == {"sport": "football", "to": "page"}
 
 
 def test_status_reports_the_optional_features(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -254,7 +237,8 @@ def test_status_answers_when_the_store_cannot_be_opened(monkeypatch: pytest.Monk
 
     monkeypatch.setattr(deps, "store", refuse)
     status = data(client.get("/api/v1/status"))
-    assert (status["summary"], status["live"], status["leases"]) == (None, None, [])
+    assert (status["summary"], status["leases"]) == (None, [])
+    assert "live" not in status
     assert status["storage_error"] == "storage_error" and status["version"]
 
 
@@ -273,7 +257,7 @@ def test_status_does_not_hide_a_bug(monkeypatch: pytest.MonkeyPatch) -> None:
 def upstream(monkeypatch: pytest.MonkeyPatch) -> List[Any]:
     """`make_api_request`in yerine: istenen adresleri kaydeder, `outcome[0]`ı döndürür ya da fırlatır."""
     calls: List[Any] = []
-    outcome: List[Any] = [{"events": [{"id": 1}, {"id": 2}]}]
+    outcome: List[Any] = [{"seasons": [{"id": 1}, {"id": 2}]}]
 
     def fake(url: str, **kwargs: Any) -> Any:
         calls.append((url, kwargs))
@@ -290,9 +274,10 @@ def test_the_connection_check_sends_one_request_through_the_client(upstream: Lis
 
     calls, _outcome = upstream
     check = data(client.post("/api/v1/status/check", json={"target": "sofascore"}))
-    assert (check["ok"], check["reason"], check["events_count"]) == (True, None, 2)
+    assert (check["ok"], check["reason"]) == (True, None)
+    assert "events_count" not in check
     assert check["checked_at_utc"].endswith("Z") and check["bridge"]["state"] in ("ok", "degraded", "blocked")
-    assert calls == [(api_url(endpoints.live_events("football")), {"max_retries": 1, "timeout": 10, "raise_errors": True})]
+    assert calls == [(api_url(endpoints.seasons(17)), {"max_retries": 1, "timeout": 10, "raise_errors": True})]
 
 
 @pytest.mark.parametrize("failure,reason", [
@@ -306,7 +291,7 @@ def test_the_connection_check_sends_one_request_through_the_client(upstream: Lis
 def test_a_failed_connection_check_is_a_result_with_a_reason(upstream: List[Any], failure: Any, reason: str) -> None:
     upstream[1][0] = failure
     check = data(client.post("/api/v1/status/check", json={"target": "sofascore"}))
-    assert (check["ok"], check["reason"], check["events_count"]) == (False, reason, None)
+    assert (check["ok"], check["reason"]) == (False, reason)
     assert check["message"]
 
 
@@ -332,13 +317,13 @@ def test_sinks_show_their_position_lag_and_errors(canonical: sf.LegacyFixture, m
     secret_url = "https://" + "user:" + "pw" + "@hooks.example.org/path/" + "abc123"
     _with_sinks(
         monkeypatch,
-        SinkSpec(name="hook", type="webhook", url=secret_url, events=("live.*",)),
+        SinkSpec(name="hook", type="webhook", url=secret_url, events=("change.*",)),
         SinkSpec(name="file", type="file", path="/var/log/events.jsonl"),
         SinkSpec(name="out", type="stdout"),
     )
     store = open_store(canonical.data_dir)
-    seqs = store.streams.append("live", [StreamEvent(type="live.score_changed", data={"n": i}, ts=1000.0 + i)
-                                         for i in range(5)])
+    seqs = store.streams.append("change", [StreamEvent(type="change.recorded", data={"n": i}, ts=1000.0 + i)
+                                           for i in range(5)])
     store.streams.append("system", [StreamEvent(type="system.sink_dropped", data={"sink": "hook", "count": 3})])
     head = store.streams.head().last_seq
     store.streams.set_cursor("hook", seqs[1], error="HTTP 500")
@@ -349,7 +334,7 @@ def test_sinks_show_their_position_lag_and_errors(canonical: sf.LegacyFixture, m
     assert list(items) == ["hook", "file", "out"]
     hook = items["hook"]
     assert hook["target"] == "https://***@hooks.example.org/***" and "pw" not in str(hook)
-    assert (hook["type"], hook["events"], hook["state"], hook["served"]) == ("webhook", ["live.*"], "error", False)
+    assert (hook["type"], hook["events"], hook["state"], hook["served"]) == ("webhook", ["change.*"], "error", False)
     assert (hook["cursor"], hook["head_seq"], hook["lag_events"]) == (seqs[1], head, head - seqs[1])
     assert hook["lag_seconds"] > 0 and hook["last_error"] == "HTTP 500" and hook["dropped"] == 3
     assert hook["last_delivered_at_utc"].endswith("Z")
@@ -369,8 +354,8 @@ def test_status_has_the_sinks_at_a_glance(canonical: sf.LegacyFixture, monkeypat
         "configured": 0, "ok": 0, "error": 0, "pending": 0, "served": False, "max_lag_events": 0,
         "max_lag_seconds": None}
     store = open_store(canonical.data_dir)
-    seqs = store.streams.append("live", [StreamEvent(type="live.score_changed", data={"n": i}, ts=1000.0 + i)
-                                         for i in range(4)])
+    seqs = store.streams.append("change", [StreamEvent(type="change.recorded", data={"n": i}, ts=1000.0 + i)
+                                           for i in range(4)])
     head = store.streams.head().last_seq
     store.streams.set_cursor("hook", seqs[0], error="HTTP 500")
     store.streams.set_cursor("file", head)

@@ -110,7 +110,7 @@
   "requests": [],
   "sleeps": {},
   "stderr": [
-   "Usage error: --watch --event-ids: the flags of `python main.py` were removed in 3.1 (deprecated in 3.0.0); use `ssc watch --source poll --stdout --event` (`ssc --help` lists the commands)",
+   "Usage error: --watch --event-ids: live watching was removed (`ssc --help` lists the commands)",
    "Run 'ssc --help' for the commands and options."
   ],
   "stdout": []

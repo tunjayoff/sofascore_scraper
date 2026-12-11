@@ -39,16 +39,13 @@ from sofascore_scraper.store.state import MIGRATIONS_DIR, StateDb, load_migratio
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-NAMES = ["writer", "watcher:tennis", "watcher:football", "live", "sinks", "maintenance"]
+NAMES = ["writer", "export", "sinks", "maintenance"]
 # Bölüm 6.1'deki tablo: aynı anda tutulamayan çiftler (sırasız)
 CONFLICTS = {
     frozenset(pair)
     for pair in [
         ("writer", "writer"), ("writer", "maintenance"),
-        ("watcher:tennis", "watcher:tennis"), ("watcher:football", "watcher:football"),
-        ("watcher:tennis", "live"), ("watcher:football", "live"),
-        ("watcher:tennis", "maintenance"), ("watcher:football", "maintenance"),
-        ("live", "live"), ("live", "maintenance"),
+        ("export", "export"), ("export", "maintenance"),
         ("sinks", "sinks"),
         ("maintenance", "maintenance"),
     ]
@@ -134,13 +131,12 @@ def manager(data_dir) -> Iterator[LeaseManager]:
 
 def test_lock_plan_is_the_table_of_the_design():
     assert lock_plan("writer") == (("maintenance", SHARED), ("writer", EXCLUSIVE))
-    assert lock_plan("watcher:tennis") == (("maintenance", SHARED), ("live", SHARED), ("watcher:tennis", EXCLUSIVE))
-    assert lock_plan("live") == (("maintenance", SHARED), ("live", EXCLUSIVE))
+    assert lock_plan("export") == (("maintenance", SHARED), ("export", EXCLUSIVE))
     assert lock_plan("sinks") == (("sinks", EXCLUSIVE),)
     assert lock_plan("maintenance") == (("maintenance", EXCLUSIVE),)
 
 
-@pytest.mark.parametrize("name", ["", "job", "watcher", "writer:x", "live:tennis", "maintenance:1", "Writer", "a/b", None])
+@pytest.mark.parametrize("name", ["", "job", "watcher", "watcher:tennis", "live", "writer:x", "live:tennis", "maintenance:1", "Writer", "a/b", None])
 def test_unknown_lease_names_are_refused(manager, name):
     with pytest.raises(LayoutError):
         manager.acquire(name)
@@ -148,10 +144,10 @@ def test_unknown_lease_names_are_refused(manager, name):
 
 
 def test_lock_files_live_under_meta_locks(manager, data_dir):
-    with manager.acquire("watcher:tennis"), manager.acquire("writer"), manager.acquire("sinks"):
+    with manager.acquire("export"), manager.acquire("writer"), manager.acquire("sinks"):
         assert manager.locks_dir == str(data_dir / ".meta" / "locks")
         assert sorted(os.listdir(manager.locks_dir)) == [
-            "live.lock", "maintenance.lock", "sinks.lock", "unclean", "watcher-tennis.lock", "writer.lock"]
+            "export.lock", "maintenance.lock", "sinks.lock", "unclean", "writer.lock"]
     # Kilit dosyaları kalır (silinmez); işaret temiz bırakılışta gider
     assert "unclean" not in os.listdir(manager.locks_dir)
     assert "writer.lock" in os.listdir(manager.locks_dir)
@@ -176,9 +172,9 @@ def test_exclusion_table(manager, held, wanted):
     assert manager.holders() == []
 
 
-def test_two_watchers_and_a_writer_block_maintenance_until_all_are_gone(manager):
-    tennis, football, writer = (manager.acquire(n) for n in ("watcher:tennis", "watcher:football", "writer"))
-    for lease in (tennis, football, writer):
+def test_export_and_writer_block_maintenance_until_all_are_gone(manager):
+    export, writer = (manager.acquire(n) for n in ("export", "writer"))
+    for lease in (export, writer):
         with pytest.raises(LeaseHeld):
             manager.acquire("maintenance")
         lease.release()
@@ -206,13 +202,13 @@ def test_holder_rows_follow_the_lease(manager):
     def rows():
         return [tuple(r) for r in manager.state.connection().execute("SELECT name, pid, purpose FROM leases")]
 
-    lease = manager.acquire("watcher:tennis", purpose="watch")
-    assert rows() == [("watcher:tennis", os.getpid(), "watch")]
-    assert manager.holder("watcher:tennis") == lease.info()
+    lease = manager.acquire("export", purpose="export")
+    assert rows() == [("export", os.getpid(), "export")]
+    assert manager.holder("export") == lease.info()
     assert manager.holders() == [lease.info()]
     lease.release()
     lease.release()  # yinelenen bırakma zararsız
-    assert rows() == [] and manager.holder("watcher:tennis") is None and not lease.held
+    assert rows() == [] and manager.holder("export") is None and not lease.held
 
 
 def test_a_stale_row_is_not_reported_as_a_holder(manager):
@@ -343,12 +339,12 @@ def test_new_lock_files_get_the_mode_of_the_umask(tmp_path, umask):
     """Store'un öteki dosyaları gibi: 022 → 0644, 002 → 0664 (aynı gruptan ikinci hesap kilidi alabilir)."""
     manager = LeaseManager(tmp_path / "data" / ".meta" / "locks")
 
-    with manager.acquire("watcher:tennis"), manager.acquire("writer"), manager.acquire("sinks"):
+    with manager.acquire("export"), manager.acquire("writer"), manager.acquire("sinks"):
         pass
 
     created = _lock_files(manager)
     assert [os.path.basename(path) for path in created] == [
-        "live.lock", "maintenance.lock", "sinks.lock", "watcher-tennis.lock", "writer.lock"]
+        "export.lock", "maintenance.lock", "sinks.lock", "writer.lock"]
     assert {_mode(path) for path in created} == {0o666 & ~umask}
     assert _mode(manager.locks_dir) == 0o777 & ~umask
 
@@ -753,19 +749,19 @@ def test_second_writer_in_another_process_is_refused_with_holder_info(manager, d
         assert held.host and held.started_at is not None
         assert manager.holder("writer").pid == proc.pid
         assert [(i.name, i.pid) for i in manager.holders()] == [("writer", proc.pid)]
-        with manager.acquire("watcher:tennis"):  # yazar izleyiciyi engellemez
+        with manager.acquire("export"):  # yazar dışa aktarmayı engellemez
             pass
     with manager.acquire("writer") as lease:  # süreç kilidi bırakıp çıktı
         assert lease.unclean is False
     assert manager.holder("writer") is None
 
 
-def test_second_watcher_for_the_same_sport_is_refused_across_processes(manager, data_dir):
-    with other_process(HOLDER, data_dir, "watcher:tennis", "watch") as proc:
+def test_second_export_is_refused_across_processes(manager, data_dir):
+    with other_process(HOLDER, data_dir, "export", "export") as proc:
         with pytest.raises(LeaseHeld) as refused:
-            manager.acquire("watcher:tennis")
-        assert (refused.value.name, refused.value.pid) == ("watcher:tennis", proc.pid)
-        with manager.acquire("watcher:football"), manager.acquire("writer"):
+            manager.acquire("export")
+        assert (refused.value.name, refused.value.pid) == ("export", proc.pid)
+        with manager.acquire("writer"):
             pass
 
 
@@ -784,9 +780,8 @@ def test_lease_is_free_after_the_holder_is_killed(manager, data_dir):
 
 
 @pytest.mark.parametrize("child, parent", [
-    ("maintenance", "writer"), ("maintenance", "watcher:tennis"), ("maintenance", "live"),
-    ("writer", "maintenance"), ("watcher:tennis", "maintenance"), ("live", "maintenance"),
-    ("live", "watcher:tennis"), ("watcher:tennis", "live"),
+    ("maintenance", "writer"), ("maintenance", "export"),
+    ("writer", "maintenance"), ("export", "maintenance"),
 ])
 def test_exclusion_across_processes(manager, data_dir, child, parent):
     with other_process(HOLDER, data_dir, child, "other") as proc:
@@ -924,8 +919,8 @@ def test_conflict_mapping_from_the_held_lease():
     assert conflict("writer", "op:backup").operation == "backup"
     assert conflict("maintenance", "op:clear").operation == "clear"
     assert conflict("maintenance", "").operation == "maintenance"
-    assert conflict("watcher:tennis", "").operation == "watcher:tennis"
-    assert conflict("live", "serve").operation == "serve"
+    assert conflict("export", "").operation == "export"
+    assert conflict("export", "op:export").operation == "export"
 
 
 def test_rebind_moves_the_leases_to_the_new_directory(tmp_path):

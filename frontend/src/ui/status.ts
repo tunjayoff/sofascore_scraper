@@ -67,22 +67,6 @@ export function connectionState(s: ConnectionSource | null | undefined): Connect
   return 'ok'
 }
 
-/** The live service (`ssc watch`) from `/status.live`; "unknown" when the server could not read it. */
-export type LiveState = 'running' | 'paused' | 'stopped' | 'unknown'
-
-export function liveState(live: { running: boolean; blocked?: boolean } | null | undefined): LiveState {
-  if (!live) return 'unknown'
-  if (!live.running) return 'stopped'
-  return live.blocked ? 'paused' : 'running'
-}
-
-export const LIVE: Record<LiveState, StatusLook> = {
-  running: { tone: 'ok', icon: 'okCircle', key: 'ui.status.live.running' },
-  paused: { tone: 'warn', icon: 'pause', key: 'ui.status.live.paused' },
-  stopped: { tone: 'neutral', icon: 'circle', key: 'ui.status.live.stopped' },
-  unknown: { tone: 'neutral', icon: 'planned', key: 'ui.status.live.unknown' },
-}
-
 /**
  * A sink (6.13, 4.6): `delivering` (ok), `retrying` (the last delivery failed), `behind` (the oldest
  * undelivered event is older than a minute), `pending` (nothing delivered yet), `unserved` (no process holds
@@ -145,7 +129,7 @@ export const HEALTH: Record<HealthLevel, StatusLook> = {
   untried: { tone: 'neutral', icon: 'circle', key: 'ui.status.health.untried' },
 }
 
-export const STATUS_KINDS = { job: JOB_STATES, connection: CONNECTION, live: LIVE, health: HEALTH, sink: SINK, event: EVENT_CLASS, slice: SLICE_STATE, origin: FOLLOW_ORIGIN } as const
+export const STATUS_KINDS = { job: JOB_STATES, connection: CONNECTION, health: HEALTH, sink: SINK, event: EVENT_CLASS, slice: SLICE_STATE, origin: FOLLOW_ORIGIN } as const
 export type StatusKind = keyof typeof STATUS_KINDS
 
 export function lookOf(kind: StatusKind, value: string): StatusLook {

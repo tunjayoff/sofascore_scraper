@@ -16,7 +16,7 @@ Bakım servisi: veri dizininde ağ isteği gerektirmeyen düzeltmeler (docs/desi
 
 Servis yazdırmaz. Yeniden denetim kilit almaz: veri dizininin yazar kilidini çağıran tutar (bugün main.py).
 Temizleme `maintenance` kilidi ister: çağıran tutuyorsa onun altında çalışır, tutmuyorsa Store işlem süresince
-alır. Taşıma `writer` ve `live` kilitlerini kendisi alır (Store). Kataloğu yeniden kurmak, onararak doğrulamak
+alır. Taşıma `writer` kilidini kendisi alır (Store). Kataloğu yeniden kurmak, onararak doğrulamak
 ve derin uzlaştırmak `maintenance` kilidini ister (bu süreç tutmuyorsa servis işlem süresince alır); hızlı
 doğrulama ve uzlaştırma kilit almaz (tek bir okuma ya da yazma işlemidir).
 """
@@ -139,7 +139,7 @@ class MaintenanceService:
 
         delete_legacy: doğrulanan eski kopyalar da silinir. purge_derived: türetilmiş dosyalar (sezon özetleri,
         `match_details/processed/`) silinir. İkisi de yıkıcıdır: gerçek çalıştırmada confirm=True ister
-        (ValueError). Başka bir süreç yazıyorsa ya da canlı servis / izleyici çalışıyorsa LeaseHeld.
+        (ValueError). Başka bir süreç yazıyorsa ya da başka bir bakım işi çalışıyorsa LeaseHeld.
         """
         if exact and not dry_run:
             raise ValueError("exact is a dry-run option")

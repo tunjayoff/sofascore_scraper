@@ -190,7 +190,7 @@ describe('keyboard', () => {
   })
 
   const tour = (id: number, name: string) => ({ kind: 'tournament', id, name, sport: 'football', category: {}, followed: false })
-  const followOf = (kind: string, id: number, name: string) => ({ id: `${kind}:${id}`, kind, entity_id: id, name, sport: 'football', seasons: 'current', live: false, enabled: true, origin: 'api', position: 0, writable: [] })
+  const followOf = (kind: string, id: number, name: string) => ({ id: `${kind}:${id}`, kind, entity_id: id, name, sport: 'football', seasons: 'current', enabled: true, origin: 'api', position: 0, writable: [] })
 
   it('the quick search ranks follows and stored tournaments by word start, at most five (FX-28)', async () => {
     await app('/', {
@@ -214,7 +214,7 @@ describe('keyboard', () => {
 
   it('the quick search finds follows by name and stored tournaments of the catalog at once', async () => {
     const f = await app('/', {
-      'GET /api/v1/follows': { data: [{ id: 'tournament:17', kind: 'tournament', entity_id: 17, name: 'Premier League', sport: 'football', seasons: 'current', live: false, enabled: true, origin: 'api', position: 0, writable: [] }], page: { limit: 0 } },
+      'GET /api/v1/follows': { data: [{ id: 'tournament:17', kind: 'tournament', entity_id: 17, name: 'Premier League', sport: 'football', seasons: 'current', enabled: true, origin: 'api', position: 0, writable: [] }], page: { limit: 0 } },
       'GET /api/v1/catalog/suggest': { data: [tour(17, 'Premier League'), tour(8, 'LaLiga'), { ...tour(42, 'Ligue Team'), kind: 'team' }], page: { limit: 20 } },
     })
     key('k', { ctrlKey: true })

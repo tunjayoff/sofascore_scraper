@@ -14,7 +14,7 @@
     Bugünkü (biçim 1, 2.x) zip'ler de geri yüklenir: veri ağaçları eski düzen ağaçları olarak yerine konur.
   * `create` veri içeren kapsamlarda `writer` kilidini (amaç `op:backup`) alır: bir indirme sürerken
     `job_running` ya da başka bir veri işlemi sürerken `data_operation_running` ile çıkar (çıkış kodu 6).
-    `restore` `maintenance` kilidini alır: çalışan bir iş, canlı servis ya da sunucu varken çıkar.
+    `restore` `maintenance` kilidini alır: çalışan bir iş ya da başka bir bakım işi varken çıkar.
   * `restore` `--yes` olmadan `confirmation_required` ile çıkar (deneme çalıştırması hariç). Veri klasörü boş
     değilse (v3 ya da eski düzen ağaçları, API'den eklenmiş takipler) `--force` gerekir; birleştirme yoktur.
   * Ayar dosyaları ve `.env` geri yüklenmez (veri klasörünün dışındadırlar); sonuç onları `skipped` olarak verir.

@@ -1,9 +1,8 @@
 """
-sofascore_scraper/store/streams.py ve sofascore_scraper/store/watch.py: sıra numaralı olay akışları, sink konumları ve izleyici durumu.
+sofascore_scraper/store/streams.py: sıra numaralı olay akışları ve sink konumları.
 
 Süreçler arası testler gerçek ikinci süreçler başlatır (aynı state.db'ye ekleyen iki süreç, başka sürecin
-eklemesiyle uyanan `wait`). Canlı servisin durumu ve olayları tests/test_live_service.py'dedir (2.x izleyicisi,
-sofascore_scraper/watcher.py, 3.1'de kalktı: P30). Tümü çevrimdışı.
+eklemesiyle uyanan `wait`). Tümü çevrimdışı.
 """
 from __future__ import annotations
 
@@ -20,7 +19,6 @@ import pytest
 
 import sofascore_scraper.store
 from sofascore_scraper.store import (
-    LayoutError,
     Store,
     StoreError,
     StreamBatch,
@@ -28,10 +26,9 @@ from sofascore_scraper.store import (
     StreamHead,
     StreamLog,
     StreamRecord,
-    WatchStateStore,
     open_store,
 )
-from sofascore_scraper.store import legacy, streams, watch
+from sofascore_scraper.store import streams
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DAY = 86400
@@ -116,16 +113,11 @@ def rows(store: Store, sql: str, *params: Any) -> List[tuple]:
 
 # --- cephe ve açık adlar ----------------------------------------------------------------------------
 
-def test_store_exposes_streams_and_watch(store: Store) -> None:
-    assert isinstance(store.streams, StreamLog) and isinstance(store.watch, WatchStateStore)
-    for name in ("StreamLog", "StreamEvent", "StreamRecord", "StreamBatch", "StreamHead", "WatchStateStore"):
+def test_store_exposes_streams(store: Store) -> None:
+    assert isinstance(store.streams, StreamLog)
+    for name in ("StreamLog", "StreamEvent", "StreamRecord", "StreamBatch", "StreamHead"):
         assert name in sofascore_scraper.store.__all__
-    assert streams.STREAMS == ("live", "change", "job", "system")
-
-
-def test_legacy_file_names_equal_the_reader_constants() -> None:
-    assert watch.LEGACY_EVENTS_FILE == legacy.WATCH_EVENTS_FILE
-    assert legacy._WATCH_STATE_RE.fullmatch(watch.legacy_state_file("table-tennis")).group(1) == "table-tennis"
+    assert streams.STREAMS == ("change", "job", "system")
 
 
 # --- ekleme ve okuma --------------------------------------------------------------------------------
@@ -558,206 +550,3 @@ def test_a_consumer_resumes_from_its_cursor(log: StreamLog) -> None:
     assert delivered == seqs and log.cursor("stdout") == seqs[-1]
     assert log.read(after=log.cursor("stdout")).events == ()
 
-
-# --- izleyici durumu --------------------------------------------------------------------------------
-
-class FakeClock:
-    def __init__(self, now: float) -> None:
-        self.now = now
-
-    def __call__(self) -> float:
-        return self.now
-
-
-def updated_at(store: Store, watcher: str) -> Dict[int, int]:
-    return dict(rows(store, "SELECT event_id, updated_at FROM watch_state WHERE watcher = ?", watcher))
-
-
-def test_watch_state_round_trip_keeps_watchers_apart(data_dir: Path) -> None:
-    store = open_store(data_dir)
-    assert store.watch.load("football") == {}
-    football = {"500": {"class": "live", "done": False, "score": [1, 0], "start_ts": 1790000000, "ad": "Göztepe"},
-                "7": {"done": True, "class": "completed"}}
-    store.watch.save("football", football)
-    store.watch.save("tennis", {"600": {"class": "not_started", "done": False}})
-
-    loaded = store.watch.load("football")
-    assert loaded == football and list(loaded) == ["7", "500"]  # maç id'si sırasıyla
-    assert list(loaded["500"]) == list(football["500"])  # satırın anahtar sırası korunur
-    assert store.watch.load("tennis") == {"600": {"class": "not_started", "done": False}}
-    assert store.watch.load("basketball") == {}
-    store.close()
-    assert open_store(data_dir).watch.load("football") == football
-
-
-def test_full_save_replaces_the_state_and_rewrites_only_what_differs(store: Store) -> None:
-    clock = FakeClock(1_000_000)
-    watch_store = WatchStateStore(store, clock=clock)
-    watch_store.save("football", {"1": {"class": "live"}, "2": {"class": "live"}, "3": {"class": "live"}})
-    clock.now += 60
-    watch_store.save("football", {"1": {"class": "live"}, "2": {"class": "completed", "done": True}, 4: {"class": "live"}})
-
-    assert watch_store.load("football") == {"1": {"class": "live"}, "2": {"class": "completed", "done": True},
-                                            "4": {"class": "live"}}
-    assert updated_at(store, "football") == {1: 1_000_000, 2: 1_000_060, 4: 1_000_060}
-    watch_store.save("football", {})
-    assert watch_store.load("football") == {}
-
-
-def test_save_with_changed_touches_only_those_rows(store: Store) -> None:
-    clock = FakeClock(1_000_000)
-    watch_store = WatchStateStore(store, clock=clock)
-    watch_store.save("football", {"1": {"class": "live"}, "2": {"class": "live"}, "3": {"class": "live"}})
-    watch_store.save("tennis", {"2": {"class": "live"}})
-    clock.now += 60
-    # 1 değişti, 3 artık durumda yok; 2 durumda yok ama `changed`te de değil: dokunulmaz
-    watch_store.save("football", {"1": {"class": "void"}, "9": {"class": "live"}}, changed=["1", "3", "3"])
-
-    assert watch_store.load("football") == {"1": {"class": "void"}, "2": {"class": "live"}}
-    assert updated_at(store, "football") == {1: 1_000_060, 2: 1_000_000}
-    assert watch_store.load("tennis") == {"2": {"class": "live"}}
-    watch_store.save("football", {"1": {"class": "void"}}, changed=[])
-    assert updated_at(store, "football") == {1: 1_000_060, 2: 1_000_000}
-
-
-def test_finished_events_are_dropped_after_the_retention(store: Store) -> None:
-    clock = FakeClock(1_000_000)
-    watch_store = WatchStateStore(store, clock=clock)
-    state = {"1": {"class": "completed", "done": True}, "2": {"class": "live", "done": False},
-             "3": {"class": "void", "done": True}}
-    watch_store.save("football", state)
-    watch_store.save("tennis", {"1": {"class": "completed", "done": True}})
-
-    clock.now += 7 * DAY  # tam yedi gün: henüz eski değil
-    watch_store.save("football", state, changed=[])
-    assert set(watch_store.load("football")) == {"1", "2", "3"}
-
-    clock.now += 1
-    state["3"] = {"class": "live", "done": False}  # 3 yeniden canlı: bu çağrıda yazılır
-    watch_store.save("football", state, changed=["3"])
-    assert watch_store.load("football") == {"2": {"class": "live", "done": False}, "3": {"class": "live", "done": False}}
-    assert set(watch_store.load("tennis")) == {"1"}  # başka izleyicinin satırlarına dokunulmaz
-
-    kept_forever = WatchStateStore(store, retention_s=None, clock=clock)
-    clock.now += 365 * DAY
-    kept_forever.save("tennis", {}, changed=[])
-    assert set(kept_forever.load("tennis")) == {"1"}
-    watch_store.save("tennis", {"1": {"class": "completed", "done": True}})  # tam kayıt da eski satırı bırakır
-    assert watch_store.load("tennis") == {}
-    assert watch.WATCH_STATE_RETENTION_SECONDS == 7 * DAY
-
-
-@pytest.mark.parametrize("state", [
-    {"abc": {"class": "live"}},
-    {"1.5": {"class": "live"}},
-    {"": {"class": "live"}},
-    {True: {"class": "live"}},
-    {"1": ["class", "live"]},
-    {"1": {"when": object()}},
-])
-def test_an_invalid_state_writes_nothing(store: Store, state: Dict[Any, Any]) -> None:
-    store.watch.save("football", {"5": {"class": "live"}})
-    with pytest.raises(StoreError):
-        store.watch.save("football", {"6": {"class": "live"}, **state})
-    with pytest.raises(StoreError):
-        store.watch.save("football", {"6": {"class": "live"}, **state}, changed=list(state) + ["6"])
-    with pytest.raises(StoreError):
-        store.watch.save("", {"6": {"class": "live"}})
-    assert store.watch.load("football") == {"5": {"class": "live"}}
-
-
-def test_an_unreadable_row_is_skipped_on_load(store: Store, caplog: pytest.LogCaptureFixture) -> None:
-    store.watch.save("football", {"1": {"class": "live"}, "2": {"class": "live"}})
-    with store._state.write() as conn:
-        conn.execute("UPDATE watch_state SET state_json = '[1' WHERE event_id = 1")
-    with caplog.at_level("WARNING", logger="Store"):
-        assert store.watch.load("football") == {"2": {"class": "live"}}
-    assert "Watch state of event 1" in caplog.text
-    store.watch.save("football", {"1": {"class": "void"}, "2": {"class": "live"}})  # üzerine yazılır
-    assert store.watch.load("football")["1"] == {"class": "void"}
-
-
-# --- 2.x dosyaları ----------------------------------------------------------------------------------
-
-def legacy_state_path(data_dir: Path, sport: str) -> Path:
-    return data_dir / f"watch_state_{sport}.json"
-
-
-def import_record(store: Store, sport: str) -> Dict[str, Any]:
-    return json.loads(store._state.meta_get(f"imported_watch_state:{sport}") or "null")
-
-
-def test_legacy_state_file_is_imported_once(store: Store, data_dir: Path) -> None:
-    old = {"500": {"class": "live", "done": False, "score": [1, 0]}, "7": {"class": "completed", "done": True}}
-    legacy_state_path(data_dir, "football").write_text(json.dumps(old, indent=2), encoding="utf-8")
-
-    assert store.watch.import_legacy("football") == 2
-    assert store.watch.load("football") == old
-    record = import_record(store, "football")
-    assert {k: record[k] for k in ("file", "watcher", "found", "rows", "imported")} == \
-        {"file": "watch_state_football.json", "watcher": "football", "found": True, "rows": 2, "imported": 2}
-
-    # Dosya sonradan değişse de (ör. 2.x'e dönülüp yazıldı) bir daha alınmaz: yetkili olan tablodur
-    legacy_state_path(data_dir, "football").write_text(json.dumps({"9": {"class": "live"}}), encoding="utf-8")
-    store.watch.save("football", {"500": {"class": "completed", "done": True}}, changed=["500"])
-    assert store.watch.import_legacy("football") is None
-    assert store.watch.load("football") == {"7": old["7"], "500": {"class": "completed", "done": True}}
-    assert legacy_state_path(data_dir, "football").exists()  # dosya silinmez
-
-
-def test_legacy_import_keeps_rows_the_store_already_has(store: Store, data_dir: Path) -> None:
-    legacy_state_path(data_dir, "tennis").write_text(
-        json.dumps({"1": {"class": "live"}, "2": {"class": "live"}}), encoding="utf-8")
-    store.watch.save("court", {"1": {"class": "completed", "done": True}})
-
-    assert store.watch.import_legacy("tennis", watcher="court") == 1
-    assert store.watch.load("court") == {"1": {"class": "completed", "done": True}, "2": {"class": "live"}}
-    assert store.watch.load("tennis") == {}
-    assert import_record(store, "tennis")["watcher"] == "court"
-
-
-def test_a_missing_legacy_state_file_is_recorded_too(store: Store, data_dir: Path) -> None:
-    assert store.watch.import_legacy("football") == 0
-    assert import_record(store, "football")["found"] is False
-    legacy_state_path(data_dir, "football").write_text(json.dumps({"1": {"class": "live"}}), encoding="utf-8")
-    assert store.watch.import_legacy("football") is None  # sonradan beliren dosya alınmaz
-    assert store.watch.load("football") == {}
-    assert store.watch.import_legacy("tennis") == 0  # her sporun kaydı ayrıdır
-
-
-@pytest.mark.parametrize("content,rows_seen,imported", [
-    (b"{", 0, {}),  # yarım dosya: 2.x izleyicisi de boş durumla başlardı
-    (b"[1, 2]", 0, {}),
-    (b"\xff\xfe", 0, {}),
-    (json.dumps({"5": {"class": "live"}, "x": {"class": "live"}, "6": [1], "7": {"done": True}}).encode(), 4,
-     {"5": {"class": "live"}, "7": {"done": True}}),
-])
-def test_damaged_legacy_state_is_imported_as_far_as_it_is_usable(
-        store: Store, data_dir: Path, content: bytes, rows_seen: int, imported: Dict[str, Any]) -> None:
-    legacy_state_path(data_dir, "football").write_bytes(content)
-    assert store.watch.import_legacy("football") == len(imported)
-    assert store.watch.load("football") == imported
-    record = import_record(store, "football")
-    assert (record["found"], record["rows"], record["imported"]) == (True, rows_seen, len(imported))
-    assert store.watch.import_legacy("football") is None
-
-
-def test_an_unreadable_legacy_state_file_is_tried_again(store: Store, data_dir: Path) -> None:
-    legacy_state_path(data_dir, "football").mkdir()  # okunamıyor (dizin): kayıt yazılmaz
-    assert store.watch.import_legacy("football") == 0
-    assert store._state.meta_get("imported_watch_state:football") is None
-    legacy_state_path(data_dir, "football").rmdir()
-    legacy_state_path(data_dir, "football").write_text(json.dumps({"1": {"class": "live"}}), encoding="utf-8")
-    assert store.watch.import_legacy("football") == 1
-
-
-@pytest.mark.parametrize("sport", ["", ".", "..", "../x", "a/b", "a\\b", "a\0b", None, 5])
-def test_legacy_files_refuse_a_sport_that_is_not_a_file_name(store: Store, data_dir: Path, sport: Any) -> None:
-    with pytest.raises(LayoutError):
-        store.watch.import_legacy(sport)
-    assert sorted(p.name for p in data_dir.iterdir()) == [".meta"]
-
-
-def test_the_legacy_event_file_is_no_longer_written(store: Store) -> None:
-    """2.x izleyicisinin `watch_events.jsonl` yazarı 3.1'de kalktı (P30)."""
-    assert not hasattr(store.watch, "append_legacy_events")

@@ -9,7 +9,6 @@ class Follow:
     sport: Optional[str]
     seasons: Union[str, Tuple[int, ...]]
     slices: Optional[Mapping[str, Any]]
-    live: bool
     enabled: bool
     origin: str
     position: int

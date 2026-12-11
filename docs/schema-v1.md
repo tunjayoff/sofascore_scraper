@@ -25,7 +25,7 @@ Records of version 1:
 | [Event](#event) | a match: status, score, winner, quality | `/events`, export dataset `events` |
 | [Slice](#slice) | one stored response about an event (statistics, lineups, …) and its state | `/events/{id}/slices`, export dataset `slices` |
 | [Change](#change) | a change of an already stored event that a later read found | `/changes`, export dataset `changes` |
-| [LiveEvent](#liveevent) | an event of a stream (live, change, job, system) | `ssc events`, `watch --stdout`, the sinks; no HTTP route |
+| [LogEvent](#logevent) | an event of a stream (change, job, system) | `ssc events`, the sinks; no HTTP route |
 | [Odds](#odds) | the odds of one market list of one event, from one provider, at one read | `/events/{id}/odds/{key}` |
 | [OddsLine](#oddsline) | one outcome of one market at one read: the flat row of the odds export | export dataset `odds` |
 | [StandingsRow](#standingsrow) | one team's row of a season's standings table | `/seasons/{id}/standings`, export dataset `standings` |
@@ -47,12 +47,12 @@ These hold for every record.
 4. **Ids** are SofaScore's integers, unchanged. An id is only unique within its kind: an event id, a tournament id and a participant id can be the same number.
 5. **Times** are strings in ISO 8601, in UTC, with the suffix `Z` and whole seconds: `2026-09-15T18:30:00Z`. Every such field ends in `_utc`. Two exceptions:
    - `change_ts` (and `old_change_ts`, `new_change_ts`) is SofaScore's own change time and is carried as the integer it is, in **epoch seconds**. It is a version stamp: compare it for equality or order.
-   - `LiveEvent.ts` has milliseconds: `2026-10-01T12:00:00.123Z`.
+   - `LogEvent.ts` has milliseconds: `2026-10-01T12:00:00.123Z`.
 6. **Durations** are in seconds.
 7. **Sides.** `home` is the first-named side of SofaScore (`homeTeam`), `away` the second (`awayTeam`), in every sport, including individual sports such as tennis. A value of both sides is an object `{"home": …, "away": …}`.
 8. **Enumerations** are lower snake case strings. Each is either closed or open:
    - **closed**: the listed values are all there is. A new value requires a new schema version. Closed are: `status.class`, `winner`, `aggregate.winner`, `quality.source`, `quality.settlement`, `Slice.state`, `Participant.type`, `CricketInnings.side`, and the `family` of each score structure.
-   - **open**: new values can appear at any time without a new version; a consumer must tolerate a value it does not know. The tables mark them "open set". Open are: `status.type` (SofaScore's own), `Sport.score_family`, `PeriodsScore.format`, `SetsScore.format`, `Participant.gender`, `Slice.owner_kind`, `Slice.key`, `SliceError.reason`, `Odds.key`, `OddsLine.key`, `StandingsRow.table`, and `stream`, `type` and `source` of a `LiveEvent`.
+   - **open**: new values can appear at any time without a new version; a consumer must tolerate a value it does not know. The tables mark them "open set". Open are: `status.type` (SofaScore's own), `Sport.score_family`, `PeriodsScore.format`, `SetsScore.format`, `Participant.gender`, `Slice.owner_kind`, `Slice.key`, `SliceError.reason`, `Odds.key`, `OddsLine.key`, `StandingsRow.table`, and `stream`, `type` and `source` of a `LogEvent`.
 9. **Text** is in English, as SofaScore gives it. Translations of names are not part of the schema.
 10. **Scores** are integers. A value is taken from one SofaScore field and is not rounded or computed from others, except where its source says "derived".
 
@@ -93,7 +93,7 @@ Sport ──< Category ──< Tournament ──< Season
                                      │  │        │
                      Participant >───┘  │        ├──< Slice
                      (home, away)       │        └──< Change
-                                        └──< LiveEvent (by event_id)
+                                        └──< LogEvent (by event_id)
 ```
 
 An Event holds ids (`tournament_id`, `season_id`, `category_id`, the ids of its two sides) and, for the two sides, the name as well. The full Tournament, Season, Category and Participant records are fetched or exported separately and joined by id.
@@ -572,7 +572,7 @@ Up to `period7` is read for non-tennis set sports (tennis reads up to `period5`)
 Notes on `innings` (baseball), `cricket`, and `fight` (MMA):
 - Not mapped, and available only in the raw payload: cricket's `runRate` and `targetRunRate`, and MMA round durations (`time.period1` to `period5`).
 - Cricket's `overs` uses overs.balls notation (e.g. `68.1` is 68 overs and 1 ball) and must not be summed as a decimal. The full scorecard is in the `innings` event slice (`/event/{id}/innings`).
-- An MMA event has no numeric score, so it never emits `live.score_changed`.
+- An MMA event has no numeric score.
 
 #### PlainScore
 
@@ -700,52 +700,46 @@ A change of an already stored event that a later read found. SofaScore corrects 
 
 `path`, `old` and `new` are in SofaScore's terms, not in the terms of the normalized score, because a change records what SofaScore itself changed. The Event record of the same event shows the normalized state after the change.
 
-### LiveEvent
+### LogEvent
 
-An event of a stream. Producers append events to a durable log; `ssc events`, `watch --stdout` and the sinks (stdout, file, webhook) write them out in this shape, one JSON object per line. No HTTP route serves them. The envelope schema id is `sofascore.event/1`.
+An event of a stream. Producers append events to a durable log; `ssc events` and the sinks (stdout, file, webhook) write them out in this shape, one JSON object per line. No HTTP route serves them. The envelope schema id is `sofascore.event/1`.
 
-<!-- fields:LiveEvent -->
+<!-- fields:LogEvent -->
 | Field | Type | Null | Unit | Source | Meaning |
 |---|---|---|---|---|---|
-| `stream` | string, open set: `live`, `change`, `job`, `system` | no |  | the producer | The stream the event belongs to. |
+| `stream` | string, open set: `change`, `job`, `system` | no |  | the producer | The stream the event belongs to. |
 | `seq` | integer | no |  | the platform's stream log | Sequence number, one sequence for all streams of a data directory. Strictly increasing, not consecutive. De-duplicate on it. |
-| `type` | string, open set: `live.status_changed`, `live.score_changed`, `live.stuck`, `change.recorded`, `job.started`, `job.finished`, `system.blocked`, `system.recovered`, `system.live_source_changed`, `system.sink_dropped` | no |  | the producer | Type of the event, prefixed with its stream. |
+| `type` | string, open set: `change.recorded`, `job.started`, `job.finished`, `system.sink_dropped` | no |  | the producer | Type of the event, prefixed with its stream. |
 | `ts` | string | no | ISO 8601 UTC | the platform's clock | When the platform recorded the event, with milliseconds. |
 | `event_id` | integer | yes |  | `id` | Id of the Event it is about. Null for events about no match. |
 | `sport` | string | yes |  | the producer | Slug of the sport. |
 | `tournament_id` | integer | yes |  | `tournament.uniqueTournament.id` | Id of the Tournament. |
-| `source` | string, open set: `push`, `poll`, `job`, `system` | yes |  | the producer | How the platform learned of it. |
-| `data` | object | no |  | the producer | Type-specific content (see LiveEvent data). |
-<!-- /fields:LiveEvent -->
+| `source` | string, open set: `job`, `system` | yes |  | the producer | How the platform learned of it. |
+| `data` | object | no |  | the producer | Type-specific content (see LogEvent data). |
+<!-- /fields:LogEvent -->
 
-```json example:LiveEvent
-{"stream": "live", "seq": 1842, "type": "live.status_changed", "ts": "2026-10-01T18:52:04.512Z",
- "event_id": 17124861, "sport": "football", "tournament_id": 17, "source": "poll",
- "data": {"from": "live", "to": "completed", "provisional": true, "change_ts": 1790880721}}
+```json example:LogEvent
+{"stream": "change", "seq": 1842, "type": "change.recorded", "ts": "2026-10-01T18:52:04.512Z",
+ "event_id": 17124861, "sport": "football", "tournament_id": 17, "source": "job",
+ "data": {"change_seq": 42}}
 ```
 
-`seq` identifies an event for as long as the stream id of the data directory stays the same; the stream id changes only when the state database is recreated. Numbers are not consecutive within a stream, and after a connection gap the events of one match may skip intermediate states.
+`seq` identifies an event for as long as the stream id of the data directory stays the same; the stream id changes only when the state database is recreated. Numbers are not consecutive within a stream.
 
-#### LiveEvent data
+#### LogEvent data
 
 The content of `data` depends on `type`:
 
 | `type` | `data` |
 |---|---|
-| `live.status_changed` | `from`, `to`: status classes. `change_ts`: SofaScore's `changes.changeTimestamp` of the event, an epoch integer, or null. `provisional`: true or false on the first `completed` of the event (true while start plus the refresh window has not passed), null on every other transition. `score`: the [Score](#score) structure for the observed event, null when it cannot be built |
-| `live.score_changed` | `from`, `to`: each a [ScorePair](#scorepair)-like object `{home, away}` of the headline score. `change_ts` as above. `score`: the [Score](#score) structure |
-| `live.stuck` | `status_class`: the class at the time (`live` or `not_started`). `start_utc`: ISO 8601 UTC of the start from which the sport's threshold is counted (the real play start for tennis), or null |
 | `change.recorded` | `change_seq`: the `seq` of the [Change](#change) it announces |
 | `job.started` | `job_id`, `kind`, `origin` (an object with `face`, `pid` and `host`) |
 | `job.finished` | `job_id`, `kind`, `state`, `counts` (`details_done`, `details_total`, `failed_count`, `refreshed`, `refresh_changed`), `error_code` |
-| `system.blocked` | `source`, `retry_in_s` (pause before the next try), `reason` (short refusal name such as `RateLimitError` or `APIError 403`) |
-| `system.recovered` | `source`, `blocked_for_s` |
-| `system.live_source_changed` | `sport`; `from`, `to`: the leading source before and after (`page`, `direct` or `poll`); `reason`: `push_connected`, `push_disconnected`, `push_silent` or `push_unavailable` |
 | `system.sink_dropped` | `sink`, `reason` (`max_age` or `pruned`), `first_seq`, `last_seq`, `count` (null for `pruned`), and `max_age_seconds` for `max_age` |
 
-A `live.status_changed` is emitted only when a previous class is known, so `from` is never null. A `live.score_changed` is emitted only while the event was live in the previous observation and stays live. It follows the headline score of [Score](#score): for the `sets` family that is the sets won (or the frames, legs or games won for formats without sets), so a game or point won inside a set does not emit `live.score_changed`, while the `score` field carries the per-set breakdown. A single-set darts match (`legs_won`) emits one `live.score_changed` per leg, while a darts match played in sets emits one per set won.
+`origin` names the host and the process id of the process that started the job, so a sink subscribed to `job.*` delivers them.
 
-`source` names the source that produced the event: `poll`, `page` or `direct` for live observations, `job` for downloads and refreshes, and `system` for `system.*` events.
+`source` is `job` for downloads and refreshes, and `system` for `system.*` events.
 
 ### Odds and standings
 

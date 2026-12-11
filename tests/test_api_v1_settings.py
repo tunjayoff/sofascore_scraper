@@ -125,7 +125,7 @@ def test_writable_is_the_table_minus_the_locked_keys(sandbox: Path) -> None:
     assert set(settings_v1.WRITABLE) <= set(found)
     # Sunucunun dinlediği adres, Host listesi, belirteç ve dizin yolları API'den değiştirilemez
     for key in ("server.host", "server.port", "server.allowed_hosts", "server.token_env", "server.token", "log.dir",
-                "client.browser_profile", "client.proxy_env", "client.captcha_token", "live.source"):
+                "client.browser_profile", "client.proxy_env", "client.captcha_token"):
         assert key not in settings_v1.WRITABLE, key
     # Dosyada yazılamayan (yalnızca ortamdan okunan) hiçbir anahtar tabloda değil
     assert all(f.metadata["in_file"] for key, f in model.iter_settings() if key in settings_v1.WRITABLE)
@@ -250,8 +250,8 @@ def test_an_override_of_a_locked_key_can_still_be_removed(sandbox: Path, monkeyp
 
 
 def test_keys_the_api_may_not_change_are_refused(sandbox: Path) -> None:
-    refused = error(patch({"server.allowed_hosts": ["*"], "live.source": "direct", "client.retries": 7}), 400)
-    assert refused["details"] == {"read_only": ["live.source", "server.allowed_hosts"]}
+    refused = error(patch({"server.allowed_hosts": ["*"], "server.host": "0.0.0.0", "client.retries": 7}), 400)
+    assert refused["details"] == {"read_only": ["server.allowed_hosts", "server.host"]}
     assert not sandbox.exists()
     # Yalnızca ortamdan okunan gizli değerler de öyle
     assert error(patch({"server.token": "x" * 20}), 400)["details"] == {"read_only": ["server.token"]}
@@ -556,7 +556,7 @@ def test_the_writer_rejects_what_the_loader_would_reject() -> None:
         ("nope", 1, "unknown setting"),
         ("server.token", "x", "read from the environment only (SOFASCORE_SERVER__TOKEN)"),
         ("client.retries", "x", "expected a whole number"),
-        ("live.source", "push", "expected one of page, direct, poll"),
+        ("log.format", "xml", "expected one of text, json"),
     ]:
         with pytest.raises(ConfigError, match=expected.replace("(", r"\(").replace(")", r"\)")):
             overrides.merged({}, {key: value})

@@ -403,7 +403,7 @@ def test_the_next_write_of_the_event_adds_the_row_and_reports_it(
         tmp_path: Path, outcomes: Dict[str, Tuple[Dict[str, Any], Dict[str, Any]]], step: str) -> None:
     """
     Açılış beklemeden: aynı maça bir sonraki yazma (yük aynı, kendi satırı yok) niyeti kapatır ve satırın sıra
-    numarasını `change_seq` olarak döndürür; çağıran onu duyurabilir (canlı servisin `change.recorded` olayı).
+    numarasını `change_seq` olarak döndürür; çağıran onu duyurabilir (`change.recorded` olayı).
     "change_log": satır dosyaya eklenmiş, dizin işlemi geri alınmış: ikinci kez eklenmez, numarası döner.
     """
     data_dir = tmp_path / "data"

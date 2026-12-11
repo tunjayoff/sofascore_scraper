@@ -34,7 +34,6 @@ import store_dump
 import store_fixtures as sf
 from detail_fetch import Details
 from sofascore_scraper import refresh, slices, sports, status
-from sofascore_scraper.store import watch
 from sofascore_scraper.services.detail_phase import UNAVAILABLE_AFTER_ATTEMPTS
 from sofascore_scraper.store import Ref, Store, catalog, codec, derive, layout, legacy, open_store
 from sofascore_scraper.store.errors import LayoutError, PayloadCorrupt, PayloadMissing, StoreError
@@ -130,7 +129,7 @@ def test_names_equal_the_writers_constants() -> None:
     assert legacy.OBSERVATION_FILE == f"{status.OBSERVATION_KEY}.json"
     assert legacy.CHANGES_FILE == refresh.SCORE_CHANGES_FILE
     assert legacy.WATCH_EVENTS_FILE == "watch_events.jsonl"  # 2.x izleyicisinin dosyası (P30'da kalktı)
-    assert legacy._WATCH_STATE_RE.fullmatch(watch.LEGACY_STATE_FILE.format(sport="table-tennis")).group(1) == \
+    assert legacy._WATCH_STATE_RE.fullmatch("watch_state_table-tennis.json").group(1) == \
         "table-tennis"
     assert LegacyReader("x").known_slices == tuple(s.key for s in sports.DETAIL_SLICES)
     for name in ("a b/c\\d", "Premier League", "Wimbledon, Men"):
@@ -655,7 +654,7 @@ def test_known_slices_can_be_given(tmp_path: Path) -> None:
 def test_missing_slices_equal_today_s_refill_need(fx: sf.LegacyFixture, monkeypatch: pytest.MonkeyPatch) -> None:
     """
     Kayıttan hesaplanan "eksik dilim var" kararı, `_needs_detail_fetch` == "refill" ile aynıdır. P13'ten beri
-    canlı kayıt (`none`: canlı servisin işi) ve daha yeni bir listenin bayatlamış saydığı kayıt (`refresh`) bu kuralın
+    canlı kayıt (`none`: maç bitince indirilir) ve daha yeni bir listenin bayatlamış saydığı kayıt (`refresh`) bu kuralın
     dışındadır; onların kararı ayrıca sabitlenir.
     """
     from sofascore_scraper.store import open_store

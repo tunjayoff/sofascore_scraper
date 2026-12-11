@@ -50,7 +50,7 @@ _SLICES_TEXT = (
 
 
 class FollowRecord(BaseModel):
-    """Something the platform downloads and watches: a tournament, a team, a player or one event."""
+    """Something the platform downloads: a tournament, a team, a player or one event."""
 
     id: str = Field(description="`<kind>:<entity_id>`.")
     kind: FollowKind
@@ -59,7 +59,6 @@ class FollowRecord(BaseModel):
     sport: Optional[str] = Field(default=None, description="Stored sport, else (tournaments) the one its events show.")
     seasons: SeasonChoice = Field(description="`all`, `current`, `last:N` or a list of season ids.")
     slices: Optional[SliceChoice] = Field(default=None, description=_SLICES_TEXT)
-    live: bool = Field(description="The live service watches it (`ssc watch`).")
     enabled: bool
     origin: Literal["legacy", "config", "api"] = Field(
         description="legacy: config/leagues.txt (the 2.x league list; only `sport` can change, or PATCH "
@@ -109,7 +108,6 @@ class FollowCreate(BaseModel):
                     "config file do. For a team or a player the choice is a time window: `all` reads their match "
                     "list back to the page limit.")
     slices: Optional[SliceChoice] = Field(default=None, description=_SLICES_TEXT)
-    live: bool = False
     enabled: bool = True
 
 
@@ -123,7 +121,6 @@ class FollowPatch(BaseModel):
     sport: Optional[str] = Field(default=None, max_length=40)
     seasons: Optional[SeasonChoice] = None
     slices: Optional[SliceChoice] = Field(default=None, description=_SLICES_TEXT)
-    live: Optional[bool] = None
     enabled: Optional[bool] = None
     origin: Optional[Literal["api"]] = Field(
         default=None,
@@ -141,7 +138,7 @@ def record(service: "FollowsService", follow: "Follow") -> FollowRecord:
         id=follow_id(follow.kind, follow.entity_id), kind=follow.kind,  # type: ignore[arg-type]
         entity_id=follow.entity_id, name=follow.name, sport=service.sport_of(follow), seasons=seasons,
         slices={key: list(names) for key, names in follow.slices.items()} if follow.slices is not None else None,
-        live=follow.live, enabled=follow.enabled,
+        enabled=follow.enabled,
         origin=follow.origin,  # type: ignore[arg-type]
         position=follow.position, writable=list(writable_fields(follow.origin)),
         created_at_utc=utc_text(follow.created_at), updated_at_utc=utc_text(follow.updated_at),
@@ -218,7 +215,7 @@ def add_follow(response: Response, body: FollowCreate) -> FollowResponse:
     if not isinstance(seasons, str):
         seasons = tuple(seasons)
     created = service.add(NewFollow(kind=body.kind, entity_id=body.entity_id, name=body.name, sport=body.sport,
-                                    seasons=seasons, live=body.live, enabled=body.enabled, slices=body.slices))
+                                    seasons=seasons, enabled=body.enabled, slices=body.slices))
     response.headers["Location"] = f"{V1_PREFIX}/follows/{follow_id(created.kind, created.entity_id)}"
     return FollowResponse(data=record(service, created))
 
@@ -240,7 +237,7 @@ def update_follow(follow_id: FollowId, body: FollowPatch) -> FollowResponse:
     changes: Dict[str, Any] = body.model_dump(exclude_unset=True)
     if isinstance(changes.get("seasons"), list):
         changes["seasons"] = tuple(changes["seasons"])
-    for field in ("name", "seasons", "live", "enabled", "origin"):
+    for field in ("name", "seasons", "enabled", "origin"):
         if field in changes and changes[field] is None:
             del changes[field]  # yalnızca spor ve veri seçimi null ile silinir
     service = deps.follows_service()

@@ -5,7 +5,7 @@ göre yapılır:
 
   legacy  `config/leagues.txt` ve `config/league_sports.json` (2.x'ten kalan lig listesi). Doğruluk kaynağı
           dosyalardır: tablo onların aynasıdır. Dosya yalnızca ad ve spor tutar; bu satırlarda sezon seçimi, veri
-          seçimi, canlı izleme ve kapatma değiştirilemez (`invalid_request`). Satır `origin: "api"` ile takip
+          seçimi ve kapatma değiştirilemez (`invalid_request`). Satır `origin: "api"` ile takip
           tablosuna alınabilir (`update`): önce satır `api` olur, sonra dosyadan çıkarılır; her alanı yazılabilir
           olur. Taşıma açıktır: hiçbir kural satırları kendiliğinden taşımaz (plan maddesi FX-19).
   config  yapılandırma dosyasının `[[follow]]` girdileri: API'den değiştirilemez (`follow_managed`, 409).
@@ -14,7 +14,7 @@ göre yapılır:
 Yeni bir takip her zaman `api` satırıdır (plan maddesi FX-19; önceden yapılandırma dosyası yokken bir turnuva
 takibi leagues.txt'e yazılırdı ve sonra kilitli görünürdü). İndirmeler (`sync`) takipleri bu tablodan okur:
 turnuvalar `sync_tournaments` (plan maddesi FX-13), takım, oyuncu ve maç takipleri `sync_others` (FX-19); her
-kaynağın etkin takibi indirilir. `live = true` takipler ayrıca canlı servisin kapsamına girer.
+kaynağın etkin takibi indirilir.
 
 Yapılandırma dosyasının devraldığı bir `api` satırı, dosyadan sonra çıkarıldığında geri gelmez (ST-17'nin
 kuralı, karar P21): dosya kazanır; takip istenirse API'den yeniden eklenir.
@@ -51,7 +51,7 @@ ORIGIN_CONFIG = "config"
 ORIGIN_API = "api"
 # Bir kaynağın satırında değiştirilebilen alanlar. `origin`: leagues.txt'in satırını takip tablosuna almak için
 # (yalnızca "api" değeri; FX-19)
-FIELDS: Tuple[str, ...] = ("name", "sport", "seasons", "slices", "live", "enabled")
+FIELDS: Tuple[str, ...] = ("name", "sport", "seasons", "slices", "enabled")
 ORIGIN_FIELD = "origin"
 WRITABLE: Mapping[str, Tuple[str, ...]] = {ORIGIN_LEGACY: ("sport", ORIGIN_FIELD), ORIGIN_CONFIG: (),
                                            ORIGIN_API: FIELDS}
@@ -130,7 +130,6 @@ class NewFollow:
     name: str
     sport: Optional[str] = None
     seasons: Seasons = "all"
-    live: bool = False
     enabled: bool = True
     # Veri seçimi (plan maddesi P27): None = varsayılanlar; {"include": [...]} ya da {"enable": [...], "disable": [...]}
     slices: Optional[Mapping[str, Any]] = None
@@ -315,7 +314,7 @@ class FollowsService:
         slices = check_slices(new.slices)
         self._legacy.leagues()  # leagues.txt'in aynası güncel olsun: dosyadaki lig `follow_exists` alır
         spec = FollowSpec(kind=new.kind, entity_id=new.entity_id, name=name, sport=sport, seasons=seasons,
-                          slices=slices, live=new.live, enabled=new.enabled)
+                          slices=slices, enabled=new.enabled)
         return self._store.follows.add(spec, origin=ORIGIN_API)
 
     def update(self, kind: str, entity_id: int, changes: Mapping[str, Any]) -> "Follow":

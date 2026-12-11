@@ -104,7 +104,6 @@ def _follow_schema() -> Dict[str, Any]:
                 "sport": {"type": "string", "enum": list(sport_slugs())},
                 "seasons": _SEASONS,
                 "slices": {"anyOf": [_STRING_LIST, _SLICE_OVERRIDE]},
-                "live": {"type": "boolean", "default": False},
                 "enabled": {"type": "boolean", "default": True},
             },
             "oneOf": [{"required": [kind]} for kind in model.FOLLOW_KINDS],

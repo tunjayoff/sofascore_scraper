@@ -11,7 +11,7 @@ CLI'nin sinyalleri (docs/design/02-services.md bölüm 4.6; plan maddesi P19).
   * İş dışındaki her şey (okuma komutları, ayarların yüklenmesi): SIGINT Python'un KeyboardInterrupt'ıdır;
     SIGTERM de aynı yoldan gider (`terminate_as_interrupt`): `Terminated` (bir KeyboardInterrupt) fırlar,
     komutun temizliği çalışır, çıkış kodu 143'tür. Akış komutları (`events --follow`, `jobs tail --follow`)
-    ve canlı servis (`watch`) durdurulmayı başarı sayar ve 0 ile çıkar.
+    ve `serve` durdurulmayı başarı sayar ve 0 ile çıkar.
 
 Windows: Ctrl+C SIGINT'tir; Ctrl+Break (SIGBREAK) SIGINT gibi işlenir. SIGHUP yoktur; yeniden yüklemeyi
 uzun çalışan servisler yapar (bu modül SIGHUP'a dokunmaz).

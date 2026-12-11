@@ -122,11 +122,11 @@ def clock() -> FakeClock:
     return FakeClock()
 
 
-def emit(store: Store, type_: str = "live.status_changed", *, stream: Optional[str] = None, ts: Optional[float] = None,
+def emit(store: Store, type_: str = "change.recorded", *, stream: Optional[str] = None, ts: Optional[float] = None,
          **fields: Any) -> int:
     """Günlüğe bir olay ekler ve sıra numarasını döndürür. Akış verilmezse türün ön ekidir."""
     data = fields.pop("data", {"n": 1})
-    event = StreamEvent(type=type_, data=data, ts=ts, source=fields.pop("source", "poll"), **fields)
+    event = StreamEvent(type=type_, data=data, ts=ts, source=fields.pop("source", "job"), **fields)
     seq = store.streams.append(stream or type_.split(".")[0], [event])[0]
     assert seq is not None
     return seq
@@ -155,17 +155,17 @@ def test_stream_names_are_the_ones_of_the_store():
 
 
 def test_envelope_has_the_fields_of_the_design_in_order(store: Store):
-    seq = emit(store, "live.status_changed", event_id=17124861, sport="football", tournament_id=17,
-               ts=1790856421.25, data={"from": "live", "to": "completed", "provisional": True})
+    seq = emit(store, "change.recorded", event_id=17124861, sport="football", tournament_id=17,
+               ts=1790856421.25, data={"fields": ["score"]})
     batch = store.streams.read()
     env = Envelope.from_record(batch.events[0], batch.stream_id)
     assert env.stream_id == batch.stream_id
     document = env.to_dict()
     assert list(document) == ["stream", "seq", "type", "ts", "event_id", "sport", "tournament_id", "source", "data"]
     assert document == {
-        "stream": "live", "seq": seq, "type": "live.status_changed", "ts": "2026-10-01T12:07:01.250Z",
-        "event_id": 17124861, "sport": "football", "tournament_id": 17, "source": "poll",
-        "data": {"from": "live", "to": "completed", "provisional": True},
+        "stream": "change", "seq": seq, "type": "change.recorded", "ts": "2026-10-01T12:07:01.250Z",
+        "event_id": 17124861, "sport": "football", "tournament_id": 17, "source": "job",
+        "data": {"fields": ["score"]},
     }
     assert json.loads(env.to_json()) == document and "\n" not in env.to_json()
     assert "stream_id" not in document and "dedup_key" not in document
@@ -178,7 +178,7 @@ def test_timestamps_are_utc_with_milliseconds_and_z():
 
 
 def test_lines_are_ascii_whatever_the_data(store: Store):
-    emit(store, "live.status_changed", data={"takım": "Beşiktaş", "note": "İ→ş"})
+    emit(store, "change.recorded", data={"takım": "Beşiktaş", "note": "İ→ş"})
     env = Envelope.from_record(store.streams.read().events[0])
     line = env.to_json()
     assert line.isascii() and json.loads(line)["data"] == {"takım": "Beşiktaş", "note": "İ→ş"}
@@ -191,28 +191,28 @@ def test_absent_fields_are_null_not_missing(store: Store):
     assert document["data"] == {}
 
 
-def env_of(type_: str = "live.status_changed", **fields: Any) -> Envelope:
+def env_of(type_: str = "change.recorded", **fields: Any) -> Envelope:
     return Envelope(stream=type_.split(".")[0], seq=fields.pop("seq", 1), type=type_, ts=T0, **fields)
 
 
 def test_filter_patterns_are_shell_patterns_on_the_type():
-    flt = EventFilter(["live.*", "job.finished"])
-    assert flt.matches(env_of("live.status_changed")) and flt.matches(env_of("live.score_changed"))
+    flt = EventFilter(["change.*", "job.finished"])
+    assert flt.matches(env_of("change.recorded")) and flt.matches(env_of("change.updated"))
     assert flt.matches(env_of("job.finished")) and not flt.matches(env_of("job.started"))
-    assert not flt.matches(env_of("system.blocked")) and not flt.matches(env_of("alive.x"))
-    assert not EventFilter(["Live.*"]).matches(env_of("live.status_changed"))  # büyük/küçük harfe duyarlı
+    assert not flt.matches(env_of("system.blocked")) and not flt.matches(env_of("achange.x"))
+    assert not EventFilter(["Change.*"]).matches(env_of("change.recorded"))  # büyük/küçük harfe duyarlı
     assert EventFilter().matches(env_of("anything")) and EventFilter(["*"]).patterns == ("*",)
-    assert EventFilter(["live.s?ore_changed"]).matches(env_of("live.score_changed"))
+    assert EventFilter(["change.r?corded"]).matches(env_of("change.recorded"))
 
 
 def test_filter_exact_types_are_only_offered_without_patterns():
     assert EventFilter(["job.finished", "job.started"]).exact_types == ("job.finished", "job.started")
-    assert EventFilter(["job.finished", "live.*"]).exact_types == ()
+    assert EventFilter(["job.finished", "change.*"]).exact_types == ()
     assert EventFilter(["*"]).exact_types == ()
 
 
 def test_filter_by_sport_tournament_and_event_is_combined_with_the_type():
-    flt = EventFilter(["live.*"], sports=["football"], tournament_ids=[17], event_ids=[5])
+    flt = EventFilter(["change.*"], sports=["football"], tournament_ids=[17], event_ids=[5])
     match = env_of(sport="football", tournament_id=17, event_id=5)
     assert flt.matches(match)
     assert not flt.matches(env_of(sport="tennis", tournament_id=17, event_id=5))
@@ -524,17 +524,17 @@ def test_register_is_idempotent_and_needs_no_lease(store: Store):
 
 
 def test_delivery_is_ordered_filtered_and_the_cursor_passes_unwanted_events(store: Store):
-    probe = RecordingSink(events=["live.*", "job.finished"])
+    probe = RecordingSink(events=["change.*", "job.finished"])
     dispatcher = make(store, probe)
     dispatcher.register()
-    a = emit(store, "live.status_changed")
+    a = emit(store, "change.recorded")
     emit(store, "job.started", source="job")
     b = emit(store, "job.finished", source="job")
-    c = emit(store, "live.score_changed")
+    c = emit(store, "change.updated")
     tail = emit(store, "system.blocked", source="system")
     dispatcher.step()
     assert probe.seqs == [a, b, c]
-    assert [env.type for env in probe.batches[0]] == ["live.status_changed", "job.finished", "live.score_changed"]
+    assert [env.type for env in probe.batches[0]] == ["change.recorded", "job.finished", "change.updated"]
     assert probe.batches[0][0].stream_id == store.streams.head().stream_id
     assert cursor_row(store, "probe")["seq"] == tail  # istenmeyen son olayın da ötesinde
 
@@ -899,7 +899,7 @@ def test_a_full_batch_is_sent_at_once_and_flush_does_not_wait(store: Store, cloc
 
 def test_events_older_than_max_age_are_dropped_and_recorded(store: Store, clock: FakeClock,
                                                             caplog: pytest.LogCaptureFixture):
-    probe = RecordingSink(events=["live.*", "system.*"], batch_size=2, max_age_seconds=DAY)
+    probe = RecordingSink(events=["change.*", "system.*"], batch_size=2, max_age_seconds=DAY)
     probe.fail_always = RetryableSinkError("the receiver answered HTTP 500")
     dispatcher = make(store, probe, clock=clock)
     dispatcher.register()
@@ -951,7 +951,7 @@ def test_dropping_only_its_own_drop_records_writes_no_new_record(store: Store, c
 
 def test_events_pruned_before_delivery_are_recorded_once(store: Store, clock: FakeClock,
                                                          caplog: pytest.LogCaptureFixture):
-    probe = RecordingSink(events=["live.*"])
+    probe = RecordingSink(events=["change.*"])
     dispatcher = make(store, probe, clock=clock)
     dispatcher.register()
     old = [emit(store, ts=time.time() - 30 * DAY) for _ in range(3)]
@@ -995,8 +995,8 @@ def test_the_dispatcher_prunes_the_log_once_per_hour(store: Store, clock: FakeCl
 
 def test_file_sink_cursor_is_recovered_from_the_last_line(store: Store, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
                                                          caplog: pytest.LogCaptureFixture):
-    path = tmp_path / "out" / "live.ndjson"
-    sink = FileSink("feed", str(path), EventFilter(["live.*"]))
+    path = tmp_path / "out" / "events.ndjson"
+    sink = FileSink("feed", str(path), EventFilter(["change.*"]))
     dispatcher = make(store, sink)
     dispatcher.register()
     first = [emit(store), emit(store)]
@@ -1008,7 +1008,7 @@ def test_file_sink_cursor_is_recovered_from_the_last_line(store: Store, tmp_path
     assert cursor_row(store, "feed")["seq"] == 0 and [doc["seq"] for doc in lines_of(path)] == first
     later = emit(store)
     with caplog.at_level(logging.INFO, logger="Sinks"):
-        restarted = make(store, FileSink("feed", str(path), EventFilter(["live.*"])))
+        restarted = make(store, FileSink("feed", str(path), EventFilter(["change.*"])))
         restarted.step()
         restarted.close()
     assert [doc["seq"] for doc in lines_of(path)] == first + [later]  # hiçbir satır iki kez yazılmadı
@@ -1371,7 +1371,7 @@ def test_only_the_long_running_holder_of_the_lease_prunes_the_log(store: Store, 
 def test_follow_prints_new_events_without_the_lease_and_without_writing(store: Store):
     emit(store)
     lines: List[str] = []
-    out = StdoutSink(events=EventFilter(["live.*"]), write=lines.append)
+    out = StdoutSink(events=EventFilter(["change.*"]), write=lines.append)
     dispatcher = Dispatcher(store, [out])
     stop = threading.Event()
     with store.lease("sinks", purpose="dispatcher"):  # kilit başkasında: izleme yine çalışır
@@ -1704,12 +1704,12 @@ def test_the_package_root_is_light_and_loads_sinks_on_first_use(box: skeleton.Sa
 
 @pytest.fixture
 def log_dir(data_dir: Path) -> Path:
-    """Dört olaylı bir günlük: iki canlı olay (iki ayrı maç), bir iş olayı, bir sistem olayı."""
+    """Dört olaylı bir günlük: iki değişiklik olayı (iki ayrı maç), bir iş olayı, bir sistem olayı."""
     opened = open_store(data_dir)
-    emit(opened, "live.status_changed", event_id=101, sport="football", tournament_id=17, ts=1790856421.5,
-         data={"from": "live", "to": "completed"})
+    emit(opened, "change.recorded", event_id=101, sport="football", tournament_id=17, ts=1790856421.5,
+         data={"fields": ["status"]})
     emit(opened, "job.started", source="job", data={"job_id": "01J"})
-    emit(opened, "live.score_changed", event_id=102, sport="football", data={"scores": [1, 0]})
+    emit(opened, "change.updated", event_id=102, sport="football", data={"scores": [1, 0]})
     emit(opened, "system.blocked", source="system", data={})
     return data_dir
 
@@ -1724,10 +1724,10 @@ def test_events_prints_the_log_as_json_lines_and_ends_with_an_end_line(cli: CliR
     documents = stream_lines(run)
     assert all("type" in document for document in documents)
     assert [document["type"] for document in documents] == [
-        "live.status_changed", "job.started", "live.score_changed", "system.blocked", "end"]
+        "change.recorded", "job.started", "change.updated", "system.blocked", "end"]
     assert documents[0] == {
-        "stream": "live", "seq": 1, "type": "live.status_changed", "ts": "2026-10-01T12:07:01.500Z", "event_id": 101,
-        "sport": "football", "tournament_id": 17, "source": "poll", "data": {"from": "live", "to": "completed"},
+        "stream": "change", "seq": 1, "type": "change.recorded", "ts": "2026-10-01T12:07:01.500Z", "event_id": 101,
+        "sport": "football", "tournament_id": 17, "source": "job", "data": {"fields": ["status"]},
     }
     stream_id = open_store(log_dir).streams.head().stream_id
     assert documents[-1] == {"type": "end", "stream_id": stream_id, "last_seq": 4, "count": 4, "gap": False}
@@ -1752,32 +1752,32 @@ def test_events_filters(cli: CliRunner, log_dir: Path):
     def types(*args: str) -> List[str]:
         return [document["type"] for document in stream_lines(cli("events", "--data-dir", log_dir, *args))[:-1]]
 
-    assert types("--stream", "live") == ["live.status_changed", "live.score_changed"]
-    assert types("--stream", "live", "--stream", "system") == ["live.status_changed", "live.score_changed",
-                                                               "system.blocked"]
-    assert types("--type", "live.*") == ["live.status_changed", "live.score_changed"]
+    assert types("--stream", "change") == ["change.recorded", "change.updated"]
+    assert types("--stream", "change", "--stream", "system") == ["change.recorded", "change.updated",
+                                                                 "system.blocked"]
+    assert types("--type", "change.*") == ["change.recorded", "change.updated"]
     assert types("--type", "job.started", "--type", "system.blocked") == ["job.started", "system.blocked"]
-    assert types("--type", "*.s*") == ["live.status_changed", "job.started", "live.score_changed"]
-    assert types("--event", "102") == ["live.score_changed"]
-    assert types("--event", "101", "--event", "102", "--type", "live.score_changed") == ["live.score_changed"]
+    assert types("--type", "*.*ed") == ["change.recorded", "job.started", "change.updated", "system.blocked"]
+    assert types("--event", "102") == ["change.updated"]
+    assert types("--event", "101", "--event", "102", "--type", "change.updated") == ["change.updated"]
     assert types("--type", "nothing.*") == []
-    assert types("--after", "2") == ["live.score_changed", "system.blocked"]
+    assert types("--after", "2") == ["change.updated", "system.blocked"]
     assert types("--after", "99") == []
 
 
 def test_events_limit_stops_at_the_last_printed_event_so_that_after_resumes(cli: CliRunner, log_dir: Path):
-    first = stream_lines(cli("events", "--data-dir", log_dir, "--type", "live.*", "--limit", "1"))
-    assert [document["type"] for document in first] == ["live.status_changed", "end"]
+    first = stream_lines(cli("events", "--data-dir", log_dir, "--type", "change.*", "--limit", "1"))
+    assert [document["type"] for document in first] == ["change.recorded", "end"]
     assert (first[-1]["last_seq"], first[-1]["count"]) == (1, 1)
-    rest = stream_lines(cli("events", "--data-dir", log_dir, "--type", "live.*", "--after", first[-1]["last_seq"]))
+    rest = stream_lines(cli("events", "--data-dir", log_dir, "--type", "change.*", "--after", first[-1]["last_seq"]))
     assert [document["seq"] for document in rest[:-1]] == [3] and rest[-1]["last_seq"] == 4
 
 
 def test_events_reads_a_long_log_in_pages(cli: CliRunner, data_dir: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(events_command, "PAGE", 3)
     opened = open_store(data_dir)
-    seqs = [emit(opened, "live.x" if n % 2 else "job.x") for n in range(10)]
-    documents = stream_lines(cli("events", "--data-dir", data_dir, "--type", "live.*"))
+    seqs = [emit(opened, "change.x" if n % 2 else "job.x") for n in range(10)]
+    documents = stream_lines(cli("events", "--data-dir", data_dir, "--type", "change.*"))
     assert [document["seq"] for document in documents[:-1]] == seqs[1::2]
     assert documents[-1]["last_seq"] == seqs[-1] and documents[-1]["count"] == 5
 
@@ -1841,7 +1841,7 @@ def test_events_is_described_with_the_options_of_the_design(cli: CliRunner):
     assert described["loads_settings"] and not described["always_json"]
     assert [option["flags"] for option in described["options"]] == [
         ["--stream"], ["--after"], ["--follow"], ["--type"], ["--event"], ["--limit"]]
-    assert described["options"][0]["choices"] == ["live", "change", "job", "system"]
+    assert described["options"][0]["choices"] == ["change", "job", "system"]
     assert "events" in cli("--help").stdout and "olay günlüğündeki" in cli("--help", "--lang", "tr").stdout
 
 
@@ -1862,14 +1862,14 @@ def follow(box: skeleton.Sandbox, data_dir: Path, *args: str) -> "subprocess.Pop
 
 def test_events_follow_starts_at_now_and_prints_events_of_another_process(box: skeleton.Sandbox, log_dir: Path):
     opened = open_store(log_dir)
-    proc = follow(box, log_dir, "--type", "live.*", "--limit", "2")
+    proc = follow(box, log_dir, "--type", "change.*", "--limit", "2")
     try:
         # İzleyici "şimdi"den başlar: eski dört olayı yazmaz. Başladığını bilmenin yolu yok; olaylar, izleyici
         # ikisini de görene kadar aralıklarla eklenir.
         deadline = time.monotonic() + 60
         while proc.poll() is None and time.monotonic() < deadline:
             emit(opened, "job.started", source="job")
-            emit(opened, "live.status_changed", event_id=7)
+            emit(opened, "change.recorded", event_id=7)
             time.sleep(0.2)
         out, err = proc.communicate(timeout=30)
     finally:
@@ -1877,7 +1877,7 @@ def test_events_follow_starts_at_now_and_prints_events_of_another_process(box: s
             proc.kill()
     assert proc.returncode == 0, err
     documents = [json.loads(line) for line in out.splitlines()]
-    assert [document["type"] for document in documents] == ["live.status_changed", "live.status_changed", "end"]
+    assert [document["type"] for document in documents] == ["change.recorded", "change.recorded", "end"]
     assert documents[0]["seq"] > 4 and documents[-1]["count"] == 2
     assert documents[-1]["last_seq"] == documents[1]["seq"]
 
@@ -1901,11 +1901,11 @@ def test_events_follow_stops_cleanly_on_ctrl_c(box: skeleton.Sandbox, log_dir: P
         first = None
         deadline = time.monotonic() + 60
         while first is None and time.monotonic() < deadline:
-            emit(opened, "live.status_changed", event_id=9)
+            emit(opened, "change.recorded", event_id=9)
             ready = _readable(proc.stdout, 0.2)
             if ready:
                 first = proc.stdout.readline()
-        assert first and json.loads(first)["type"] == "live.status_changed"
+        assert first and json.loads(first)["type"] == "change.recorded"
         proc.send_signal(signal.SIGINT)
         out, err = proc.communicate(timeout=30)
     finally:
@@ -1918,3 +1918,26 @@ def test_events_follow_stops_cleanly_on_ctrl_c(box: skeleton.Sandbox, log_dir: P
 
 def _readable(stream: Any, timeout: float) -> bool:
     return bool(select.select([stream], [], [], timeout)[0])
+
+
+def test_events_after_a_sequence_resume_and_report_a_pruned_gap(cli: CliRunner, store: Store, data_dir: Path) -> None:
+    seqs = [emit(store, "change.recorded", event_id=n, sport="football") for n in range(4)]
+    run = cli("events", "--data-dir", data_dir, "--after", str(seqs[1]))
+    lines = [json.loads(line) for line in run.stdout.splitlines()]
+    assert [line["seq"] for line in lines[:-1]] == seqs[2:] and lines[-1]["gap"] is False
+    store.streams.prune(max_rows=1)
+    run = cli("events", "--data-dir", data_dir, "--after", str(seqs[1]), "--json")
+    assert run.data["gap"] is True and [e["seq"] for e in run.data["events"]] == seqs[3:]
+    assert [w["code"] for w in run.json["warnings"]] == ["stream_gap"]
+
+
+def test_the_sink_envelope_is_the_schema_envelope(store: Store) -> None:
+    from sofascore_scraper.schema import log_event_from_record
+
+    emit(store, "change.recorded", event_id=500, sport="football", tournament_id=17, data={"change_seq": 1})
+    emit(store, "job.started", source="job", data={"job_id": "01J"})
+    emit(store, "system.blocked", source="system", data={"reason": "403"})
+    records = store.streams.read().events
+    assert {r.stream for r in records} == {"change", "job", "system"}
+    for record in records:
+        assert Envelope.from_record(record).to_dict() == log_event_from_record(record).to_dict()

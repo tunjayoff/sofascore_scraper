@@ -64,7 +64,7 @@
           "meta"
         ],
         "summary": "Status of the service",
-        "description": "Service state: versions, access to SofaScore, the request budget, the job that is running now, the live\nservice, what the data directory holds (with its path and the last migration), the leases held right now,\nthe sinks at a glance and the optional features. When the data directory cannot be read, `live`, `summary`\nand `sinks` are null and `storage_error` has the error code.",
+        "description": "Service state: versions, access to SofaScore, the request budget, the job that is running now,\nwhat the data directory holds (with its path and the last migration), the leases held right now,\nthe sinks at a glance and the optional features. When the data directory cannot be read, `summary`\nand `sinks` are null and `storage_error` has the error code.",
         "operationId": "getStatus",
         "responses": {
           "200": {
@@ -116,7 +116,7 @@
           "meta"
         ],
         "summary": "Check the connection to SofaScore",
-        "description": "Send one request to SofaScore now (the live list of football) and report whether it was answered. Only\ncalled when the user asks; it takes a turn of the shared request budget. A failed check answers 200 with\n`ok: false` and the `reason`: blocked, browser, rate_limited, network or upstream.",
+        "description": "Send one request to SofaScore now (`/unique-tournament/17/seasons`) and report whether it was answered. Only\ncalled when the user asks; it takes a turn of the shared request budget. A failed check answers 200 with\n`ok: false` and the `reason`: blocked, browser, rate_limited, network or upstream.",
         "operationId": "checkConnection",
         "requestBody": {
           "content": {
@@ -3723,7 +3723,7 @@
           "jobs"
         ],
         "summary": "Start a job",
-        "description": "Start a job in the background and return it at once (202). Only one job writes to a data directory at a\ntime: while another job or a data operation runs, in this server or in another process, the request is\nrefused with 409 and the holder in `details`. `clear`, `rebuild` and a real `restore` take the data\ndirectory for themselves (no download, live service or other data operation may run). A `clear` needs\n`confirm: true` (400 `confirmation_required`). `restore` checks by default (`dry_run: true`); with\n`dry_run: false` it restores, and into a data directory that is not empty only with `force: true` (else 400\n`confirmation_required` with `details.occupied`). A Parquet export without pyarrow on the server is 501.\nA `sync` with `only: \"seasons\"` reads season lists only; `follows` names the follows to sync; a `fetch` with\n`event_ids` fetches events without their tournament, and a `refresh` with `event_ids` reads those events again.",
+        "description": "Start a job in the background and return it at once (202). Only one job writes to a data directory at a\ntime: while another job or a data operation runs, in this server or in another process, the request is\nrefused with 409 and the holder in `details`. `clear`, `rebuild` and a real `restore` take the data\ndirectory for themselves (no download or other data operation may run). A `clear` needs\n`confirm: true` (400 `confirmation_required`). `restore` checks by default (`dry_run: true`); with\n`dry_run: false` it restores, and into a data directory that is not empty only with `force: true` (else 400\n`confirmation_required` with `details.occupied`). A Parquet export without pyarrow on the server is 501.\nA `sync` with `only: \"seasons\"` reads season lists only; `follows` names the follows to sync; a `fetch` with\n`event_ids` fetches events without their tournament, and a `refresh` with `event_ids` reads those events again.",
         "operationId": "startJob",
         "requestBody": {
           "required": true,
@@ -6102,7 +6102,7 @@
           "profiles"
         ],
         "title": "ConnectionStatus",
-        "description": "Whether this server's requests reach SofaScore: the outcome of the last request it sent (a job of this server,\na search, the connection check). Separate from `bridge`, which counts refused requests only and reads `ok`\nbefore any request. Requests of other processes (`ssc` commands, `ssc watch`) are not counted here."
+        "description": "Whether this server's requests reach SofaScore: the outcome of the last request it sent (a job of this server,\na search, the connection check). Separate from `bridge`, which counts refused requests only and reads `ok`\nbefore any request. Requests of other processes (`ssc` commands) are not counted here."
       },
       "CricketInnings": {
         "properties": {
@@ -7551,11 +7551,6 @@
             "title": "Slices",
             "description": "Data selection (slice keys or groups, see GET /sports/{slug}): null = the defaults (`defaults.slices` and `slices.<sport>` of GET /settings); `{\"include\": [...]}` = only these; `{\"enable\": [...], \"disable\": [...]}` = changes to the defaults. What is not selected is never fetched."
           },
-          "live": {
-            "type": "boolean",
-            "title": "Live",
-            "default": false
-          },
           "enabled": {
             "type": "boolean",
             "title": "Enabled",
@@ -7652,17 +7647,6 @@
             ],
             "title": "Slices",
             "description": "Data selection (slice keys or groups, see GET /sports/{slug}): null = the defaults (`defaults.slices` and `slices.<sport>` of GET /settings); `{\"include\": [...]}` = only these; `{\"enable\": [...], \"disable\": [...]}` = changes to the defaults. What is not selected is never fetched."
-          },
-          "live": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Live"
           },
           "enabled": {
             "anyOf": [
@@ -7765,11 +7749,6 @@
             "title": "Slices",
             "description": "Data selection (slice keys or groups, see GET /sports/{slug}): null = the defaults (`defaults.slices` and `slices.<sport>` of GET /settings); `{\"include\": [...]}` = only these; `{\"enable\": [...], \"disable\": [...]}` = changes to the defaults. What is not selected is never fetched."
           },
-          "live": {
-            "type": "boolean",
-            "title": "Live",
-            "description": "The live service watches it (`ssc watch`)."
-          },
           "enabled": {
             "type": "boolean",
             "title": "Enabled"
@@ -7826,14 +7805,13 @@
           "entity_id",
           "name",
           "seasons",
-          "live",
           "enabled",
           "origin",
           "position",
           "writable"
         ],
         "title": "FollowRecord",
-        "description": "Something the platform downloads and watches: a tournament, a team, a player or one event."
+        "description": "Something the platform downloads: a tournament, a team, a player or one event."
       },
       "FollowRemoveResponse": {
         "properties": {
@@ -8493,7 +8471,7 @@
           "name": {
             "type": "string",
             "title": "Name",
-            "description": "writer, live, sinks, maintenance or watcher:<sport>."
+            "description": "writer, sinks, export or maintenance."
           },
           "purpose": {
             "type": "string",
@@ -8540,102 +8518,6 @@
         ],
         "title": "LeaseHolder",
         "description": "A lease of the data directory that is held right now."
-      },
-      "LiveStatus": {
-        "properties": {
-          "running": {
-            "type": "boolean",
-            "title": "Running",
-            "description": "A live service holds the `live` lease right now, in any process."
-          },
-          "pid": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Pid"
-          },
-          "host": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Host"
-          },
-          "source": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Source",
-            "description": "page, direct or poll; null when not running."
-          },
-          "sports": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Sports",
-            "description": "The sports it watches; empty when not running."
-          },
-          "heartbeat_at": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Heartbeat At",
-            "description": "Epoch seconds of the last heartbeat, also of a run that has ended."
-          },
-          "blocked": {
-            "type": "boolean",
-            "title": "Blocked",
-            "description": "SofaScore refuses the service right now.",
-            "default": false
-          },
-          "leaders": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "type": "object",
-            "title": "Leaders",
-            "description": "Sport to the source that leads it now (page, direct or poll)."
-          },
-          "last_switch": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Last Switch",
-            "description": "The last change of a leading source."
-          }
-        },
-        "type": "object",
-        "required": [
-          "running"
-        ],
-        "title": "LiveStatus",
-        "description": "The live service of the data directory (`ssc watch`): its state only, never live data."
       },
       "LogEntry": {
         "properties": {
@@ -9413,7 +9295,7 @@
           "set_aside"
         ],
         "title": "ProfileStatus",
-        "description": "The browser profiles of this server's HTTP client. A profile SofaScore challenged is set aside for six hours and\nthe request is repeated with another one; the browser bridge is used only when none passes. Kept in the\nserver's memory: a restart forgets it, and other processes (`ssc` commands, `ssc watch`) keep their own."
+        "description": "The browser profiles of this server's HTTP client. A profile SofaScore challenged is set aside for six hours and\nthe request is repeated with another one; the browser bridge is used only when none passes. Kept in the\nserver's memory: a restart forgets it, and other processes (`ssc` commands) keep their own."
       },
       "Quality": {
         "properties": {
@@ -9620,11 +9502,6 @@
             "title": "Slices",
             "description": "Data selection (slice keys or groups, see GET /sports/{slug}): null = the defaults (`defaults.slices` and `slices.<sport>` of GET /settings); `{\"include\": [...]}` = only these; `{\"enable\": [...], \"disable\": [...]}` = changes to the defaults. What is not selected is never fetched."
           },
-          "live": {
-            "type": "boolean",
-            "title": "Live",
-            "description": "The live service watches it (`ssc watch`)."
-          },
           "enabled": {
             "type": "boolean",
             "title": "Enabled"
@@ -9692,7 +9569,6 @@
           "entity_id",
           "name",
           "seasons",
-          "live",
           "enabled",
           "origin",
           "position",
@@ -10532,7 +10408,7 @@
           "restart_needed": {
             "type": "boolean",
             "title": "Restart Needed",
-            "description": "A change takes effect only after `ssc serve` or `ssc watch` is started again."
+            "description": "A change takes effect only after `ssc serve` is started again."
           }
         },
         "type": "object",
@@ -11697,17 +11573,6 @@
             ],
             "description": "The job that runs on the data directory right now, in any process."
           },
-          "live": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/LiveStatus"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The live service; null when the store cannot be read."
-          },
           "summary": {
             "anyOf": [
               {
@@ -11822,18 +11687,6 @@
             "title": "Message",
             "description": "English text; clients translate by `reason`."
           },
-          "events_count": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Events Count",
-            "description": "Live events in the answer; null on failure."
-          },
           "checked_at_utc": {
             "type": "string",
             "title": "Checked At Utc"
@@ -11862,7 +11715,7 @@
             "type": "string",
             "const": "sofascore",
             "title": "Target",
-            "description": "`sofascore`: one request for the live list of football."
+            "description": "`sofascore`: one request for a tournament's season list (`/unique-tournament/17/seasons`)."
           }
         },
         "additionalProperties": false,
@@ -12624,7 +12477,7 @@
           "browser_restart_needed": {
             "type": "boolean",
             "title": "Browser Restart Needed",
-            "description": "True: the built-in browser of this server could not be restarted and reads the certificate only after the app restarts. Other processes (`ssc watch`) always read it at their next start."
+            "description": "True: the built-in browser of this server could not be restarted and reads the certificate only after the app restarts."
           }
         },
         "type": "object",

@@ -70,10 +70,10 @@ PROXY_SCHEMES = ("http", "https", "socks5", "socks5h")
 DEFAULTS_SLICES_KEY = "defaults.slices"
 SLICES_PREFIX = "slices."
 # Değişikliği ancak süreç yeniden başlayınca etkili olan ayarlar: sunucunun bağlandığı adres ve Host listesi,
-# log dosyasının yeri ve biçimi, canlı servisin ve zamanlayıcının ayarları (`ssc serve` / `ssc watch` başlarken
+# log dosyasının yeri ve biçimi, zamanlayıcının ayarları (`ssc serve` başlarken
 # okunur), depolama dayanıklılığı. Bölümün tamamı: bölüm adı; tek anahtar: `bölüm.ad`.
 RESTART_NEEDED = frozenset({
-    "server", "live", "schedule", "storage.durability", "log.dir", "log.to_file", "log.format", "log.max_mb",
+    "server", "schedule", "storage.durability", "log.dir", "log.to_file", "log.format", "log.max_mb",
     "log.backup_count",
 })
 _CONTROL_CHARACTERS = "\r\n\x00"
@@ -192,7 +192,7 @@ class SettingMetadata(BaseModel):
     choices: Optional[List[str]] = Field(default=None, description="Accepted values of a `choice` setting.")
     max_length: Optional[int] = Field(default=None, description="Longest accepted text when changed through the API.")
     restart_needed: bool = Field(
-        description="A change takes effect only after `ssc serve` or `ssc watch` is started again.",
+        description="A change takes effect only after `ssc serve` is started again.",
     )
 
 
@@ -498,7 +498,7 @@ def close_data_dir(data_dir: str) -> bool:
     """
     from sofascore_scraper.store import open_store
 
-    names = ("writer", "live", "sinks", "export", "maintenance", *(f"watcher:{spec.slug}" for spec in sports.SPORTS))
+    names = ("writer", "sinks", "export", "maintenance")
     try:
         found = open_store(data_dir, create=False, sync_catalog=False)
         held = [name for name in names

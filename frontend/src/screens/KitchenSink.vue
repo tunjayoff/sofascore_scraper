@@ -20,7 +20,7 @@ import CodeHint from '@/ui/CodeHint.vue'
 import UiMenu from '@/ui/UiMenu.vue'
 import { V1Error } from '@/api/v1/client'
 import { toast } from '@/ui/toast'
-import { JOB_STATES, CONNECTION, LIVE, HEALTH } from '@/ui/status'
+import { JOB_STATES, CONNECTION, HEALTH } from '@/ui/status'
 
 /**
  * Every part of the design system in its states (05-web-ui.md 4), at `/dev/kitchen-sink` in development
@@ -83,7 +83,6 @@ const sampleError = new V1Error(409, 'job_running', 'A job is running.', { holde
       <h2 class="u-h2">Status vocabulary</h2>
       <div class="flex flex-wrap gap-2"><StatusBadge v-for="(_, k) in JOB_STATES" :key="k" kind="job" :value="k" /></div>
       <div class="flex flex-wrap gap-2"><StatusBadge v-for="(_, k) in CONNECTION" :key="k" kind="connection" :value="k" /></div>
-      <div class="flex flex-wrap gap-2"><StatusBadge v-for="(_, k) in LIVE" :key="k" kind="live" :value="k" /></div>
       <div class="flex flex-wrap gap-2"><StatusBadge v-for="(_, k) in HEALTH" :key="k" kind="health" :value="k" /></div>
       <div class="flex flex-wrap gap-2"><UiBadge tone="info" icon="info">Info</UiBadge><UiBadge outline>Outline</UiBadge></div>
     </section>

@@ -45,17 +45,16 @@ export const useStatusStore = defineStore('v1-status', () => {
 
   /**
    * The health pill (3.3): green; amber when the connection is degraded, the last request or the last
-   * connection check failed, the shared budget is unreadable, the live service is paused by a block or the
-   * data folder cannot be read; red when SofaScore blocks us; grey "not tried" while no request to
-   * SofaScore has been answered (FX-14a). Sinks are not in `/status`, so a lagging sink shows on Overview
-   * and Sinks, not in the pill.
+   * connection check failed, the shared budget is unreadable or the data folder cannot be read; red when
+   * SofaScore blocks us; grey "not tried" while no request to SofaScore has been answered (FX-14a). Sinks
+   * are not in `/status`, so a lagging sink shows on Overview and Sinks, not in the pill.
    */
   const level = computed<HealthLevel>(() => {
     const s = status.value
     if (!s) return 'unknown'
     if (s.bridge.state === 'blocked') return 'blocked'
     const c = connection.value
-    if (c === 'degraded' || c === 'failing' || c === 'checkFailed' || s.throttle.error || s.live?.blocked || s.storage_error) return 'attention'
+    if (c === 'degraded' || c === 'failing' || c === 'checkFailed' || s.throttle.error || s.storage_error) return 'attention'
     if (c === 'untried') return 'untried'
     return 'ok'
   })

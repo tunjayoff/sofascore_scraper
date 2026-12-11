@@ -43,7 +43,7 @@ Tek çekirdek, üç yüz: bir **Python kütüphanesi**, sunucular ve otomasyon i
 
 Resmî değildir, SofaScore ile bir bağı yoktur; bkz. [sorumluluk reddi](#sorumluluk-reddi).
 
-**İçindekiler:** [Özellikler](#özellikler) · [Ekran görüntüleri](#ekran-görüntüleri) · [Hızlı başlangıç](#hızlı-başlangıç) · [Komut satırı](#komut-satırı-ssc) · [HTTP API](#http-api) · [Python kütüphanesi](#python-kütüphanesi) · [Yapılandırma](#yapılandırma) · [Veri ve dışa aktarma](#veri-ve-dışa-aktarma) · [Canlı izleme](#canlı-izleme) · [Güvenlik modeli](#güvenlik-modeli) · [3.1'den yükseltme](#31den-yükseltme) · [3.0'dan yükseltme](#30dan-yükseltme) · [2.x'ten yükseltme](#2xten-yükseltme) · [SSS](#sss) · [Belgeler](#belgeler) · [Katkı](#katkı-ve-geliştirme) · [İletişim](#iletisim) · [Lisans](#lisans)
+**İçindekiler:** [Özellikler](#özellikler) · [Ekran görüntüleri](#ekran-görüntüleri) · [Hızlı başlangıç](#hızlı-başlangıç) · [Komut satırı](#komut-satırı-ssc) · [HTTP API](#http-api) · [Python kütüphanesi](#python-kütüphanesi) · [Yapılandırma](#yapılandırma) · [Veri ve dışa aktarma](#veri-ve-dışa-aktarma) · [Güvenlik modeli](#güvenlik-modeli) · [3.1'den yükseltme](#31den-yükseltme) · [3.0'dan yükseltme](#30dan-yükseltme) · [2.x'ten yükseltme](#2xten-yükseltme) · [SSS](#sss) · [Belgeler](#belgeler) · [Katkı](#katkı-ve-geliştirme) · [İletişim](#iletisim) · [Lisans](#lisans)
 
 ## Özellikler
 
@@ -54,7 +54,7 @@ Resmî değildir, SofaScore ile bir bağı yoktur; bkz. [sorumluluk reddi](#soru
 - **Depolama**: sıkıştırılmış ham yanıtlar ve yeniden kurulabilen bir katalog (SQLite); her maç durumu saklanır, SofaScore'un sonradan düzelttiği sonuçlar yeniden okunur ve kaydedilir.
 - **Dışa aktarma**: normalleştirilmiş veri kümeleri (maçlar, veri türleri, skor değişiklikleri, oranlar, puan durumu) CSV, JSONL, Parquet ya da SQLite olarak; ham yanıtlar olduğu gibi; 2.x'in geniş CSV'si. Dosya adı ligin, takımın ya da oyuncunun veya veri kümesinin adından ve tarihten oluşur.
 - **Yedekleme ve geri yükleme**: veri klasörünün yedeği, web arayüzünden ya da komut satırından.
-- **`ssc watch` ile canlı izleme**: canlı maçlardaki değişiklikler bir olay günlüğüne ve hedeflere (stdout'a JSON satırları, bir dosya, bir webhook) gider. Web arayüzünde canlı görünüm bilerek yoktur.
+- **Olay günlüğü ve bildirim hedefleri**: skor değişiklikleri, iş bildirimleri ve sistem uyarıları bir olay günlüğüne (`ssc events`) ve yapılandırılmış hedeflere (stdout'a JSON satırları, bir dosya, HMAC imzalı bir webhook) gider.
 - **Otomasyon**: soru sormayan, JSON çıktılı ve anlamlı çıkış kodları olan bir CLI; ortam değişkenleriyle ezilebilen bildirimsel bir yapılandırma dosyası (`sofascore.toml`); systemd birimleri ve bir Docker imajı. Uygulama içi zamanlayıcı vardır, varsayılan olarak kapalıdır.
 - **Varsayılan dil İngilizce**; sistemin ya da tarayıcının dili Türkçeyse **Türkçe**.
 - **Platformlar**: Linux ve Docker resmî olarak desteklenir; Windows ve macOS en iyi çaba düzeyindedir. Web arayüzü Safari 16.4, Chrome 111 ya da Firefox 128 ve üstünü ister.
@@ -85,7 +85,7 @@ docker compose up -d          # web arayüzü ve API: http://127.0.0.1:8000
 docker compose logs -f        # uygulama günlüğünü stdout'a yazar
 ```
 
-İmajda Python, derlenmiş web arayüzü ve uygulamanın ihtiyaç duyduğu başsız Chromium bulunur; veriler, yapılandırma, tarayıcı profili ve günlükler adlandırılmış birimlerde durur. Bağlantı noktası yalnızca `127.0.0.1` üzerinde açılır. Ayrıntılar (birimler, erişim anahtarı, kapsayıcıda canlı servis, tek seferlik komutlar): [docs/deploy/docker.md](docs/deploy/docker.md) (İngilizce).
+İmajda Python, derlenmiş web arayüzü ve uygulamanın ihtiyaç duyduğu başsız Chromium bulunur; veriler, yapılandırma, tarayıcı profili ve günlükler adlandırılmış birimlerde durur. Bağlantı noktası yalnızca `127.0.0.1` üzerinde açılır. Ayrıntılar (birimler, erişim anahtarı, tek seferlik komutlar): [docs/deploy/docker.md](docs/deploy/docker.md) (İngilizce).
 
 ### pip ve sanal ortam
 
@@ -130,22 +130,21 @@ Sunucular, betikler ve ajanlar için. Hiç soru sormaz: sonuç stdout'a, günlü
 | `ssc sync` | Etkin her takibi güncel hale getirir: sezon listeleri, fikstürler, sonra maç ayrıntıları |
 | `ssc sync --dry-run` | Neyin çekileceğini ve en az kaç istek gerektiğini gösterir; istek göndermez |
 | `ssc fetch event 12345678` | Verilen maçları (ya da `fetch tournament ID --season ID`) takip edilsin edilmesin çeker |
-| `ssc status` | Veri özeti, deponun sağlığı, çalışan ve son iş, canlı servis |
+| `ssc status` | Veri özeti, deponun sağlığı, çalışan ve son iş |
 | `ssc export --dataset events --format csv --out events.csv` | Bir veri kümesi yazar (`events`, `slices`, `changes`, `odds`, `standings`) |
 | `ssc backup create` | Veri klasörünü yedekler; `backup list`, `backup verify NAME`, `backup restore NAME --yes` |
 | `ssc trust show` | HTTPS'i yeniden imzalayan bir ağda: ağın sunduğu sertifikayı gösterir; `trust add --sha256 PARMAK_İZİ`, `trust list`, `trust remove PARMAK_İZİ` |
-| `ssc watch --stdout` | Takip edilen canlı maçları izler, değişiklikleri JSON satırları olarak yazar |
 
 `ssc --help` ve `ssc <komut> --help` her komutu ve seçeneği anlatır; `ssc describe` sporları, veri türlerini, komutları, şemaları, yapılandırma anahtarlarını, hata kodlarını ve çıkış kodlarını programlar için JSON olarak verir. Diğer komutlar: `refresh`, `jobs`, `events`, `data`, `config`, `catalog`, `migrate`, `diagnostics`, `version`.
 
 - **JSON çıktı:** `--json` tek bir belge yazar (`{"ok", "command", "schema", "version", "data" | "error"}`); akışlar (`ssc events`, `ssc jobs tail`) satır başına bir JSON nesnesi yazar.
 - **Çıkış kodları:** `0` başarılı ya da yapılacak iş yok · `1` genel hata · `2` kullanım ya da yapılandırma hatası · `3` kısmi başarı · `4` SofaScore engelliyor (devre kesici işi durdurdu) · `5` depolama hatası · `6` veri klasörünü başka bir süreç tutuyor · `130` / `143` Ctrl+C / SIGTERM ile iptal.
 - **Veri klasörü başına tek yazıcı:** ikinci bir indirme `6` ile çıkar ve klasörü tutanı söyler; `--wait SANİYE` çıkmak yerine bekler.
-- **Servis olarak:** `ssc serve`, `ssc watch` için systemd birimleri ve `ssc sync` için bir zamanlayıcı [docs/deploy](docs/deploy/README.md) klasöründedir (İngilizce).
+- **Servis olarak:** `ssc serve` için bir systemd birimi ve `ssc sync` için bir zamanlayıcı [docs/deploy](docs/deploy/README.md) klasöründedir (İngilizce).
 
 ## HTTP API
 
-`ssc serve`, sürümlü API'yi `/api/v1` altında sunar; web arayüzü yalnızca onu kullanır. Sözleşme [docs/api/openapi-v1.json](docs/api/openapi-v1.json) dosyasındadır; çalışan sunucu onu `/docs` ve `/redoc` adreslerinde de gösterir. Sporları ve veri türlerini, takipleri ve SofaScore aramasını, turnuvaları, sezonları, veri dilimleriyle maçları, oranları ve puan durumunu, ham yanıtları, skor değişikliklerini, işleri (ilerlemesi sunucu gönderimli olaylarla), dışa aktarımları, yedekleri, ayarları, günlükleri, tanılamayı ve durumu kapsar. Tek kayıt `{"data": ...}`, liste `"page": {"limit", "next_cursor"}` ile, hata `{"error": {"code", "message", "details", "request_id"}}` olarak döner. Canlı veri için uç nokta yoktur: canlı veri diğer programlara bir webhook hedefiyle ulaşır.
+`ssc serve`, sürümlü API'yi `/api/v1` altında sunar; web arayüzü yalnızca onu kullanır. Sözleşme [docs/api/openapi-v1.json](docs/api/openapi-v1.json) dosyasındadır; çalışan sunucu onu `/docs` ve `/redoc` adreslerinde de gösterir. Sporları ve veri türlerini, takipleri ve SofaScore aramasını, turnuvaları, sezonları, veri dilimleriyle maçları, oranları ve puan durumunu, ham yanıtları, skor değişikliklerini, işleri (ilerlemesi sunucu gönderimli olaylarla), dışa aktarımları, yedekleri, ayarları, günlükleri, tanılamayı ve durumu kapsar. Tek kayıt `{"data": ...}`, liste `"page": {"limit", "next_cursor"}` ile, hata `{"error": {"code", "message", "details", "request_id"}}` olarak döner.
 
 ```bash
 curl "http://127.0.0.1:8000/api/v1/events?tournament=17&limit=5"
@@ -185,7 +184,6 @@ tournament = 17
 name = "Premier League"
 sport = "football"
 seasons = "last:2"
-live = true               # ssc watch izler
 
 [[follow]]
 team = 42
@@ -201,7 +199,7 @@ ssc describe config     # her bölüm ve anahtar, JSON Schema olarak
 ```
 
 - **Katmanlar**, sonraki kazanır: yerleşik varsayılan → `config/overrides.json` (web arayüzündeki **Ayarlar** sayfasının kaydettikleri) → `sofascore.toml` → ortam değişkenleri (`.env` ortama yüklenir) → komut satırı seçenekleri. Dosyanın, ortamın ya da bir seçeneğin sabitlediği değer Ayarlar sayfasında kilitli görünür.
-- **Ortamla ezme**: her anahtar `SOFASCORE_<BÖLÜM>__<ANAHTAR>` biçiminde, örneğin `SOFASCORE_CLIENT__RATE=2` ya da `SOFASCORE_LIVE__SOURCE=poll` (`.env.example` hepsini listeler). 2.x'in değişken adları (`DATA_DIR`, `REQUEST_RATE_LIMIT`, `APP_LANGUAGE`, …) 3.1.0'dan beri okunmaz; `ssc doctor` ve uyarılar hâlâ duran her birinin yeni adını söyler. Dördü (`SOFASCORE_API_TOKEN`, `SOFASCORE_ALLOWED_HOSTS`, `USE_PROXY`, `PROXY_URL`) 3.1'e kadar okundu ve 3.2'de kaldırıldı. Erişim belirtecini, izin listesini ve proxy'yi taşıdıkları için biri yeni adı olmadan duruyorsa her şey bir yapılandırma hatasıyla (çıkış kodu 2) durur; hata verilecek değişkenin adını söyler.
+- **Ortamla ezme**: her anahtar `SOFASCORE_<BÖLÜM>__<ANAHTAR>` biçiminde, örneğin `SOFASCORE_CLIENT__RATE=2` ya da `SOFASCORE_LOG__LEVEL=DEBUG` (`.env.example` hepsini listeler). 2.x'in değişken adları (`DATA_DIR`, `REQUEST_RATE_LIMIT`, `APP_LANGUAGE`, …) 3.1.0'dan beri okunmaz; `ssc doctor` ve uyarılar hâlâ duran her birinin yeni adını söyler. Dördü (`SOFASCORE_API_TOKEN`, `SOFASCORE_ALLOWED_HOSTS`, `USE_PROXY`, `PROXY_URL`) 3.1'e kadar okundu ve 3.2'de kaldırıldı. Erişim belirtecini, izin listesini ve proxy'yi taşıdıkları için biri yeni adı olmadan duruyorsa her şey bir yapılandırma hatasıyla (çıkış kodu 2) durur; hata verilecek değişkenin adını söyler.
 - **Gizli değerler** yalnızca ortamdan okunur: erişim anahtarı `SOFASCORE_SERVER__TOKEN` ve webhook imza anahtarları (`secret_env` değişkenin adını verir).
 - **Dil**: `SOFASCORE_DISPLAY__LANGUAGE=en|tr` (ya da `[display] language`) dili sabitler; sabitlenmemişse Türkçe sistemler ve tarayıcılar Türkçe, diğerleri İngilizce görür. `--lang` tek bir komut için ayarlar; JSON çıktı hiçbir zaman çevrilmez.
 
@@ -232,31 +230,6 @@ ssc export --out matches.csv                               # 2.x'in geniş CSV's
 ```
 
 - **Yedekler** takipleri, iş geçmişini, olay günlüğünü, saklanan verileri ve **Ayarlar** sayfasında kaydedilen ayarları (`config/overrides.json`; proxy parolasını taşıyabildiği için böyle bir yedeği yalnızca sahibi okuyabilir) içerir; `.env` yalnızca `--include-secrets` ile eklenir. **Geri yükleme** (web arayüzünde **Yedekler** ya da `ssc backup restore NAME --yes`) yedeği denetler, sonra veri klasörünü değiştirir; kaydedilen ayarlar da onunla geri gelir (yalnızca sahibi okuyabilir) ve yeniden yüklenir. Bu ayarları taşımayan bir yedek mevcut ayarlara dokunmaz; 2.x'in yaptığı yedekler de geri yüklenir. Yedeklerin ve indirmelerin zamanlanması: [docs/deploy](docs/deploy/README.md#scheduled-downloads) (İngilizce).
-
-## Canlı izleme
-
-`ssc watch` canlı servistir: canlı maçları izleyen ve değişikliklerini (`live.status_changed`, `live.score_changed`, `live.stuck`) olay günlüğüne ve yapılandırılmış hedeflere yazan, ön planda çalışan bir süreç. Web arayüzünün parçası değildir. Canlı olarak işaretli bir takip yoksa 2 koduyla çıkar; `ssc watch --idle` (Compose örneği ve systemd birimi bunu kullanır) bunun yerine bekler ve takipleri her 60 saniyede bir yeniden okur. Setlerle oynanan sporlarda (tenis, masa tenisi, voleybol, badminton, padel) bir `live.score_changed` kazanılan bir settir; set içindeki bir oyun ya da sayı değildir.
-
-```bash
-ssc watch                                                    # canlı olarak işaretli takipler
-ssc watch --sport football --tournament 17 --stdout          # bir ligin tüm canlı maçları
-ssc events --follow --type 'live.*'                          # olay günlüğünü büyüdükçe oku
-```
-
-| Kaynak | Nasıl çalışır | Bellek |
-|---|---|---|
-| `page` (varsayılan) | izlenen her spor için bir tarayıcı sayfası açık tutar ve SofaScore'un kendi sayfasının açtığı anlık bildirim bağlantısını dinler | spor başına yaklaşık 1,8–2,6 GB |
-| `poll` | yalnızca yoklama (30 saniyede bir), tarayıcı yok | ek bellek yok |
-| `direct` (açıkça seçilir) | hafif bir istemci, sayfanın kendi bağlantısından okunan ve yalnızca bellekte tutulan kimlik bilgisiyle anlık bildirim sunucusuna kendisi bağlanır | yaklaşık 0,2 GB |
-
-Yoklama her zaman yedek yoldur. **`direct` sizin yerinize hiçbir zaman seçilmez**: yalnızca `--source direct`, `[live] source = "direct"` ya da `SOFASCORE_LIVE__SOURCE=direct` onu seçer. Seçmeden önce bilin:
-
-1. SofaScore'un kendi istemci kimlik bilgisini sitenin istemcisi dışında kullanır;
-2. kimlik bilgisi ya da sunucu değiştiğinde haber vermeden bozulabilir;
-3. IP adresinizin engellenmesine yol açabilir;
-4. kullanım koşulları açısından bilerek seçtiğiniz bir gri alandır.
-
-Hedefler `sofascore.toml` içinde `[[sink]]` tablolarıdır (`stdout`, `file` ya da HMAC imzalı `webhook`). Servisi systemd ya da Docker altında çalıştırma ve her kaynağın bellek ihtiyacı: [docs/deploy/watch.md](docs/deploy/watch.md) (İngilizce).
 
 ## Güvenlik modeli
 
@@ -328,7 +301,7 @@ ssc migrate --dry-run     # isteğe bağlı: yeni düzene neyin taşınacağı
 - **Veriler**: hiçbir şey kendiliğinden taşınmaz. Eski veriler bulundukları yerden okunur; yeni yazmalar yeni düzeni kullanır. `ssc migrate` eski klasörleri dönüştürüp doğrular ve eskilerini korur; `ssc migrate --delete-legacy --yes` doğrulanmış eski kopyaları sonradan siler.
 - **Terminal menüsü kaldırıldı.** `python main.py` argümansız çalıştırılınca kısa bir yardım yazar ve `2` ile çıkar. Web arayüzünü ya da betikler için `ssc`'yi kullanın.
 - **İçe aktarılan paket `sofascore_scraper`'dır** (önceden `src`'ydi ve takma adı yoktur): kendi systemd birimleriniz ve betikleriniz `python -m src.cli.main` yerine `python -m sofascore_scraper.cli.main` çalıştırır, kütüphane kodu `sofascore_scraper`'ı içe aktarır.
-- **3.1.0'da kaldırılanlar** (3.0.0'da kullanımdan kalkmıştı): `main.py` seçenekleri (kullanım hatası her birinin yerine geçen komutu söyler: `--headless --update-all` `ssc sync`, `--refresh-only` `ssc refresh`, `--watch` `ssc watch --source poll --stdout`, `--web` `ssc serve`, …), `/api/...` altındaki 2.x yolları (yerine `/api/v1`), `config`, `seasons`, `matches`, `match_details` yedek kapsamları (yerlerine `all`, `state` ya da `data`; eski yedekler yine geri yüklenir) ve 2.x'in ortam adları (dördü 3.1'de hâlâ okunuyordu; 3.2'de adları değiştirilene kadar her şeyi durdururlar; bkz. [3.0'dan yükseltme](#30dan-yükseltme)). Çıkış kodları yeni tabloya uyar (devre kesicinin durdurduğu iş artık `2` değil `4`).
+- **3.1.0'da kaldırılanlar** (3.0.0'da kullanımdan kalkmıştı): `main.py` seçenekleri (kullanım hatası her birinin yerine geçen komutu söyler: `--headless --update-all` `ssc sync`, `--refresh-only` `ssc refresh`, `--web` `ssc serve`, …), `/api/...` altındaki 2.x yolları (yerine `/api/v1`), `config`, `seasons`, `matches`, `match_details` yedek kapsamları (yerlerine `all`, `state` ya da `data`; eski yedekler yine geri yüklenir) ve 2.x'in ortam adları (dördü 3.1'de hâlâ okunuyordu; 3.2'de adları değiştirilene kadar her şeyi durdururlar; bkz. [3.0'dan yükseltme](#30dan-yükseltme)). Çıkış kodları yeni tabloya uyar (devre kesicinin durdurduğu iş artık `2` değil `4`).
 - **Ayarlar**: `.env`'deki 2.x adlarını yeniden adlandırın (`ssc doctor` her birini yeni adıyla listeler) ya da eski `.env`'i ve `config/leagues.txt`'yi bir yapılandırma dosyası olarak yazan `ssc config init --from-legacy > sofascore.toml` komutunu çalıştırın. `config/leagues.txt`'deki ligler indirilmeye devam eder; ligin sayfasındaki **Buraya taşı** onu uygulamaya taşır.
 
 Değişikliklerin tam listesi [CHANGELOG.md](CHANGELOG.md) dosyasındadır (İngilizce).
@@ -339,13 +312,13 @@ Değişikliklerin tam listesi [CHANGELOG.md](CHANGELOG.md) dosyasındadır (İng
 Hayır. SofaScore web sitesinin oturum açmadan gösterdiği herkese açık verileri, sitenin yaptığı gibi bir tarayıcı üzerinden okur. SofaScore ile bağlantılı değildir, onun tarafından onaylanmamıştır. İstek bütçesini düşük tutun; SofaScore'un kullanım koşullarına ve bulunduğunuz yerin yasalarına uyun.
 
 **Neden Chromium gerekiyor?**
-İsteklerin çoğu, kendini güncel bir tarayıcı olarak tanıtan düz HTTP istekleridir. SofaScore doğrulama istediğinde uygulama başsız bir tarayıcı sayfası (patchright'ın Chromium'u) açar, doğrulamayı orada geçer ve istekleri oradan gönderir; `page` canlı kaynağı da böyle bir sayfa üzerinden dinler. Kurulu bir Google Chrome kullanılmaz. `ssc doctor` tarayıcının kurulu olduğunu ve başladığını denetler.
+İsteklerin çoğu, kendini güncel bir tarayıcı olarak tanıtan düz HTTP istekleridir. SofaScore doğrulama istediğinde uygulama başsız bir tarayıcı sayfası (patchright'ın Chromium'u) açar, doğrulamayı orada geçer ve istekleri oradan gönderir. Kurulu bir Google Chrome kullanılmaz. `ssc doctor` tarayıcının kurulu olduğunu ve başladığını denetler.
 
 **Bir indirme ne kadar sürer?**
 Varsayılan veri türleriyle bir futbol maçı 7 istek tutar; 380 maçlık bir sezon yaklaşık 2.700 istektir, varsayılan saniyede 5 istekle kabaca 9 dakika. Bütçeyi yükseltmek (`--rate`, **Ayarlar → İstekler**) hızlandırır ama engellenme olasılığını artırır.
 
 **Web arayüzünde canlı skorları görebilir miyim?**
-Hayır, bilerek böyle: web arayüzü saklanan veriyi gösterir. Canlı değişiklikler programlar içindir: webhook, dosya ya da stdout hedefiyle `ssc watch`. Bir maçı kendiniz izlemek için SofaScore'u kullanın.
+Hayır. SofaScore Scraper geçmiş maç verilerini indirip yerelde saklar; canlı maç izlemez. Bir maçı oynanırken takip etmek için SofaScore'u kullanın.
 
 **Bir sezon 0 maç indiriyor. Neden?**
 Çoğunlukla en yeni sezonda yalnızca fikstür vardır ve maç ayrıntıları maç bittikten sonra indirilir. Önceki sezonu seçin ya da bekleyin. SofaScore sezonu yeniden numaralandırdıysa `ssc sync --tournament ID --only seasons` sezon listesini yeniden okur.
@@ -368,7 +341,6 @@ Evet, Docker ya da systemd birimleriyle. Önce erişim anahtarını ve izin veri
 | `ssc --help`, `ssc describe` | Her komut, seçenek, veri türü, yapılandırma anahtarı, hata kodu ve çıkış kodu |
 | [docs/deploy/README.md](docs/deploy/README.md) | Sunucular: systemd, erişim anahtarı, ters vekil sunucu, zamanlanmış indirmeler, yedekler, `ssc migrate` |
 | [docs/deploy/docker.md](docs/deploy/docker.md) | Docker imajı ve Compose dosyası |
-| [docs/deploy/watch.md](docs/deploy/watch.md) | Canlı servisin bir servis olarak çalıştırılması, kaynakları ve belleği |
 | [docs/api/openapi-v1.json](docs/api/openapi-v1.json) | HTTP API sözleşmesi (çalışan sunucuda `/docs` adresinde de) |
 | [docs/schema-v1.md](docs/schema-v1.md) | API'nin ve dışa aktarımların veri şeması, alan alan |
 | [frontend/README.md](frontend/README.md) | Web arayüzünün kodu |

@@ -88,7 +88,7 @@ onUnmounted(() => stop?.())
         <span class="u-muted">{{ t('ui.sinks.deliveredBy') }}</span>
         <span v-if="holderText" class="u-mono">{{ holderText }}</span>
         <span v-else-if="served">{{ t('ui.sinks.someProcess') }}</span>
-        <span v-else class="flex flex-wrap items-center gap-2" style="color: var(--warn-fg)">{{ t('ui.sinks.nobody') }} <CodeHint command="ssc watch" /><CodeHint command="ssc serve" /></span>
+        <span v-else class="flex flex-wrap items-center gap-2" style="color: var(--warn-fg)">{{ t('ui.sinks.nobody') }} <CodeHint command="ssc serve" /></span>
       </p>
     </div>
 

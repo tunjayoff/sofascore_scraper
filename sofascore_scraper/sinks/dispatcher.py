@@ -15,7 +15,7 @@ Sink dağıtıcısı (docs/design/02-services.md bölüm 5.2): olay günlüğün
     konumundan sürer. state.db yeniden yaratılırsa kayıt da konum da gider ve sink yeni günlüğün başından sürer.
   * Okunmadan budanmış olaylar (`StreamBatch.gap`) kayıp sayılır: `system.sink_dropped` (reason "pruned").
   * Dağıtıcı `sinks` kilidini tutarken günlüğü saatte bir budar (01-storage.md 9.3: 7 gün, 1.000.000 satır).
-  * Konum tutmayan sink'ler (stdout) kilitsiz de izlenebilir (`follow`): `watch --stdout` böyle çalışır.
+  * Konum tutmayan sink'ler (stdout) kilitsiz de izlenebilir (`follow`).
   * Durdurma ve süre sınırı her teslimden sonra sorulur: durdurulan `run` ya da süresi dolan `drain` en çok
     süren tek bir teslimi (webhook: isteğin zaman aşımı) bekler, sıradaki toplu gönderimlere başlamaz.
     Teslimler bu thread'de sırayla yapılır: `deliver`'ı hiç dönmeyen bir sink (okuyanı duran bir boru, yanıt
@@ -41,6 +41,7 @@ from sofascore_scraper.redact import redact_text
 from sofascore_scraper.sinks.base import (
     DEFAULT_BATCH_SIZE,
     SINK_DROPPED,
+    STREAMS,
     SYSTEM_SOURCE,
     SYSTEM_STREAM,
     Clock,
@@ -361,7 +362,7 @@ class Dispatcher:
         gönderimin dolması için kalan süredir; 0 ise okunacak daha çok satır vardır (sıra diğer sink'lere geçer).
         """
         for _read in range(MAX_READS_PER_BATCH):
-            read = self._store.streams.read(after=st.cursor, limit=self._read_limit)
+            read = self._store.streams.read(after=st.cursor, limit=self._read_limit, streams=STREAMS)
             if self._stream_id is not None and read.stream_id != self._stream_id:
                 raise _LogReplaced(read.stream_id)
             self._note_gap(st, read.gap, read.events[0].seq - 1 if read.events else read.last_seq)
@@ -513,9 +514,8 @@ class Dispatcher:
 
     def run(self, stop: StopToken, *, flush_timeout: float = DRAIN_TIMEOUT_SECONDS) -> None:
         """
-        `stop` verilene kadar dağıtır. `sinks` kilidi başka bir süreçteyse bekler ve boşalınca devralır
-        (`serve` ile `watch` aynı veri dizininde birlikte çalışabilir; biri dağıtır). Dururken birikmiş
-        olayları en çok `flush_timeout` saniye boyunca teslim etmeyi dener, sonra kilidi bırakır.
+        `stop` verilene kadar dağıtır. `sinks` kilidi başka bir süreçteyse bekler ve boşalınca devralır.
+        Dururken birikmiş olayları en çok `flush_timeout` saniye boyunca teslim etmeyi dener, sonra kilidi bırakır.
         """
         lease = None
         waiting_logged = False
@@ -571,7 +571,7 @@ class Dispatcher:
     def follow(self, stop: StopToken) -> None:
         """
         `stop` verilene kadar, kilit almadan teslim eder: yalnızca konum tutmayan sink'ler (stdout) için.
-        `watch --stdout` gibi, olayları kendi çıktısına yazan bir süreç bunu `sinks` kilidinin sahibinden
+        Olayları kendi çıktısına yazan bir süreç bunu `sinks` kilidinin sahibinden
         bağımsız çalıştırır; günlüğü budamaz, state.db'ye yazmaz. Başlangıç "şimdi"dir.
         """
         if any(st.uses_cursor for st in self._states):

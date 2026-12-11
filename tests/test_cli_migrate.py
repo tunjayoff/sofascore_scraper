@@ -262,9 +262,9 @@ def test_the_removed_scripts_are_gone() -> None:
 
 
 
-@pytest.mark.parametrize("lease,purpose,code", [("writer", "job", "job_running"), ("live", "live", "instance_running"),
-                                                ("watcher:football", "watch", "instance_running")])
-def test_cli_migrate_is_refused_while_another_process_writes_or_watches(
+@pytest.mark.parametrize("lease,purpose,code", [("writer", "job", "job_running"),
+                                                ("maintenance", "op:clear", "data_operation_running")])
+def test_cli_migrate_is_refused_while_another_process_writes(
         lease: str, purpose: str, code: str, canonical: Tuple[sf.LegacyFixture, Store], cli: CliRunner) -> None:
     fx, _store = canonical
     before = tree_hash(fx.data_dir)
