@@ -1,3 +1,6 @@
+> **Bir şey kurmak istemiyor musunuz?** Apify'da hazır sürümünü de sunuyorum: ligi seçin, Start'a basın, Excel, CSV ya da JSON olarak indirin.
+> [Futbol](https://apify.com/tunjayoff/sofascore-football-scraper) · [Basketbol](https://apify.com/tunjayoff/sofascore-basketball-scraper) · [Tenis](https://apify.com/tunjayoff/sofascore-tennis-scraper) · [Hentbol](https://apify.com/tunjayoff/sofascore-handball-scraper) · [E-spor](https://apify.com/tunjayoff/sofascore-esports-scraper)
+
 # SofaScore Scraper
 
 [English](README.md) · **Türkçe**
@@ -45,7 +48,16 @@ Ekran görüntüleri İngilizce arayüzden alındı ve 2026-10-08'de indirilmiş
 
 ## Hızlı başlangıç
 
-İlk iki yoldan birini seçin, sonra web arayüzüyle devam edin.
+### Hangisi size göre?
+
+| | Bu proje | [Apify'daki hazır sürüm](https://apify.com/tunjayoff) |
+|---|---|---|
+| Ücret | Ücretsiz | 1.000 maç 1 dolardan başlar, detaylar ayrı |
+| Kurulum | Kendi bilgisayarınızda Docker ya da Python | Yok |
+| SofaScore engellerse | Siz çözersiniz | Ben çözerim |
+| Kendi veritabanınız | Var | Yok, sonuçları indirirsiniz |
+
+Kendiniz çalıştırmak için ilk iki yoldan birini seçin, sonra web arayüzüyle devam edin.
 
 ### Docker (Compose)
 
@@ -324,6 +336,8 @@ Hayır, bilerek böyle: web arayüzü saklanan veriyi gösterir. Canlı değişi
 **İndirmeler başarısız oluyor ya da 4 koduyla duruyor. Ne yapmalıyım?**
 SofaScore istekleri reddediyor ve devre kesici işi durdurdu. **Sağlık** sayfasına (ya da `ssc status`'a) bakın, istek bütçesini düşürün ve sonra yeniden deneyin. Hata bildirimine `ssc diagnostics` ile ya da **Günlükler** sayfasından alınan paketi ekleyin; gizli değerler maskelidir ama göndermeden önce okuyun.
 
+Veri hemen gerekiyorsa ya da engellenmeye devam ediyorsanız, [Apify'daki hazır sürüm](https://apify.com/tunjayoff) kurulum istemez; benim ücretli servisimdir.
+
 **Bağlantı denetimi sertifika hatasıyla başarısız oluyor. Neden?**
 Günlükte `curl: (60) SSL certificate … self signed certificate in certificate chain` yazar, **Sağlık** sayfası da güvenli bağlantının kurulamadığını söyler. Uygulama ile SofaScore arasındaki bir yazılım HTTPS'i kendi CA'sıyla yeniden imzalıyordur: HTTPS tarayan bir antivirüs, kurumsal bir proxy ya da servis sağlayıcının engelleme sayfası. `www.sofascore.com`'u o taramanın dışında bırakın, ya da uygulamanın o sertifikaya güvenmesini sağlayın: başarısız denetimden sonra **Sağlık** sayfası ağın sunduğu sertifikayı ve **Bu sertifikaya güven** düğmesini gösterir (web arayüzü olmayan bir sunucuda: `ssc trust show`, ardından `ssc trust add --sha256 <parmak izi>`). Yeniden başlatmaya gerek kalmadan, HTTP istemcisi ve yerleşik tarayıcı için hemen geçerli olur. Güvenilen bir sertifikanın anahtarını elinde tutan, uygulamanın indirdiklerini okuyabilir ve değiştirebilir; bu yüzden yalnızca bildiğiniz bir denetimin (antivirüsünüzün, şirketinizin proxy'sinin) sertifikasına güvenin. CA sertifikasını PEM dosyası olarak yapılandırma klasörünün `ca` klasörüne de koyabilir ya da `SSL_CERT_FILE` ile verebilirsiniz; üç yol da [docs/deploy/docker.md](docs/deploy/docker.md#a-network-that-inspects-https) sayfasındadır. İşe yarayıp yaramadığını `ssc doctor --live` söyler.
 
@@ -376,4 +390,4 @@ Telif hakkı (c) 2025–2026 Tuncay EŞSİZ. Güncel kaynak kodu [GNU Affero Gen
 
 ## Sorumluluk reddi
 
-Bu resmî olmayan bir araçtır; SofaScore ile bağlantılı değildir, onun tarafından onaylanmamış ya da desteklenmemiştir. SofaScore web sitesinin oturum açmadan herkese açık gösterdiği verileri okur ve hiçbir oturum bilgisi saklamaz. Nasıl kullandığınızdan siz sorumlusunuz: SofaScore'un kullanım koşullarına uyun, engellenme riskini kabul etmiyorsanız varsayılan istek bütçesini koruyun ve paylaşma hakkınız olmayan verileri yeniden dağıtmayın.
+Bu resmî olmayan bir araçtır; SofaScore ile bağlantılı değildir, onun tarafından onaylanmamış ya da desteklenmemiştir. SofaScore web sitesinin oturum açmadan herkese açık gösterdiği verileri okur ve hiçbir oturum bilgisi saklamaz. Nasıl kullandığınızdan siz sorumlusunuz: SofaScore'un kullanım koşullarına uyun ve engellenme riskini kabul etmiyorsanız varsayılan istek bütçesini koruyun.

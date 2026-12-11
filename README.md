@@ -1,3 +1,6 @@
+> **Don't want to install anything?** I also run a hosted version on Apify: pick a league, press Start, and download Excel, CSV or JSON.
+> [Football](https://apify.com/tunjayoff/sofascore-football-scraper) · [Basketball](https://apify.com/tunjayoff/sofascore-basketball-scraper) · [Tennis](https://apify.com/tunjayoff/sofascore-tennis-scraper) · [Handball](https://apify.com/tunjayoff/sofascore-handball-scraper) · [Esports](https://apify.com/tunjayoff/sofascore-esports-scraper)
+
 # SofaScore Scraper
 
 **English** · [Türkçe](README.tr.md)
@@ -45,7 +48,16 @@ The screenshots show real SofaScore data, downloaded on 2026-10-08, in the Engli
 
 ## Quick start
 
-Pick one of the first two tracks, then continue with the web app.
+### Which one do you need?
+
+| | This project | [Hosted on Apify](https://apify.com/tunjayoff) |
+|---|---|---|
+| Price | Free | From $1 per 1,000 matches, details extra |
+| Setup | Docker or Python on your machine | None |
+| When SofaScore blocks you | You sort it out | I sort it out |
+| Your own database | Yes | No, you download the results |
+
+To run it yourself, pick one of the first two tracks, then continue with the web app.
 
 ### Docker (Compose)
 
@@ -324,6 +336,8 @@ Usually the newest season has only fixtures, and match details are downloaded on
 **Downloads fail or stop with exit code 4. What now?**
 SofaScore is refusing requests and the circuit breaker stopped the job. Look at **Health** (or `ssc status`), lower the request budget, and try later. For a bug report, attach the bundle from `ssc diagnostics` or the **Logs** page; secrets are masked, but read it before you send it.
 
+If you need the data now, or keep getting blocked, the [hosted version on Apify](https://apify.com/tunjayoff) needs no setup; it is a paid service of mine.
+
 **The connection check fails with a certificate error. Why?**
 The log says `curl: (60) SSL certificate … self signed certificate in certificate chain`, and **Health** says the secure connection could not be set up. Something between the app and SofaScore re-signs HTTPS with its own CA: an antivirus that scans HTTPS, a company proxy, or a provider's block page. Exclude `www.sofascore.com` from that scanning, or let the app trust that certificate: after the failed check **Health** shows the certificate the network presents and the button **Trust this certificate** (on a server without the web app: `ssc trust show`, then `ssc trust add --sha256 <fingerprint>`). It works at once, without a restart, for the HTTP client and the built-in browser. Whoever holds the key of a trusted certificate can read and change what the app downloads, so trust only the certificate of an inspection you know about, such as your antivirus or your company's proxy. You can also put the CA certificate as a PEM file into the `ca` folder of the config folder, or name it in `SSL_CERT_FILE`; all three ways are in [docs/deploy/docker.md](docs/deploy/docker.md#a-network-that-inspects-https). `ssc doctor --live` tells you whether it worked.
 
@@ -372,4 +386,4 @@ Copyright (c) 2025–2026 Tuncay EŞSİZ. The current source is licensed under t
 
 ## Disclaimer
 
-This is an unofficial tool, not affiliated with, endorsed by or connected to SofaScore. It reads data that the SofaScore website shows publicly without login and stores no login data. You are responsible for how you use it: respect SofaScore's terms of use, keep the default request budget unless you accept the risk of being blocked, and do not redistribute data you have no right to share.
+This is an unofficial tool, not affiliated with, endorsed by or connected to SofaScore. It reads data that the SofaScore website shows publicly without login and stores no login data. You are responsible for how you use it: respect SofaScore's terms of use and keep the default request budget unless you accept the risk of being blocked.
