@@ -1,5 +1,31 @@
-> **Don't want to install anything?** I also run a hosted version on Apify: pick a league, press Start, and download Excel, CSV or JSON.
-> [Football](https://apify.com/tunjayoff/sofascore-football-scraper) · [Basketball](https://apify.com/tunjayoff/sofascore-basketball-scraper) · [Tennis](https://apify.com/tunjayoff/sofascore-tennis-scraper) · [Handball](https://apify.com/tunjayoff/sofascore-handball-scraper) · [Esports](https://apify.com/tunjayoff/sofascore-esports-scraper)
+<div align="center">
+
+<h1>⚡ SofaScore data without installing anything</h1>
+
+<p>Pick a league, press <b>Start</b>, download <b>Excel, CSV or JSON</b>.<br>No Python, no proxies, no blocks to deal with.</p>
+
+<table>
+  <tr>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-football-scraper"><img src="docs/images/apify/football.png" width="84" alt="Football"><br><b>Football</b></a></td>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-basketball-scraper"><img src="docs/images/apify/basketball.png" width="84" alt="Basketball"><br><b>Basketball</b></a></td>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-tennis-scraper"><img src="docs/images/apify/tennis.png" width="84" alt="Tennis"><br><b>Tennis</b></a></td>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-handball-scraper"><img src="docs/images/apify/handball.png" width="84" alt="Handball"><br><b>Handball</b></a></td>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-esports-scraper"><img src="docs/images/apify/esports.png" width="84" alt="Esports"><br><b>Esports</b></a></td>
+  </tr>
+</table>
+
+<a href="https://apify.com/tunjayoff"><img src="https://img.shields.io/badge/Try_it_on_Apify_%E2%86%92-FF9012?style=for-the-badge&logo=apify&logoColor=white" height="46" alt="Try it on Apify"></a>
+
+| | This project (self-hosted) | [Hosted on Apify](https://apify.com/tunjayoff) |
+|---|:---:|:---:|
+| **Price** | Free | From $1 per 1,000 matches, details extra |
+| **Setup** | Docker or Python on your machine | None |
+| **When SofaScore blocks you** | You sort it out | I sort it out |
+| **Your own database** | Yes | No, you download the results |
+
+</div>
+
+---
 
 # SofaScore Scraper
 
@@ -48,16 +74,7 @@ The screenshots show real SofaScore data, downloaded on 2026-10-08, in the Engli
 
 ## Quick start
 
-### Which one do you need?
-
-| | This project | [Hosted on Apify](https://apify.com/tunjayoff) |
-|---|---|---|
-| Price | Free | From $1 per 1,000 matches, details extra |
-| Setup | Docker or Python on your machine | None |
-| When SofaScore blocks you | You sort it out | I sort it out |
-| Your own database | Yes | No, you download the results |
-
-To run it yourself, pick one of the first two tracks, then continue with the web app.
+Pick one of the first two tracks, then continue with the web app.
 
 ### Docker (Compose)
 

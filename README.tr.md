@@ -1,5 +1,31 @@
-> **Bir şey kurmak istemiyor musunuz?** Apify'da hazır sürümünü de sunuyorum: ligi seçin, Start'a basın, Excel, CSV ya da JSON olarak indirin.
-> [Futbol](https://apify.com/tunjayoff/sofascore-football-scraper) · [Basketbol](https://apify.com/tunjayoff/sofascore-basketball-scraper) · [Tenis](https://apify.com/tunjayoff/sofascore-tennis-scraper) · [Hentbol](https://apify.com/tunjayoff/sofascore-handball-scraper) · [E-spor](https://apify.com/tunjayoff/sofascore-esports-scraper)
+<div align="center">
+
+<h1>⚡ Hiçbir şey kurmadan SofaScore verisi</h1>
+
+<p>Ligi seçin, <b>Start</b>'a basın, <b>Excel, CSV ya da JSON</b> olarak indirin.<br>Python yok, proxy yok, engelle uğraşmak yok.</p>
+
+<table>
+  <tr>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-football-scraper"><img src="docs/images/apify/football.png" width="84" alt="Futbol"><br><b>Futbol</b></a></td>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-basketball-scraper"><img src="docs/images/apify/basketball.png" width="84" alt="Basketbol"><br><b>Basketbol</b></a></td>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-tennis-scraper"><img src="docs/images/apify/tennis.png" width="84" alt="Tenis"><br><b>Tenis</b></a></td>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-handball-scraper"><img src="docs/images/apify/handball.png" width="84" alt="Hentbol"><br><b>Hentbol</b></a></td>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-esports-scraper"><img src="docs/images/apify/esports.png" width="84" alt="E-spor"><br><b>E-spor</b></a></td>
+  </tr>
+</table>
+
+<a href="https://apify.com/tunjayoff"><img src="https://img.shields.io/badge/Apify%27da_dene_%E2%86%92-FF9012?style=for-the-badge&logo=apify&logoColor=white" height="46" alt="Apify'da dene"></a>
+
+| | Bu proje (kendiniz kurarsınız) | [Apify'daki hazır sürüm](https://apify.com/tunjayoff) |
+|---|:---:|:---:|
+| **Ücret** | Ücretsiz | 1.000 maç 1 dolardan başlar, detaylar ayrı |
+| **Kurulum** | Kendi bilgisayarınızda Docker ya da Python | Yok |
+| **SofaScore engellerse** | Siz çözersiniz | Ben çözerim |
+| **Kendi veritabanınız** | Var | Yok, sonuçları indirirsiniz |
+
+</div>
+
+---
 
 # SofaScore Scraper
 
@@ -48,16 +74,7 @@ Ekran görüntüleri İngilizce arayüzden alındı ve 2026-10-08'de indirilmiş
 
 ## Hızlı başlangıç
 
-### Hangisi size göre?
-
-| | Bu proje | [Apify'daki hazır sürüm](https://apify.com/tunjayoff) |
-|---|---|---|
-| Ücret | Ücretsiz | 1.000 maç 1 dolardan başlar, detaylar ayrı |
-| Kurulum | Kendi bilgisayarınızda Docker ya da Python | Yok |
-| SofaScore engellerse | Siz çözersiniz | Ben çözerim |
-| Kendi veritabanınız | Var | Yok, sonuçları indirirsiniz |
-
-Kendiniz çalıştırmak için ilk iki yoldan birini seçin, sonra web arayüzüyle devam edin.
+İlk iki yoldan birini seçin, sonra web arayüzüyle devam edin.
 
 ### Docker (Compose)
 
