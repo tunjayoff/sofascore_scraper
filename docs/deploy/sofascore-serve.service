@@ -34,7 +34,7 @@ RestartSec=5
 # Exit code 2 is a configuration error (broken config file, bad sink option, missing allowed hosts):
 # restarting does not fix it; the journal says what to change
 RestartPreventExitStatus=2
-# New files group-writable, for a data folder shared with the watch unit under another user (README.md)
+# New files group-writable, for a data folder shared with another user in the same group (README.md)
 UMask=0007
 NoNewPrivileges=yes
 PrivateTmp=yes

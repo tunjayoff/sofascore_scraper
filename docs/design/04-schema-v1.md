@@ -933,92 +933,46 @@ not what they were. The platform compares the stored payload with the new one an
 is evidence of what SofaScore changed (section 9, point 17). The Event record of the same event shows the
 normalized state after the change.
 
-### LiveEvent
+### LogEvent
 
-An event of a stream. Producers append events to a durable log; `ssc events`, `watch --stdout` and the sinks
+An event of a stream. Producers append events to a durable log; `ssc events` and the sinks
 (stdout, file, webhook) write them out in this shape, one JSON object per line. No HTTP route serves them
 (owner decision of 2026-10-01). The envelope is the one of `02-services.md` 5.1, schema `sofascore.event/1`.
 
-<!-- fields:LiveEvent -->
+<!-- fields:LogEvent -->
 | Field | Type | Null | Unit | Source | Meaning |
 |---|---|---|---|---|---|
-| `stream` | string, open set: `live`, `change`, `job`, `system` | no |  | the producer | The stream the event belongs to. |
+| `stream` | string, open set: `change`, `job`, `system` | no |  | the producer | The stream the event belongs to. |
 | `seq` | integer | no |  | the platform's stream log | Sequence number, one sequence for all streams of a data directory. Strictly increasing, not consecutive. De-duplicate on it. |
-| `type` | string, open set: `live.status_changed`, `live.score_changed`, `live.stuck`, `change.recorded`, `job.started`, `job.finished`, `system.blocked`, `system.recovered`, `system.live_source_changed`, `system.sink_dropped` | no |  | the producer | Type of the event, prefixed with its stream. |
+| `type` | string, open set: `change.recorded`, `job.started`, `job.finished`, `system.blocked`, `system.recovered`, `system.sink_dropped` | no |  | the producer | Type of the event, prefixed with its stream. |
 | `ts` | string | no | ISO 8601 UTC | the platform's clock | When the platform recorded the event, with milliseconds. |
 | `event_id` | integer | yes |  | `id` | Id of the Event it is about. Null for events about no match. |
 | `sport` | string | yes |  | the producer | Slug of the sport. |
 | `tournament_id` | integer | yes |  | `tournament.uniqueTournament.id` | Id of the Tournament. |
-| `source` | string, open set: `push`, `poll`, `job`, `system` | yes |  | the producer | How the platform learned of it. |
-| `data` | object | no |  | the producer | Type-specific content (see LiveEvent data). |
-<!-- /fields:LiveEvent -->
+| `source` | string, open set: `job`, `system` | yes |  | the producer | How the platform learned of it. |
+| `data` | object | no |  | the producer | Type-specific content (see LogEvent data). |
+<!-- /fields:LogEvent -->
 
-```json example:LiveEvent
-{"stream": "live", "seq": 1842, "type": "live.status_changed", "ts": "2026-10-01T18:52:04.512Z",
- "event_id": 17124861, "sport": "football", "tournament_id": 17, "source": "poll",
- "data": {"from": "live", "to": "completed", "provisional": true, "change_ts": 1790880721}}
+```json example:LogEvent
+{"stream": "change", "seq": 1842, "type": "change.recorded", "ts": "2026-10-01T18:52:04.512Z",
+ "event_id": 17124861, "sport": "football", "tournament_id": 17, "source": "job",
+ "data": {"change_seq": 42}}
 ```
 
 `seq` identifies an event for as long as the stream id of the data directory stays the same; the stream id
-changes only when the state database is recreated. Numbers are not consecutive within a stream, and after a
-connection gap the events of one match may skip intermediate states.
+changes only when the state database is recreated. Numbers are not consecutive within a stream.
 
-#### LiveEvent data
+#### LogEvent data
 
-Version 1 fixes the envelope. The content of `data` depends on `type`. It was not fixed when version 1 was
-approved and was left to the live service (plan item P23; section 9, point 18). P23 (PR #91) settled it
-(`stream_data` in `sofascore_scraper/services/live/reducer.py` and the supervisor in `sofascore_scraper/services/live/supervisor.py`).
-The model still types `data` as an object, so the field table above and the JSON Schema do not change;
-this table is the contract for `data`:
+Version 1 fixes the envelope. The content of `data` depends on `type`:
 
-| `type` | `data` as settled by P23 |
+| `type` | `data` |
 |---|---|
-| `live.status_changed` | `from`, `to`: status classes. `change_ts`: SofaScore's `changes.changeTimestamp` of the event, an epoch integer, or null. `provisional`: true or false on the first `completed` of the event (true while the start plus `REFRESH_WINDOW_HOURS` has not passed), null on every other transition. `score`: the [Score](#score) structure of this document for the observed event, null when it cannot be built |
-| `live.score_changed` | `from`, `to`: each a [ScorePair](#scorepair)-like object `{home, away}` of the headline score. `change_ts` as above. `score`: the [Score](#score) structure |
-| `live.stuck` | `status_class`: the class at the time (`live` or `not_started`). `start_utc`: ISO 8601 UTC of the start from which the sport's threshold is counted (the real play start for tennis), or null |
-| `change.recorded` | `change_seq`: the `seq` of the [Change](#change) it announces. Produced since P23 by the live service when its confirmation of a finished match wrote a change row, and since P13 (PR #113) by downloads and refreshes (source `job`) |
-| `job.started`, `job.finished`, `system.sink_dropped` | as in the table below (unchanged) |
-| `system.blocked` | `source` (`poll`), `retry_in_s` (the pause before the next try), `reason` (a short text that names the refusal, such as `RateLimitError` or `APIError 403`); produced by the live service since P23 |
-| `system.recovered` | `source` (`poll`), `blocked_for_s`; produced by the live service since P23 |
-| `system.live_source_changed` | `sport`; `from`, `to`: the leading source before and after, `page`, `direct` or `poll`; `reason`: `push_connected`, `push_disconnected`, `push_silent` or `push_unavailable`. Produced by the live service since P24 (PR #95) at every switch (`02-services.md` 8.1) |
-
-A `live.status_changed` is emitted only when a previous class is known, so `from` is never null. A
-`live.score_changed` is emitted only while the event was live in the previous observation and stays live.
-It follows the headline score of [Score](#score): for the `sets` family that is the sets won (or the frames,
-legs or games won for the formats without sets), so a game or a point won inside a set is not a
-`live.score_changed`, while the `score` field of every live event carries the score of each set. The live
-validation of 2026-10-08 saw no event in five minutes of a live tennis set (finding V7); FX-27 (#175) kept the
-rule, and `ssc watch --help` states it. Since B3 (#189) a darts match of a single set (`legs_won`) therefore
-gives one `live.score_changed` per leg, a darts match played in sets one per set won and none for a leg inside
-a set, and the `score` of an e-sports event carries the score of each game.
-The same transition is stored once: the stream log keeps one event per stream and `dedup_key` (an append
-with a key that the stream already holds stores nothing), and the key is
-`<id>:<type>:<from>><to>:<change_ts>` for the two change types (`-` for a missing `change_ts`) and
-`<id>:stuck:<start_ts>` for `live.stuck`. Without a `change_ts`, a second identical transition with an
-identical score is therefore not stored again. The `dedup_key` stays internal to the log and is not a field
-of the envelope. The example of the LiveEvent section above shows a `live.status_changed` without its `score`
-field; as produced the field is always present. The legacy `main.py --watch` alias appends the same `data`
-to the log, and keeps its 2.x fields only in its own stdout lines and in `watch_events.jsonl` for one more
-release. Since P19 (PR #119) the alias runs `ssc watch --source poll --stdout`, so it writes the events of
-this table and no `watch_events.jsonl`.
-
-`source` of a live event names the source that showed the change: `poll`, or, since P24 and P31 (PRs #95,
-#101), `page` or `direct` for an observation that came from push. The value `push` of the field table is
-not produced; the field is an open set, so the new values need no new version. `system.*` events carry the
-source `system`.
-
-What was stored before P23, and what was proposed when version 1 was approved:
-
-| `type` | `data` before P23 (`live.*`: the 2.x watcher, since PR #59) | `data` proposed for the live service |
-|---|---|---|
-| `live.status_changed` | `from`, `to` (status classes), `at_utc`, `change_ts`, `source` (`live` or `event`: which request showed it), `scores` (the 2.x score sheet, pairs as two-element arrays), `provisional` (only on the first `completed`) | `from`, `to` (status classes), `change_ts`, `provisional`, `score` (the [Score](#score) structure of this document) |
-| `live.score_changed` | `from`, `to` (each `[home, away]` of the headline score), `at_utc`, `change_ts`, `source` | `from`, `to` (each a [ScorePair](#scorepair)), `change_ts`, `score` |
-| `live.stuck` | `at_utc`, `start_ts`, `status_class` | `status_class`, `start_utc` |
-| `change.recorded` | not produced yet | `change_seq`: the `seq` of the [Change](#change) it announces |
-| `job.started` | `job_id`, `kind`, `origin` (an object with `face`, `pid` and `host`); produced by the job manager since PR #69 | the same |
-| `job.finished` | `job_id`, `kind`, `state`, `counts` (`details_done`, `details_total`, `failed_count`, `refreshed`, `refresh_changed`), `error_code`; since PR #69 | the same |
-| `system.sink_dropped` | `sink`, `reason` (`max_age` or `pruned`), `first_seq`, `last_seq`, `count` (null for `pruned`), and `max_age_seconds` for `max_age`; produced by the sink dispatcher since PR #73 | the same |
-| other `system.*` | not produced yet | see `02-services.md` 5.1 |
+| `change.recorded` | `change_seq`: the `seq` of the [Change](#change) it announces. Produced by downloads and refreshes (source `job`) |
+| `job.started` | `job_id`, `kind`, `origin` (an object with `face`, `pid` and `host`); produced by the job manager |
+| `job.finished` | `job_id`, `kind`, `state`, `counts` (`details_done`, `details_total`, `failed_count`, `refreshed`, `refresh_changed`), `error_code` |
+| `system.sink_dropped` | `sink`, `reason` (`max_age` or `pruned`), `first_seq`, `last_seq`, `count` (null for `pruned`), and `max_age_seconds` for `max_age`; produced by the sink dispatcher |
+| `system.blocked`, `system.recovered` | system-level access state notifications (source `system`) |
 
 Job events carry the origin of the job. The `origin` of `job.started` says which interface started the job
 (`face`: `cli`, `api`, `scheduler` or `library`) and gives the process id (`pid`) and the host name (`host`)

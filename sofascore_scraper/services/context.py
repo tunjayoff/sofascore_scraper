@@ -85,7 +85,7 @@ def _sync_follows(config_manager: ConfigManager, data_dir: str) -> None:
     """
     desired = [
         FollowSpec(kind=spec.kind, entity_id=spec.entity_id, name=spec.name, sport=spec.sport,
-                   seasons=spec.seasons, slices=spec.slices, live=spec.live, enabled=spec.enabled)
+                   seasons=spec.seasons, slices=spec.slices, enabled=spec.enabled)
         for spec in config_manager.get_settings().follows
     ]
     try:

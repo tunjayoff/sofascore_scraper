@@ -10,8 +10,6 @@ Kilit tablosu:
 
     ad               kendi dosyası   ayrıca paylaşımlı tuttuğu     dışladıkları
     writer           writer.lock     maintenance.lock              başka writer; maintenance
-    watcher:<spor>   watcher-<spor>  maintenance.lock, live.lock   aynı ad; live; maintenance
-    live             live.lock       maintenance.lock              başka live; her watcher; maintenance
     sinks            sinks.lock      -                             başka sinks
     export           export.lock     maintenance.lock              başka export; maintenance
     maintenance      maintenance     -                             sinks dışında her şey
@@ -20,9 +18,8 @@ Kilit tablosu:
 hazırlık girdilerine yazar; `writer` ile aynı anda çalışabilir (indirme sürerken), ama silme, geri yükleme ve
 katalog yeniden kurma (`maintenance`) okuduğu veriyi değiştireceği için onları dışlar. `ssc export` kilit almaz.
 
-`maintenance` ile dışlama: writer, watcher ve live sahipleri maintenance.lock'u paylaşımlı da tutar;
-`maintenance` aynı dosyayı dışlayıcı ister ve paylaşımlı tutan biri varsa alamaz. live ile watcher'lar
-live.lock üzerinden aynı yolla birbirini dışlar. Windows'ta `msvcrt.locking`in paylaşımlı kipi yoktur:
+`maintenance` ile dışlama: `writer` ve `export` sahipleri maintenance.lock'u paylaşımlı da tutar;
+`maintenance` aynı dosyayı dışlayıcı ister ve paylaşımlı tutan biri varsa alamaz. Windows'ta `msvcrt.locking`in paylaşımlı kipi yoktur:
 paylaşımlı sahip dosyanın 64 baytından boş olan ilkini, dışlayıcı sahip 64 baytın tamamını kilitler.
 
 Sahip bilgisi (pid, makine, amaç, başlangıç) state.db'nin `leases` tablosuna yazılır ve yalnızca
@@ -43,8 +40,8 @@ işaret duruyorsa önceki yazar temiz kapanmamıştır (`Lease.unclean`); v3 dos
 karşılaştırılması çağıranın işidir (bölüm 3.5).
 
 Hazırlık alanı (karar S16): `.meta/tmp` altındaki girdiler sahibinin adını taşır (`writer.<rastgele>`,
-`live.<rastgele>`, `export.<rastgele>`). Bir kilit alındığında yalnızca o sahibin yarıda kalmış girdileri
-silinir: `writer` kendi girdilerini ve çöpü (`.meta/trash`), `live` kendi girdilerini. Kilide bağlı olmayan
+`export.<rastgele>`). Bir kilit alındığında yalnızca o sahibin yarıda kalmış girdileri
+silinir: `writer` kendi girdilerini ve çöpü (`.meta/trash`). Kilide bağlı olmayan
 girdiler (dışa aktarma, kilitsiz yazma) `writer` alınırken, bir günden eskiyse silinir. Temizlik kilidi
 düşürmez: silinemeyen girdi uyarı olarak yazılır.
 """
@@ -72,8 +69,6 @@ logger = logging.getLogger("Store")
 PathLike = Union[str, "os.PathLike[str]"]
 
 WRITER = "writer"
-WATCHER = "watcher"  # tam ad: "watcher:<spor>"
-LIVE = "live"
 SINKS = "sinks"
 EXPORT = "export"
 MAINTENANCE = "maintenance"
@@ -109,7 +104,7 @@ _unsupported_warned: Set[str] = set()
 _unsupported_warned_lock = threading.Lock()
 
 # Kilide bağlı hazırlık girdilerinin etiketleri (karar S16) ve kilitsiz girdilerin bekletilme süresi
-STAGING_HOLDERS: Tuple[str, ...] = (WRITER, LIVE)
+STAGING_HOLDERS: Tuple[str, ...] = (WRITER,)
 STAGING_KEEP_SECONDS = 86400.0
 
 # Bu sürecin tuttuğu kilitler, kilit dizinine göre: aynı dizin için birden çok LeaseManager olabilir (Store'un
@@ -183,13 +178,9 @@ def lock_plan(name: str) -> Tuple[Tuple[str, str], ...]:
     """
     layout.lock_path(name)  # ad biçimi
     base, _, qualifier = name.partition(":")
-    if base == WATCHER and qualifier:
-        return ((MAINTENANCE, SHARED), (LIVE, SHARED), (name, EXCLUSIVE))
     if not qualifier:
         if base == WRITER:
             return ((MAINTENANCE, SHARED), (WRITER, EXCLUSIVE))
-        if base == LIVE:
-            return ((MAINTENANCE, SHARED), (LIVE, EXCLUSIVE))
         if base == EXPORT:
             return ((MAINTENANCE, SHARED), (EXPORT, EXCLUSIVE))
         if base in (SINKS, MAINTENANCE):
@@ -505,7 +496,7 @@ class LeaseManager:
     def _blocker(self, lock_name: str, mode: str) -> LeaseInfo:
         """`lock_name` dosyası `mode` kipinde alınamadı: onu tutan kilidi bulur."""
         if mode == EXCLUSIVE:
-            # Dosyayı paylaşımlı tutanlar da engeller (maintenance.lock: writer, watcher, live)
+            # Dosyayı paylaşımlı tutanlar da engeller (maintenance.lock: writer, export)
             for other in self._names_on_disk():
                 if other != lock_name and (lock_name, SHARED) in lock_plan(other) and self._exclusively_held(other):
                     return self._row(other) or LeaseInfo(other)
@@ -534,11 +525,9 @@ class LeaseManager:
 __all__ = [
     "EXCLUSIVE",
     "EXPORT",
-    "LIVE",
     "MAINTENANCE",
     "SHARED",
     "SINKS",
-    "WATCHER",
     "WRITER",
     "Lease",
     "LeaseInfo",

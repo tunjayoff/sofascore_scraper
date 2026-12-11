@@ -23,7 +23,6 @@ Id = Union[int, str]
 # --- şablonlar ---------------------------------------------------------------------------------------
 
 EVENT = "/event/{event_id}"
-LIVE_EVENTS = "/sport/{sport}/events/live"
 SEASONS = "/unique-tournament/{tournament_id}/seasons"
 ROUNDS = "/unique-tournament/{tournament_id}/season/{season_id}/rounds"
 ROUND_EVENTS = "/unique-tournament/{tournament_id}/season/{season_id}/events/round/{round_number}"
@@ -79,11 +78,6 @@ def _slice_path(spec: SliceSpec, sub: str, **ids: Id) -> str:
     if sub and not _SUB.match(sub):
         raise ValueError(f"slice {spec.key!r}: invalid sub-key {sub!r}")
     return spec.format_path(sub, **ids)
-
-
-def live_events(sport: str) -> str:
-    """Bir sporun şu an oynanan maçları."""
-    return LIVE_EVENTS.format(sport=sport)
 
 
 def seasons(tournament_id: Id) -> str:

@@ -272,7 +272,7 @@ def test_a_writer_in_another_process_is_seen_through_the_facade(data_dir):
             store.lease("writer", purpose="web job")
         assert (refused.value.name, refused.value.pid, refused.value.purpose) == ("writer", proc.pid, "headless")
         assert [(i.name, i.pid) for i in store.info(sizes=False).leases] == [("writer", proc.pid)]
-        with store.lease("watcher:tennis"):  # izleyicinin kilidi ayrıdır
+        with store.lease("export"):  # dışa aktarma kilidi ayrıdır
             pass
     finally:
         _out, err = proc.communicate("\n", timeout=60)
@@ -391,7 +391,7 @@ def test_info_reports_versions_rows_bytes_and_leases(data_dir):
 
     with store.lease("writer", purpose="job") as lease:
         assert store.info(sizes=False).leases == (lease.info(),)
-        assert store.lease_holder("writer") == lease.info() and store.lease_holder("live") is None
+        assert store.lease_holder("writer") == lease.info() and store.lease_holder("sinks") is None
 
 
 def test_info_follows_the_catalog(data_dir):

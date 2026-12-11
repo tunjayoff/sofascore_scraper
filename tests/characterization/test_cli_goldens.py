@@ -34,7 +34,6 @@ durumla farkı (eklenen / değişen / silinen) goldena yazılır; `.meta/` altı
 from __future__ import annotations
 
 import contextlib
-import copy
 import hashlib
 import importlib.util
 import json
@@ -97,7 +96,7 @@ _TQDM = re.compile(r"^(?P<label>.*?):\s+(?:\d+%\|.*\|\s*(?P<done>\d+/\d+)|(?P<co
 _EPOCH_IN_NAME = re.compile(r"_\d{9,}(?=\.\w)")
 _DATE_TIME_IN_NAME = re.compile(r"_\d{4}-\d{2}-\d{2}_\d{6}(?=\.\w)")
 _CONCURRENT_MARK = re.compile(f"({re.escape(cli_env.CONCURRENT_BEGIN)}|{re.escape(cli_env.CONCURRENT_END)})")
-# Süreç ömrüne bağlı değerler: eski izleyicinin olay zamanı ve son maç sayfası anı; canlı servisin olay zarfının
+# Süreç ömrüne bağlı değerler: geçici dosya adları, saatler ve olay zarfının zaman damgası.
 # yazılma anı (`ts`, sofascore.event/1)
 _WATCH_VOLATILE = frozenset({"at_utc", "last_event_poll", "ts"})
 # Beklemesi sayılmayan kaynak: izleyicinin şeridi yalnızca iki istek arası 1 sn'den kısaysa bekler
@@ -1035,60 +1034,6 @@ def test_a_second_writer_is_refused_with_exit_code_6(new_box: NewBox) -> None:
     cases["csv_export_is_not_refused"] = csv_export.golden()
     cases["after_the_lease_is_released"] = released.golden()
     assert_cli_golden("lease_refused", cases)
-
-
-# --- watch --source poll --stdout (2.x: --watch) ---------------------------------------------
-
-LIVE_EVENT = 9300001
-
-
-def test_watch_event_ids(box: Sandbox, world: FakeSofaScore) -> None:
-    """
-    `watch --source poll --stdout` (karar D18: tarayıcı başlatmaz). Olaylar stdout'a satır
-    satır (`sofascore.event/1` zarfı), özet stderr'e yazılır; durum ve olay günlüğü depodadır ve yeniden
-    başlatmada kaldığı yerden sürer. İlk çalıştırma: maç oynanıyor, --hours dolunca çıkılır. İkinci
-    çalıştırma: maç canlı listeden düşmüş ve bitmiş; izlenen tüm maçlar bitince servis kendiliğinden çıkar.
-    """
-    listed = world.event(LIVE_EVENT)
-    listed["homeScore"].update(current=2, display=2, period1=2)  # /event ile canlı liste arasında gol
-    world.add("/sport/football/events/live", {"events": [listed]})
-    argv = ["watch", "--source", "poll", "--stdout", "--sport", "football", "--event", str(LIVE_EVENT)]
-
-    # Süre her turun sonunda denetlenir: sınır ne kadar kısa olursa olsun ilk tur tamamlanır
-    first = run_cli(box, *argv, "--hours", "0.000000001", world=world)
-
-    finished = copy.deepcopy(listed)
-    finished["status"] = {"code": 100, "description": "Ended", "type": "finished"}
-    finished["winnerCode"] = 1
-    finished["changes"]["changeTimestamp"] += 5400
-    world.add_event(finished)
-    world.add("/sport/football/events/live", {"events": []})
-    second = run_cli(box, *argv, world=world)
-
-    assert terminal_ui_modules(first) == []
-    for run in (first, second):  # olay satırlarındaki zaman ve günlüğün kimliği
-        run.stdout = _map_lines(
-            run.stdout, lambda line: json.dumps(_mask(json.loads(line)), sort_keys=True) if line.startswith("{") else line
-        )
-    assert (first.exit_code, second.exit_code) == (0, 0)
-    assert_cli_golden("watch_event_ids", {"match_in_play": first.golden(), "restart_after_the_match": second.golden()})
-
-
-def test_a_second_watcher_for_the_same_sport_is_refused(box: Sandbox) -> None:
-    """
-    Aynı veri dizininde aynı sporun eski izleyicisi (`watcher:<spor>` kilidi) çalışıyorsa canlı servis başlamaz
-    (`instance_running`, çıkış kodu 6, istek yok); yazar kilidi ise başka bir kilittir: bir izleyici çalışırken
-    yenileme reddedilmez.
-    """
-    argv = ["watch", "--source", "poll", "--stdout", "--sport", "football", "--event", str(LIVE_EVENT)]
-
-    with lease_held_elsewhere(box.data, "watcher:football", "watch") as pid:
-        watch = run_cli(box, *argv)
-        refresh = run_cli(box, "refresh")
-
-    assert (watch.exit_code, watch.requests) == (6, [])
-    assert refresh.exit_code == 0
-    assert_cli_golden("lease_refused_watch", _refused_golden(watch, pid))
 
 
 # --- diagnostics ----------------------------------------------------------------------------

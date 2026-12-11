@@ -14,7 +14,7 @@ ve dosyalardan yeniden kurulur. Bu komutlar `scripts/catalog_tool.py`'nin yerini
     yapar. `reconcile` her zaman bütün maç dizinlerine bakar (açılıştaki bir dakikalık sınır, karar S17, burada
     uygulanmaz).
   * `rebuild`, `verify --repair` ve `reconcile --deep` `maintenance` kilidini alır: aynı veri dizininde bir
-    indirme, canlı servis ya da izleyici çalışıyorsa reddedilir (çıkış kodu 6). Hızlı `verify` ve
+    indirme ya da başka bir bakım işi çalışıyorsa reddedilir (çıkış kodu 6). Hızlı `verify` ve
     `reconcile` kilit almaz.
   * Çıkış kodu: tutarlı ya da kurulum tamamlandıysa 0; giderilmemiş tutarsızlık ya da tamamlanmamış kurulum 1.
   * Sorunların kodları (`no_event_directory`, `corrupt` ...) ve ayrıntıları İngilizcedir (Store'un metni; JSON

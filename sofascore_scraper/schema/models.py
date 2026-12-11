@@ -31,7 +31,7 @@ from sofascore_scraper.sports import PeriodFormat, ScoreFamily, SetFormat
 # değiştirmek ve kapalı bir sayıma değer eklemek sürümü artırır (belge, bölüm 3).
 SCHEMA_VERSION = 1
 SCHEMA_ID = f"sofascore.data/{SCHEMA_VERSION}"
-# Akış olaylarının zarfı (docs/design/02-services.md 5.1); `LiveEvent` bu zarfın modelidir.
+# Akış olaylarının zarfı (docs/design/02-services.md 5.1); `LogEvent` bu zarfın modelidir.
 EVENT_ENVELOPE_ID = "sofascore.event/1"
 
 StatusClassName = Literal["not_started", "live", "completed", "decided_without_play", "void", "unknown"]
@@ -712,22 +712,21 @@ class Change(Model):
                                             source="difference of the two payloads")
 
 
-# --- akış olayı (LiveEvent) ---------------------------------------------------------------------------
+# --- akış olayı (LogEvent) ----------------------------------------------------------------------------
 
 @dataclass(frozen=True)
-class LiveEvent(Model):
+class LogEvent(Model):
     """Akış olayı: `sofascore.event/1` zarfı."""
 
     SUMMARY: ClassVar[str] = "An event of a stream: the envelope `sofascore.event/1` that sinks and `ssc events` write."
 
     stream: str = spec("The stream the event belongs to.", source="the producer", open_enum=True,
-                       known=("live", "change", "job", "system"))
+                       known=("change", "job", "system"))
     seq: int = spec("Sequence number, one sequence for all streams of a data directory. Strictly increasing, "
                     "not consecutive. De-duplicate on it.", source="the platform's stream log")
     type: str = spec("Type of the event, prefixed with its stream.", source="the producer", open_enum=True,
-                     known=("live.status_changed", "live.score_changed", "live.stuck", "change.recorded",
-                            "job.started", "job.finished", "system.blocked", "system.recovered",
-                            "system.live_source_changed", "system.sink_dropped"))
+                     known=("change.recorded", "job.started", "job.finished", "system.blocked",
+                            "system.recovered", "system.sink_dropped"))
     ts: str = spec("When the platform recorded the event, with milliseconds.", unit="ISO 8601 UTC",
                    fmt="date-time", source="the platform's clock")
     event_id: Optional[int] = spec("Id of the Event it is about. Null for events about no match.",
@@ -735,8 +734,8 @@ class LiveEvent(Model):
     sport: Optional[str] = spec("Slug of the sport.", source="the producer")
     tournament_id: Optional[int] = spec("Id of the Tournament.", source="`tournament.uniqueTournament.id`")
     source: Optional[str] = spec("How the platform learned of it.", source="the producer", open_enum=True,
-                                 known=("push", "poll", "job", "system"))
-    data: Mapping[str, Any] = spec("Type-specific content (see LiveEvent data).", source="the producer")
+                                 known=("job", "system"))
+    data: Mapping[str, Any] = spec("Type-specific content (see LogEvent data).", source="the producer")
 
 
 # --- bahis oranları ve puan durumu (plan maddesi P28) ---------------------------------------------------
@@ -883,13 +882,13 @@ MODELS: Tuple[type, ...] = (
     InningsScore, InningScore, CricketScore, CricketInnings, FightScore,
     Slice, SliceError,
     Change, ChangedField,
-    LiveEvent,
+    LogEvent,
     Odds, OddsMarket, OddsChoice, OddsLine, StandingsRow,
 )
 # Kendi başına verilen kayıtlar (API kaynağı, dışa aktarma veri kümesi, akış satırı); gerisi bunların parçası.
 # P28'in oran ve puan durumu kayıtları FX-21'den beri buradadır: `Odds` (API v1'in oran anlık görüntüsü),
 # `OddsLine` (dışa aktarmanın `odds` satırı), `StandingsRow` (puan durumu ve `standings` veri kümesinin satırı).
-RECORDS: Tuple[type, ...] = (Sport, Category, Tournament, Season, Participant, Event, Slice, Change, LiveEvent,
+RECORDS: Tuple[type, ...] = (Sport, Category, Tournament, Season, Participant, Event, Slice, Change, LogEvent,
                              Odds, OddsLine, StandingsRow)
 
 __all__ = [
@@ -934,7 +933,7 @@ __all__ = [
     "SliceError",
     "Change",
     "ChangedField",
-    "LiveEvent",
+    "LogEvent",
     "StatusClassName",
     "Side",
     "ParticipantType",

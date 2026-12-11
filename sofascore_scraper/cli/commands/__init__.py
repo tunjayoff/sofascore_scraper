@@ -165,7 +165,7 @@ def activate_settings(inv: Invocation) -> None:
     """
     Sürecin ayarlarını yükler: `--config` ile verilen (ya da aranan) yapılandırma dosyası, `.env`, ortam ve
     komut satırı bayrakları (sofascore_scraper/config/loader.py). Bozuk bir dosya ConfigError'dır; çağıran onu
-    `config_invalid` olarak yazar. Yükleme uyarıları (ör. live.source = "direct") çağrıya eklenir; aynı
+    `config_invalid` olarak yazar. Yükleme uyarıları (ör. kalkmış ayarlar) çağrıya eklenir; aynı
     metinler log satırı olarak da yazıldığı için metin kipinde yinelenmez.
     """
     logs_to_stderr()

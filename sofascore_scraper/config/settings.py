@@ -5,8 +5,8 @@ Model iki şeyi birlikte anlatır (docs/design/02-services.md bölüm 4.3):
 
   * bugünkü ayarlar: `.env` ve ortam değişkenleriyle verilen her anahtar (`.env.example`), bugünkü
     varsayılanlarıyla;
-  * yapılandırma dosyasının (`sofascore.toml`) bölümleri: tüketicileri sonraki PR'larda gelenler de
-    ([defaults], [slices.*], [[follow]], [live], [[sink]], [schedule], [server]) şimdiden burada durur.
+  * yapılandırma dosyasının (`sofascore.toml`) bölümleri:
+    ([defaults], [slices.*], [[follow]], [[sink]], [schedule], [server]).
 
 Her alanın `metadata`sı ayrıştırma kuralını taşır (tür, alt sınır, seçenekler, gizli mi, dosyada
 yazılabilir mi, açıklama). Yükleyici (sofascore_scraper/config/loader.py) ve JSON Schema üretici
@@ -41,16 +41,6 @@ DEFAULT_DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
 LOOPBACK_HOSTS: Tuple[str, ...] = ("localhost", "127.0.0.1", "[::1]")
 LOG_LEVELS: Tuple[str, ...] = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
 LANGUAGES: Tuple[str, ...] = ("en", "tr")
-# Canlı kaynak (docs/design/02-services.md bölüm 8): "page" sayfanın kendi bağlantısını dinler (varsayılan),
-# "direct" uygulamanın kendi bağlantısıdır (yalnızca açıkça seçilirse; yükleyici uyarı üretir), "poll" yalnızca
-# yoklamadır. Yoklama, page ve direct için her zaman yedektir.
-LIVE_SOURCES: Tuple[str, ...] = ("page", "direct", "poll")
-# "direct" kaynağının her anıldığı yerde söylenen dört uyarı (02-services.md 8.3)
-LIVE_DIRECT_WARNING = (
-    "it uses SofaScore's own client credential outside the site's client; it may break without notice when the "
-    "credential or the server changes; it may get your IP address blocked; it is a terms-of-use grey area that "
-    "you choose knowingly"
-)
 FOLLOW_KINDS: Tuple[str, ...] = ("tournament", "team", "player", "event")
 SINK_TYPES: Tuple[str, ...] = ("stdout", "file", "webhook")
 
@@ -198,25 +188,6 @@ class RefreshSettings:
 
 
 @dataclass(frozen=True)
-class LiveSettings:
-    source: str = setting(
-        "page", KIND_ENUM,
-        "Live source: page (listen to the connection SofaScore's own page opens; the default), direct (the "
-        "application's own connection; never chosen for you: " + LIVE_DIRECT_WARNING + "), poll (polling only). "
-        "Polling is always the fallback of page and direct.",
-        choices=LIVE_SOURCES, case="lower",
-    )
-    poll_interval_seconds: float = setting(
-        30.0, KIND_FLOAT, "Polling interval of the live list.", minimum=0, exclusive_minimum=True,
-    )
-    detail_slices: Tuple[str, ...] = setting((), KIND_STR_LIST, "Slices fetched while an event is live.")
-    detail_interval_seconds: float = setting(
-        20.0, KIND_FLOAT, "Interval of the live detail slices.", minimum=0, exclusive_minimum=True,
-    )
-    max_event_polls: int = setting(20, KIND_INT, "Maximum event pages requested per polling round.", minimum=1)
-
-
-@dataclass(frozen=True)
 class ServerSettings:
     host: str = setting("127.0.0.1", KIND_STR, "Bind address of the HTTP server.")
     port: int = setting(8000, KIND_INT, "Port of the HTTP server.", minimum=1, maximum=65535)
@@ -282,7 +253,6 @@ class FollowSpec:
     sport: Optional[str] = None
     seasons: Seasons = "all"
     slices: Optional[Mapping[str, Any]] = None
-    live: bool = False
     enabled: bool = True
 
 
@@ -338,7 +308,6 @@ class Settings:
     slices: Mapping[str, SliceOverride] = field(default_factory=lambda: MappingProxyType({}))
     follows: Tuple[FollowSpec, ...] = ()
     refresh: RefreshSettings = field(default_factory=RefreshSettings)
-    live: LiveSettings = field(default_factory=LiveSettings)
     sinks: Tuple[SinkSpec, ...] = ()
     schedule: ScheduleSettings = field(default_factory=ScheduleSettings)
     server: ServerSettings = field(default_factory=ServerSettings)
@@ -363,7 +332,6 @@ SECTIONS: Mapping[str, Type[Any]] = MappingProxyType({
     "fetch": FetchSettings,
     "defaults": DefaultsSettings,
     "refresh": RefreshSettings,
-    "live": LiveSettings,
     "schedule": ScheduleSettings,
     "server": ServerSettings,
     "log": LogSettings,
@@ -403,7 +371,6 @@ __all__ = [
     "DisplaySettings",
     "FetchSettings",
     "FollowSpec",
-    "LiveSettings",
     "LogSettings",
     "RefreshSettings",
     "ScheduleSettings",

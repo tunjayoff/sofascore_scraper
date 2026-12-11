@@ -55,7 +55,7 @@ bildirilir; onun özet dosyaları `purge_derived` ile de silinmez. İzleyici dos
 bir örnek bellekte sıkıştırılıp genellenir; `exact=True` hepsini sıkıştırır), tanınmayan dosyalar, çakışmalar,
 dönüştürülemeyen sezonlar. Aynı ağaçta `plan()` ile ardından gelen `run()` aynı sayıları verir.
 
-`run()` `writer` kilidini, sonra `live` kilidini alır (bölüm 6.1): bir indirme, canlı servis ya da izleyici
+`run()` `writer` kilidini alır (bölüm 6.1): bir indirme ya da başka bir yazıcı çalışırken taşıma başlamaz.
 çalışırken LeaseHeld ile reddedilir. Önce katalog dosyalarla uzlaştırılır (yarım yazmalar ve değişiklik
 satırı niyetleri kapanır). Her çalışma `state.db`'nin `migration_runs` tablosunda bir satır bırakır.
 `limit` ve `should_stop` çalışmayı iki maç arasında durdurur; yeniden çalıştırmak kaldığı yerden sürer, çünkü
@@ -83,7 +83,7 @@ from sofascore_scraper.store.entities import KEY_SCHEDULE, KEY_SEASONS
 from sofascore_scraper.store.errors import LayoutError, StoreError
 from sofascore_scraper.store.events import Ref, manifest_from_legacy
 from sofascore_scraper.store.legacy import LegacyEvent, LegacyEventDir, LegacyReader, LegacyReport, LegacySchedulePage
-from sofascore_scraper.store.lease import LIVE, WRITER, Lease
+from sofascore_scraper.store.lease import WRITER, Lease
 from sofascore_scraper.store.manifest import Manifest
 
 if TYPE_CHECKING:
@@ -91,7 +91,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-MIGRATE_PURPOSE = "op:migrate"  # `writer` ve `live` kilitlerinin amacı (reddedilen süreç bunu görür)
+MIGRATE_PURPOSE = "op:migrate"  # `writer` kilidinin amacı (reddedilen süreç bunu görür)
 SAMPLE_EVENTS = 200  # kuru çalıştırmanın boyut tahmini için bellekte dönüştürülen maç sayısı
 
 # Bir maçın adımları (`Migrator._checkpoint`): testler süreci burada "öldürür"
@@ -481,7 +481,7 @@ class Migrator:
             purge_derived: bool = False, should_stop: Optional[Callable[[], bool]] = None,
             progress: Optional[Progress] = None) -> MigrationReport:
         """
-        Taşır (modül açıklaması). `writer` ve `live` kilitlerini alır (bu süreç tutuyorsa onların altında
+        Taşır (modül açıklaması). `writer` kilidini alır (bu süreç tutuyorsa onun altında
         çalışır); başka bir süreç tutuyorsa LeaseHeld. Katalog kullanılabilir değilse StoreError (önce
         `catalog rebuild`). Bir girdinin başarısızlığı çalışmayı durdurmaz: raporda listelenir.
         """
@@ -496,9 +496,8 @@ class Migrator:
                                  purge_derived=purge_derived)
         leases: List[Lease] = []
         try:
-            for name in (WRITER, LIVE):
-                if not store._leases.held_here(name):
-                    leases.append(store.lease(name, purpose=MIGRATE_PURPOSE))
+            if not store._leases.held_here(WRITER):
+                leases.append(store.lease(WRITER, purpose=MIGRATE_PURPOSE))
             # Yarım yazmalar ve değişiklik satırı niyetleri kapanır; iş listesi güncel kataloğa göre kurulur
             store.catalog.reconcile(quiet=True)
             report.run_id = self._record_start(delete_legacy)

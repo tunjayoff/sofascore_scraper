@@ -127,7 +127,7 @@ def request_context(
     Blok içindeki istekler tam olarak verilen iptal kontrolü, bekleme bildirimi, istek bildirimi ve devre
     kesiciyle çalışır.
 
-    None "yok" demektir, "dışarıdakini koru" değil: canlı izleme gibi bir işin içinden açılan ama o işin
+    None "yok" demektir, "dışarıdakini koru" değil: bir işin içinden açılan ama o işin
     kesicisine sayılmaması gereken istekler `breaker=None` ile ayrılır. Çıkışta hepsi önceki değerine döner.
     """
     cancel_token = _cancel_check.set(cancel)

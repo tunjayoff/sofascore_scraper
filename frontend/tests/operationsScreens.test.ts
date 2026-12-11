@@ -275,7 +275,7 @@ describe('Maintenance', () => {
   })
 
   it('clears only after the shown word is typed (in any case); says what is kept; a refusal stays in the dialog', async () => {
-    let answer: () => unknown = () => v1Error(409, 'instance_running', { holder: { purpose: 'live', pid: 4121, host: 'srv-1' } })
+    let answer: () => unknown = () => v1Error(409, 'instance_running', { holder: { purpose: 'sinks', pid: 4121, host: 'srv-1' } })
     const f = mockFetch({ 'GET /api/v1/status': { data: status() }, 'POST /api/v1/jobs': () => answer() })
     ;({ w } = await mountScreen(MaintenanceScreen, '/maintenance'))
     await flush()
@@ -370,14 +370,14 @@ describe('Logs and diagnostics', () => {
 
 describe('Sinks', () => {
   const sink = (over = {}) => ({
-    name: 'ops', type: 'webhook', target: 'hooks.example.org', events: ['live.*', 'job.finished'], state: 'ok', served: true, cursor: 10, head_seq: 10,
+    name: 'ops', type: 'webhook', target: 'hooks.example.org', events: ['change.*', 'job.finished'], state: 'ok', served: true, cursor: 10, head_seq: 10,
     lag_events: 0, lag_seconds: null, last_delivered_at_utc: '2026-10-02T09:59:00Z', last_error: null, dropped: 0, ...over,
   })
 
   it('lists each sink with its state and how far behind; who delivers; the last error', async () => {
     mockFetch({
-      'GET /api/v1/sinks': page([sink({ state: 'error', lag_events: 1240, lag_seconds: 360, last_error: 'HTTP 503', dropped: 2 }), sink({ name: 'feed', type: 'file', target: 'out/live.ndjson' })]),
-      'GET /api/v1/status': { data: status({ leases: [{ name: 'sinks', purpose: 'watch', pid: 4121, host: 'srv-1' }] }) },
+      'GET /api/v1/sinks': page([sink({ state: 'error', lag_events: 1240, lag_seconds: 360, last_error: 'HTTP 503', dropped: 2 }), sink({ name: 'feed', type: 'file', target: 'out/events.ndjson' })]),
+      'GET /api/v1/status': { data: status({ leases: [{ name: 'sinks', purpose: 'serve', pid: 4121, host: 'srv-1' }] }) },
     })
     ;({ w } = await mountScreen(SinksScreen, '/system/sinks'))
     const { useStatusStore } = await import('@/app/statusStore')
@@ -387,7 +387,7 @@ describe('Sinks', () => {
     expect(rows[0].find('[data-status="sink:retrying"]').exists()).toBe(true)
     expect(rows[0].text()).toContain('1,240 · 6 min')
     expect(rows[1].find('[data-status="sink:delivering"]').exists()).toBe(true)
-    expect(w.find('[data-testid="sinks-holder"]').text()).toContain('watch · pid 4121 · srv-1')
+    expect(w.find('[data-testid="sinks-holder"]').text()).toContain('serve · pid 4121 · srv-1')
     expect(w.find('[data-testid="sinks-notes"]').text()).toContain('HTTP 503')
     expect(w.text()).toContain(t('ui.sinks.configNote'))
     expect(await axeViolations(w.element)).toEqual([])

@@ -108,15 +108,15 @@ def test_store_exposes_the_follows_table(store: Store, follows: FollowStore):
 
 def test_add_returns_the_row_and_appends_at_the_end(follows: FollowStore):
     first = follows.add(PL)
-    second = follows.add(FollowSpec("team", 42, "Arsenal", seasons="current", live=True, enabled=False))
+    second = follows.add(FollowSpec("team", 42, "Arsenal", seasons="current", enabled=False))
 
     assert isinstance(first, Follow)
     assert (first.kind, first.entity_id, first.name, first.sport) == ("tournament", 17, "Premier League", "football")
-    assert (first.seasons, first.slices, first.live, first.enabled) == ("all", None, False, True)
+    assert (first.seasons, first.slices, first.enabled) == ("all", None, True)
     assert (first.origin, first.position) == ("api", 0)
     assert first.created_at == first.updated_at > 0
-    assert (second.origin, second.position, second.seasons, second.live, second.enabled) == (
-        "api", 1, "current", True, False,
+    assert (second.origin, second.position, second.seasons, second.enabled) == (
+        "api", 1, "current", False,
     )
     assert follows.get("tournament", 17) == first
     assert follows.list() == [first, second]
@@ -148,14 +148,14 @@ def test_update_changes_the_given_fields_only(follows: FollowStore):
     follows.add(PL)
 
     changed = follows.update("tournament", 17, name="PL", sport=None, seasons="last:2",
-                             slices={"include": ["core"]}, live=True, enabled=False)
+                             slices={"include": ["core"]}, enabled=False)
 
-    assert (changed.name, changed.sport, changed.seasons, changed.slices, changed.live, changed.enabled) == (
-        "PL", None, "last:2", {"include": ["core"]}, True, False,
+    assert (changed.name, changed.sport, changed.seasons, changed.slices, changed.enabled) == (
+        "PL", None, "last:2", {"include": ["core"]}, False,
     )
     assert (changed.origin, changed.position) == ("api", 0)
-    assert follows.update("tournament", 17, live=False).name == "PL"  # verilmeyen alanlar kalır
-    assert follows.get("tournament", 17).live is False
+    assert follows.update("tournament", 17, enabled=True).name == "PL"  # verilmeyen alanlar kalır
+    assert follows.get("tournament", 17).enabled is True
 
 
 def test_update_that_changes_nothing_writes_nothing(data_dir: Path, follows: FollowStore):
@@ -499,13 +499,13 @@ def test_a_rejected_request_of_the_same_origin_loses_its_old_row(follows: Follow
 def test_apply_accepts_the_follow_spec_of_the_config_package(follows: FollowStore):
     """Yapılandırma paketi aynı alanlarla kendi türünü tanımlar; Store alanlara bakar, sınıfa değil."""
     spec = ConfigFollowSpec(kind="tournament", entity_id=17, name="premier-league", sport="football",
-                            seasons=(61627,), slices=MappingProxyType({"include": ["core", "odds"]}), live=True)
+                            seasons=(61627,), slices=MappingProxyType({"include": ["core", "odds"]}))
 
     follows.apply([spec], origin="config")
 
     row = follows.get("tournament", 17)
-    assert (row.name, row.sport, row.seasons, row.slices, row.live, row.enabled, row.origin) == (
-        "premier-league", "football", (61627,), {"include": ["core", "odds"]}, True, True, "config",
+    assert (row.name, row.sport, row.seasons, row.slices, row.enabled, row.origin) == (
+        "premier-league", "football", (61627,), {"include": ["core", "odds"]}, True, "config",
     )
 
 
@@ -716,7 +716,7 @@ def test_the_two_legacy_files_round_trip_through_the_mirror(setup: Setup):
     assert follows.leagues() == cm.get_leagues() and list(follows.leagues()) == list(cm.get_leagues())
     stored_sports = {f.entity_id: f.sport for f in follows.list() if f.sport}
     assert stored_sports == {k: v for k, v in league_sports.load(str(setup.leagues_file)).items() if k in cm.leagues}
-    assert all((f.seasons, f.slices, f.live, f.enabled) == ("all", None, False, True) for f in follows.list())
+    assert all((f.seasons, f.slices, f.enabled) == ("all", None, True) for f in follows.list())
     assert setup.files() == before  # dosyalar yalnızca okundu
 
 
@@ -970,7 +970,6 @@ sport = "football"
 tournament = 17
 seasons = "last:2"
 slices = ["core", "odds"]
-live = true
 
 [[follow]]
 event = 17124861
@@ -1021,8 +1020,8 @@ def test_build_context_applies_the_follows_of_the_config_file(setup: Setup, conf
         ("team", 42, "Arsenal", "config", 2),
     ]
     league = follows.get("tournament", 17)
-    assert (league.sport, league.seasons, league.slices, league.live, league.enabled) == (
-        "football", "last:2", {"include": ["core", "odds"]}, True, True,
+    assert (league.sport, league.seasons, league.slices, league.enabled) == (
+        "football", "last:2", {"include": ["core", "odds"]}, True,
     )
     assert follows.get("team", 42).enabled is False
     assert follows.get("tournament", 8).sport == "football"

@@ -4,14 +4,14 @@ Dosya sink'i: zarfları bir dosyaya NDJSON olarak ekler (docs/design/02-services
     [[sink]]
     name = "feed"
     type = "file"
-    path = "out/live.ndjson"
-    events = ["live.*"]
+    path = "out/events.ndjson"
+    events = ["change.*"]
     rotate_daily = true        # gün (UTC) değişince dosyayı çevir
     rotate_size = "50MB"       # dosya bu boyutu aşacaksa çevir (bayt sayısı ya da KB / MB / GB)
     keep = 14                  # en yeni bu kadar çevrilmiş dosya kalır; 0 (varsayılan): hiçbiri silinmez
 
   * Yazılan dosya her zaman `path`'in kendisidir. Çevirme onu `<ad>.<son yazma anı><uzantı>` olarak yeniden
-    adlandırır (`live.20261001T235958Z.ndjson`; aynı saniyedeki ikinci çevirme `...Z-01` ekini alır); ekler
+    adlandırır (`events.20261001T235958Z.ndjson`; aynı saniyedeki ikinci çevirme `...Z-01` ekini alır); ekler
     sıralandığında zaman sırası çıkar.
   * Satır sonu her platformda LF'dir; satırlar ASCII'dir. Her toplu gönderimden sonra dosya diske
     eşitlenir (fsync): dağıtıcı konumu ancak ondan sonra ilerletir.

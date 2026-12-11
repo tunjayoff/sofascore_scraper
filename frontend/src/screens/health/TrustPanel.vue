@@ -156,7 +156,6 @@ onMounted(loadTrusted)
     <p class="m-0 u-small" role="status" style="color: var(--ok-fg)">{{ t('ui.health.trust.done') }}</p>
     <p v-if="outcome.browser_restart_needed" class="m-0 u-small" role="alert" style="color: var(--warn-fg)">{{ t('ui.health.trust.restartNeeded') }}</p>
     <p v-if="!outcome.browser_supported" class="m-0 u-small u-muted">{{ t('ui.health.trust.browserUnsupported') }}</p>
-    <p class="m-0 u-small u-muted">{{ t('ui.health.trust.otherProcesses') }}</p>
   </div>
 
   <div v-if="trusted.length" class="flex flex-col gap-2 pt-2" style="border-top: 1px solid var(--line)" data-testid="trust-list">

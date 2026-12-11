@@ -15,7 +15,7 @@ dizinidir ve bu üç dosya silinince yine öyle olur.
     yeniyse SchemaTooNew, katalog farklıysa yeniden kurulur (`StoreInfo.catalog_rebuild_reason`).
 
 Bu adımda cephede kilitler (`Store.lease`), çalışma zamanı bilgileri (`Store.runtime`), takipler
-(`Store.follows`), olay akışları (`Store.streams`), izleyici durumu (`Store.watch`), işler (`Store.jobs`),
+(`Store.follows`), olay akışları (`Store.streams`), işler (`Store.jobs`),
 `Store.info`, kataloğun yönetimi (`Store.catalog`) ve okuma API'leri var: maçlar (`Store.events`), maç dışı
 varlıklar (`Store.entities`) ve değişiklik günlüğü (`Store.changes`). Okuma API'leri kataloğa sorar. Yedek
 (`Store.backup`, bugünkü zip düzeni) ve temizleme (`Store.clear`, bölüm 9.3) plan maddesi ST-19 ile geldi;
@@ -86,7 +86,6 @@ from sofascore_scraper.store.purge import Purger
 from sofascore_scraper.store.sqlite import to_store_error
 from sofascore_scraper.store.state import RuntimeFacts, StateDb
 from sofascore_scraper.store.streams import StreamLog
-from sofascore_scraper.store.watch import WatchStateStore
 from sofascore_scraper.version import __version__ as APP_VERSION
 
 logger = logging.getLogger("Store")
@@ -270,7 +269,6 @@ class Store:
             self._schema = self._sync_schema()
             self.runtime = RuntimeFacts(self._state)
             self.streams = StreamLog(self)
-            self.watch = WatchStateStore(self)
             self.events = EventStore(self)
             self.entities = EntityStore(self)
             self.changes = ChangeLog(self)
@@ -532,7 +530,7 @@ class Store:
 
     def lease(self, name: str, *, purpose: str = "", wait: float = 0.0) -> Lease:
         """
-        Veri dizininin bir kilidini alır (bölüm 6.1): "writer", "watcher:<spor>", "live", "sinks",
+        Veri dizininin bir kilidini alır (bölüm 6.1): "writer", "sinks", "export",
         "maintenance". Bağlam yöneticisidir; `release()` ile de bırakılır. Kilit başka bir sahipteyse
         `wait` saniye beklenir, sonra sahibin pid, makine, amaç ve başlangıç bilgisiyle LeaseHeld.
         """

@@ -265,7 +265,6 @@ def describe_config() -> Dict[str, Any]:
         "precedence": list(loader.LAYERS),
         "environment_only": config_schema.environment_only_keys(),
         "schema": config_schema.config_schema(),
-        "live_sources": describe_live_sources(),
         "schedule_runs": describe_schedule_runs(),
     }
 
@@ -278,36 +277,6 @@ def describe_schedule_runs() -> List[Dict[str, Any]]:
     from sofascore_scraper.jobs.scheduler import TASK_RUNS
 
     return [{"run": name, "options": sorted(run.options)} for name, run in TASK_RUNS.items()]
-
-
-# Canlı kaynaklar (02-services.md 8.2 ve 8.3); `ssc watch --source` ve `[live] source`: page (P24), poll ve açık
-# seçimle direct (P31; uyarısıyla birlikte listelenir). Liste sofascore_scraper/services/live/supervisor.py
-# AVAILABLE_SOURCES ile aynıdır (bu modül servisi içe aktarmaz: describe hafif kalır).
-_LIVE_SOURCE_TEXT = {
-    "page": "listens to the push connection that SofaScore's own page opens; handles no credential",
-    "direct": "connects a lightweight client to the push server itself, with the site's own client credential "
-              "read at runtime; an explicit opt-in, never chosen for you",
-    "poll": "requests the live list per sport every poll interval, and the pages of dropped, near-end and stuck "
-            "events; the fallback of every source",
-}
-
-
-def describe_live_sources() -> List[Dict[str, Any]]:
-    from sofascore_scraper.config import settings as model
-
-    default = model.LiveSettings().source
-    available = ("page", "direct", "poll")
-    return [
-        {
-            "name": name,
-            "default": name == default,
-            "available": name in available,
-            "opt_in": name == "direct",
-            "description": _LIVE_SOURCE_TEXT[name],
-            "warning": model.LIVE_DIRECT_WARNING if name == "direct" else None,
-        }
-        for name in model.LIVE_SOURCES
-    ]
 
 
 def describe_errors() -> List[Dict[str, Any]]:
@@ -346,8 +315,7 @@ group("config", help="ssc_help_cmd_config")
 
 def _load_warnings(loaded: Any, *, logged: bool) -> List[CliWarning]:
     """
-    Yükleyicinin uyarıları: okunmayan 2.x adları ve kullanımdan kalkıp 3.1'de hâlâ okunan dördü (`legacy_name`, yeni
-    adla), kalkmış ayarlar (`retired_setting`), `live.source = "direct"` (`live_direct_source`).
+    Yükleyicinin uyarıları: okunmayan 2.x adları (`legacy_name`), kalkmış ayarlar (`retired_setting`).
     """
     return [CliWarning(warning.code, warning.message, logged=logged) for warning in loaded.warnings]
 
@@ -374,7 +342,7 @@ def config_show(inv: Invocation) -> CommandResult:
     for row in rows:
         origin = row["source"] + (f": {row['from']}" if row["from"] and row["from"] != row["key"] else "")
         lines.append(f"{row['key']:<{width}} = {_value_text(row['value'])}  [{origin}]")
-    # Yükleyicinin uyarıları (okunmayan eski adlar, kalkmış ayarlar, canlı kaynak) etkinleştirmede log satırı olarak
+    # Yükleyicinin uyarıları (okunmayan eski adlar, kalkmış ayarlar) etkinleştirmede log satırı olarak
     # yazıldı; JSON çıktısının `warnings` dizisine de girer (plan maddesi P31'in notu)
     return CommandResult(data=data, text="\n".join(lines), warnings=_load_warnings(loaded, logged=True))
 

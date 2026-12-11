@@ -223,7 +223,7 @@ export interface ConnectionCheck {
 /**
  * Whether this server's requests reach SofaScore: the outcome of the last request it sent (a job of this server,
  * a search, the connection check). Separate from `bridge`, which counts refused requests only and reads `ok`
- * before any request. Requests of other processes (`ssc` commands, `ssc watch`) are not counted here.
+ * before any request. Requests of other processes (`ssc` commands) are not counted here.
  */
 export interface ConnectionStatus {
   /** never_tried: no request has ended since the server started; ok: the last one was answered (200 or 404); failed: the last one was not. The last one is the last recorded, also when an answer and a failure have the same time. */
@@ -550,7 +550,6 @@ export interface FollowCreate {
   seasons?: string | number[] | null
   /** Data selection (slice keys or groups, see GET /sports/{slug}): null = the defaults (`defaults.slices` and `slices.<sport>` of GET /settings); `{"include": [...]}` = only these; `{"enable": [...], "disable": [...]}` = changes to the defaults. What is not selected is never fetched. */
   slices?: Record<string, string[]> | null
-  live?: boolean
   enabled?: boolean
 }
 
@@ -569,13 +568,12 @@ export interface FollowPatch {
   seasons?: string | number[] | null
   /** Data selection (slice keys or groups, see GET /sports/{slug}): null = the defaults (`defaults.slices` and `slices.<sport>` of GET /settings); `{"include": [...]}` = only these; `{"enable": [...], "disable": [...]}` = changes to the defaults. What is not selected is never fetched. */
   slices?: Record<string, string[]> | null
-  live?: boolean | null
   enabled?: boolean | null
   /** `api` moves a follow of config/leagues.txt into the follows table: it is removed from the file and every field becomes writable; the other fields of the same request are applied after the move. A follow of the follows table is left as it is. */
   origin?: "api" | null
 }
 
-/** Something the platform downloads and watches: a tournament, a team, a player or one event. */
+/** Something the platform downloads: a tournament, a team, a player or one event. */
 export interface FollowRecord {
   /** `<kind>:<entity_id>`. */
   id: string
@@ -589,8 +587,6 @@ export interface FollowRecord {
   seasons: string | number[]
   /** Data selection (slice keys or groups, see GET /sports/{slug}): null = the defaults (`defaults.slices` and `slices.<sport>` of GET /settings); `{"include": [...]}` = only these; `{"enable": [...], "disable": [...]}` = changes to the defaults. What is not selected is never fetched. */
   slices?: Record<string, string[]> | null
-  /** The live service watches it (`ssc watch`). */
-  live: boolean
   enabled: boolean
   /** legacy: config/leagues.txt (the 2.x league list; only `sport` can change, or PATCH `origin: "api"` moves it into the follows table); config: the config file (read-only here); api: the follows table (added here, with `ssc follows add` or moved from config/leagues.txt). */
   origin: "legacy" | "config" | "api"
@@ -756,32 +752,12 @@ export type JobState = "queued" | "running" | "succeeded" | "partial" | "failed"
 
 /** A lease of the data directory that is held right now. */
 export interface LeaseHolder {
-  /** writer, live, sinks, maintenance or watcher:<sport>. */
+  /** writer, sinks, export or maintenance. */
   name: string
   purpose?: string
   pid?: number | null
   host?: string | null
   since_utc?: string | null
-}
-
-/** The live service of the data directory (`ssc watch`): its state only, never live data. */
-export interface LiveStatus {
-  /** A live service holds the `live` lease right now, in any process. */
-  running: boolean
-  pid?: number | null
-  host?: string | null
-  /** page, direct or poll; null when not running. */
-  source?: string | null
-  /** The sports it watches; empty when not running. */
-  sports?: string[]
-  /** Epoch seconds of the last heartbeat, also of a run that has ended. */
-  heartbeat_at?: number | null
-  /** SofaScore refuses the service right now. */
-  blocked?: boolean
-  /** Sport to the source that leads it now (page, direct or poll). */
-  leaders?: Record<string, string>
-  /** The last change of a leading source. */
-  last_switch?: Record<string, unknown> | null
 }
 
 export interface LogEntry {
@@ -954,7 +930,7 @@ export interface PlainScore {
 /**
  * The browser profiles of this server's HTTP client. A profile SofaScore challenged is set aside for six hours and
  * the request is repeated with another one; the browser bridge is used only when none passes. Kept in the
- * server's memory: a restart forgets it, and other processes (`ssc` commands, `ssc watch`) keep their own.
+ * server's memory: a restart forgets it, and other processes (`ssc` commands) keep their own.
  */
 export interface ProfileStatus {
   /** Profiles in the list. */
@@ -1008,8 +984,6 @@ export interface RemovedFollow {
   seasons: string | number[]
   /** Data selection (slice keys or groups, see GET /sports/{slug}): null = the defaults (`defaults.slices` and `slices.<sport>` of GET /settings); `{"include": [...]}` = only these; `{"enable": [...], "disable": [...]}` = changes to the defaults. What is not selected is never fetched. */
   slices?: Record<string, string[]> | null
-  /** The live service watches it (`ssc watch`). */
-  live: boolean
   enabled: boolean
   /** legacy: config/leagues.txt (the 2.x league list; only `sport` can change, or PATCH `origin: "api"` moves it into the follows table); config: the config file (read-only here); api: the follows table (added here, with `ssc follows add` or moved from config/leagues.txt). */
   origin: "legacy" | "config" | "api"
@@ -1222,7 +1196,7 @@ export interface SettingMetadata {
   choices?: string[] | null
   /** Longest accepted text when changed through the API. */
   max_length?: number | null
-  /** A change takes effect only after `ssc serve` or `ssc watch` is started again. */
+  /** A change takes effect only after `ssc serve` is started again. */
   restart_needed: boolean
 }
 
@@ -1526,8 +1500,6 @@ export interface Status {
   throttle: ThrottleStatus
   /** The job that runs on the data directory right now, in any process. */
   active_job?: Job | null
-  /** The live service; null when the store cannot be read. */
-  live?: LiveStatus | null
   /** Null when the store cannot be read. */
   summary?: DataSummary | null
   /** Leases held right now, in any process. */
@@ -1550,8 +1522,6 @@ export interface StatusCheck {
   cause?: "timeout" | "dns" | "proxy" | "tls" | "connect" | "reset" | null
   /** English text; clients translate by `reason`. */
   message: string
-  /** Live events in the answer; null on failure. */
-  events_count?: number | null
   checked_at_utc: string
   bridge: BridgeHealth
   connection: ConnectionStatus
@@ -1559,7 +1529,7 @@ export interface StatusCheck {
 
 /** What to check. */
 export interface StatusCheckRequest {
-  /** `sofascore`: one request for the live list of football. */
+  /** `sofascore`: one request for a tournament's season list (`/unique-tournament/17/seasons`). */
   target: "sofascore"
 }
 
@@ -1740,7 +1710,7 @@ export interface TrustOutcome {
   /** The connection check made right after storing, as `POST /status/check`. */
   check: StatusCheck
   browser_supported: boolean
-  /** True: the built-in browser of this server could not be restarted and reads the certificate only after the app restarts. Other processes (`ssc watch`) always read it at their next start. */
+  /** True: the built-in browser of this server could not be restarted and reads the certificate only after the app restarts. */
   browser_restart_needed: boolean
 }
 

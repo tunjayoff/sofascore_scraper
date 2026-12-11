@@ -107,7 +107,7 @@ describe('the follow editor’s data step', () => {
   it('the edit page changes the selection, and goes back to the defaults with null', async () => {
     const f = mockFetch(
       routes({
-        'GET /api/v1/follows/tournament:17': { data: follow({ slices: { include: ['statistics', 'lineups'] }, writable: ['name', 'sport', 'seasons', 'slices', 'live', 'enabled'] }) },
+        'GET /api/v1/follows/tournament:17': { data: follow({ slices: { include: ['statistics', 'lineups'] }, writable: ['name', 'sport', 'seasons', 'slices', 'enabled'] }) },
         'GET /api/v1/tournaments/17/seasons': list([]),
         'PATCH /api/v1/follows/tournament:17': { data: follow() },
       }),

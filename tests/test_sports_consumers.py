@@ -1,4 +1,4 @@
-"""Kayıt defterini (sofascore_scraper/sports.py) okuyan modüller: lig sporları, skor çıkarımı, izleyici, indirici."""
+"""Kayıt defterini (sofascore_scraper/sports.py) okuyan modüller: lig sporları, skor çıkarımı, indirici."""
 import contextlib
 import dataclasses
 from unittest.mock import MagicMock, patch
@@ -6,7 +6,6 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from sofascore_scraper import sports
-from sofascore_scraper.services.live import reducer
 from detail_fetch import LEGACY_DETAIL_KEYS, Details
 from sofascore_scraper.services.detail_phase import DetailPhase
 from sofascore_scraper.sports import DetailSlice
@@ -50,46 +49,6 @@ def test_extract_scores_for_unregistered_sport_is_a_bare_sheet(sport, caplog):
     assert sheet.sport == (sport or None)
     assert sheet.winner_code == 1
     assert "unsupported sport" in caplog.text
-
-
-# --- canlı indirgeyici (2.x izleyicisinin kuralları) -------------------------------------
-
-def test_stuck_thresholds_keep_their_values():
-    assert sports.DEFAULT_STUCK_AFTER_SECONDS == 4 * 3600
-    assert sports.watcher_params("tennis").stuck_after_seconds == 6 * 3600
-
-
-def test_every_registered_near_end_rule_is_implemented():
-    for spec in sports.SPORTS:
-        # "never": kural yok (sofascore_scraper/sports.py NearEndRule); SP-1'de saat verisi olmayan sporlar
-        assert spec.watcher.near_end_rule == "never" or spec.watcher.near_end_rule in reducer.NEAR_END_RULES
-
-
-def test_near_end_is_false_for_unregistered_sport():
-    live_last_period = {"status": {"code": 7, "type": "inprogress"}, "time": {"injuryTime2": 4}}
-    assert reducer.near_end(live_last_period, "football", 0.0) is True
-    assert reducer.near_end(live_last_period, "waterpolo", 0.0) is False
-    assert reducer.near_end(live_last_period, "futsal", 0.0) is False  # kayıtlı, kuralı "never"
-    assert reducer.near_end(live_last_period, "Football", 0.0) is False  # slug tam eşleşir
-
-
-def _stuck_after(tmp_path, sport: str, hours: float) -> bool:
-    start = 1_790_000_000
-    event = {"id": 9, "startTimestamp": start, "status": {"code": 20, "type": "inprogress"},
-             "time": {"currentPeriodStartTimestamp": start + 3600}}
-    now = start + hours * 3600
-    state, _events = reducer.reduce(None, reducer.Observation(event=event, via="live", at=now), sport)
-    return bool(state["stuck"])
-
-
-@pytest.mark.parametrize("sport,hours,expected", [
-    ("football", 3.9, False), ("football", 4.1, True),
-    ("basketball", 3.9, False), ("basketball", 4.1, True),
-    ("handball", 3.9, False), ("handball", 4.1, True),  # kayıtlı değil: varsayılan, startTimestamp'ten
-    ("tennis", 6.9, False), ("tennis", 7.1, True),  # oyun başlangıcı (start + 1 sa) + 6 sa
-])
-def test_stuck_threshold_comes_from_the_registry(tmp_path, sport, hours, expected):
-    assert _stuck_after(tmp_path, sport, hours) is expected
 
 
 # --- indirici: dilimler tablodan --------------------------------------------------------

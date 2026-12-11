@@ -27,7 +27,6 @@ ENDPOINTS = [
     "/event/16363633/h2h",
     "/event/16363634",
     "/event/16363634/statistics",
-    "/sport/football/events/live",
 ]
 
 

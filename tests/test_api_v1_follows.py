@@ -96,12 +96,13 @@ def test_the_follows_of_the_league_file_are_listed(leagues: Path) -> None:
     body = client.get("/api/v1/follows").json()
     assert body["page"] == {"limit": 1, "next_cursor": None}
     follow = body["data"][0]
-    assert {k: follow[k] for k in ("id", "kind", "entity_id", "name", "sport", "seasons", "slices", "live",
+    assert {k: follow[k] for k in ("id", "kind", "entity_id", "name", "sport", "seasons", "slices",
                                    "enabled", "origin", "writable")} == {
         "id": "tournament:17", "kind": "tournament", "entity_id": 17, "name": "Premier League", "sport": "football",
-        "seasons": "all", "slices": None, "live": False, "enabled": True, "origin": "legacy",
+        "seasons": "all", "slices": None, "enabled": True, "origin": "legacy",
         "writable": ["sport", "origin"],
     }
+    assert "live" not in follow
     assert follow["created_at_utc"].endswith("Z")
     assert data(client.get("/api/v1/follows/tournament:17")) == follow
     error(client.get("/api/v1/follows/tournament:18"), 404, "not_found")
@@ -156,15 +157,15 @@ def test_a_tournament_follow_is_kept_in_the_follows_table_without_a_config_file(
     follow = data(r, 201)
     assert r.headers["location"] == "/api/v1/follows/tournament:8"
     assert (follow["id"], follow["origin"], follow["sport"], follow["writable"]) == (
-        "tournament:8", "api", "football", ["name", "sport", "seasons", "slices", "live", "enabled"])
+        "tournament:8", "api", "football", ["name", "sport", "seasons", "slices", "enabled"])
     assert file_lines(leagues) == ["Premier League: 17"]
     assert sidecar(leagues) == {"17": "football"}
 
 
 def test_a_web_follow_takes_and_changes_every_field_without_a_config_file(leagues: Path) -> None:
-    follow = data(client.post("/api/v1/follows", json={"entity_id": 8, "name": "LaLiga", "live": True,
+    follow = data(client.post("/api/v1/follows", json={"entity_id": 8, "name": "LaLiga",
                                                        "seasons": "current"}), 201)
-    assert (follow["origin"], follow["live"], follow["seasons"]) == ("api", True, "current")
+    assert (follow["origin"], follow["seasons"]) == ("api", "current")
     changed = data(client.patch("/api/v1/follows/tournament:8", json={"enabled": False, "seasons": [61643]}))
     assert (changed["enabled"], changed["seasons"]) == (False, [61643])
     assert file_lines(leagues) == ["Premier League: 17"]
@@ -193,9 +194,9 @@ def test_invalid_new_follows_are_refused(leagues: Path, body: Dict[str, Any], st
 
 def test_teams_players_and_events_are_kept_in_the_follows_table(leagues: Path) -> None:
     team = data(client.post("/api/v1/follows", json={"kind": "team", "entity_id": 42, "name": "Arsenal",
-                                                     "sport": "football", "live": True, "seasons": "last:2"}), 201)
-    assert (team["origin"], team["live"], team["seasons"]) == ("api", True, "last:2")
-    assert team["writable"] == ["name", "sport", "seasons", "slices", "live", "enabled"]
+                                                     "sport": "football", "seasons": "last:2"}), 201)
+    assert (team["origin"], team["seasons"]) == ("api", "last:2")
+    assert team["writable"] == ["name", "sport", "seasons", "slices", "enabled"]
     event = data(client.post("/api/v1/follows", json={"kind": "event", "entity_id": 900, "name": "A v B",
                                                       "seasons": [3, 2, 3]}), 201)
     assert event["seasons"] == [3, 2]
@@ -216,8 +217,8 @@ def test_a_follow_without_seasons_takes_the_default_of_the_settings(leagues: Pat
 
 
 def test_with_a_config_file_a_new_tournament_follow_is_an_api_row(leagues: Path, config_file: None) -> None:
-    follow = data(client.post("/api/v1/follows", json={"entity_id": 8, "name": "LaLiga", "live": True}), 201)
-    assert (follow["origin"], follow["live"]) == ("api", True)
+    follow = data(client.post("/api/v1/follows", json={"entity_id": 8, "name": "LaLiga"}), 201)
+    assert follow["origin"] == "api"
     assert file_lines(leagues) == ["Premier League: 17"]
 
 
@@ -229,8 +230,8 @@ def test_the_sport_of_a_league_file_follow_changes_in_its_sidecar(leagues: Path)
     assert sidecar(leagues) == {"17": "basketball"}
     assert data(client.patch("/api/v1/follows/tournament:17", json={"sport": None}))["sport"] is None
     assert sidecar(leagues) == {}
-    body = error(client.patch("/api/v1/follows/tournament:17", json={"live": True}), 400, "invalid_request")
-    assert body["details"]["unsupported"] == ["live"]
+    body = error(client.patch("/api/v1/follows/tournament:17", json={"enabled": False}), 400, "invalid_request")
+    assert body["details"]["unsupported"] == ["enabled"]
     # Değişmeyen değer reddedilmez (arayüz formun bütün alanlarını gönderebilir)
     assert data(client.patch("/api/v1/follows/tournament:17", json={"name": "Premier League", "enabled": True}))
 
@@ -238,19 +239,19 @@ def test_the_sport_of_a_league_file_follow_changes_in_its_sidecar(leagues: Path)
 def test_an_api_follow_changes_every_field(leagues: Path, store: Store) -> None:
     store.follows.add(FollowSpec(kind="team", entity_id=42, name="Arsenal"), origin="api")
     changed = data(client.patch("/api/v1/follows/team:42", json={
-        "name": "Arsenal FC", "sport": "football", "seasons": [1], "live": True, "enabled": False}))
-    assert {k: changed[k] for k in ("name", "sport", "seasons", "live", "enabled")} == {
-        "name": "Arsenal FC", "sport": "football", "seasons": [1], "live": True, "enabled": False}
+        "name": "Arsenal FC", "sport": "football", "seasons": [1], "enabled": False}))
+    assert {k: changed[k] for k in ("name", "sport", "seasons", "enabled")} == {
+        "name": "Arsenal FC", "sport": "football", "seasons": [1], "enabled": False}
     error(client.patch("/api/v1/follows/team:42", json={"seasons": "sometimes"}), 400, "invalid_request")
     error(client.patch("/api/v1/follows/team:42", json={"origin": "config"}), 422, "invalid_request")
-    error(client.patch("/api/v1/follows/team:43", json={"live": True}), 404, "not_found")
+    error(client.patch("/api/v1/follows/team:43", json={"enabled": False}), 404, "not_found")
 
 
 def test_a_follow_of_the_config_file_is_read_only_here(leagues: Path, store: Store) -> None:
     apply_follows(store.data_dir, [FollowSpec(kind="tournament", entity_id=35, name="Bundesliga")], origin="config")
     follow = data(client.get("/api/v1/follows/tournament:35"))
     assert (follow["origin"], follow["writable"]) == ("config", [])
-    error(client.patch("/api/v1/follows/tournament:35", json={"live": True}), 409, "follow_managed")
+    error(client.patch("/api/v1/follows/tournament:35", json={"enabled": False}), 409, "follow_managed")
     error(client.delete("/api/v1/follows/tournament:35"), 409, "follow_managed")
 
 
@@ -268,10 +269,9 @@ def test_removing_a_league_file_follow_edits_both_files(leagues: Path) -> None:
 
 def test_a_league_file_follow_is_moved_into_the_follows_table(leagues: Path, store: Store) -> None:
     """FX-19: PATCH `origin: "api"` taşır; dosyadan çıkar, her alan yazılır, sonraki ayna geri getirmez."""
-    moved = data(client.patch("/api/v1/follows/tournament:17", json={"origin": "api", "live": True,
-                                                                      "seasons": "last:2"}))
-    assert (moved["origin"], moved["live"], moved["seasons"], moved["sport"]) == ("api", True, "last:2", "football")
-    assert moved["writable"] == ["name", "sport", "seasons", "slices", "live", "enabled"]
+    moved = data(client.patch("/api/v1/follows/tournament:17", json={"origin": "api", "seasons": "last:2"}))
+    assert (moved["origin"], moved["seasons"], moved["sport"]) == ("api", "last:2", "football")
+    assert moved["writable"] == ["name", "sport", "seasons", "slices", "enabled"]
     assert file_lines(leagues) == [] and sidecar(leagues) == {}
     row = store.follows.get("tournament", 17)
     assert row is not None and (row.origin, row.position, row.sport) == ("api", 0, "football")
@@ -313,7 +313,7 @@ def test_a_follow_is_not_removed_while_a_job_runs(leagues: Path, monkeypatch: py
 
 def test_an_api_row_taken_over_by_the_config_file_does_not_come_back(leagues: Path, store: Store) -> None:
     """ST-17'nin açık bıraktığı durum, karar P21: dosya kazanır; dosyadan çıkan takip API'den yeniden eklenir."""
-    store.follows.add(FollowSpec(kind="tournament", entity_id=35, name="Bundesliga", live=True), origin="api")
+    store.follows.add(FollowSpec(kind="tournament", entity_id=35, name="Bundesliga"), origin="api")
     apply_follows(store.data_dir, [FollowSpec(kind="tournament", entity_id=35, name="Bundesliga")], origin="config")
     assert store.follows.get("tournament", 35).origin == "config"
     apply_follows(store.data_dir, [], origin="config")

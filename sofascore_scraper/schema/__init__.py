@@ -2,7 +2,7 @@
 Normalleştirilmiş şema v1: platformun dışarıya verdiği kayıtların sözleşmesi
 (docs/design/04-schema-v1.md; docs/design/00-platform.md bölüm 3).
 
-  models      kayıt türleri: Sport, Category, Tournament, Season, Participant, Event, Slice, Change, LiveEvent
+  models      kayıt türleri: Sport, Category, Tournament, Season, Participant, Event, Slice, Change, LogEvent
   mappers     Store satırlarından (EventRow, SliceInfo, ChangeRow, StreamRecord, ...) bu kayıtlara
   jsonschema  kayıtların JSON Schema belgesi (`ssc describe schemas`)
 
@@ -20,7 +20,7 @@ from sofascore_scraper.schema.mappers import (
     category_from_row,
     change_from_row,
     event_from_row,
-    live_event_from_record,
+    log_event_from_record,
     participant_from_row,
     registered_sports,
     season_from_row,
@@ -50,7 +50,7 @@ from sofascore_scraper.schema.models import (
     FootballScore,
     InningScore,
     InningsScore,
-    LiveEvent,
+    LogEvent,
     Model,
     Participant,
     PeriodScore,
@@ -110,7 +110,7 @@ __all__ = [
     "SliceError",
     "Change",
     "ChangedField",
-    "LiveEvent",
+    "LogEvent",
     # eşleyiciler
     "sport_from_spec",
     "sport_from_row",
@@ -123,7 +123,7 @@ __all__ = [
     "settlement",
     "slice_from_info",
     "change_from_row",
-    "live_event_from_record",
+    "log_event_from_record",
     "utc_text",
     # JSON Schema
     "json_schema",

@@ -74,7 +74,7 @@ const actions = computed<Action[]>(() => [
     label: t('ui.menu.help'),
     icon: 'help',
     run: () => emit('help'),
-    words: ['yardım', 'help', 'nasıl', 'how', 'sözlük', 'glossary', 'canlı', 'live', 'watch', 'izleme', '?'],
+    words: ['yardım', 'help', 'nasıl', 'how', 'sözlük', 'glossary', '?'],
   },
   // the address /health is the server's own check (JSON); this screen is /system/health (FX-14b)
   {

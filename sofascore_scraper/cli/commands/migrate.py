@@ -11,7 +11,7 @@ docs/design/02-services.md bölüm 4.1). Açık bir komuttur: uygulama eski düz
 
   * `--delete-legacy` ve `--purge-derived` yıkıcıdır: `--yes` olmadan `confirmation_required` (çıkış kodu 2).
     Kuru çalıştırmada `--yes` gerekmez.
-  * Bir indirme, canlı servis ya da izleyici aynı veri dizininde çalışırken reddedilir (çıkış kodu 6).
+  * Bir indirme ya da bakım işi aynı veri dizininde çalışırken reddedilir (çıkış kodu 6).
   * Bazı girdiler dönüştürülemezse ya da eski kopyaları doğrulanamazsa iş biter ve çıkış kodu 3'tür (kısmi
     başarı); onların eski kopyası yerinde kalır. Sonuç `--json` ile tam listesiyle yazılır.
   * Komut önce yapılandırmadaki ligleri takip tablosuna yansıtır (uygulamanın her başlangıçta yaptığı gibi):

@@ -9,7 +9,7 @@
 # seçenekler ona geçer; başka argümanlar CLI'ye (`python -m sofascore_scraper.cli.main`: komutlar, --version):
 #   docker run --rm sofascore-scraper --version
 #   docker run --rm -v sofascore-data:/app/data sofascore-scraper status
-# Kurulum, Host izin listesi, erişim belirteci ve canlı izleme: docs/deploy/docker.md
+# Kurulum, Host izin listesi ve erişim belirteci: docs/deploy/docker.md
 
 # ---- 1) Web arayüzünü derle (Node yalnızca bu aşamada var) --------------------
 FROM node:22-bookworm-slim AS frontend
@@ -58,15 +58,12 @@ RUN pip install -r requirements.txt -c constraints.txt \
 # root olmayan kullanıcı; yalnızca volume dizinleri ona aittir (kod salt okunur kalır).
 # --non-unique: APP_UID/APP_GID imajda zaten varsa (ör. gid 100 = users) derleme düşmesin.
 # ARG'lar ağır katmandan sonra: başka bir uid ile derlemek tarayıcıyı yeniden indirmez.
-# browser-profile-live: `ssc watch`un canlı sayfalarının profili (<profil>-live, karar D10). İmajın VOLUME'u
-# değildir (yalnızca `watch` kullanır); Compose örneği `sofascore-watch` için ona adlandırılmış bir volume bağlar
-# (docs/deploy/docker.md). Dizin burada uygulama kullanıcısına ait yaratılır: yeni volume bu sahipliği alır.
 ARG APP_UID=1000
 ARG APP_GID=1000
 RUN groupadd --non-unique --gid "${APP_GID}" app \
     && useradd --non-unique --uid "${APP_UID}" --gid app --create-home --shell /usr/sbin/nologin app \
-    && mkdir -p /app/data /app/config /app/logs /app/browser-profile /app/browser-profile-live \
-    && chown app:app /app/data /app/config /app/logs /app/browser-profile /app/browser-profile-live
+    && mkdir -p /app/data /app/config /app/logs /app/browser-profile \
+    && chown app:app /app/data /app/config /app/logs /app/browser-profile
 
 # pyproject.toml sürümün tek kaynağıdır (sofascore_scraper/version.py çalışma anında okur)
 COPY pyproject.toml main.py LICENSE README.md README.tr.md CHANGELOG.md ./
@@ -96,7 +93,7 @@ VOLUME ["/app/data", "/app/config", "/app/logs", "/app/browser-profile"]
 
 EXPOSE 8000
 
-# Yalnızca web sunucusu (serve) çalışırken anlamlıdır; tek seferlik komutlarda (sync, watch …) --no-healthcheck
+# Yalnızca web sunucusu (serve) çalışırken anlamlıdır; tek seferlik komutlarda (sync …) --no-healthcheck
 # verin. Host başlığı 127.0.0.1'dir: izin listesi onu içermelidir (varsayılan liste içerir).
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
     CMD python -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ.get('PORT', '8000') + '/health', timeout=4)" || exit 1

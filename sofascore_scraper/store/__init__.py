@@ -62,7 +62,6 @@ if _TYPE_CHECKING:  # tür denetleyicileri ve API anlık görüntüsü adları b
     )
     from sofascore_scraper.store.lease import Lease, LeaseInfo
     from sofascore_scraper.store.streams import StreamBatch, StreamEvent, StreamHead, StreamLog, StreamRecord
-    from sofascore_scraper.store.watch import WatchStateStore
     from sofascore_scraper.store.indexer import CatalogAdmin, IndexProblem, RebuildReport, ReconcileReport, SupersededDir
     from sofascore_scraper.store.verify import VerifyIssue, VerifyReport
     from sofascore_scraper.store.api import ClearReport
@@ -123,7 +122,6 @@ _LAZY = {
     "StreamRecord": "sofascore_scraper.store.streams",
     "StreamBatch": "sofascore_scraper.store.streams",
     "StreamHead": "sofascore_scraper.store.streams",
-    "WatchStateStore": "sofascore_scraper.store.watch",
     "CatalogAdmin": "sofascore_scraper.store.indexer",
     "RebuildReport": "sofascore_scraper.store.indexer",
     "ReconcileReport": "sofascore_scraper.store.indexer",
@@ -220,7 +218,6 @@ __all__ = [
     "StreamRecord",
     "StreamBatch",
     "StreamHead",
-    "WatchStateStore",
     "CatalogAdmin",
     "RebuildReport",
     "ReconcileReport",

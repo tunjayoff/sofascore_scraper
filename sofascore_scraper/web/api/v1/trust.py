@@ -120,7 +120,7 @@ class TrustOutcome(BaseModel):
     browser_supported: bool
     browser_restart_needed: bool = Field(
         description="True: the built-in browser of this server could not be restarted and reads the certificate "
-                    "only after the app restarts. Other processes (`ssc watch`) always read it at their next start.",
+                    "only after the app restarts.",
     )
 
 

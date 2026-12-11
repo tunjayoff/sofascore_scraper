@@ -91,7 +91,7 @@ ERROR_TABLE: Tuple[ErrorSpec, ...] = (
     ),
     ErrorSpec(
         "instance_running", "InstanceRunningError", 6, (409,),
-        "the live service or the sink dispatcher is already running on this data directory",
+        "the sink dispatcher or another service is already running on this data directory",
     ),
     ErrorSpec("blocked", "UpstreamBlockedError", 4, (503,), "SofaScore refuses us (breaker reason 403 or bridge blocked)"),
     ErrorSpec("rate_limited", "UpstreamBlockedError", 4, (503,), "breaker reason 429"),
@@ -177,7 +177,7 @@ class ConflictError(_CodedError):
 
 
 class InstanceRunningError(_CodedError):
-    """Bu veri dizininde canlı servis ya da sink dağıtıcısı zaten çalışıyor."""
+    """Bu veri dizininde sink dağıtıcısı ya da başka bir servis zaten çalışıyor."""
 
     codes = ("instance_running",)
 
@@ -217,8 +217,8 @@ class Cancelled(_CodedError):
 
 # --- devralınan sınıflar -----------------------------------------------------------------------------
 
-# Kilit adından koda (sofascore_scraper/store/lease.py): `writer` bir iştir, `maintenance` bir veri işlemidir, diğerleri
-# (live, watcher:<spor>, sinks) çalışan bir servistir.
+# Kilit adından koda (sofascore_scraper/store/lease.py): `writer` bir iştir, `maintenance` ve `export` bir veri işlemidir,
+# diğerleri (`sinks`) çalışan bir servistir.
 _LEASE_WRITER = "writer"
 _LEASE_MAINTENANCE = "maintenance"
 _LEASE_EXPORT = "export"  # web'in dışa aktarma işi (FX-23): bir veri işlemi gibi bildirilir

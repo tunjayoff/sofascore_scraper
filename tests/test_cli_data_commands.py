@@ -459,10 +459,10 @@ def test_follows_add_list_export_and_remove(cli: CliRunner, data_dir: Path) -> N
     assert run_in(cli, data_dir, "follows", "list", "--json").data == {"follows": []}  # depo yok: boş
 
     added = run_in(cli, data_dir, "follows", "add", "tournament", "8", "--name", "LaLiga", "--sport", "football",
-                   "--seasons", "last:2", "--live", "--json")
+                   "--seasons", "last:2", "--json")
     assert added.exit_code == 0, added.stderr
-    assert {key: added.data["follow"][key] for key in ("kind", "entity_id", "name", "seasons", "live", "origin")} == {
-        "kind": "tournament", "entity_id": 8, "name": "LaLiga", "seasons": "last:2", "live": True, "origin": "api"}
+    assert {key: added.data["follow"][key] for key in ("kind", "entity_id", "name", "seasons", "origin")} == {
+        "kind": "tournament", "entity_id": 8, "name": "LaLiga", "seasons": "last:2", "origin": "api"}
 
     again = run_in(cli, data_dir, "follows", "add", "tournament", "8", "--json")
     assert (again.exit_code, again.error["code"]) == (1, "follow_exists")
@@ -470,7 +470,7 @@ def test_follows_add_list_export_and_remove(cli: CliRunner, data_dir: Path) -> N
     assert (bad.exit_code, bad.error["code"]) == (2, "invalid_request") and "curling" in bad.error["message"]
 
     listed = run_in(cli, data_dir, "follows", "list")
-    assert "tournament 8: LaLiga (football, seasons last:2, from api) [live]" in listed.stdout
+    assert "tournament 8: LaLiga (football, seasons last:2, from api)" in listed.stdout
 
     exported = run_in(cli, data_dir, "follows", "export")
     assert exported.exit_code == 0
@@ -480,7 +480,7 @@ def test_follows_add_list_export_and_remove(cli: CliRunner, data_dir: Path) -> N
     import tomllib  # noqa: PLC0415 (Python 3.11+)
 
     parsed = loader.parse_follows(tomllib.loads(exported.stdout)["follow"], "all", "export")
-    assert [(f.kind, f.entity_id, f.seasons, f.live) for f in parsed] == [("tournament", 8, "last:2", True)]
+    assert [(f.kind, f.entity_id, f.seasons) for f in parsed] == [("tournament", 8, "last:2")]
 
     assert run_in(cli, data_dir, "follows", "remove", "tournament", "8", "--json").data["removed"] is True
     gone = run_in(cli, data_dir, "follows", "remove", "tournament", "8")
@@ -501,17 +501,17 @@ def test_status_of_a_folder_that_is_not_a_store_creates_nothing(cli: CliRunner, 
     assert not data_dir.exists()
 
 
-def test_status_shows_the_store_the_jobs_and_the_live_service(cli: CliRunner, data_dir: Path,
-                                                             fake_sync: FakeSync) -> None:
+def test_status_shows_the_store_and_the_jobs(cli: CliRunner, data_dir: Path,
+                                           fake_sync: FakeSync) -> None:
     assert run_in(cli, data_dir, "sync").exit_code == 0
     run = run_in(cli, data_dir, "status", "--json", "--coverage")
     assert run.exit_code == 0
     data = run.data
     assert data["healthy"] is True and data["store"]["layout_version"] == 3
     assert data["jobs"]["running"] is None and data["jobs"]["last"]["state"] == "succeeded"
-    assert data["live"]["running"] is False and data["leases"] == [] and isinstance(data["coverage"], list)
+    assert "live" not in data and data["leases"] == [] and isinstance(data["coverage"], list)
     text = run_in(cli, data_dir, "status")
-    assert "Running job: none" in text.stdout and "Last job: " in text.stdout and "Live service: not running" in text.stdout
+    assert "Running job: none" in text.stdout and "Last job: " in text.stdout and "Live service" not in text.stdout
     check = run_in(cli, data_dir, "status", "--check")
     assert (check.exit_code, check.stdout) == (0, "")
 

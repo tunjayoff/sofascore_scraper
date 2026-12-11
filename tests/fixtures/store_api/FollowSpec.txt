@@ -8,5 +8,4 @@ class FollowSpec:
     sport: Optional[str] = None
     seasons: Seasons = 'all'
     slices: Optional[Mapping[str, Any]] = None
-    live: bool = False
     enabled: bool = True

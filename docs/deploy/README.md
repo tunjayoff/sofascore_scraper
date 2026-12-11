@@ -5,10 +5,8 @@ This folder is for people who run the platform on a server or in automation. It 
 | Page / file | What it is for |
 |---|---|
 | this page | `ssc serve` as a service, the access token, the Host allow-list, a reverse proxy, scheduled downloads (a timer or the in-app scheduler), backups and restores, `ssc migrate`, sharing a data folder |
-| [`watch.md`](watch.md) | the live service `ssc watch` as a service: sources, memory, the warnings of the `direct` source |
 | [`docker.md`](docker.md) | the Docker image and the Compose example |
 | [`sofascore-serve.service`](sofascore-serve.service) | systemd unit for `ssc serve` (web app and HTTP API) |
-| [`sofascore-watch.service`](sofascore-watch.service) | systemd unit for `ssc watch` (live service) |
 | [`sofascore-sync.service`](sofascore-sync.service), [`sofascore-sync.timer`](sofascore-sync.timer) | a scheduled `ssc sync` (downloads) |
 
 The commands are those of the command line (`ssc --help`, `ssc <command> --help`). `ssc` exists after
@@ -26,17 +24,14 @@ The platform is a few independent processes that share one data folder:
 | Process | Runs | How long | Locks it takes |
 |---|---|---|---|
 | `ssc serve` | the web app and the HTTP API (`/api/v1`) and, when sinks are configured, their dispatcher | until stopped | `writer` while a job started from the web app runs; `sinks` while it delivers |
-| `ssc watch` | the live service (the only place it runs; there is no live service inside `serve`) and the sink dispatcher | until stopped | `live`, `sinks` |
 | `ssc sync`, `ssc refresh`, `ssc fetch …` | one download job | until done | `writer` |
 
 One writer at a time per data folder: a second download exits with code 6 and names the holder, or waits with
-`--wait SECONDS`. Two processes that can both deliver sinks (`serve` and `watch`) do not conflict: whichever
-holds the `sinks` lock delivers, the other waits. `ssc status` shows the locks, the running job and the state
-of the live service.
+`--wait SECONDS`. `ssc status` shows the locks and the running job.
 
-The 2.x flags of `python main.py` (`--web`, `--headless --update-all`, `--watch`, …) were removed in 3.1: each
-is a usage error (exit code 2) that names the command replacing it. Use `ssc serve` (or `python main.py serve`)
-in your own scripts.
+The 2.x flags of `python main.py` (`--web`, `--headless --update-all`, …) were removed in 3.1: each
+is a usage error (exit code 2) that names the command replacing it (or, for `--watch`, notes that live watching
+was removed). Use `ssc serve` (or `python main.py serve`) in your own scripts.
 
 ## `ssc serve` as a systemd service
 
@@ -197,7 +192,7 @@ config file) and set the token.
 ## Sinks
 
 Configured sinks (`[[sink]]` in the config file or `SOFASCORE_SINKS`; types `stdout`, `file`, `webhook`) are
-delivered by `ssc serve` and by `ssc watch`, whichever holds the `sinks` lock, and by one-shot downloads for
+delivered by `ssc serve` while it holds the `sinks` lock, and by one-shot downloads for
 their own job events. A new sink starts at "now". Two things about webhooks that depend on the service's
 environment: they are sent through `http_proxy` / `https_proxy` when those are set for the service, and their
 time-out does not cover the name lookup, so a broken DNS server can hold a delivery longer than the time-out.
@@ -266,7 +261,7 @@ ssc backup verify backup_all_20261003_031500.zip
 ```
 
 Copy the zips off the machine: a backup on the same disk does not survive the disk. Copying the data folder
-with `rsync` or a snapshot works too, but only while no `serve`, `watch` or download runs, because
+with `rsync` or a snapshot works too, but only while no `serve` or download runs, because
 `.meta/state.db` is a SQLite database in WAL mode.
 
 A restore always replaces the data folder (nothing is merged) and, when the backup has it, the job history.
@@ -274,8 +269,8 @@ Backups of version 2.x can be restored too. There are two ways:
 
 - **From the web app**, while `serve` runs: the **Backups** page has **Restore…** for every backup in the
   backups folder (there is no upload). It checks the archive first, then restores as a job of the server. It
-  runs only while no other job and no live service (`ssc watch`) is running.
-- **From the command line**: stop `serve`, `watch` and the timer first (a restore takes the `maintenance` lock
+  runs only while no other job is running.
+- **From the command line**: stop `serve` and the timer first (a restore takes the `maintenance` lock
   and refuses while anything else uses the folder), then:
 
 ```bash
@@ -304,7 +299,7 @@ ssc migrate --delete-legacy --yes   # later: delete the old copies whose new cop
 
 ## Sharing a data folder between two accounts
 
-When `serve` and `watch` (or a timer) run as different users of one group, the data folder must be group
+When `serve` and a timer run as different users of one group, the data folder must be group
 writable. A data folder that an earlier version created may have lock and database files that only their owner
 can write. Repair it once, while nothing runs, as the owner of the files or as root:
 

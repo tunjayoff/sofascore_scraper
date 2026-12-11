@@ -627,7 +627,6 @@ def test_legacy_entry_points_fill_a_trace_when_given_one(fake: FakeSofaScore) ->
 
 def test_endpoints_build_the_paths_of_the_2x_fetchers() -> None:
     assert endpoints.event(123) == "/event/123"
-    assert endpoints.live_events("football") == "/sport/football/events/live"
     assert endpoints.seasons(17) == "/unique-tournament/17/seasons"
     assert endpoints.rounds(17, 61627) == "/unique-tournament/17/season/61627/rounds"
     assert endpoints.season_events_page(17, 61627, "last", 0) == "/unique-tournament/17/season/61627/events/last/0"

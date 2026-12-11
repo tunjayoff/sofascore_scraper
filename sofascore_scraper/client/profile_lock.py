@@ -3,7 +3,7 @@ Köprü tarayıcısının profil kilidi (FX-23, bulgular F34 ve F36).
 
 Chromium bir profil dizinini aynı anda tek bir süreçle açar: POSIX'te dizindeki `SingletonLock` sembolik
 bağı `<makine adı>-<pid>`'e işaret eder, Windows'ta `lockfile` açık tutulur. `ssc serve` köprüsünün tarayıcısı
-profili tutarken ikinci bir süreç (`ssc sync`, `ssc watch`'ın yedek yoklaması) aynı profille tarayıcı
+profili tutarken ikinci bir süreç (`ssc sync` gibi) aynı profille tarayıcı
 açamıyordu ("Failed to create a ProcessSingleton ... SingletonLock: File exists"); 403 alan her istek üç
 denemeden sonra düşüyordu.
 

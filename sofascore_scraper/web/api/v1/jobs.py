@@ -648,7 +648,7 @@ def start_job(response: Response, body: Annotated[StartJob, Body(discriminator="
     Start a job in the background and return it at once (202). Only one job writes to a data directory at a
     time: while another job or a data operation runs, in this server or in another process, the request is
     refused with 409 and the holder in `details`. `clear`, `rebuild` and a real `restore` take the data
-    directory for themselves (no download, live service or other data operation may run). A `clear` needs
+    directory for themselves (no download or other data operation may run). A `clear` needs
     `confirm: true` (400 `confirmation_required`). `restore` checks by default (`dry_run: true`); with
     `dry_run: false` it restores, and into a data directory that is not empty only with `force: true` (else 400
     `confirmation_required` with `details.occupied`). A Parquet export without pyarrow on the server is 501.

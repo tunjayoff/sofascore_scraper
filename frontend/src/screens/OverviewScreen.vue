@@ -19,8 +19,7 @@ import type { Change, FollowRecord, Job, SinkStatus } from '@/api/v1/schema'
 import { diskBytes, useStatusStore } from '@/app/statusStore'
 import { poll } from '@/app/poll'
 import { etaSeconds, noteProgress } from '@/app/eta'
-import { sportName } from '@/app/sports'
-import { liveState, sinkState } from '@/ui/status'
+import { sinkState } from '@/ui/status'
 import { toast } from '@/ui/toast'
 import { bytesText, duration, num, pct, secondsBetween } from '@/ui/time'
 import StartJobDialog from './jobs/StartJobDialog.vue'
@@ -31,7 +30,7 @@ import { eventTitle, loadTournaments } from './events/eventText'
 /**
  * Overview, the start page (6.1, decision 1): is everything working, what runs, what needs me. The tiles
  * count the stored data (`/status.summary`) and the follows; the attention list is built from the
- * connection, the live service, the sinks, the index, old-layout data and the last job of each kind; the
+ * connection, the sinks, the index, old-layout data and the last job of each kind; the
  * services card, the running job with Open and Stop, the recent jobs. With nothing followed and nothing
  * stored the page is one empty state that leads to the follow editor. "Add league" is always the page's
  * primary action, and a "Getting started" card (hidden by the user, back from Help) shows the three steps
@@ -60,7 +59,6 @@ watch(activeProgress, (p) => {
   if (active.value) noteProgress(active.value.id, p)
 })
 const activeEta = computed(() => (active.value ? etaSeconds(active.value.id, activeProgress.value) : null))
-const live = computed(() => s.value?.live ?? null)
 
 async function loadJobs() {
   try {
@@ -135,7 +133,6 @@ const attention = computed<Attention[]>(() => {
   if (st && st.bridge.state !== 'ok')
     out.push({ key: 'bridge', text: t(`ui.overview.attention.${st.bridge.state}`, { n: st.bridge.consecutive_failures }), to: '/system/health', link: health })
   if (st?.throttle.error) out.push({ key: 'budget', text: t('ui.health.budgetError'), to: '/system/health', link: health })
-  if (st?.live?.running && st.live.blocked) out.push({ key: 'live', text: t('ui.overview.attention.liveBlocked'), to: '/system/health', link: health })
   if (st?.storage_error) out.push({ key: 'storage', text: t('ui.overview.attention.storage'), to: '/system/health', link: health })
   for (const sink of sinks.value ?? []) {
     const state = sinkState(sink)
@@ -240,11 +237,6 @@ onUnmounted(() => stopPoll?.())
             </dd>
             <dt>{{ t('ui.health.rate') }}</dt>
             <dd>{{ s.throttle.enabled && s.throttle.requests_per_second > 0 ? t('ui.health.rateValue', { n: num(s.throttle.requests_per_second) }) : t('ui.health.noLimit') }}</dd>
-            <dt>{{ t('ui.health.live') }}</dt>
-            <dd class="flex flex-wrap items-center gap-2">
-              <StatusBadge kind="live" :value="liveState(live)" />
-              <span v-if="live?.running" class="u-small u-muted">{{ (live.sports ?? []).map(sportName).join(', ') }}</span>
-            </dd>
             <dt>{{ t('ui.nav.sinks') }}</dt>
             <dd class="flex flex-wrap items-center gap-2">
               <StatusBadge v-if="sinkLine?.state" kind="sink" :value="sinkLine.state" />

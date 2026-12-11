@@ -33,7 +33,7 @@ from sofascore_scraper.schema.models import (
     FootballScore,
     InningScore,
     InningsScore,
-    LiveEvent,
+    LogEvent,
     Odds,
     OddsChoice,
     OddsLine,
@@ -600,13 +600,13 @@ def change_from_row(row: "ChangeRow") -> Change:
 
 # --- akış olayı ---------------------------------------------------------------------------------------
 
-def live_event_from_record(record: "StreamRecord") -> LiveEvent:
+def log_event_from_record(record: "StreamRecord") -> LogEvent:
     """
-    `StreamRecord` → LiveEvent (`sofascore.event/1` zarfı). `data` üreticinin yazdığı haliyle taşınır:
-    tipine göre biçimini canlı servis belirler (docs/design/04-schema-v1.md, "LiveEvent data").
+    `StreamRecord` → LogEvent (`sofascore.event/1` zarfı). `data` üreticinin yazdığı haliyle taşınır
+    (docs/design/04-schema-v1.md, "LogEvent data").
     """
     data = record.data if isinstance(record.data, Mapping) else {}
-    return LiveEvent(
+    return LogEvent(
         stream=str(record.stream),
         seq=int(record.seq),
         type=str(record.type),
@@ -767,7 +767,7 @@ __all__ = [
     "event_from_row",
     "slice_from_info",
     "change_from_row",
-    "live_event_from_record",
+    "log_event_from_record",
     "ODDS_KEYS",
     "fraction_decimal",
     "odds_from_payload",

@@ -10,7 +10,7 @@ Veri bakımı (docs/design/02-services.md bölüm 4.1; plan maddesi P19): `data 
   * `clear` yıkıcıdır: `--yes` olmadan `confirmation_required` (çıkış kodu 2). Silinen her şey, eski düzendeki
     (`match_details/`, `matches/`, `seasons/`) ve yeni düzendeki (`v3/`) kopyalarıyla birlikte gider (karar
     S18); katalog kalan dosyalardan yeniden kurulur. Takipler, ayarlar, iş geçmişi ve olay günlüğü kalır.
-    `maintenance` kilidini alır: bir indirme, canlı servis ya da başka bir bakım işi çalışırken reddedilir
+    `maintenance` kilidini alır: bir indirme ya da başka bir bakım işi çalışırken reddedilir
     (çıkış kodu 6).
   * `recheck-unavailable` dilimleri bir sonraki indirmede yeniden istenecek hale getirir; `writer` kilidini
     tutar (bir indirmeyle aynı anda çalışmaz; `--wait` kilidi bekler).

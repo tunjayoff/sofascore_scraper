@@ -3,14 +3,14 @@
 4.1; plan maddesi P19).
 
     ssc follows list                                   bütün takipler
-    ssc follows add tournament 17 --name "Premier League" --sport football --live
+    ssc follows add tournament 17 --name "Premier League" --sport football
     ssc follows remove tournament 17
     ssc follows export > follows.toml                  bütün takipler, yapılandırma dosyasının `[[follow]]` metni
 
   * Her takibin bir kaynağı vardır: `config` (yapılandırma dosyasının `[[follow]]` girdileri), `legacy`
     (`config/leagues.txt`) ya da `api` (bu komut ve HTTP API'si). Yapılandırma dosyasından gelen takip burada
     değiştirilemez ve silinemez (`follow_managed`); dosyada düzenlenir.
-  * Canlı servis (`ssc watch`) `live = true` takipleri izler; indirme (`ssc sync`) her kaynağın etkin turnuva
+  * İndirme (`ssc sync`) her kaynağın etkin turnuva
     takiplerini indirir (plan maddesi FX-13): buradan eklenen bir turnuva bir sonraki eşitlemede indirilir.
   * Komutlar takipler servisinden geçer (sofascore_scraper/services/follows.py, `FollowsService`; web'in kullandığı servis).
     Yeni takip her zaman `api` kaynağıyla state.db'ye yazılır (P19'un kuralı; yapılandırma dosyası olmasa da).
@@ -58,7 +58,6 @@ def _add_arguments(parser: argparse.ArgumentParser, t: Translator) -> None:
     parser.add_argument("--name", help=t("ssc_help_follows_name"))
     parser.add_argument("--sport", help=t("ssc_help_follows_sport"))
     parser.add_argument("--seasons", metavar="all|current|last:N|IDS", help=t("ssc_help_follows_seasons"))
-    parser.add_argument("--live", action="store_true", help=t("ssc_help_follows_live"))
     parser.add_argument("--disabled", action="store_true", help=t("ssc_help_follows_disabled"))
 
 
@@ -99,8 +98,6 @@ def follow_dict(follow: Any) -> Dict[str, Any]:
 
 def _line(t: Translator, follow: Any) -> str:
     flags = []
-    if follow.live:
-        flags.append("live")
     if not follow.enabled:
         flags.append("disabled")
     seasons = follow.seasons if isinstance(follow.seasons, str) else ",".join(str(s) for s in follow.seasons)
@@ -125,7 +122,7 @@ def follows_add(inv: Invocation) -> CommandResult:
     from sofascore_scraper.services.follows import NewFollow
 
     args = inv.args
-    table: Dict[str, Any] = {args.kind: args.entity_id, "live": bool(args.live), "enabled": not args.disabled}
+    table: Dict[str, Any] = {args.kind: args.entity_id, "enabled": not args.disabled}
     if args.name is not None:
         table["name"] = args.name
     if args.sport is not None:
@@ -141,7 +138,7 @@ def follows_add(inv: Invocation) -> CommandResult:
     assert store is not None
     added = _service(store).add(NewFollow(
         kind=parsed.kind, entity_id=parsed.entity_id, name=parsed.name, sport=parsed.sport, seasons=parsed.seasons,
-        slices=parsed.slices, live=parsed.live, enabled=parsed.enabled,
+        slices=parsed.slices, enabled=parsed.enabled,
     ))
     return CommandResult(data={"follow": follow_dict(added)}, text=inv.t("ssc_follows_added", line=_line(inv.t, added)))
 
@@ -189,8 +186,6 @@ def follows_text(rows: List[Any]) -> str:
             # Satır içi tablo: {include = [...]} ya da {enable = [...], disable = [...]}
             pairs = ", ".join(f"{key} = {toml_value(value)}" for key, value in dict(row.slices).items())
             lines.append(f"slices = {{ {pairs} }}")
-        if row.live:
-            lines.append("live = true")
         if not row.enabled:
             lines.append("enabled = false")
         lines.append("")

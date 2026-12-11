@@ -22,13 +22,13 @@ Kullanım (sink'leri barındıran süreçler):
     from sofascore_scraper import sinks
 
     dispatcher = sinks.dispatcher_for(store, settings.sinks)      # sink yoksa None
-    dispatcher.run(stop)                                          # `watch`, `serve`: `sinks` kilidiyle, durana kadar
+    dispatcher.run(stop)                                          # `serve`: `sinks` kilidiyle, durana kadar
 
     dispatcher.register()                                         # tek seferlik komut, işe başlamadan önce
     ...
     report = sinks.drain_at_exit(dispatcher)                      # çıkışta: en çok 10 saniye, hata fırlatmaz
 
-    sinks.Dispatcher(store, [sinks.StdoutSink()]).follow(stop)    # `watch --stdout`: kilitsiz, "şimdi"den
+    sinks.Dispatcher(store, [sinks.StdoutSink()]).follow(stop)    # kilitsiz, "şimdi"den
 
 Bu paket içe aktarıldığında yalnızca hafif modüller yüklenir; dağıtıcı ve sink sınıfları ilk kullanımda.
 """

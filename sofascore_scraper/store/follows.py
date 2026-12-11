@@ -63,8 +63,8 @@ CONFLICT_OWNED_BY = "owned_by_"  # + kaynak: varlığın satırı daha güçlü 
 Seasons = Union[str, Sequence[int]]
 _SEASON_WORDS = frozenset({"all", "current"})
 _LAST_N = re.compile(r"last:[1-9][0-9]*")
-_UPDATABLE: Tuple[str, ...] = ("name", "sport", "seasons", "slices", "live", "enabled")
-_COLUMNS = ("id, kind, entity_id, sport, name, seasons, slices_json, live, enabled, origin, position, "
+_UPDATABLE: Tuple[str, ...] = ("name", "sport", "seasons", "slices", "enabled")
+_COLUMNS = ("id, kind, entity_id, sport, name, seasons, slices_json, enabled, origin, position, "
             "created_at, updated_at")
 _SELECT = f"SELECT {_COLUMNS} FROM follows"
 
@@ -85,7 +85,6 @@ class FollowSpec:
     sport: Optional[str] = None
     seasons: Seasons = "all"
     slices: Optional[Mapping[str, Any]] = None
-    live: bool = False
     enabled: bool = True
 
 
@@ -100,7 +99,6 @@ class Follow:
     sport: Optional[str]
     seasons: Union[str, Tuple[int, ...]]
     slices: Optional[Mapping[str, Any]]
-    live: bool
     enabled: bool
     origin: str
     position: int
@@ -110,7 +108,7 @@ class Follow:
     def spec(self) -> FollowSpec:
         """Satırın istek hali (ör. yapılandırma metnine dökmek ya da değiştirip yeniden uygulamak için)."""
         return FollowSpec(kind=self.kind, entity_id=self.entity_id, name=self.name, sport=self.sport,
-                          seasons=self.seasons, slices=self.slices, live=self.live, enabled=self.enabled)
+                          seasons=self.seasons, slices=self.slices, enabled=self.enabled)
 
 
 @dataclass(frozen=True)
@@ -153,7 +151,6 @@ class _Wanted:
     sport: Optional[str]
     seasons: str
     slices_json: Optional[str]
-    live: int
     enabled: int
 
     @property
@@ -217,7 +214,6 @@ def _wanted(spec: Any) -> _Wanted:
         sport=spec.sport,
         seasons=_seasons_text(spec.seasons),
         slices_json=_slices_text(spec.slices),
-        live=int(bool(spec.live)),
         enabled=int(bool(spec.enabled)),
     )
 
@@ -255,7 +251,6 @@ def _follow(row: sqlite3.Row) -> Follow:
         sport=row["sport"],
         seasons=seasons,
         slices=slices,
-        live=bool(row["live"]),
         enabled=bool(row["enabled"]),
         origin=str(row["origin"]),
         position=int(row["position"]),
@@ -267,7 +262,7 @@ def _follow(row: sqlite3.Row) -> Follow:
 def _same(row: sqlite3.Row, wanted: _Wanted, origin: str, position: Optional[int]) -> bool:
     return (
         row["name"] == wanted.name and row["sport"] == wanted.sport and row["seasons"] == wanted.seasons
-        and row["slices_json"] == wanted.slices_json and int(row["live"]) == wanted.live
+        and row["slices_json"] == wanted.slices_json
         and int(row["enabled"]) == wanted.enabled and row["origin"] == origin
         and (position is None or int(row["position"]) == position)
     )
@@ -418,7 +413,7 @@ class FollowStore:
 
     def update(self, kind: str, entity_id: int, **changes: Any) -> Follow:
         """
-        Bir takibin alanlarını değiştirir: name, sport, seasons, slices, live, enabled. Satır yoksa KeyError,
+        Bir takibin alanlarını değiştirir: name, sport, seasons, slices, enabled. Satır yoksa KeyError,
         yapılandırma dosyasından geliyorsa FollowManaged, yeni turnuva adı başka bir satırdaysa FollowExists.
         """
         unknown = sorted(set(changes) - set(_UPDATABLE))
@@ -552,18 +547,18 @@ class FollowStore:
     @staticmethod
     def _insert(conn: sqlite3.Connection, wanted: _Wanted, origin: str, position: int, now: int) -> None:
         conn.execute(
-            "INSERT INTO follows (kind, entity_id, sport, name, seasons, slices_json, live, enabled, origin, "
-            "position, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO follows (kind, entity_id, sport, name, seasons, slices_json, enabled, origin, "
+            "position, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (wanted.kind, wanted.entity_id, wanted.sport, wanted.name, wanted.seasons, wanted.slices_json,
-             wanted.live, wanted.enabled, origin, position, now, now),
+             wanted.enabled, origin, position, now, now),
         )
 
     @staticmethod
     def _update(conn: sqlite3.Connection, row_id: int, wanted: _Wanted, origin: str, position: int, now: int) -> None:
         conn.execute(
-            "UPDATE follows SET sport = ?, name = ?, seasons = ?, slices_json = ?, live = ?, enabled = ?, "
+            "UPDATE follows SET sport = ?, name = ?, seasons = ?, slices_json = ?, enabled = ?, "
             "origin = ?, position = ?, updated_at = ? WHERE id = ?",
-            (wanted.sport, wanted.name, wanted.seasons, wanted.slices_json, wanted.live, wanted.enabled,
+            (wanted.sport, wanted.name, wanted.seasons, wanted.slices_json, wanted.enabled,
              origin, position, now, row_id),
         )
 

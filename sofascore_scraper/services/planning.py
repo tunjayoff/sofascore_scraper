@@ -15,7 +15,7 @@ politikadadır). Depodan durumları okuyan sarmalayıcılar (`event_needs`, `ref
            ST-27: her durumdaki maç saklanır, detayı bitince indirilir)
   refresh  daha yeni bir liste kaydı bayatlamış saydı (`stale`: durum, skor ya da başlangıç zamanı değişmiş);
            önce /event yeniden okunur (eksik dilimler bir sonraki planda)
-  none     kayıt açık (oynanıyor, başlamamış ya da durumu bilinmiyor): canlı servisin ve listelerin işidir;
+  none     kayıt açık (oynanıyor, başlamamış ya da durumu bilinmiyor): maç bitince indirilir;
            liste maçı bitmiş gösterince kayıt bayatlar ve yenilenir
   none     kayıt ertelenmiş / iptal (void) ve yenileme zamanı gelmemiş: dilim beklenmez
   refill   olay yükü var ve maç bitmiş; seçilmiş, maçın sporuna uyan, evresinde var olabilen ve tamlık hesabına
@@ -93,7 +93,7 @@ _SLICE_OK = "ok"
 _SLICE_EMPTY = "empty"  # son yanıt "veri yok" (Store'un dilim durumu)
 
 # Kapanmış durumlar (docs/design/01-storage.md 8.3): yenileme politikası yalnızca bunlara bakar. Açık olanlar
-# (başlamamış, oynanıyor, bilinmiyor) listelerin ve canlı servisin işidir.
+# (başlamamış, oynanıyor, bilinmiyor) listelerin ve sonraki indirmelerin işidir.
 SETTLED_CLASSES: Tuple[str, ...] = (StatusClass.COMPLETED.value, StatusClass.DECIDED_WITHOUT_PLAY.value,
                                     StatusClass.VOID.value)
 # Detayı indirilen durumlar: oynanıp biten ya da oynanmadan karara bağlanan maç
@@ -450,7 +450,7 @@ def wanted_slice_keys(state: "EventState", selection: Selection = CONFIGURED, *,
 #   başlamamış maç      dilim hiç okunmadıysa ya da son okuması `max_age`'den eskiyse, maç başlayana kadar her
 #                       eşitlemede (başlangıç zamanı geçmişse artık istenmez)
 #   bitmiş maç          bir kez daha: son okuma maçın başlangıcından önceyse ya da hiç okunmadıysa
-#   oynanıyor, void     hiç (canlı servisin işi; ertelenen ya da iptal edilen maçın oranı beklenmez)
+#   oynanıyor, void     hiç (oynanan maç bitince indirilir; ertelenen ya da iptal edilen maçın oranı beklenmez)
 #
 # Kesin "veri yok" eşiğine ulaşan dilim (bitmiş maçta iki boş yanıt) artık istenmez. Varsayılan seçimde zamanlı
 # dilim yoktur (hepsinin `default_enabled`'ı False): bu kurallar ancak bir seçim oranları adlandırınca çalışır.

@@ -182,7 +182,7 @@ def test_the_window_of_a_follow(seasons: Any, since: Optional[float], season_ids
 
 def _row(kind: str, entity_id: int, seasons: Any = "all") -> Follow:
     return Follow(id=1, kind=kind, entity_id=entity_id, name="x", sport=None, seasons=seasons, slices=None,
-                  live=False, enabled=True, origin="api", position=0, created_at=0, updated_at=0)
+                  enabled=True, origin="api", position=0, created_at=0, updated_at=0)
 
 
 def test_a_team_list_reads_the_next_page_and_the_last_pages_back(fake: FakeSofaScore) -> None:

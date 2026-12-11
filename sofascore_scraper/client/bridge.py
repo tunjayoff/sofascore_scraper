@@ -172,7 +172,7 @@ def restart_for_trust_change(timeout: float = 20.0) -> bool:
     """
     Güvenilen sertifikalar değişti: bu sürecin köprü tarayıcısı açıksa kapatılır, bir sonraki istek onu yeni
     depoyla yeniden başlatır. Tarayıcı açık değilse yapılacak bir şey yoktur. Kapatılamadıysa False: sertifika
-    tarayıcıya ancak uygulama yeniden başlayınca ulaşır. Başka süreçlerin (ör. `ssc watch`) tarayıcıları
+    tarayıcıya ancak uygulama yeniden başlayınca ulaşır. Başka süreçlerin (ör. CLI komutları) tarayıcıları
     kendi yeniden başlatmalarında depoyu okur.
     """
     instance = BrowserBridge._instance
@@ -301,18 +301,8 @@ class BrowserBridge:
 
     _instance: Optional["BrowserBridge"] = None
 
-    def __init__(self, profile_dir: str = DEFAULT_PROFILE_DIR, home_url: Optional[str] = None, *,
-                 report_health: bool = True):
-        """
-        home_url       köprü sekmesinin açıldığı ve sayfa SofaScore dışına çıkınca döndüğü adres; None: HOME_URL.
-                       Canlı sayfaların ayrı köprüsü (sofascore_scraper/services/live/push_source.py) API çağırmayan bir sayfa verir.
-        report_health  başlatma hataları ve isteklerin sonucu süreç genelindeki köprü sağlığına (sofascore_scraper/bridge_health.py)
-                       yazılır. Canlı kaynakların köprüleri False verir: onların tarayıcısı başlamazsa izleme sürecinin
-                       köprü sağlığı "bozuk" görünmesin, indirmelerin köprüsünün durumu o değildir (FX-15).
-        """
+    def __init__(self, profile_dir: str = DEFAULT_PROFILE_DIR):
         self.profile_dir = profile_dir
-        self.home_url = home_url
-        self.report_health = report_health
         self.session: Any = None
         self.context: Any = None
         self.page: Any = None
@@ -334,9 +324,6 @@ class BrowserBridge:
             cls._instance = cls(profile_dir=profile_dir)
         return cls._instance
 
-    def _home(self) -> str:
-        return getattr(self, "home_url", None) or HOME_URL
-
     async def ensure_ready(self) -> None:
         """Tarayıcı oturumunun hazır ve açık olduğundan emin olur."""
         if self.page and not self.page.is_closed():
@@ -346,9 +333,8 @@ class BrowserBridge:
             if self.page and not self.page.is_closed():
                 return
             if self._launch_failed_at and time.time() - self._launch_failed_at < _LAUNCH_RETRY_AFTER:
-                if self.report_health:
-                    bridge_health.record_failure(bridge_health.KIND_BROWSER,
-                                                 "the browser could not start (waiting before the next try)")
+                bridge_health.record_failure(bridge_health.KIND_BROWSER,
+                                             "the browser could not start (waiting before the next try)")
                 raise RuntimeError(
                     "The browser bridge could not start (tried recently). "
                     "Run `ssc doctor` to see why "
@@ -362,7 +348,7 @@ class BrowserBridge:
                 # Yarım kalan başlatma (hata veya iptal) tarayıcı sürecini ve profil kilidini bırakmasın
                 self._launch_failed_at = time.time()
                 await self.close()
-                if isinstance(e, Exception) and self.report_health:  # iptal bir sağlık sinyali değil
+                if isinstance(e, Exception):  # iptal bir sağlık sinyali değil
                     bridge_health.record_failure(bridge_health.KIND_BROWSER, f"{e.__class__.__name__}: {e}")
                 raise
             self._launch_failed_at = 0.0
@@ -425,7 +411,7 @@ class BrowserBridge:
 
         self.page = await self.context.new_page()
         try:
-            await self.page.goto(self._home(), wait_until="domcontentloaded", timeout=30000)
+            await self.page.goto(HOME_URL, wait_until="domcontentloaded", timeout=30000)
         except Exception as e:
             logger.warning(f"Opening the SofaScore home page: {e}")
             if "ERR_CERT_" in str(e):
@@ -531,7 +517,7 @@ class BrowserBridge:
                 try:
                     await self.page.wait_for_load_state("domcontentloaded", timeout=15000)
                     if not self.page.url.startswith("https://www.sofascore.com"):
-                        await self.page.goto(self._home(), wait_until="domcontentloaded", timeout=30000)
+                        await self.page.goto(HOME_URL, wait_until="domcontentloaded", timeout=30000)
                 except Exception as le:
                     logger.warning(f"The bridge page could not recover: {le}")
 

@@ -319,7 +319,7 @@ LEGACY_NAMES: Mapping[str, Optional[str]] = MappingProxyType({
     "REFRESH_WINDOW_HOURS": "refresh.window_hours",
     "REFRESH_MIN_INTERVAL_HOURS": "refresh.min_interval_hours",
     "REFRESH_LEGACY": "refresh.include_legacy",
-    "WATCH_MAX_EVENT_POLLS": "live.max_event_polls",
+    "WATCH_MAX_EVENT_POLLS": None,
     "SOFASCORE_ALLOWED_HOSTS": "server.allowed_hosts",
     "SOFASCORE_API_TOKEN": "server.token",
     "LOG_LEVEL": "log.level",
@@ -380,10 +380,19 @@ class GuardedNameError(ConfigError):
         self.named = tuple(named)
 
 
-# 3.1'de kalkan ayarlar: dosyada, overrides.json'da ya da SOFASCORE_*__* adıyla verilirse hata değil uyarıdır
-# (3.0'ın Ayarlar sayfası onu overrides.json'a yazmış olabilir). Anahtar -> neden.
+# Kalkan ayarlar: dosyada, overrides.json'da ya da SOFASCORE_*__* adıyla verilirse hata değil uyarıdır
+# (önceki sürümün Ayarlar sayfası ya da kullanıcı yapılandırması yazmış olabilir). Anahtar -> neden.
 RETIRED_SETTINGS: Mapping[str, str] = MappingProxyType({
     "fetch.save_empty_rounds": "a round without a match is never stored",
+    "live.source": "live watching was removed",
+    "live.poll_interval_seconds": "live watching was removed",
+    "live.detail_slices": "live watching was removed",
+    "live.detail_interval_seconds": "live watching was removed",
+    "live.max_event_polls": "live watching was removed",
+})
+# Tümü kalkmış bölümler (dosyada veya overrides.json'da boş [live] dahil)
+_RETIRED_SECTIONS: Mapping[str, str] = MappingProxyType({
+    "live": "live watching was removed",
 })
 
 # Değeri değişince ayarların yeniden kurulması gereken, önekle bulunamayan adlar: sistem dili ve ayarları
@@ -708,6 +717,18 @@ def _document_layer(doc: Mapping[str, Any], *, layer: str, name: str, base: Opti
             out.list_sources["follows" if section == "follow" else "sinks"] = source
             continue
         if section not in model.SECTIONS:
+            if section in _RETIRED_SECTIONS:
+                table = _table(body, where)
+                if not table:
+                    out.retired.append((where, section))
+                else:
+                    for key in table:
+                        full = f"{section}.{key}"
+                        if full in RETIRED_SETTINGS:
+                            out.retired.append((f"{where} {key}", full))
+                        else:
+                            raise ConfigError(f"{where}: unknown key {key!r}")
+                continue
             raise ConfigError(f"{name}: unknown section [{section}]")
         keys = model.SETTING_KEYS[section]
         for key, value in _table(body, where).items():
@@ -777,18 +798,26 @@ def _follow_slices(value: Any, where: str) -> Optional[Mapping[str, Any]]:
         ) from None
 
 
-def parse_follows(items: Sequence[Mapping[str, Any]], default_seasons: model.Seasons, name: str) -> Tuple[FollowSpec, ...]:
+def parse_follows(
+    items: Sequence[Mapping[str, Any]], default_seasons: model.Seasons, name: str,
+    warnings: Optional[List[ConfigWarning]] = None,
+) -> Tuple[FollowSpec, ...]:
     """[[follow]] tabloları -> FollowSpec. Aynı varlık ya da aynı ad iki kez verilemez (bugünkü leagues.txt kuralı)."""
     known_sports = sport_slugs()
-    allowed = set(model.FOLLOW_KINDS) | {"name", "sport", "seasons", "slices", "live", "enabled"}
+    allowed = set(model.FOLLOW_KINDS) | {"name", "sport", "seasons", "slices", "enabled"}
     specs: List[FollowSpec] = []
     seen_ids: Dict[Tuple[str, int], int] = {}
     seen_names: Dict[str, int] = {}
     for index, table in enumerate(items, start=1):
         where = f"{name}: [[follow]] #{index}"
-        unknown = sorted(set(table) - allowed)
+        retired_live = "live" in table
+        unknown = sorted(set(table) - allowed - ({"live"} if retired_live else set()))
         if unknown:
             raise ConfigError(f"{where}: unknown key {unknown[0]!r}")
+        if retired_live and warnings is not None:
+            warnings.append(ConfigWarning(
+                "retired_setting", f"{where} live is no longer read: live watching was removed.",
+            ))
         kinds = [kind for kind in model.FOLLOW_KINDS if kind in table]
         if len(kinds) != 1:
             raise ConfigError(f"{where}: give exactly one of {', '.join(model.FOLLOW_KINDS)}")
@@ -821,7 +850,6 @@ def parse_follows(items: Sequence[Mapping[str, Any]], default_seasons: model.Sea
             sport=sport,
             seasons=seasons,
             slices=_follow_slices(table["slices"], where) if "slices" in table else None,
-            live=_take(table, "live", bool, where, False),
             enabled=_take(table, "enabled", bool, where, True),
         ))
     return tuple(specs)
@@ -1089,7 +1117,7 @@ def _follow_row(spec: FollowSpec) -> Dict[str, Any]:
     return {
         "kind": spec.kind, "id": spec.entity_id, "name": spec.name, "sport": spec.sport,
         "seasons": list(spec.seasons) if isinstance(spec.seasons, tuple) else spec.seasons,
-        "slices": dict(spec.slices) if spec.slices is not None else None, "live": spec.live, "enabled": spec.enabled,
+        "slices": dict(spec.slices) if spec.slices is not None else None, "enabled": spec.enabled,
     }
 
 
@@ -1242,14 +1270,11 @@ def _build(
     # sofascore_scraper/bridge_health.thresholds: "engelli" eşiği "bozulmuş" eşiğinin altında olamaz
     values["bridge.blocked_after"] = max(values["bridge.blocked_after"], values["bridge.degraded_after"])
 
-    if values["live.source"] == "direct":
-        warnings.append(ConfigWarning(
-            "live_direct_source", f"live.source is \"direct\": {model.LIVE_DIRECT_WARNING}.",
-        ))
     for layer in layers:
         for where, key in layer.retired:
+            reason = RETIRED_SETTINGS.get(key) or _RETIRED_SECTIONS[key]
             warnings.append(ConfigWarning(
-                "retired_setting", f"{where} is no longer read since 3.1: {RETIRED_SETTINGS[key]}.",
+                "retired_setting", f"{where} is no longer read: {reason}.",
             ))
     # 2.x'in ortam adları okunmaz: her biri için yeni adı söyleyen bir uyarı (plan maddesi P30); korumalı dördü
     # buraya yalnızca yeni adları da verilmişse gelir: yok sayıldıklarını söyleyen bir uyarı
@@ -1271,7 +1296,7 @@ def _build(
     settings = Settings(
         schema=model.SCHEMA_VERSION,
         slices=MappingProxyType(dict(slices)),
-        follows=parse_follows(follows or (), values["defaults.seasons"], origin("follows")),
+        follows=parse_follows(follows or (), values["defaults.seasons"], origin("follows"), warnings),
         sinks=parse_sinks(sinks or (), origin("sinks"), base),
         schedule=ScheduleSettings(
             enabled=values["schedule.enabled"], tasks=parse_tasks(tasks or (), origin("schedule.tasks")),

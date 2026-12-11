@@ -5,7 +5,7 @@ almaz ve günlüğe yazmaz.
     ssc events                              günlükteki bütün olaylar, baştan
     ssc events --stream job --limit 20      yalnızca `job` akışı, en çok 20 olay
     ssc events --after 1842                 1842'den sonraki olaylar (kalınan yerden)
-    ssc events --follow --type 'live.*'     yeni canlı olayları yazıldıkça izle (Ctrl+C ile durur)
+    ssc events --follow --type 'change.*'   yeni değişiklik olaylarını yazıldıkça izle (Ctrl+C ile durur)
 
 Çıktı (bölüm 4.4): akış komutudur, stdout'a satır başına bir nesne yazar (NDJSON). Her satır bir olay zarfıdır
 (`sofascore.event/1`; `type` olayın türüdür); akış kendiliğinden bittiğinde son satır şudur:
@@ -39,7 +39,7 @@ from sofascore_scraper.cli.output import JSON, STREAM_END, Translator
 from sofascore_scraper.errors import UsageError
 
 # Günlüğün akışları (sofascore_scraper/store/streams.py STREAMS ile aynı; tests/test_sinks.py eşitliği sınar)
-STREAMS = ("live", "change", "job", "system")
+STREAMS = ("change", "job", "system")
 PAGE = 500  # günlükten bir okumada alınan satır
 FOLLOW_WAIT_SECONDS = 1.0  # `--follow`: yeni olay bu aralıklarla beklenir (bekleme yeni olayda hemen biter)
 END_TYPE = STREAM_END
@@ -114,7 +114,7 @@ def events(inv: Invocation) -> CommandResult:
     try:
         flt = EventFilter(args.types or ("*",), event_ids=args.event_ids or ())
     except ValueError:
-        raise UsageError("--type: expected an event type or a pattern such as 'live.*'") from None
+        raise UsageError("--type: expected an event type or a pattern such as 'job.*'") from None
     data_dir = os.path.abspath(loader.active_settings().storage.data_dir)
     after: int = args.after if args.after is not None else 0
 
@@ -138,7 +138,7 @@ def events(inv: Invocation) -> CommandResult:
         inv.out.begin_stream()  # satırlar stdout'a: sonuç zarfı yazılmaz, hata bir akış satırı olur
     sink = StdoutSink("stdout", flt, write=inv.out.write)
     filters: Dict[str, Any] = {
-        "streams": tuple(args.stream or ()),
+        "streams": tuple(args.stream or STREAMS),
         "types": flt.exact_types,  # kalıp varsa boş: tür süzgeci burada uygulanır
         "event_ids": tuple(args.event_ids or ()),
     }

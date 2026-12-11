@@ -205,12 +205,10 @@ def canon_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
     build_catalog(fx.data_dir, fx.leagues)
     store = open_store(fx.data_dir)
     try:
-        store.streams.append("live", [
-            # 2.x izleyicisinin yazdığı biçim (ST-18): `data` olduğu gibi taşınır
-            StreamEvent(type="live.status_changed", event_id=sf.event_id(sf.PL_ARS), sport="football",
-                        tournament_id=17, source="poll", ts=1790856000.1234,
-                        data={"from": "live", "to": "completed", "at_utc": "2026-10-01T12:00:00+00:00",
-                              "change_ts": 1790855999, "source": "live", "provisional": True}),
+        store.streams.append("change", [
+            StreamEvent(type="change.recorded", event_id=sf.event_id(sf.PL_ARS), sport="football",
+                        tournament_id=17, source="job", ts=1790856000.1234,
+                        data={"change_seq": 1}),
         ])
         store.streams.append("system", [
             StreamEvent(type="system.blocked", source="system", ts=1790856001, data={"reason": "403"}),
@@ -245,7 +243,7 @@ def _store_records(store: Store) -> Dict[str, Any]:
         **{f"season/{row.id}": _dict(schema.season_from_row(row)) for row in store.entities.seasons(17)},
         **{f"participant/{row.id}": _dict(schema.participant_from_row(row))
            for row in store.entities.participants(text="united")},
-        **{f"live_event/{record.seq}": schema.live_event_from_record(record).to_dict()
+        **{f"log_event/{record.seq}": schema.log_event_from_record(record).to_dict()
            for record in store.streams.read(after=0).events},
     }
 
@@ -257,7 +255,7 @@ def test_version_and_ids():
     assert schema.SCHEMA_ID == "sofascore.data/1"
     assert schema.EVENT_ENVELOPE_ID == "sofascore.event/1"
     assert [model.__name__ for model in schema.RECORDS] == [
-        "Sport", "Category", "Tournament", "Season", "Participant", "Event", "Slice", "Change", "LiveEvent",
+        "Sport", "Category", "Tournament", "Season", "Participant", "Event", "Slice", "Change", "LogEvent",
         "Odds", "OddsLine", "StandingsRow"]
     assert set(schema.RECORDS) <= set(schema.MODELS)
     # P28'in beş modeli FX-21'den beri sözleşmededir; pazar ve seçenek yalnızca `Odds`un parçasıdır
@@ -817,7 +815,7 @@ def test_malformed_sheets_and_lines_do_not_break_the_mappers():
     with pytest.raises(ValueError):  # gösterilemeyen zaman boş metne dönmez
         schema.change_from_row(dataclasses.replace(row, ts=10 ** 20))
     with pytest.raises(ValueError):
-        schema.live_event_from_record(StreamRecord(seq=1, stream="live", ts=float("inf"), type="live.stuck", data={}))
+        schema.log_event_from_record(StreamRecord(seq=1, stream="change", ts=float("inf"), type="change.recorded", data={}))
 
 
 def test_entity_mappers_need_an_id():
@@ -848,7 +846,7 @@ def test_store_rows_map_to_the_golden_records(canon: Store):
 
     assert records == _golden("store.json", lambda: records)
     kinds = {"event": "Event", "slice": "Slice", "change": "Change", "tournament": "Tournament",
-             "season": "Season", "participant": "Participant", "live_event": "LiveEvent"}
+             "season": "Season", "participant": "Participant", "log_event": "LogEvent"}
     assert {key.split("/")[0] for key in records} == set(kinds)
     for key, record in records.items():
         assert check(record, kinds[key.split("/")[0]]) == [], key
@@ -946,18 +944,18 @@ def test_change_without_a_readable_line_keeps_the_index_columns():
     assert schema.change_from_row(timed).new_change_ts is None
 
 
-def test_live_events_are_the_stream_envelope(canon: Store):
+def test_log_events_are_the_stream_envelope(canon: Store):
     first, second = canon.streams.read(after=0).events
     assert isinstance(first, StreamRecord)
 
-    envelope = schema.live_event_from_record(first).to_dict()
+    envelope = schema.log_event_from_record(first).to_dict()
     assert list(envelope) == ["stream", "seq", "type", "ts", "event_id", "sport", "tournament_id", "source", "data"]
     assert envelope == {
-        "stream": "live", "seq": first.seq, "type": "live.status_changed", "ts": "2026-10-01T12:00:00.123Z",
-        "event_id": sf.event_id(sf.PL_ARS), "sport": "football", "tournament_id": 17, "source": "poll",
+        "stream": "change", "seq": first.seq, "type": "change.recorded", "ts": "2026-10-01T12:00:00.123Z",
+        "event_id": sf.event_id(sf.PL_ARS), "sport": "football", "tournament_id": 17, "source": "job",
         "data": dict(first.data),
     }
-    system = schema.live_event_from_record(second).to_dict()
+    system = schema.log_event_from_record(second).to_dict()
     assert (system["stream"], system["event_id"], system["sport"], system["ts"]) == (
         "system", None, None, "2026-10-01T12:00:01.000Z")
     assert system["data"] == {"reason": "403"}
@@ -1049,8 +1047,8 @@ def test_schema_types_by_hand():
     assert defs["Quality"]["properties"]["observed_at_utc"]["format"] == "date-time"
     assert defs["Slice"]["properties"]["state"]["enum"] == ["ok", "empty", "error", "not_requested"]
     assert "type" not in defs["Slice"]["properties"]["payload"]  # herhangi bir JSON değeri
-    assert defs["LiveEvent"]["properties"]["data"]["type"] == "object"
-    assert defs["LiveEvent"]["properties"]["type"]["examples"][0] == "live.status_changed"
+    assert defs["LogEvent"]["properties"]["data"]["type"] == "object"
+    assert defs["LogEvent"]["properties"]["type"]["examples"][0] == "change.recorded"
     assert defs["Sport"]["properties"]["score_family"] == {
         "type": ["string", "null"], "examples": ["football", "periods", "sets", "innings", "cricket", "fight"],
         "description": defs["Sport"]["properties"]["score_family"]["description"],

@@ -3,7 +3,7 @@ Süreçler arası ortak istek bütçesi (issue #16).
 
 Her kod yolu kendi isteklerini kendi sınırlıyordu (izleyici: istekler arası ≥ 1 sn; toplu
 indirme: `client.max_concurrent`; program çekme: kendi semaforu). Aynı anda çalışan süreçler (spor
-başına bir `--watch`, web işi, cron'dan `--refresh-only`) birbirini görmediği için toplam
+başına bir CLI işi, web işi, cron'dan `ssc refresh`) birbirini görmediği için toplam
 hız süreç sayısıyla çarpılıyordu. Buradaki sınırlayıcı, SofaScore'a giden her isteğin
 geçtiği en alt noktalardan çağrılır (sofascore_scraper/client/transport.py: curl istekleri;
 sofascore_scraper/client/bridge.py: tarayıcı köprüsünün fetch'i) ve durumunu bir dosyada tutar: aynı kullanıcının tüm süreçleri
@@ -726,9 +726,9 @@ def lane(
     sleep: Callable[[float], None] = time.sleep,
 ) -> RequestThrottle:
     """
-    Kendi alt bütçesi olan çağıranlar için (ör. izleyici: istekler arası ≥ 1 sn). Şerit,
+    Kendi alt bütçesi olan çağıranlar için (ör. istekler arası ≥ 1 sn). Şerit,
     ortak bütçe açıkken süreçler arasıdır; `client.rate` 0 ile ortak bütçe kapatılırsa
-    aralık yine uygulanır ama yalnızca süreç içinde (eski davranış).
+    aralık yine uygulanır ama yalnızca süreç içinde.
     """
     return RequestThrottle(
         name,

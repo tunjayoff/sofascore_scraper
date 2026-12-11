@@ -1,9 +1,9 @@
 """
 Spor kayıt defteri: desteklenen sporlar ve maç detay dilimleri tek yerde.
 
-Okuyanlar: sofascore_scraper/status.py (skor ailesi), sofascore_scraper/services/live/ (izleyici parametreleri), sofascore_scraper/services/pipeline.py
+Okuyanlar: sofascore_scraper/status.py (skor ailesi), sofascore_scraper/services/pipeline.py
 (istenecek detay uç noktaları), sofascore_scraper/web/league_sports.py (liglerin sporu),
-sofascore_scraper/web/api/v1/ (GET /api/v1/sports), `ssc watch` (--sport seçenekleri), sofascore_scraper/services/planning.py
+sofascore_scraper/web/api/v1/ (GET /api/v1/sports), sofascore_scraper/services/planning.py
 (bir maçın ihtiyacı: beklenen dilimler).
 
 Yeni spor eklemek:
@@ -52,30 +52,6 @@ PeriodFormat = Literal["quarters", "halves", "thirds"]
 #              oyunlar); oynanmamış oyunlar 0-0 gelir ve sayılmaz (sofascore_scraper/status.py _esports_games)
 SetFormat = Literal["games", "points", "frames", "legs", "legs_won", "games_won"]
 
-# Bitişe yakınlık kuralı (sofascore_scraper/services/live/reducer.py NEAR_END_RULES):
-#   football_minute: 2. yarı ≥ 80. dk ya da uzatma dakikası görüldü; uzatma/penaltı kodları
-#   played_ratio:    oynanan süre ≥ normal sürenin %90'ı; saat yoksa son periyot kodu
-#   last_set:        son set (defaultPeriodCount)
-#   never:           kural yok; maç sayfası yalnızca listeden düşünce ya da takılınca okunur
-NearEndRule = Literal["football_minute", "played_ratio", "last_set", "never"]
-
-# Askıya alınan maç aynı id ile ertesi güne kayabiliyor (docs/status-matrix: B9/T6, B13) → başlangıç + 4 sa
-DEFAULT_STUCK_AFTER_SECONDS = 4 * 3600
-
-
-@dataclass(frozen=True)
-class WatcherParams:
-    """Canlı izleyicinin spora göre değişen parametreleri (varsayılanlar kayıtlı olmayan spor için de geçerli)."""
-
-    near_end_rule: NearEndRule = "never"
-    # Bu kadar süre geçtiği halde bitmeyen (canlı ya da başlamamış) maç "takılı" sayılır
-    stuck_after_seconds: int = DEFAULT_STUCK_AFTER_SECONDS
-    # True: süre startTimestamp'ten değil gerçek oyun başlangıcından sayılır (sofascore_scraper/services/live/reducer.py play_start)
-    stuck_from_play_start: bool = False
-
-
-DEFAULT_WATCHER_PARAMS = WatcherParams()
-
 
 @dataclass(frozen=True)
 class SportSpec:
@@ -83,7 +59,6 @@ class SportSpec:
     name: str  # SofaScore'un İngilizce adı (tournament.category.sport.name; arama sonuçlarında bu gelir)
     i18n_key: str  # web arayüzündeki ad: frontend/src/locales/{tr,en}.ts
     score_family: ScoreFamily
-    watcher: WatcherParams = DEFAULT_WATCHER_PARAMS
     aliases: Tuple[str, ...] = ()  # normalize_sport için ek tam adlar (küçük harf)
     # Periyot ailesinde normal sürenin sabit bölünüşü. None: skorlardan sezilir (basketbol: çeyrek ya da iki yarı)
     period_format: Optional[PeriodFormat] = None
@@ -106,7 +81,6 @@ SPORTS: Tuple[SportSpec, ...] = (
         name="Football",
         i18n_key="sport.football",
         score_family="football",
-        watcher=WatcherParams(near_end_rule="football_minute"),
         aliases=("soccer",),
     ),
     SportSpec(
@@ -114,31 +88,23 @@ SPORTS: Tuple[SportSpec, ...] = (
         name="Basketball",
         i18n_key="sport.basketball",
         score_family="periods",
-        watcher=WatcherParams(near_end_rule="played_ratio"),
     ),
     SportSpec(
         slug="tennis",
         name="Tennis",
         i18n_key="sport.tennis",
         score_family="sets",
-        # startTimestamp planlanan saattir (aynı kortta sıra, yağmur); retro verisinde bitmiş 60 maçın 5'i
-        # başlangıçtan > 4 sa sonra bitti (maks 5,46 sa). Ölçü gerçek oyun başlangıcı, eşik 6 sa.
-        watcher=WatcherParams(near_end_rule="last_set", stuck_after_seconds=6 * 3600, stuck_from_play_start=True),
         individual=True,
     ),
     # --- A sınıfı, periyot tabanlı sporlar (docs/all-sports/README.md, "Sınıf gerekçeleri"; plan maddesi SP-1) ---
     # Ad: SofaScore'un tournament.category.sport.name değeri (research/all_sports/samples). Skorlar basketbolun
     # anahtarlarıyla gelir (periodN, normaltime, overtime, current); bölünüş sabittir.
-    # Bitişe yakınlık: kayıtlı yüklerin çoğu ya da bir kısmı time.periodLength / totalPeriodCount / played taşıyan
-    # sporlarda `played_ratio`; hiç saat verisi görülmeyenlerde (Aussie kuralları, futsal, florbol) `never`.
     SportSpec(
         slug="american-football",
         name="American football",
         i18n_key="sport.american-football",
         score_family="periods",
         period_format="quarters",
-        # Bitmiş 30 maçın 1'inde son değişiklik başlangıçtan 4,05 sa sonra (research/all_sports/events)
-        watcher=WatcherParams(near_end_rule="played_ratio", stuck_after_seconds=5 * 3600),
     ),
     SportSpec(
         slug="aussie-rules",
@@ -153,7 +119,6 @@ SPORTS: Tuple[SportSpec, ...] = (
         i18n_key="sport.ice-hockey",
         score_family="periods",
         period_format="thirds",
-        watcher=WatcherParams(near_end_rule="played_ratio"),
         aliases=("ice hockey",),
     ),
     SportSpec(
@@ -162,7 +127,6 @@ SPORTS: Tuple[SportSpec, ...] = (
         i18n_key="sport.handball",
         score_family="periods",
         period_format="halves",
-        watcher=WatcherParams(near_end_rule="played_ratio"),
     ),
     SportSpec(
         slug="rugby",
@@ -170,7 +134,6 @@ SPORTS: Tuple[SportSpec, ...] = (
         i18n_key="sport.rugby",
         score_family="periods",
         period_format="halves",
-        watcher=WatcherParams(near_end_rule="played_ratio"),
     ),
     SportSpec(
         slug="futsal",
@@ -185,7 +148,6 @@ SPORTS: Tuple[SportSpec, ...] = (
         i18n_key="sport.minifootball",
         score_family="periods",
         period_format="halves",
-        watcher=WatcherParams(near_end_rule="played_ratio"),
         aliases=("mini football",),
     ),
     SportSpec(
@@ -198,16 +160,13 @@ SPORTS: Tuple[SportSpec, ...] = (
     # --- A sınıfı, set tabanlı sporlar (docs/all-sports/README.md, "Sınıf gerekçeleri"; plan maddesi SP-2) ---
     # Skorlar tenisin anahtarlarıyla gelir: `current` kazanılan set, `periodN` o setteki sayı ya da oyun.
     # Çekilme ve hükmen galibiyet skorda bayrak değil, durumdur (04-schema-v1.md karar 10): bu sporların çizelgesi
-    # (SetsScores) retired / walkover taşımaz. Bitişe yakınlık `last_set`: defaultPeriodCount, yoksa 3 set; kod
-    # 8-12 (1.-5. set). Snooker'da set kodu yok (canlı kod 20 "Started"): `never`.
+    # (SetsScores) retired / walkover taşımaz.
     SportSpec(
         slug="volleyball",
         name="Volleyball",
         i18n_key="sport.volleyball",
         score_family="sets",
         set_format="points",
-        # Bitmiş 19 maçın 3'ünde son değişiklik başlangıçtan 4,2 / 4,22 / 5,17 sa sonra (research/all_sports/events)
-        watcher=WatcherParams(near_end_rule="last_set", stuck_after_seconds=6 * 3600),
     ),
     SportSpec(
         slug="badminton",
@@ -215,7 +174,6 @@ SPORTS: Tuple[SportSpec, ...] = (
         i18n_key="sport.badminton",
         score_family="sets",
         set_format="points",
-        watcher=WatcherParams(near_end_rule="last_set"),
         individual=True,
     ),
     SportSpec(
@@ -224,7 +182,6 @@ SPORTS: Tuple[SportSpec, ...] = (
         i18n_key="sport.table-tennis",
         score_family="sets",
         set_format="points",
-        watcher=WatcherParams(near_end_rule="last_set"),
         individual=True,
     ),
     SportSpec(
@@ -233,8 +190,6 @@ SPORTS: Tuple[SportSpec, ...] = (
         i18n_key="sport.padel",
         score_family="sets",
         set_format="games",
-        # Tenis gibi sıralı kort programı: startTimestamp planlanan saattir; ölçü gerçek oyun başlangıcı, eşik 6 sa
-        watcher=WatcherParams(near_end_rule="last_set", stuck_after_seconds=6 * 3600, stuck_from_play_start=True),
         individual=True,
     ),
     SportSpec(
@@ -243,30 +198,20 @@ SPORTS: Tuple[SportSpec, ...] = (
         i18n_key="sport.snooker",
         score_family="sets",
         set_format="frames",
-        # Uzun maçlar oturumlara bölünür; bitmiş 4 maçın birinde son değişiklik başlangıçtan 4,27 sa sonra
-        watcher=WatcherParams(stuck_after_seconds=6 * 3600),
         individual=True,
     ),
     # --- B sınıfı: kendi durum ya da skor mantığı olan sporlar (docs/all-sports/README.md; plan maddesi SP-3) ---
-    # Bitişe yakınlık kuralı hiçbirinde yok (`never`): inning, oyun ve raunt kodları için kural tanımlı değil.
     SportSpec(
         slug="baseball",
         name="Baseball",
         i18n_key="sport.baseball",
         score_family="innings",
-        # Ölçülemedi: araştırmadaki bitmiş maçların changeTimestamp'i sonradan yapılan düzeltmelerdir. Uzatma
-        # inning'leri ve yağmur arası maçı 4 saatin ötesine taşıyabildiği için eşik 6 sa.
-        watcher=WatcherParams(stuck_after_seconds=6 * 3600),
     ),
     SportSpec(
         slug="cricket",
         name="Cricket",
         i18n_key="sport.cricket",
         score_family="cricket",
-        # Birinci sınıf maçlar günlerce sürer; gün sonu durumu `willcontinue` (kod 141, "End of day 1") canlı
-        # sayılır (sofascore_scraper/status.py). Dört günlük bir maçın son değişikliği başlangıçtan 32,6 sa sonra
-        # (research/all_sports/events). Beş günlük test maçı ve aralar için eşik 6 gün.
-        watcher=WatcherParams(stuck_after_seconds=6 * 86400),
     ),
     SportSpec(
         slug="esports",
@@ -274,16 +219,13 @@ SPORTS: Tuple[SportSpec, ...] = (
         i18n_key="sport.esports",
         score_family="sets",
         set_format="games_won",
-        # bestOf 5'e kadar seriler; araştırmada bitmiş seri yok. Eşik 6 sa.
-        watcher=WatcherParams(stuck_after_seconds=6 * 3600),
     ),
     SportSpec(
         slug="darts",
         name="Darts",
         i18n_key="sport.darts",
         score_family="sets",
-        # Set usulü maç (bestOfSets); setsiz maç sofascore_scraper/status.py'de `legs_won` olur. Bitmiş 9 maçın en uzunu
-        # başlangıçtan 0,85 sa sonra bitti: varsayılan takılı eşiği (4 sa) yeter.
+        # Set usulü maç (bestOfSets); setsiz maç sofascore_scraper/status.py'de `legs_won` olur.
         set_format="legs",
         individual=True,
     ),
@@ -376,12 +318,6 @@ def is_individual(slug: object) -> bool:
     """Sporun oyuncuları SofaScore'da takım olarak mı listeleniyor (bireysel spor); kayıtlı olmayan sporda False."""
     spec = get_sport(slug)
     return spec.individual if spec else False
-
-
-def watcher_params(slug: object) -> WatcherParams:
-    """Kayıtlı olmayan spor için varsayılanlar: bitişe yakınlık kuralı yok, takılı eşiği başlangıç + 4 sa."""
-    spec = get_sport(slug)
-    return spec.watcher if spec else DEFAULT_WATCHER_PARAMS
 
 
 # --- Dilim kayıt defteri --------------------------------------------------------------------

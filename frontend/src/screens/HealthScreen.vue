@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import PageHeader from '@/ui/PageHeader.vue'
@@ -10,32 +10,26 @@ import TimeText from '@/ui/TimeText.vue'
 import ErrorState from '@/ui/ErrorState.vue'
 import FormError from '@/ui/FormError.vue'
 import SkeletonBlock from '@/ui/SkeletonBlock.vue'
-import CodeHint from '@/ui/CodeHint.vue'
-import HelpTip from '@/ui/HelpTip.vue'
 import UiIcon from '@/ui/UiIcon.vue'
 import TrustPanel from '@/screens/health/TrustPanel.vue'
 import { v1 } from '@/api/v1/client'
 import type { StatusCheck } from '@/api/v1/schema'
 import { diskBytes, useStatusStore } from '@/app/statusStore'
-import { sportName } from '@/app/sports'
-import { liveState } from '@/ui/status'
 import { failureText } from '@/screens/jobs/eventText'
 import { loadTournaments } from '@/screens/events/eventText'
 import { everyText, jobKindText, jobTarget, leagueName } from '@/screens/jobs/jobText'
 import type { ScheduledRun } from '@/api/v1/schema'
-import { bytesText, duration, now as clockNow, num, useClock } from '@/ui/time'
+import { bytesText, num } from '@/ui/time'
 
 /**
  * Health (6.12): the state of the services, read-only, from `/api/v1/status`, with one action: the
- * connection check (one request to SofaScore, on click only). The live service card never starts or stops
- * anything (R2, decision 17); a `direct` source gets its warning. Who holds the data folder comes from
+ * connection check (one request to SofaScore, on click only). Who holds the data folder comes from
  * the leases; the storage card from the data summary. The scheduler card lists the next run of every task
  * (`/status.schedule`, P29; shown since FX-20), with a run that was skipped last time marked.
  * The connection is "Not tried yet" while no request has been answered, and amber when the last request
  * or the server's last connection check failed (FX-14a; read from `/status.connection` since FX-14b).
  * One line names the browser profiles of the HTTP client that SofaScore challenged and that are set aside.
  */
-const STALE_LIVE_S = 120
 
 /** A scheduled task in words: "Download · Premier League", "Back up", "Clean-up of old odds". */
 function taskText(r: ScheduledRun): string {
@@ -46,8 +40,6 @@ function taskText(r: ScheduledRun): string {
 const { t, te } = useI18n()
 const store = useStatusStore()
 const s = computed(() => store.status)
-const stopClock = useClock()
-onUnmounted(stopClock)
 
 const connection = computed(() => {
   const b = s.value?.bridge
@@ -79,36 +71,9 @@ const throttle = computed(() => {
   ]
 })
 
-// ---- live service ----
-const live = computed(() => s.value?.live ?? null)
-const live_ = computed(() => liveState(live.value))
-const heartbeatMs = computed(() => (live.value?.heartbeat_at ? live.value.heartbeat_at * 1000 : null))
-const heartbeatAge = computed(() => (heartbeatMs.value ? Math.max(0, Math.round((clockNow.value - heartbeatMs.value) / 1000)) : null))
-const leaders = computed(() => Object.entries(live.value?.leaders ?? {}))
-const direct = computed(() => live.value?.source === 'direct' || leaders.value.some(([, src]) => src === 'direct'))
-type Switch = { sport?: string; from?: string; to?: string; reason?: string; at?: number }
-const lastSwitch = computed(() => (live.value?.last_switch ?? null) as Switch | null)
-const liveFacts = computed(() => {
-  const l = live.value
-  if (!l || !l.running) return []
-  return [
-    { key: 'by', label: t('ui.health.liveBy'), value: ['ssc watch', l.pid != null ? `pid ${l.pid}` : null, l.host].filter(Boolean).join(' · ') },
-    { key: 'sports', label: t('ui.health.liveSports'), value: (l.sports ?? []).map(sportName).join(', ') || '—' },
-    { key: 'source', label: t('ui.health.liveSource') },
-    { key: 'switch', label: t('ui.health.liveSwitch') },
-    { key: 'heartbeat', label: t('ui.health.liveHeartbeat') },
-  ]
-})
-function sourceText(src: string | null | undefined) {
-  if (!src) return '—'
-  const key = `ui.health.source.${src}`
-  return te(key, 'en') ? t(key) : src
-}
-
 // ---- leases and storage ----
 const leases = computed(() => s.value?.leases ?? [])
 function leaseName(name: string) {
-  if (name.startsWith('watcher:')) return t('ui.health.lease.watcher', { sport: sportName(name.slice(8)) })
   const key = `ui.health.lease.${name}`
   return te(key, 'en') ? t(key) : name
 }
@@ -222,7 +187,7 @@ onMounted(() => {
             <span class="u-small u-muted">{{ t('ui.health.check.note') }}</span>
           </div>
           <p v-if="check?.ok" class="m-0 u-small" role="status" style="color: var(--ok-fg)">
-            {{ t('ui.health.check.ok', { n: num(check.events_count ?? 0) }) }} · <TimeText :value="check.checked_at_utc" format="seconds" />
+            {{ t('ui.health.check.ok') }} · <TimeText :value="check.checked_at_utc" format="seconds" />
           </p>
           <p v-else-if="check" class="m-0 u-small" role="alert" style="color: var(--danger)">
             {{ t('ui.health.check.failed', { reason: reasonText(check.reason) + causeText(check.cause) }) }} · <TimeText :value="check.checked_at_utc" format="seconds" />
@@ -230,38 +195,6 @@ onMounted(() => {
           <FormError v-if="checkError" :error="checkError" />
         </div>
         <TrustPanel :tls-failed="check?.cause === 'tls'" @checked="onTrustChecked" />
-      </section>
-
-      <section class="u-card p-6 flex flex-col gap-4" data-testid="health-live">
-        <header class="flex items-center gap-3">
-          <span class="flex-1 flex items-center gap-1"><h2 class="u-h3">{{ t('ui.health.live') }}</h2><HelpTip term="live" /></span>
-          <UiBadge v-if="direct" tone="warn" icon="alert">{{ t('ui.health.direct') }}</UiBadge>
-          <StatusBadge kind="live" :value="live_" />
-        </header>
-        <template v-if="live?.running">
-          <FactList :items="liveFacts">
-            <template #value-source>
-              <span v-if="leaders.length" class="flex flex-col">
-                <span v-for="[sport, src] in leaders" :key="sport">{{ sportName(sport) }} · {{ sourceText(src) }}</span>
-              </span>
-              <span v-else>{{ sourceText(live.source) }}</span>
-            </template>
-            <template #value-switch>
-              <span v-if="lastSwitch">{{ sportName(lastSwitch.sport) }} · {{ sourceText(lastSwitch.from) }} → {{ sourceText(lastSwitch.to) }}<template v-if="lastSwitch.at"> · <TimeText :value="lastSwitch.at * 1000" format="time" /></template></span>
-              <span v-else>—</span>
-            </template>
-            <template #value-heartbeat><TimeText :value="heartbeatMs" relative /></template>
-          </FactList>
-          <p v-if="heartbeatAge != null && heartbeatAge > STALE_LIVE_S" class="m-0 u-small" role="alert" style="color: var(--warn-fg)">{{ t('ui.health.liveStale', { time: duration(heartbeatAge) }) }}</p>
-          <p v-if="direct" class="m-0 u-small" style="color: var(--warn-fg)">{{ t('ui.health.directText') }}</p>
-        </template>
-        <template v-else-if="live">
-          <p class="m-0">{{ t('ui.health.liveOff') }}</p>
-          <div><CodeHint command="ssc watch" /></div>
-          <p v-if="heartbeatMs" class="m-0 u-small u-muted">{{ t('ui.health.liveLast') }} <TimeText :value="heartbeatMs" /></p>
-        </template>
-        <p v-else class="m-0 u-muted">{{ t('ui.health.liveUnknown') }}</p>
-        <p class="m-0 u-small u-muted">{{ t('ui.health.liveNote') }} <RouterLink to="/system/sinks">{{ t('ui.nav.sinks') }}</RouterLink></p>
       </section>
 
       <section class="u-card p-6 flex flex-col gap-4" data-testid="health-leases">

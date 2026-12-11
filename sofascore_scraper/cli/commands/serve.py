@@ -22,9 +22,9 @@ Host izin listesi (DNS rebinding; kurallar PR #43'ündür, sofascore_scraper/web
 
 Erişim belirteci komut satırından verilmez (süreç listesinde görünürdü): ayarlardan okunur.
 
-Canlı izleme bu komutta yoktur (sahip kararı, 2026-10-01): `ssc watch` ayrı bir süreçtir. Yapılandırılmış
-sink'ler (`[[sink]]`, `SOFASCORE_SINKS`) ise bu süreçte, ayrı bir thread'de dağıtılır (`watch` gibi; ikisi aynı
-veri dizininde çalışırsa `sinks` kilidini hangisi alırsa o dağıtır).
+Yapılandırılmış sink'ler (`[[sink]]`, `SOFASCORE_SINKS`) bu süreçte, ayrı bir thread'de dağıtılır (`sinks`
+kilidiyle) ve olay günlüğünü saatte bir budar. Yapılandırılmış sink yoksa olay günlüğü saatte bir hafif bir
+budama döngüsüyle budanır.
 
 Uygulama içi zamanlayıcı (plan maddesi P29; sofascore_scraper/jobs/scheduler.py) isteğe bağlıdır ve varsayılan olarak
 kapalıdır: `--scheduler` ya da `[schedule] enabled = true` açar, `--no-scheduler` ayarı bu çalıştırma için
@@ -260,8 +260,39 @@ def _stop_sinks(dispatcher: Any, thread: Optional[threading.Thread], stop: threa
             dispatcher.close()
             return
     # Durdurma, dağıtıcı `sinks` kilidini almadan gelmiş olabilir: birikenler (kilit boşsa) en çok 10 sn teslim
-    # edilir; kilit başka bir süreçteyse (watch) onlar orada kalır
+    # edilir; kilit başka bir süreçteyse onlar orada kalır
     sinks.drain_at_exit(dispatcher)
+
+
+STREAM_PRUNE_INTERVAL_SECONDS = 3600.0
+
+
+def _prune_streams_once(data_dir: str) -> int:
+    """Olay günlüğünü bir kez budar; dizin henüz bir depo değilse hiçbir şey oluşturmaz."""
+    from sofascore_scraper.store import (
+        DEFAULT_PRUNE_MAX_AGE_SECONDS,
+        DEFAULT_PRUNE_MAX_ROWS,
+        StoreError,
+        open_store,
+    )
+
+    try:
+        store = open_store(data_dir, create=False, sync_catalog=False)
+        removed = store.streams.prune(max_age_s=DEFAULT_PRUNE_MAX_AGE_SECONDS, max_rows=DEFAULT_PRUNE_MAX_ROWS)
+    except (StoreError, OSError) as e:
+        if "not a store yet" not in str(e):
+            logger.warning("The event log could not be pruned (%s)", type(e).__name__)
+        return 0
+    if removed:
+        logger.info("Pruned %d old event(s) from the event log", removed)
+    return removed
+
+
+def _prune_streams_loop(data_dir: str, stop: threading.Event, interval: float = STREAM_PRUNE_INTERVAL_SECONDS) -> None:
+    """Sink yokken olay günlüğünü saatte bir budar (sink varken dağıtıcı kendi budar)."""
+    while not stop.is_set():
+        _prune_streams_once(data_dir)
+        stop.wait(interval)
 
 
 def build_scheduler(tasks: Any) -> Any:
@@ -333,11 +364,14 @@ def serve(inv: Invocation) -> CommandResult:
     dispatcher = _sink_host(settings, data_dir)  # bozuk sink ayarı: sunucu başlamadan config_invalid (çıkış 2)
     stop = threading.Event()
     thread: Optional[threading.Thread] = None
+    prune_thread: Optional[threading.Thread] = None
     if dispatcher is not None:
         dispatcher.register()  # yeni sink'in konumu "şimdi": sunucunun ilk olayından önce
         thread = _start_thread(lambda: dispatcher.run(stop), "serve-sinks")
         if not inv.out.quiet:
             inv.out.info(inv.t("ssc_serve_sinks", count=len(settings.sinks)))
+    else:
+        prune_thread = _start_thread(lambda: _prune_streams_loop(data_dir, stop), "serve-stream-prune")
     if scheduler is not None:
         scheduler.start()
         if not inv.out.quiet:
@@ -363,6 +397,10 @@ def serve(inv: Invocation) -> CommandResult:
             scheduler.stop()
         if dispatcher is not None:
             _stop_sinks(dispatcher, thread, stop)
+        else:
+            stop.set()
+            if prune_thread is not None:
+                prune_thread.join(2.0)
 
     data: Dict[str, Any] = {
         "host": bind.host,

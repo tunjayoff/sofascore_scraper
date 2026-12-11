@@ -427,7 +427,7 @@ def cli_message(snap: Dict[str, Any], t: Callable[..., str]) -> str:
 def print_cli_line(snap: Dict[str, Any], previous: str) -> None:
     """
     Dinleyici (indirme komutları ekler: `ssc sync`, `ssc fetch`, `ssc refresh`): durum değişince uygulama
-    dilinde tek satır. stderr'e yazılır; --watch'ta stdout olay akışıdır.
+    dilinde tek satır. stderr'e yazılır; stdout veri akışını bozmaz.
     """
     from sofascore_scraper.i18n import get_i18n
 

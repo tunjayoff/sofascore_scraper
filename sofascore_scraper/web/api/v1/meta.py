@@ -3,7 +3,7 @@ API v1: sağlık, durum, sporlar, bahis sağlayıcılarının adları ve sink'le
 docs/design/05-web-ui.md 7).
 
     GET  /api/v1/health          sunucu ayakta mı, sürümü, SofaScore'a erişimin durumu, istek bütçesi
-    GET  /api/v1/status          yukarıdakiler + çalışan iş + belirteç gerekiyor mu + canlı servisin durumu +
+    GET  /api/v1/status          yukarıdakiler + çalışan iş + belirteç gerekiyor mu +
                                  veri özeti (FX-13: dizinin yolu, v3'ü sayan disk toplamı, son taşıma) +
                                  tutulan kilitler + sink'lerin özeti (FX-13) + zamanlayıcının sonraki
                                  çalışmaları (P29) + isteğe bağlı yetenekler
@@ -16,9 +16,7 @@ docs/design/05-web-ui.md 7).
 Sürümsüz `/health` yerinde durur (yük dengeleyiciler ve başlatıcı ona bakar; belirteçsiz çağırana yalnızca
 "ayakta" der). Buradaki uçlar `/api` altındadır: belirteç ayarlıysa onu isterler.
 
-Durum, servisin sağlığıdır; canlı veri değildir. Canlı servis için yalnızca kilidi, önde giden kaynağı ve son
-kalp atışı verilir (`services.live.live_status`); canlı olayların HTTP ucu yoktur (sahibin kararı). Veri özeti
-katalogdan sayılır (`StatusService.summary`). Depo açılamıyorsa özet, canlı servis ve kilitler boş kalır, nedenin
+Veri özeti katalogdan sayılır (`StatusService.summary`). Depo açılamıyorsa özet ve kilitler boş kalır, nedenin
 kodu `storage_error`dadır; durum yine yanıtlanır (arayüzün sağlık göstergesi buna bakar).
 """
 from __future__ import annotations
@@ -98,7 +96,7 @@ class ProfileStatus(BaseModel):
     """
     The browser profiles of this server's HTTP client. A profile SofaScore challenged is set aside for six hours and
     the request is repeated with another one; the browser bridge is used only when none passes. Kept in the
-    server's memory: a restart forgets it, and other processes (`ssc` commands, `ssc watch`) keep their own.
+    server's memory: a restart forgets it, and other processes (`ssc` commands) keep their own.
     """
 
     total: int = Field(description="Profiles in the list.")
@@ -109,7 +107,7 @@ class ConnectionStatus(BaseModel):
     """
     Whether this server's requests reach SofaScore: the outcome of the last request it sent (a job of this server,
     a search, the connection check). Separate from `bridge`, which counts refused requests only and reads `ok`
-    before any request. Requests of other processes (`ssc` commands, `ssc watch`) are not counted here.
+    before any request. Requests of other processes (`ssc` commands) are not counted here.
     """
 
     state: Literal["never_tried", "ok", "failed"] = Field(
@@ -149,24 +147,6 @@ class Health(BaseModel):
 
 class HealthResponse(BaseModel):
     data: Health
-
-
-class LiveStatus(BaseModel):
-    """The live service of the data directory (`ssc watch`): its state only, never live data."""
-
-    running: bool = Field(description="A live service holds the `live` lease right now, in any process.")
-    pid: Optional[int] = None
-    host: Optional[str] = None
-    source: Optional[str] = Field(default=None, description="page, direct or poll; null when not running.")
-    sports: List[str] = Field(default_factory=list, description="The sports it watches; empty when not running.")
-    heartbeat_at: Optional[float] = Field(
-        default=None, description="Epoch seconds of the last heartbeat, also of a run that has ended.",
-    )
-    blocked: bool = Field(default=False, description="SofaScore refuses the service right now.")
-    leaders: Dict[str, str] = Field(
-        default_factory=dict, description="Sport to the source that leads it now (page, direct or poll).",
-    )
-    last_switch: Optional[Dict[str, Any]] = Field(default=None, description="The last change of a leading source.")
 
 
 class TournamentSummary(BaseModel):
@@ -265,7 +245,7 @@ class DataSummary(BaseModel):
 class LeaseHolder(BaseModel):
     """A lease of the data directory that is held right now."""
 
-    name: str = Field(description="writer, live, sinks, maintenance or watcher:<sport>.")
+    name: str = Field(description="writer, sinks, export or maintenance.")
     purpose: str = ""
     pid: Optional[int] = None
     host: Optional[str] = None
@@ -332,7 +312,6 @@ class Status(BaseModel):
     active_job: Optional[Job] = Field(
         default=None, description="The job that runs on the data directory right now, in any process.",
     )
-    live: Optional[LiveStatus] = Field(default=None, description="The live service; null when the store cannot be read.")
     summary: Optional[DataSummary] = Field(default=None, description="Null when the store cannot be read.")
     leases: List[LeaseHolder] = Field(default_factory=list, description="Leases held right now, in any process.")
     sinks: Optional[SinksSummary] = Field(default=None, description="Null when the store cannot be read.")
@@ -353,7 +332,9 @@ class StatusCheckRequest(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    target: Literal["sofascore"] = Field(description="`sofascore`: one request for the live list of football.")
+    target: Literal["sofascore"] = Field(
+        description="`sofascore`: one request for a tournament's season list (`/unique-tournament/17/seasons`).",
+    )
 
 
 class StatusCheck(BaseModel):
@@ -371,7 +352,6 @@ class StatusCheck(BaseModel):
                     "Null otherwise.",
     )
     message: str = Field(description="English text; clients translate by `reason`.")
-    events_count: Optional[int] = Field(default=None, description="Live events in the answer; null on failure.")
     checked_at_utc: str
     bridge: BridgeHealth
     connection: ConnectionStatus
@@ -523,8 +503,8 @@ def _sport(spec: sports.SportSpec) -> Sport:
 
 # --- durum ---------------------------------------------------------------------------------------
 
-# Kilit adları: sabitler ve her kayıtlı spor için `watcher:<spor>` (sofascore_scraper/store/lease.py)
-_LEASES: Tuple[str, ...] = ("writer", "live", "sinks", "export", "maintenance")
+# Kilit adları (sofascore_scraper/store/lease.py)
+_LEASES: Tuple[str, ...] = ("writer", "sinks", "export", "maintenance")
 _LEGACY_LAYOUT = "legacy"
 
 
@@ -559,29 +539,10 @@ def schedule() -> ScheduleStatus:
     ])
 
 
-def _live(store: "Store") -> LiveStatus:
-    from sofascore_scraper.services.live import live_status
-
-    raw = live_status(store)
-    last_switch = raw.get("last_switch")
-    return LiveStatus(
-        running=bool(raw.get("running")),
-        pid=raw.get("pid"),
-        host=raw.get("host"),
-        source=raw.get("source"),
-        sports=[str(s) for s in raw.get("sports") or ()],
-        heartbeat_at=raw.get("heartbeat_at"),
-        blocked=bool(raw.get("blocked")),
-        leaders={str(k): str(v) for k, v in (raw.get("leaders") or {}).items()},
-        last_switch=dict(last_switch) if isinstance(last_switch, Mapping) else None,
-    )
-
-
 def lease_holders(store: "Store") -> List[LeaseHolder]:
-    """Şu an tutulan kilitler (bütün süreçler), `_LEASES` sırasıyla, sonra izleyiciler."""
-    names = list(_LEASES) + [f"watcher:{spec.slug}" for spec in sports.SPORTS]
+    """Şu an tutulan kilitler (bütün süreçler), `_LEASES` sırasıyla."""
     held: List[LeaseHolder] = []
-    for name in names:
+    for name in _LEASES:
         info = store.lease_holder(name)
         if info is not None:
             held.append(LeaseHolder(
@@ -709,20 +670,18 @@ def health() -> HealthResponse:
 @router.get("/status", response_model=StatusResponse, operation_id="getStatus", summary="Status of the service")
 def status() -> StatusResponse:
     """
-    Service state: versions, access to SofaScore, the request budget, the job that is running now, the live
-    service, what the data directory holds (with its path and the last migration), the leases held right now,
-    the sinks at a glance and the optional features. When the data directory cannot be read, `live`, `summary`
+    Service state: versions, access to SofaScore, the request budget, the job that is running now,
+    what the data directory holds (with its path and the last migration), the leases held right now,
+    the sinks at a glance and the optional features. When the data directory cannot be read, `summary`
     and `sinks` are null and `storage_error` has the error code.
     """
     active = deps.job_manager().active()
-    live: Optional[LiveStatus] = None
     summary: Optional[DataSummary] = None
     leases: List[LeaseHolder] = []
     sinks: Optional[SinksSummary] = None
     storage_error: Optional[str] = None
     try:
         store = deps.store()
-        live = _live(store)
         leases = lease_holders(store)
         follows = deps.follows_service().list()
         summary = data_summary(store, followed_tournaments(follows), follows)
@@ -742,7 +701,6 @@ def status() -> StatusResponse:
         connection=_connection(),
         throttle=_throttle(),
         active_job=job_model(active) if active is not None else None,
-        live=live,
         summary=summary,
         leases=leases,
         sinks=sinks,
@@ -754,7 +712,8 @@ def status() -> StatusResponse:
 
 def check_sofascore() -> StatusCheck:
     """
-    Canlı maç listesine tek bir istek (istemcinin API kökü ve ortak istek bütçesiyle). Başarısızlığın nedeni
+    Bir turnuvanın sezon listesine tek bir istek (`/unique-tournament/17/seasons`, `ssc doctor --live` ile
+    aynı yol; istemcinin API kökü ve ortak istek bütçesiyle). Başarısızlığın nedeni
     sofascore_scraper/web/upstream.py'deki sözlüktendir.
     """
     from sofascore_scraper import bridge_health
@@ -766,10 +725,9 @@ def check_sofascore() -> StatusCheck:
     before = bridge_health.snapshot()
     reason: Optional[str] = None
     cause: Optional[str] = None
-    count: Optional[int] = None
     try:
         # Etkileşimli: 403 bekleme döngüsüyle bir sunucu işçisini dakikalarca tutma
-        data = make_api_request(api_url(endpoints.live_events("football")), max_retries=1, timeout=10,
+        data = make_api_request(api_url(endpoints.seasons(17)), max_retries=1, timeout=10,
                                 raise_errors=True)
     except SofaScoreScraperError as e:
         reason = upstream.reason_for(e, before)
@@ -778,16 +736,13 @@ def check_sofascore() -> StatusCheck:
         cause = upstream.network_cause(e) if reason == upstream.NETWORK else None
         logger.warning("Connection check failed (%s%s): %s", reason, f", {cause}" if cause else "", type(e).__name__)
     else:
-        if isinstance(data, dict) and isinstance(data.get("events"), list):
-            count = len(data["events"])
-        else:
+        if not (isinstance(data, dict) and isinstance(data.get("seasons"), list)):
             reason = upstream.UPSTREAM
     message = "SofaScore answered." if reason is None else upstream.detail(reason)["message"]
     # Tek saat okuması: yanıttaki an, `/status`un `last_check.at`ıyla aynıdır (FX-30)
     checked_at = bridge_health.record_check(reason is None, reason)
     return StatusCheck(
         ok=reason is None, reason=reason, cause=cause, message=message,  # type: ignore[arg-type]
-        events_count=count,
         checked_at_utc=utc_text(checked_at) or "", bridge=_bridge(), connection=_connection(),
     )
 
@@ -801,7 +756,7 @@ def check_sofascore() -> StatusCheck:
 )
 def check_connection(body: StatusCheckRequest) -> StatusCheckResponse:
     """
-    Send one request to SofaScore now (the live list of football) and report whether it was answered. Only
+    Send one request to SofaScore now (`/unique-tournament/17/seasons`) and report whether it was answered. Only
     called when the user asks; it takes a turn of the shared request budget. A failed check answers 200 with
     `ok: false` and the `reason`: blocked, browser, rate_limited, network or upstream.
     """

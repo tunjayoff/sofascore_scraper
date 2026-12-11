@@ -447,30 +447,29 @@ def test_a_format_1_archive_with_two_roots_is_rejected(tmp_path: Path) -> None:
         store.backup.restore(name)
 
 
-# --- yazan bir izleyici varken --------------------------------------------------------------------------
+# --- eşzamanlı yazma sürerken --------------------------------------------------------------------------
 
-def test_a_backup_taken_while_a_watcher_writes_restores_to_a_directory_that_passes_verify(
+def test_a_backup_taken_while_writes_happen_restores_to_a_directory_that_passes_verify(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     store, _ = rich_store(tmp_path / "source")
     real_write = zipfile.ZipFile.write
     written: List[str] = []
 
-    def write_while_watching(self: zipfile.ZipFile, filename: Any, arcname: Any = None, *args: Any,
-                             **kwargs: Any) -> None:
+    def write_concurrently(self: zipfile.ZipFile, filename: Any, arcname: Any = None, *args: Any,
+                           **kwargs: Any) -> None:
         written.append(str(arcname))
         if str(arcname).startswith("v3/events/") and len(written) < 1000:
-            written.extend(["x"] * 1000)  # bir kez: canlı servis yazmaya devam ediyor
-            live = sf.basic_payload(sf.PL_LIV)
-            live["id"] = V3_EVENT + 1
-            store.events.put(V3_EVENT + 1, {"event": Outcome(SLICE_OK, live, fetched_at=NOW)})
+            written.extend(["x"] * 1000)  # bir kez: yedek sırasında başka yazmalar oluyor
+            extra = sf.basic_payload(sf.PL_LIV)
+            extra["id"] = V3_EVENT + 1
+            store.events.put(V3_EVENT + 1, {"event": Outcome(SLICE_OK, extra, fetched_at=NOW)})
             store.events.put(V3_EVENT, {"event": Outcome(SLICE_OK, {**sf.basic_payload(sf.PL_ARS), "id": V3_EVENT,
                                                                      "homeScore": {"current": 9}},
                                                          fetched_at=NOW)})
         real_write(self, filename, arcname, *args, **kwargs)
 
-    monkeypatch.setattr(zipfile.ZipFile, "write", write_while_watching)
-    with store.lease("live"):  # canlı servis `live` tutar; yedeği `writer` ile alan süreç onu dışlamaz
-        info = backup_all(store)
+    monkeypatch.setattr(zipfile.ZipFile, "write", write_concurrently)
+    info = backup_all(store)
     monkeypatch.setattr(zipfile.ZipFile, "write", real_write)
 
     target_dir = tmp_path / "target" / "data"

@@ -35,12 +35,12 @@ The app talks to `/api/v1` only. Every list of sports comes from `GET /api/v1/sp
 | `/exports` | `screens/exports/ExportsScreen.vue` | Exports (CSV, JSONL, Parquet, SQLite; normalized datasets) and their downloads |
 | `/backups` | `screens/backups/BackupsScreen.vue` | Create, download, check and restore backups |
 | `/maintenance` | `screens/MaintenanceScreen.vue` | Data cleanup: rebuild the index, the old-layout count with the `ssc migrate` command (no migrate button), delete stored data (by scope, or one league or season) |
-| `/system/health` | `screens/HealthScreen.vue` | Connection to SofaScore (a connection check on click), live service, locks, storage |
+| `/system/health` | `screens/HealthScreen.vue` | Connection to SofaScore (a connection check on click), locks, scheduler, storage |
 | `/system/sinks` | `screens/SinksScreen.vue` | Outputs (sinks) and whether they deliver (read-only; set in `sofascore.toml`) |
 | `/system/logs` | `screens/LogsScreen.vue` | Log tail; diagnostics summary with the setup check (doctor) and the bundle |
 | `/settings` | `screens/settings/SettingsScreen.vue` | Server settings with the place each value comes from, the default data types, and "This browser" (language, theme, Sign out) |
 
-There is no live view: live watching is `ssc watch` on the server, and the UI only shows on Health whether it runs. The classic views of 2.x were removed; their addresses (`/download`, `/matches`, `/match/:id`, `/activity`, `/leagues`, `/stats`, `/schedule`, `/advanced/*`, `/classic/*`) redirect to the nearest screen for one release (`src/router.ts`).
+The classic views of 2.x were removed; their addresses (`/download`, `/matches`, `/match/:id`, `/activity`, `/leagues`, `/stats`, `/schedule`, `/advanced/*`, `/classic/*`) redirect to the nearest screen for one release (`src/router.ts`).
 
 ## Where things live
 

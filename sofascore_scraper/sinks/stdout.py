@@ -1,5 +1,5 @@
 """
-stdout sink'i: satır başına bir zarf (NDJSON). `ssc events` ve `watch --stdout` bunu kullanır.
+stdout sink'i: satır başına bir zarf (NDJSON). `ssc events` bunu kullanır.
 
 Konum tutmaz (`uses_cursor = False`): her başlangıç "şimdi"den ya da çağıranın verdiği sıra numarasından
 sürer; kaçırılan olaylar `ssc events --after SEQ` ile günlükten okunur.

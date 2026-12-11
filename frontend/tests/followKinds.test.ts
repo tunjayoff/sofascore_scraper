@@ -86,7 +86,7 @@ describe('teams and players by name', () => {
     expect(w.find('[data-testid="editor-review"]').text()).toContain(t('ui.follows.window.last', { n: 2 }))
     await w.find('[data-testid="editor-save"]').trigger('click')
     await flush()
-    expect(body(f, 'POST /api/v1/follows')).toEqual({ kind: 'team', entity_id: 42, name: 'Arsenal', sport: 'football', seasons: 'last:2', slices: null, live: false })
+    expect(body(f, 'POST /api/v1/follows')).toEqual({ kind: 'team', entity_id: 42, name: 'Arsenal', sport: 'football', seasons: 'last:2', slices: null })
     expect(body(f, 'POST /api/v1/jobs')).toEqual({ kind: 'sync', spec: { follows: ['team:42'] } })
     expect(router.currentRoute.value.path).toBe('/follows/team/42')
   })
