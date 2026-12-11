@@ -19,9 +19,9 @@ import type { Tone } from '@/ui/status'
 import { bytesText, num } from '@/ui/time'
 
 /**
- * Logs and diagnostics (6.14). The Log tab reads the newest lines of the server's log file (level filter on
- * the server, text filter within the lines shown, Refresh); log messages are English and shown as they are
- * (rule 8 of the implementation plan). The Diagnostics tab shows the summary the bundle carries (versions,
+ * Logs and diagnostics. The Log tab reads the newest lines of the server's log file (level filter on
+ * the server, text filter within the lines shown, Refresh); log messages are English and shown as they are.
+ * The Diagnostics tab shows the summary the bundle carries (versions,
  * platform, data folder, the doctor's checks) and downloads the bundle, a zip with secrets removed. The tab
  * and the filters are in the query string.
  */

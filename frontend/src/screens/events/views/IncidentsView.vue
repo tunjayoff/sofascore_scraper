@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { parseIncidents, type Incident } from '@/lib/matchDetail'
 
 /**
- * Incidents as a timeline (decision 6): goals and points with the score after them, cards, substitutions,
+ * Incidents as a timeline: goals and points with the score after them, cards, substitutions,
  * period ends; home on the left, away on the right. Unknown incident types show their type code.
  */
 const props = defineProps<{ payload: unknown }>()

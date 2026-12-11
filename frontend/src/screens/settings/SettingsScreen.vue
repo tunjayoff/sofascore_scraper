@@ -20,8 +20,8 @@ import SliceDefaults from './SliceDefaults.vue'
 import { DATA_DIR, isAdvanced, metaOf, RETIRED, SECTIONS, type Section } from './settingsMeta'
 
 /**
- * Settings (6.16): the server's settings by section, each with where its value comes from; locked and
- * read-only ones in place with the reason (decision 21). Changes are collected and saved all or nothing
+ * Settings: the server's settings by section, each with where its value comes from; locked and
+ * read-only ones in place with the reason. Changes are collected and saved all or nothing
  * (`PATCH /api/v1/settings`); a refused save marks the rows it names and saves nothing. "Reset" removes
  * the value written here, so the weaker layer applies. "This browser" holds what only this browser keeps.
  */
@@ -67,7 +67,7 @@ const tab = computed<Tab>({
 // the data types are a checklist of their own (SliceDefaults), not a row of text
 const shownRows = computed(() => (tab.value === 'browser' ? [] : (bySection.value[tab.value] ?? []).filter((s) => s.key !== 'defaults.slices')))
 const rows = computed(() => shownRows.value.filter((s) => !isAdvanced(s.key)))
-/** The section's rarely changed and risky settings (the SofaScore address …), last and folded (FX-24 F20). */
+/** The section's rarely changed and risky settings (the SofaScore address …), last and folded. */
 const advancedRows = computed(() => shownRows.value.filter((s) => isAdvanced(s.key)))
 /** The fold is open while one of its settings is changed or refused. */
 const advancedOpen = computed(() => advancedRows.value.some((s) => s.key in staged.value || s.key in problems.value))

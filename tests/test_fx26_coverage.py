@@ -1,5 +1,5 @@
 """
-Takiplerin kapsamı ve tamlığı yalnızca bitmiş maçları sayar (FX-26; canlı doğrulama M12, M12b).
+Takiplerin kapsamı ve tamlığı yalnızca bitmiş maçları sayar.
 
 EHF Şampiyonlar Ligi'nin ilk indirmesinden sonra sezon satırı "72 maç · 29 bitti · 43 ayrıntılı · tüm verisi
 inen %67 · eksik: İstatistikler (14) …" diyordu: eksik 14 maç henüz oynanmamıştı. Burada:

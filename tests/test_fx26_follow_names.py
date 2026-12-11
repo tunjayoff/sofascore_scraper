@@ -1,5 +1,5 @@
 """
-Takip adlarında `/` (FX-26, canlı doğrulama M4): tenis, badminton ve padelde çiftlerin maçı "L. Andersson / O.
+Takip adlarında `/`: tenis, badminton ve padelde çiftlerin maçı "L. Andersson / O.
 Andersson - …" adını taşır ve "Bu maçı takip et" bu adı önerir; ad kuralı onu reddediyordu.
 
 `/` lig (turnuva) takibinde yasak kalır: lig adı leagues.txt'in `Ad: ID` satırına ve 2.x dizin adlarına girer

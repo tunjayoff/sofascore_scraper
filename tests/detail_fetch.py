@@ -1,7 +1,7 @@
 """
 Testlerin tek maç yolları: 2.x'in MatchDataFetcher'ında yalnızca testlerin çağırdığı giriş noktaları (tek maç,
 refill, tek maç yenileme, saklanan detayın eski sözlük biçimi, bir maçın ihtiyacı, v3 yazıcısı), getirme boru
-hattıyla (sofascore_scraper/services/pipeline.py) ve Store'la. Sınıf 3.1'de kalktı (plan maddeleri FX-15 ve P30);
+hattıyla (sofascore_scraper/services/pipeline.py) ve Store'la. Sınıf 3.1'de kalktı;
 ürünün detay aşaması sofascore_scraper/services/detail_phase.py'dedir.
 
 `Details` bir veri dizininin deposuyla çalışır; her çağrı katalogdan okur, önbellek tutmaz. `save_match_data`

@@ -1,6 +1,5 @@
 """
-Ayar yükleyici: katmanları birleştirip bir `Settings` üretir ve her değerin nereden geldiğini söyler
-(docs/design/02-services.md bölüm 4.3; plan maddeleri P09 ve P30).
+Ayar yükleyici: katmanları birleştirip bir `Settings` üretir ve her değerin nereden geldiğini söyler.
 
 Katmanlar, zayıftan güçlüye:
 
@@ -13,11 +12,11 @@ Katmanlar, zayıftan güçlüye:
 
 `.env` bir katman değildir: uygulama onu başlangıçta python-dotenv ile süreç ortamına yükler (var olan değeri
 ezmeden); oradaki SOFASCORE_*__* satırları ortam katmanıdır. 2.x'in ortam adları (DATA_DIR, MAX_CONCURRENT,
-APP_LANGUAGE...) 3.0'da bir sürüm daha okunuyordu; 3.1'de okunmaz (plan maddesi P30). Ortamda ya da `.env`'de
+APP_LANGUAGE...) 3.0'da bir sürüm daha okunuyordu; 3.1'de okunmaz. Ortamda ya da `.env`'de
 duran eski ad bir uyarıdır (`legacy_name`): ileti yeni adı söyler (LEGACY_NAMES). `ssc doctor` ve
 `ssc config init --from-legacy` aynı tabloyu kullanır. Korumayı ya da gizliliği taşıyan dört ad
 (SOFASCORE_API_TOKEN, SOFASCORE_ALLOWED_HOSTS, USE_PROXY, PROXY_URL; GUARDED_NAMES) 3.1'de bir uyarıyla hâlâ
-okunuyordu (plan maddesi FX-35); 3.2'de hiç okunmazlar ve kapalı kalarak düşerler (sahibin kararı): biri yeni adı
+okunuyordu; 3.2'de hiç okunmazlar ve kapalı kalarak düşerler: biri yeni adı
 verilmeden duruyorsa ayarlar yüklenmez (GuardedNameError, bir ConfigError), yeni adı da verilmişse eski ad
 diğerleri gibi bir uyarıdır.
 
@@ -31,7 +30,7 @@ ConfigManager.reload_config). Ortam değişkenleri ise her okumada güncel gör�
 değişikliği süreç yeniden başlayınca geçerli olur.
 
 Hata iletileri (ConfigError), uyarılar ve log satırları İngilizcedir: `config_invalid` hatasının `message`
-alanına ve loglara girerler; ikisi de yerelleştirilmez (02-services.md 4.4, plan kuralı 8).
+alanına ve loglara girerler; ikisi de yerelleştirilmez.
 """
 from __future__ import annotations
 
@@ -83,7 +82,7 @@ LAYER_FILE = "file"
 LAYER_ENV = "env"
 LAYER_FLAG = "flag"
 LAYERS: Tuple[str, ...] = (LAYER_DEFAULT, LAYER_OVERRIDES, LAYER_FILE, LAYER_ENV, LAYER_FLAG)
-# Dosya, ortam ya da bayrakla sabitlenen değer arayüzde kilitli görünür (karar D4)
+# Dosya, ortam ya da bayrakla sabitlenen değer arayüzde kilitli görünür
 LOCKED_LAYERS = frozenset({LAYER_FILE, LAYER_ENV, LAYER_FLAG})
 
 # Erişim belirtecinin ortamdaki adı, `[server] token_env` başka bir değişken adı vermediyse
@@ -132,7 +131,7 @@ _DEFAULT_SOURCE = Source(LAYER_DEFAULT)
 class ConfigWarning:
     """
     Yükleme sırasında fark edilen, hata olmayan bir durum. `message` İngilizcedir: log satırı ve CLI'nin JSON
-    çıktısındaki `warnings` olur; ikisi de yerelleştirilmez (plan kuralı 8, 02-services.md 4.4).
+    çıktısındaki `warnings` olur; ikisi de yerelleştirilmez.
     """
 
     code: str
@@ -284,7 +283,7 @@ def _resolve_path(value: str, base: Optional[Path]) -> str:
 
 
 # === 2.x'in ortam adları ===========================================================================
-# 3.0'a kadar okunan adlar, 3.1'de okunmaz (plan maddesi P30; dördü 3.2'ye kadar okundu, bkz. GUARDED_NAMES). Tablo
+# 3.0'a kadar okunan adlar, 3.1'de okunmaz (dördü 3.2'ye kadar okundu, bkz. GUARDED_NAMES). Tablo
 # yalnızca kullanıcıya yeni adı söylemek içindir: yükleyicinin uyarısı (`legacy_name`), `ssc doctor` ve
 # `ssc config init --from-legacy`. Eski ad -> ayar anahtarı; anahtar None ise ayar kalktı (yeni adı yok).
 
@@ -335,10 +334,9 @@ LEGACY_NAMES: Mapping[str, Optional[str]] = MappingProxyType({
 LEGACY_ENV_NAMES: Tuple[str, ...] = tuple(LEGACY_NAMES)
 
 # Korumayı ya da gizliliği taşıyan 2.x adları. 3.0'ın belgeleri sunucuyu ilk ikisiyle korumayı söylüyordu; son
-# ikisi SofaScore isteklerini proxy'den geçirir. 3.1 onları bir uyarıyla hâlâ okuyordu (plan maddesi FX-35, sahibin
-# kararı 2026-10-09); 3.2'de hiç okunmazlar. Sessizce okunmamaları yükseltmede erişim belirtecini ve Host izin
-# listesini kapatır, istekleri kullanıcının kendi adresinden gönderirdi (3.1.0'ın sürüm denetiminde yakalanan açık
-# kalma, FX-35). Bu yüzden kapalı kalarak düşerler (sahibin kararı, 3.2):
+# ikisi SofaScore isteklerini proxy'den geçirir. 3.1 onları bir uyarıyla hâlâ okuyordu; 3.2'de hiç okunmazlar.
+# Sessizce okunmamaları yükseltmede erişim belirtecini ve Host izin listesini kapatır, istekleri kullanıcının kendi
+# adresinden gönderirdi (3.1.0'ın sürüm denetiminde yakalanan açık kalma). Bu yüzden kapalı kalarak düşerler:
 #
 #   * eski ad duruyor ve ayar yeni adıyla verilmemiş: ayarlar yüklenmez (GuardedNameError; CLI'de çıkış kodu 2,
 #     sunucu başlamaz, `ssc doctor` FAIL). İleti eski adı, yerine geçen ortam adını ve 3.2'de kalktığını söyler;
@@ -437,7 +435,7 @@ def named_variables(settings: Settings) -> Tuple[str, ...]:
     return tuple(name for name in (settings.client.proxy_env.strip(), settings.server.token_env.strip()) if name)
 
 
-LEGACY_REMOVED = "removed"    # 3.1 okumaz (P30)
+LEGACY_REMOVED = "removed"    # 3.1 okumaz
 LEGACY_BLOCKED = "blocked"    # GUARDED_NAMES: 3.2'de kalktı, yeni adı verilmedi: ayarlar yüklenmez
 LEGACY_IGNORED = "ignored"    # GUARDED_NAMES: 3.2'de kalktı, yeni adı da verildiği için yok sayıldı
 
@@ -690,7 +688,7 @@ def _document_layer(doc: Mapping[str, Any], *, layer: str, name: str, base: Opti
     """
     Bölümlü bir belgeyi (yapılandırma dosyası ya da overrides.json) katmana çevirir. Bilinmeyen bölüm ve
     anahtar hatadır: yanlış yazılmış bir ayar sessizce yok sayılmaz. `lists=False`: [[follow]], [[sink]] ve
-    [[schedule.task]] bu belgede verilemez (overrides.json; karar D11).
+    [[schedule.task]] bu belgede verilemez (overrides.json).
     """
     source = Source(layer, name)
     out = _Layer({}, {})
@@ -857,7 +855,7 @@ def parse_follows(
 
 def parse_sinks(items: Sequence[Mapping[str, Any]], name: str, base: Optional[Path]) -> Tuple[SinkSpec, ...]:
     """
-    [[sink]] tabloları -> SinkSpec. Modelin bilmediği anahtarlar `options`a geçer (türe özgü; P22 denetler).
+    [[sink]] tabloları -> SinkSpec. Modelin bilmediği anahtarlar `options`a geçer (türe özgü; sink kodu denetler).
 
     Buradaki hata iletileri reddedilen değeri yazmaz, türünü yazar: bir sink satırının alanı webhook adresi
     (yolu ya da sorgusu belirteç olabilir) ya da `secret_env`e adı yerine yazılmış imza anahtarı olabilir ve
@@ -897,7 +895,7 @@ def parse_sinks(items: Sequence[Mapping[str, Any]], name: str, base: Optional[Pa
             if not url.lower().startswith(("http://", "https://")):
                 raise ConfigError(f"{where} url: a webhook needs an http:// or https:// address")
             if not secret_env and not allow_unsigned:
-                # Karar D12: imzasız gönderim ancak açıkça istenirse
+                # İmzasız gönderim ancak açıkça istenirse
                 raise ConfigError(f"{where}: a webhook needs secret_env (or allow_unsigned = true)")
         elif url:
             raise ConfigError(f"{where} url: only a webhook sink takes a url")
@@ -930,7 +928,7 @@ def mask_sink_options(kind: Any, options: Mapping[str, Any]) -> Dict[str, Any]:
 
 def mask_task_options(run: Any, options: Mapping[str, Any]) -> Dict[str, Any]:
     """
-    Bir zamanlayıcı görevinin seçeneklerinin gösterilecek hali (`config show`, tanılama paketi; FX-34), sink'lerin
+    Bir zamanlayıcı görevinin seçeneklerinin gösterilecek hali (`config show`, tanılama paketi), sink'lerin
     kuralıyla (mask_sink_options): görevin `run`ının tanımladığı seçeneklerin (sofascore_scraper/jobs/scheduler.py
     `TASK_RUNS`: `league_id`, `scope`, `include_env`, `older_than`) değeri kalır, başka her anahtarın değeri `***`
     olur. Öyle bir anahtar zamanlayıcı kurulurken reddedilir (`check_tasks`), ama `config show` ve paket onu daha
@@ -1248,7 +1246,7 @@ def _build(
         if _rank(proxy_env_source) >= _rank(proxy_source):
             values["client.proxy"] = _named_secret(env, proxy_env, f"{proxy_env_source.name}: [client] proxy_env")
             proxy_source = sources["client.proxy"] = Source(proxy_env_source.layer, proxy_env)
-    # Bir proxy verildiyse ve daha güçlü bir yerde use_proxy söylenmediyse proxy kullanılır (karar D19)
+    # Bir proxy verildiyse ve daha güçlü bir yerde use_proxy söylenmediyse proxy kullanılır
     use_source = sources.get("client.use_proxy", _DEFAULT_SOURCE)
     if values["client.proxy"] and proxy_source.layer != LAYER_DEFAULT and _rank(use_source) < _rank(proxy_source):
         values["client.use_proxy"] = True
@@ -1260,7 +1258,7 @@ def _build(
         values["server.token"] = _named_secret(env, token_env, f"{token_env_source.name}: [server] token_env")
         sources["server.token"] = Source(token_env_source.layer, token_env)
 
-    # Korumalı 2.x adları (GUARDED_NAMES; sahibin kararı, 3.2): yeni adı verilmeden duran biri ayarları yüklemez.
+    # Korumalı 2.x adları (GUARDED_NAMES): yeni adı verilmeden duran biri ayarları yüklemez.
     # Değeri hiçbir zaman okunmaz
     blocked = [name for name in legacy_names_in(env, dotenv_values, named)
                if legacy_state(name, sources, named)[0] == LEGACY_BLOCKED]
@@ -1276,7 +1274,7 @@ def _build(
             warnings.append(ConfigWarning(
                 "retired_setting", f"{where} is no longer read: {reason}.",
             ))
-    # 2.x'in ortam adları okunmaz: her biri için yeni adı söyleyen bir uyarı (plan maddesi P30); korumalı dördü
+    # 2.x'in ortam adları okunmaz: her biri için yeni adı söyleyen bir uyarı; korumalı dördü
     # buraya yalnızca yeni adları da verilmişse gelir: yok sayıldıklarını söyleyen bir uyarı
     warnings.extend(legacy_warnings(env, dotenv_values, named, sources))
 
@@ -1418,7 +1416,7 @@ def _store_settings() -> model.StorageSettings:
 
 
 # Store ayarları içe aktaramaz (katman kuralı): dayanıklılığı, varsayılan veri dizinini ve açılış taramasının süresini
-# ona yükleyici verir, kendisi yüklenir yüklenmez (docs/design/01-storage.md bölüm 4.4)
+# ona yükleyici verir, kendisi yüklenir yüklenmez
 use_store_settings(_store_settings)
 
 

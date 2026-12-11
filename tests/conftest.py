@@ -5,7 +5,7 @@ Ortam değişkenleri modül yüklenirken ayarlanır — sofascore_scraper.* mod�
 .env'i ve DATA_DIR'i okuduğu için bunun herhangi bir test modülü import edilmeden
 önce olması gerekir. Geçici dizine küçük, sentetik bir veri seti yazılır.
 
-Bütün paket `STORE_SHADOW_CHECK=1` ile çalışır (plan maddesi ST-11): Store'un dışından eski düzen köklerine yazan
+Bütün paket `STORE_SHADOW_CHECK=1` ile çalışır: Store'un dışından eski düzen köklerine yazan
 ürün kodu ve Store'un temizlemesi not edilir ve o testin sonunda katalog, aynı ağacın sıfırdan kurulmuş haliyle
 karşılaştırılır (bkz. aşağıda "Gölge denetimi").
 """
@@ -75,7 +75,7 @@ os.environ["SOFASCORE_CONFIG"] = "none"
 # süreçlerin bütçe dosyasına dokunmaz, sahte uyku sayaçlarına fazladan bekleme girmez.
 os.environ["SOFASCORE_CLIENT__RATE"] = "0"
 os.environ["SOFASCORE_CLIENT__THROTTLE_DIR"] = os.path.join(_TMP, "throttle")
-# "Veri yok" yanıtını doğrulayan istek beklemeden (bulgu F29; varsayılan 60 sn): testler indirmelerini arka arkaya
+# "Veri yok" yanıtını doğrulayan istek beklemeden (varsayılan 60 sn): testler indirmelerini arka arkaya
 # çalıştırır ve ikinci çalıştırmanın doğrulamasını sabitler. Beklemeyi kendi testleri sınar (ortamdan siler:
 # tests/test_planning.py, tests/test_fetch_cancel.py, tests/characterization/test_fetch_flows.py).
 os.environ["SOFASCORE_FETCH__CONFIRM_EMPTY_AFTER_SECONDS"] = "0"
@@ -358,7 +358,7 @@ def _boundary_audit_hook(event: str, args: Tuple[Any, ...]) -> None:
         STORE_BOUNDARY.errors.append(f"{event}: {type(exc).__name__}: {exc}")
 
 
-# --- Gölge denetimi: testin kendi yazdıkları (plan maddesi ST-11) ----------------------------------
+# --- Gölge denetimi: testin kendi yazdıkları ---------------------------------------------------------
 #
 # Karşılaştırma "katalog dosyalarla eşit mi" sorusunu sorar. Test, depo açıkken veri dizinine kendisi dosya yazarsa
 # (fixture kurulumu, elle bozma) katalog bunu bilemez. Denetim kancası üç şeyi Store'a bildirir:
@@ -368,7 +368,7 @@ def _boundary_audit_hook(event: str, args: Tuple[Any, ...]) -> None:
 #     güvenmeden uzlaştırılır (testler dosyaları yerinde, dizinin mtime'ını değiştirmeden düzenleyebilir).
 #     Böylece ürün kodu, kataloğu dosyalarla eşit bir dizinde çalışmaya başlar ve yazdıkları gerçekten sınanır;
 #   * ürün kodunun yazdığı yol (`shadow_written`): eski düzen köklerine Store'un dışından yazan ürün kodu kalmadı
-#     (yazıcılar Store'dadır; eski kancalar FX-15'te kalktı). Böyle bir yazma, ardından katalog eşitlenmezse
+#     (yazıcılar Store'dadır; eski kancalar kaldırıldı). Böyle bir yazma, ardından katalog eşitlenmezse
 #     test sonunda fark olarak bildirilir (deposu hiç açılmamış dizinde bile).
 #
 # Testin son ürün çağrısından sonra yazdıkları eşitlenmeden kalır; o dizinin karşılaştırması atlanır. Erişimi
@@ -458,7 +458,7 @@ BOUNDARY_RECORDERS.append(ShadowEdits(os.path.join(ROOT, "sofascore_scraper"), o
 
 def _resync_before_planning() -> None:
     """
-    Gölge denetimi, indirme planı (plan maddesi RD-3). Planlayıcılar (`_needs_detail_fetch`, `refresh_due_ids`,
+    Gölge denetimi, indirme planı. Planlayıcılar (`_needs_detail_fetch`, `refresh_due_ids`,
     `collect_detail_match_ids`) dosyalara dokunmaz, kataloğa sorar; eskiden dosya okudukları için denetim
     kancası testin elle yazdıklarını o anda kataloğa alırdı (`shadow_resync`). Aynı güvence artık planın
     başında verilir: `QueryService.require_current` çağrılırken kancasız değişmiş bir dizin varsa katalog önce
@@ -627,7 +627,7 @@ def _isolate_request_layer(_restore_the_environment_and_resync_the_settings, req
     bridge_health.reset()  # köprü sağlık durumu da testten teste taşınmaz
     follows = sys.modules.get("sofascore_scraper.services.follows")
     if follows is not None:
-        follows.clear_search_cache()  # saklanan SofaScore araması da (FX-20)
+        follows.clear_search_cache()  # saklanan SofaScore araması da
     if request.node.get_closest_marker("browser") is None:
         async def _no_real_browser(self):
             raise RuntimeError("tests must not launch a real browser (mark the test with @pytest.mark.browser)")
@@ -722,7 +722,7 @@ def restore_cli_process() -> Any:
     `main.py`yi (ya da `sofascore_scraper.cli.main.main`i) bu süreçte çalıştıran testler için: CLI bir sürecin giriş
     noktasıdır ve süreç genelinde iz bırakır (çalışma dizini, etkin ayarlar ve köprünün ortama yazdıkları, log akışı,
     biçimi ve seviyesi). Hepsi testten sonra geri alınır. 3.0'a kadar `main.py`nin geçiş kabuğu bunu her komut için
-    kendisi yapıyordu (P30'da kalktı).
+    kendisi yapıyordu (3.1'de kalktı).
     """
     import logging
 

@@ -1,7 +1,7 @@
 """
 Kullanıcının seçtiği dilimler, uçtan uca.
 
-Ağ yok: indirmeler tests/fakes/sofascore.py'deki sahte taşıyıcıya gider (G-01'in dünyası); istek katmanı,
+Ağ yok: indirmeler tests/fakes/sofascore.py'deki sahte taşıyıcıya gider; istek katmanı,
 planlayıcı, boru hattı, yapılandırma yükleyicisi ve Store gerçektir. Sınananlar:
 
   * katmanlar: takibin `slices`'ı → `[slices.<spor>]` → `[defaults] slices` → kayıt defterinin varsayılanı;
@@ -49,7 +49,7 @@ LEAGUE = 17
 FOOTBALL = 9100001  # turnuva 17, ev sahibi 42, konuk 38; bitmiş
 TENNIS = 9200001  # turnuva 2361; bitmiş
 FOOTBALL_SLICES = ("statistics", "team_streaks", "pregame_form", "h2h", "lineups", "incidents")
-# FX-16: teniste kadro ve olaylar istenmez, point_by_point tamlığa girer
+# Teniste kadro ve olaylar istenmez, point_by_point tamlığa girer
 TENNIS_SLICES = ("statistics", "team_streaks", "pregame_form", "h2h", "point_by_point")
 
 
@@ -178,14 +178,14 @@ def test_the_config_file_becomes_the_policy(configure: Callable[[str], Path]) ->
 
     assert policy.defaults == ("statistics", "h2h", "lineups")
     assert _keys(policy.for_sport("football"), "football") == ["statistics", "h2h"]
-    # teniste kadro istenmez (FX-16): taban seçse de gelmez
+    # teniste kadro istenmez: taban seçse de gelmez
     assert _keys(policy.for_sport("tennis"), "tennis") == ["statistics", "h2h", "point_by_point"]
     assert _keys(policy.for_event("tennis", tournament_id=2361), "tennis") == ["statistics", "point_by_point"]
     assert planning.configured_policy() is policy  # ayarlar değişmedikçe önbellekten
 
 
 def test_the_default_configuration_selects_what_the_registry_selects() -> None:
-    """G-01 ve CLI goldenlarının dayanağı: varsayılan yapılandırmayla istekler ve dosyalar main ile aynıdır."""
+    """Karakterizasyon ve CLI goldenlarının dayanağı: varsayılan yapılandırmayla istekler ve dosyalar main ile aynıdır."""
     policy = planning.configured_policy()
     assert policy.defaults is None and not policy.sports and not policy.follows
     for sport in (*sports.sport_slugs(), None, "quidditch"):
@@ -196,7 +196,7 @@ def test_the_default_configuration_selects_what_the_registry_selects() -> None:
 def test_an_unset_default_keeps_the_registry_s_default_off_slices_off(configure: Callable[[str], Path],
                                                                      monkeypatch: pytest.MonkeyPatch) -> None:
     """
-    [defaults] slices verilmediyse taban kayıt defterinin `default_enabled`'ıdır (ör. P28'in oranları): ayarın
+    [defaults] slices verilmediyse taban kayıt defterinin `default_enabled`'ıdır (ör. bahis oranları): ayarın
     gösterilen varsayılanı ["core"] olsa da. Yazılan ["core"] ise grubun her dilimini seçer.
     """
     off = SliceSpec("probe", "/event/{event_id}/probe", default_enabled=False)
@@ -269,7 +269,7 @@ def test_completeness_counts_only_selected_counting_slices(fake: FakeSofaScore, 
     for selection in (["statistics"], ["statistics", "point_by_point"], ["point_by_point"]):
         assert planning.compute_need(states[FOOTBALL], selection, policy) == "none"
         assert planning.compute_need(states[TENNIS], selection, policy) == "none"
-    # Seçimi genişleyen maç eksik dilimleri için yeniden doldurulur; isteğe bağlı dilim (FX-16'dan beri futbolun ve
+    # Seçimi genişleyen maç eksik dilimleri için yeniden doldurulur; isteğe bağlı dilim (futbolun ve
     # tenisin pregame_form'u) tamlığa girmez
     assert planning.compute_need(states[FOOTBALL], ["statistics", "h2h"], policy) == "refill"
     assert planning.missing_slice_keys(states[FOOTBALL], ["core"]) == ("team_streaks", "h2h", "lineups", "incidents")
@@ -476,7 +476,7 @@ def test_an_invalid_selection_is_refused(leagues: Path, slices: Dict[str, Any]) 
 
 
 def test_a_league_file_follow_cannot_hold_a_selection(leagues: Path) -> None:
-    # FX-19: yeni takip (yapılandırma dosyası olmadan da) takip tablosundadır ve seçim tutar
+    # Yeni takip (yapılandırma dosyası olmadan da) takip tablosundadır ve seçim tutar
     created = client.post("/api/v1/follows", json={"entity_id": 8, "name": "LaLiga", "slices": {"include": ["h2h"]}})
     assert created.status_code == 201, created.text
     assert created.json()["data"]["slices"] == {"include": ["h2h"]}
@@ -495,7 +495,7 @@ def test_with_a_config_file_a_tournament_follow_holds_its_selection(leagues: Pat
     assert created.json()["data"]["origin"] == "api"
     store = open_store(leagues.parent.parent / "follows-data")
     policy = planning.configured_policy(store)
-    # P28: `odds` seçilince maçın dört oran dilimi de seçilir
+    # `odds` seçilince maçın dört oran dilimi de seçilir
     assert _keys(policy.for_event("football", tournament_id=8), "football") == [
         key for key in FOOTBALL_SLICES if key != "lineups"] + ["odds_featured", "odds_all", "odds_changes",
                                                                 "winning_odds"]
@@ -509,7 +509,7 @@ def test_sports_carry_the_registry_fields_and_the_configured_selection(configure
     first = football["slices"][0]
     assert first == {"key": "statistics", "path": "/event/{event_id}/statistics", "required": True,
                      "default_enabled": True, "selected": True, "group": "core", "owner": "event",
-                     "phases": ["live", "post"], "keep_history": False, "max_age_seconds": None}  # FX-31
+                     "phases": ["live", "post"], "keep_history": False, "max_age_seconds": None}
     assert football["slices"][1]["phases"] == ["pre", "live", "post"]  # team_streaks
     esports = {s["key"]: s for s in client.get("/api/v1/sports/esports").json()["data"]["slices"]}
     assert esports["esports_games"]["phases"] == ["live", "post"] and esports["esports_games"]["required"] is True

@@ -1,5 +1,5 @@
 """
-Ortak istek bütçesinin öncelik şeridi (FX-23, bulgu F16): web arayüzündeki arama ve öneriler, bir indirmenin
+Ortak istek bütçesinin öncelik şeridi: web arayüzündeki arama ve öneriler, bir indirmenin
 bütçede bekleyen isteklerinin önüne geçer; bütçe aşılmaz. Ağ yok; saat sahte.
 """
 from __future__ import annotations
@@ -109,7 +109,7 @@ def test_the_state_file_stays_in_its_old_form_without_priority_requests():
 
 def test_an_interactive_search_waits_one_interval_while_a_download_queue_waits(tmp_path):
     """
-    F16: 1 istek/sn'de 8 istek sıra bekliyorken arama önceden 8 sn bekliyordu; şimdi bir aralık. Arka planın
+    1 istek/sn'de 8 istek sıra bekliyorken arama önceden 8 sn bekliyordu; şimdi bir aralık. Arka planın
     istekleri uyanınca kaymayı görür ve bir aralık daha bekler: bütün istekler yine 1 sn arayla gider.
     """
     clock = Clock()

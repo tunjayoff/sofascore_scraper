@@ -1,7 +1,7 @@
--- state.db, geçiş 0001: docs/design/01-storage.md bölüm 3.3'teki DDL.
+-- state.db, geçiş 0001: ilk şema.
 -- state.db yeniden kurulamayan her şeyi tutar (takipler, işler, olay akışları, sink imleçleri, izleyici
 -- durumu, çalışma zamanı bilgileri, kilit sahipleri, taşıma geçmişi); catalog.db ise tümüyle türetilir.
--- Geçişler yeniden çalıştırılabilir yazılır (bölüm 7.3): her CREATE "IF NOT EXISTS" ile.
+-- Geçişler yeniden çalıştırılabilir yazılır: her CREATE "IF NOT EXISTS" ile.
 
 CREATE TABLE IF NOT EXISTS meta (
   key   TEXT PRIMARY KEY,

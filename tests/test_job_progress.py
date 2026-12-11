@@ -62,7 +62,7 @@ def test_detail_counters_are_published_as_matches_fields():
 
 
 def test_the_export_phase_is_gone():
-    """İşin CSV aşaması EX-1'de kalktı; ağırlığı FX-15'te: bilinmeyen aşama reddedilir."""
+    """İşin CSV aşaması ve ağırlığı kaldırıldı: bilinmeyen aşama reddedilir."""
     with pytest.raises(ValueError):
         make(["details", "export"])
 
@@ -184,7 +184,7 @@ def job_env(tmp_path, monkeypatch):
 
 def _listing_faces(ui: Any) -> None:
     """
-    Sahte sezon / program indiricilerine servisin tipli yüzünü (P14: `list_seasons`, `list_schedule`) ekler: eski adlı
+    Sahte sezon / program indiricilerine servisin tipli yüzünü (`list_seasons`, `list_schedule`) ekler: eski adlı
     sahte yöntemlerin sonucu liste sonucu olur (program True → maç listelendi, False → boş).
     """
     from sofascore_scraper.services.listing import ListingResult
@@ -201,7 +201,7 @@ def _listing_faces(ui: Any) -> None:
 def run(fj, store, monkeypatch, ui, payload):
     from web_job import run_sync_job
 
-    # `ui` servis bağlamının (ServiceContext) yerini tutar; işin CSV aşaması yok (EX-1), dışa aktarma çağrılırsa ona gider
+    # `ui` servis bağlamının (ServiceContext) yerini tutar; işin CSV aşaması yok, dışa aktarma çağrılırsa ona gider
     ui.config = deps.config_manager()
     _listing_faces(ui)
     sync_fakes.install(monkeypatch)

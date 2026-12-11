@@ -43,7 +43,7 @@ CASES = [
     ({"LANG": "en_US.UTF-8", "SOFASCORE_DISPLAY__LANGUAGE": "tr"}, None, "tr"),
     ({"LANG": "en_US.UTF-8", "SOFASCORE_DISPLAY__LANGUAGE": "TR"}, None, "tr"),
     ({"LANG": "tr_TR.UTF-8", "SOFASCORE_DISPLAY__LANGUAGE": "de"}, None, "tr"),  # desteklenmeyen ayar yok sayılır
-    # 2.x'in LANGUAGE ve APP_LANGUAGE adları 3.1'de okunmaz (P30); LANGUAGE gettext'in değişkenidir
+    # 2.x'in LANGUAGE ve APP_LANGUAGE adları 3.1'de okunmaz; LANGUAGE gettext'in değişkenidir
     ({"LANG": "en_US.UTF-8", "LANGUAGE": "tr"}, None, "en"),
     ({"LANG": "en_US.UTF-8", "LANGUAGE": "tr_TR:tr"}, None, "en"),
     ({"LANG": "en_US.UTF-8", "APP_LANGUAGE": "tr"}, None, "en"),
@@ -260,17 +260,17 @@ def test_cli_locale_files_have_the_same_keys_and_placeholders():
 def test_keys_used_by_the_cli_and_the_launcher_exist():
     en = _locale("en")
     used = set()
-    for name in ("sofascore_scraper/bridge_health.py",):  # 2.x'in indiricileri P30'da kalktı
+    for name in ("sofascore_scraper/bridge_health.py",):  # 2.x'in indiricileri 3.1'de kalktı
         used |= set(re.findall(r"""\bt\(\s*['"]([a-z0-9_]+)['"]""", (REPO / name).read_text(encoding="utf-8")))
     launcher = (REPO / "scripts" / "start_web.py").read_text(encoding="utf-8")
     used |= {"launcher_" + key for key in re.findall(r'_t\(\s*"([a-z_]+)"', launcher)}
-    # P25: main.py'nin web sunucusu dalı `ssc serve` oldu; P30: main.py'nin bayrakları ve metinleri gitti
+    # main.py'nin web sunucusu dalı `ssc serve` oldu; eski bayrakları ve metinleri 3.1'de kalktı
     assert len(used) > 20
     assert used <= set(en), sorted(used - set(en))
     # Kullanılmayan çeviri kalmasın (bu değişiklikle eklenen ön ekler için)
     doctor_text = (REPO / "sofascore_scraper" / "doctor.py").read_text(encoding="utf-8")
-    # `details_*` anahtarlarını P15'e kadar MatchDataFetcher yazdırıyordu; artık günlük satırıdırlar ve anahtarlar
-    # terminal menüsüyle (P26) kullanım taramasından sonra silinir
+    # `details_*` anahtarlarını eskiden MatchDataFetcher yazdırıyordu; artık günlük satırıdırlar ve anahtarlar
+    # terminal menüsü kaldırıldıktan sonra kullanım taramasıyla temizlenir
     for key in en:
         if key.startswith("launcher_"):
             assert f'"{key[len("launcher_"):]}"' in launcher, key
@@ -372,7 +372,7 @@ def test_settings_api_says_whether_the_language_is_pinned(monkeypatch):
     assert shown() == ("tr", True)
 
 
-# --- yapılandırma katmanları: sofascore.toml ve Ayarlar sayfası (FX-22) ------------------------------------
+# --- yapılandırma katmanları: sofascore.toml ve Ayarlar sayfası --------------------------------------------
 # Uygulama dili ayar yükleyicisinin katman sırasıyla da bulur: ortam (uygulama `.env`'i ortama yükler) >
 # sofascore.toml > overrides.json (Ayarlar sayfası) > sistem dili. Başlatıcı ve başlatma betikleri yükleyiciyi
 # (dotenv'e bağlı) yüklemeden aynı sonucu doctor.Context'ten alır.

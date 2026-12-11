@@ -4,11 +4,11 @@ Takip başına kapsam ve oyuncu takibinin maçları:
   * oyuncu takibinin eşitlemesi listesinin maç kimliklerini saklar (`store.runtime`, `follow_sync.remember_listing`):
     tam okunan liste öncekinin yerine geçer, yarım kalan öncekiyle birleşir;
   * `/api/v1/status` `summary.follows[]`: her takibin saklanan, bitmiş ve bitmiş olup ayrıntısı saklanan maçları ve
-    kapsamı (turnuva, takım, oyuncu, tek maç; FX-26'nın ortak kuralı); listesi henüz okunmamış oyuncu `counted`
+    kapsamı (turnuva, takım, oyuncu, tek maç; ortak kural); listesi henüz okunmamış oyuncu `counted`
     yanlış;
   * `GET /api/v1/events?follow=player:7`: oyuncunun maçları; öteki süzgeçlerle VE.
 
-Ağ yok: FX-19'un sahte dünyası (tests/test_fx19_follow_sync.py; oyuncu 7'nin listesinde 9100002 ve 9100003).
+Ağ yok: sahte dünya (tests/test_fx19_follow_sync.py; oyuncu 7'nin listesinde 9100002 ve 9100003).
 """
 from __future__ import annotations
 
@@ -70,7 +70,7 @@ def test_a_partial_list_is_added_to_the_previous_one(store: Store) -> None:
 
 def test_every_kind_of_follow_is_counted_by_the_same_rule(store: Store, fake: FakeSofaScore) -> None:
     """
-    FX-26'nın kuralı: yalnızca bitmiş maçlar sayılır. Takımın dört maçının ikisi bitmiş (9100004 başlamadı, 9300001
+    Ortak kural: yalnızca bitmiş maçlar sayılır. Takımın dört maçının ikisi bitmiş (9100004 başlamadı, 9300001
     oynanıyor); tek maç takibi kendisidir; lig takibinin sayıları özetin satırındandır.
     """
     follow(store, "team", TEAM, "Team 42")

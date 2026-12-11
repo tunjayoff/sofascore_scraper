@@ -1,6 +1,6 @@
 """
-Dışa aktarmanın katılımcı süzgeci (B1, e2e F13: dışa aktarma yalnızca lig takibiyle süzülebiliyordu; bir takım ya da
-oyuncu takibi seçilemiyordu):
+Dışa aktarmanın katılımcı süzgeci (dışa aktarma yalnızca lig takibiyle değil, takım ya da
+oyuncu takibiyle de süzülebilir):
 
   * servis: `DatasetFilter.team_ids` / `player_ids` ve `ExportSpec.team_ids` / `player_ids`; takım maçın iki
     tarafından biridir, oyuncu maçın saklanan kadrosundadır; ikisi tek süzgeçtir (biri yeter), öteki süzgeçlerle VE;
@@ -99,7 +99,7 @@ def test_a_player_stands_for_the_events_whose_stored_lineups_name_him(store: Sto
 
 def test_a_player_follows_stored_match_list_comes_before_the_lineups(store: Store) -> None:
     """
-    FX-34: oyuncu takibinin saklanan maç listesi (B2, `follow_events:player:<kimlik>`) önce okunur ve kadrolarla
+    Oyuncu takibinin saklanan maç listesi (`follow_events:player:<kimlik>`) önce okunur ve kadrolarla
     birleşir: kadrosu saklanmamış maç (E2) da bulunur; katalogda olmayan kimlik ve öteki süzgeçler dışı kalır.
     """
     def remember(player: int, events: List[int]) -> None:

@@ -26,7 +26,7 @@ import { etaSeconds, noteProgress } from '@/app/eta'
 import { breakerText, countsText, faceText, isTerminal, jobErrorText, jobKindText, jobLeague, jobTarget, phaseText, readProgress, readRequests, requestsText, rerunBody, waitText, type ProgressView } from './jobText'
 
 /**
- * Job detail (6.9): state, origin and times; the live progress with phase, counts, ETA and SofaScore's
+ * Job detail: state, origin and times; the live progress with phase, counts, ETA and SofaScore's
  * back-off; the event log over SSE (resumed with Last-Event-ID, a gap reloads the job); Stop for a running
  * job (also one of another process) and Run again for a finished one; the result of a finished job.
  */
@@ -61,13 +61,13 @@ let eventLog: JobEventMessage[] = []
 const notFound = computed(() => error.value instanceof V1Error && error.value.code === 'not_found')
 const terminal = computed(() => !!job.value && isTerminal(job.value.state))
 const progress = computed(() => live.value ?? readProgress(job.value?.progress))
-// the pace of the last minutes, measured here: the time left is the longer of it and the server's (FX-24 F17)
+// the pace of the last minutes, measured here: the time left is the longer of it and the server's
 watch(progress, (p) => {
   if (job.value && !terminal.value) noteProgress(job.value.id, p)
 })
 const eta = computed(() => etaSeconds(job.value?.id, progress.value))
 const result = computed(() => (job.value?.result ?? null) as Record<string, unknown> | null)
-/** The requests a finished download sent (B2, F17): from its result, else from its last progress. */
+/** The requests a finished download sent: from its result, else from its last progress. */
 const resultRequests = computed(() => readRequests(result.value?.requests) ?? readProgress(job.value?.progress).requests)
 const failedList = computed(() => {
   const r = result.value?.failed
@@ -136,7 +136,7 @@ function addEvent(e: JobEventMessage) {
 
 /**
  * The season names of a league, read once (the stored season list, this server only), so that the log says
- * "season 2025" instead of "season #76138" (FX-24 F8); the lines already shown are written again then.
+ * "season 2025" instead of "season #76138"; the lines already shown are written again then.
  */
 const seasonsAsked = new Set<number>()
 function nameSeasons(league: number) {

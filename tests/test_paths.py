@@ -59,7 +59,7 @@ def test_browser_profile_dir_follows_the_environment_and_ignores_a_blank_value(m
 
 
 def test_only_the_config_and_profile_helpers_remain():
-    """Veri dizini düzeninin yardımcıları (safe_name, league_dir_name, summary_paths ...) Store'a geçti (ST-28)."""
+    """Veri dizini düzeninin yardımcıları (safe_name, league_dir_name, summary_paths ...) Store'a geçti."""
     public = {name for name in vars(paths) if not name.startswith("_") and name != "os"}
     assert public == {"env_file_path", "config_dir", "default_league_config_path", "DEFAULT_BROWSER_PROFILE_DIR",
                       "browser_profile_dir"}

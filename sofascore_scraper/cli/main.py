@@ -1,16 +1,16 @@
 """
-Yeni CLI'nin giriş noktası (docs/design/02-services.md bölüm 4; plan maddesi P18).
+Yeni CLI'nin giriş noktası.
 
     ssc [genel bayraklar] <komut> [seçenekler]
     python -m sofascore_scraper.cli.main ...
 
 Bu modül komutları bilmez: sofascore_scraper/cli/commands/ altındaki modüller kendini kaydeder, argparse ağacı kayıttan
-kurulur. Burada duranlar: genel bayraklar (bölüm 4.2), ayrıştırma, ayarların yüklenmesi, sonucun ve hatanın
-yazılması (bölüm 4.4) ve çıkış kodu (bölüm 4.5).
+kurulur. Burada duranlar: genel bayraklar, ayrıştırma, ayarların yüklenmesi, sonucun ve hatanın
+yazılması ve çıkış kodu.
 
-Genel bayraklar komuttan önce de sonra da verilebilir (`ssc --json doctor`, `ssc doctor --json`). `--wait`,
-`--progress` ve `--log-format` P19 ile geldi: ilk ikisini iş çalıştıran komutlar okur (sofascore_scraper/cli/commands/sync.py),
-üçüncüsü ayarlar yüklendikten sonra konsol log satırlarının biçimini seçer (sofascore_scraper/logger.py).
+Genel bayraklar komuttan önce de sonra da verilebilir (`ssc --json doctor`, `ssc doctor --json`). `--wait` ve
+`--progress` bayraklarını iş çalıştıran komutlar okur (sofascore_scraper/cli/commands/sync.py); `--log-format`
+ise ayarlar yüklendikten sonra konsol log satırlarının biçimini seçer (sofascore_scraper/logger.py).
 
 Sinyaller (sofascore_scraper/cli/signals.py): komut çalışırken SIGTERM, Ctrl+C gibi KeyboardInterrupt olur ve `cancelled`
 (143) olarak yazılır; iş çalıştıran komutlar iş süresince kendi işleyicilerini kurar (iptal, sonuç, 130 / 143).
@@ -85,7 +85,7 @@ class ParserTree:
 
 @dataclass(frozen=True)
 class GlobalOptions:
-    """Ayrıştırılmış genel bayraklar (bölüm 4.2)."""
+    """Ayrıştırılmış genel bayraklar."""
 
     config: Optional[str] = None
     data_dir: Optional[str] = None
@@ -473,7 +473,7 @@ def main(argv: Optional[Sequence[str]] = None, *, prog: Optional[str] = None) ->
 
         path = namespace._command
         if path is None:
-            # Komut verilmedi: yardım metni stderr'e, çıkış kodu 2 (02-services.md 4.7)
+            # Komut verilmedi: yardım metni stderr'e, çıkış kodu 2
             group = " ".join(namespace._group) or None
             command_name = group
             raise UsageError("a command is required", {"usage": tree.parsers[namespace._group].format_help().strip()})

@@ -1,5 +1,5 @@
 """
-Listeler: sezon listeleri ve sezon programları tipli iş birimleri olarak (sofascore_scraper/services/listing.py, plan maddesi P14).
+Listeler: sezon listeleri ve sezon programları tipli iş birimleri olarak (sofascore_scraper/services/listing.py).
 
 Ağ yok: istekler tests/fakes/sofascore.py'deki sahte taşıyıcıya gider; istek katmanı, getirme boru hattı ve Store
 gerçektir. Hatalar sahte taşıyıcıyla enjekte edilir. Akışların goldenları tests/characterization/test_fetch_flows.py'de.
@@ -497,7 +497,7 @@ def test_event_pages_are_deduplicated_and_paged(store: Any) -> None:
 
 
 def test_event_pages_keep_unfinished_matches(store: Any) -> None:
-    """ST-27: sayfa her durumdaki maçıyla saklanır; "yalnızca bitmiş maçlar" yalnızca sonucun `chunks`'ını süzer."""
+    """Sayfa her durumdaki maçıyla saklanır; "yalnızca bitmiş maçlar" yalnızca sonucun `chunks`'ını süzer."""
     base = f"{BASE}/season/1"
     api = _Api({f"{base}/events/next/0": _ok({"events": [_event(5, "notstarted", 0)], "hasNextPage": False})})
 
@@ -510,7 +510,7 @@ def test_event_pages_keep_unfinished_matches(store: Any) -> None:
 
 
 def test_empty_rounds_are_never_stored(store: Any) -> None:
-    """ST-27: maçı olmayan tur saklanmaz (SAVE_EMPTY_ROUNDS ayarı ve argümanı 3.1'de kalktı)."""
+    """Maçı olmayan tur saklanmaz (SAVE_EMPTY_ROUNDS ayarı ve argümanı 3.1'de kalktı)."""
     base = f"{BASE}/season/1"
     api = _Api({f"{base}/rounds": _ok({"rounds": [{"round": 1}]}),
                 f"{base}/events/round/1": _ok({"events": [], "hasNextPage": False})})

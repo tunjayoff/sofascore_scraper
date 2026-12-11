@@ -8,12 +8,12 @@ from sofascore_scraper import sports
 
 REPO = Path(__file__).resolve().parent.parent
 ORIGINAL = ("football", "basketball", "tennis")
-# A sınıfı, periyot tabanlı sekiz spor (plan maddesi SP-1)
+# A sınıfı, periyot tabanlı sekiz spor
 PERIOD_SPORTS = ("american-football", "aussie-rules", "ice-hockey", "handball", "rugby", "futsal", "minifootball",
                  "floorball")
-# A sınıfı, set tabanlı beş spor (plan maddesi SP-2)
+# A sınıfı, set tabanlı beş spor
 SET_SPORTS = ("volleyball", "badminton", "table-tennis", "padel", "snooker")
-# B sınıfı: kendi durum ya da skor mantığı olan beş spor (plan maddesi SP-3)
+# B sınıfı: kendi durum ya da skor mantığı olan beş spor
 CLASS_B_SPORTS = ("baseball", "cricket", "esports", "darts", "mma")
 REGISTERED = ORIGINAL + PERIOD_SPORTS + SET_SPORTS + CLASS_B_SPORTS
 COMMON_KEYS = ("statistics", "team_streaks", "pregame_form", "h2h", "lineups", "incidents")
@@ -109,7 +109,7 @@ def test_set_formats():
 
 def test_individual_sports():
     """
-    Bireysel sporlar (B1, e2e F31): oyuncuları SofaScore'da takım olarak listelenenler. Web arayüzü bu listeyi
+    Bireysel sporlar: oyuncuları SofaScore'da takım olarak listelenenler. Web arayüzü bu listeyi
     artık kendisi tutmaz, GET /api/v1/sports'un `individual` alanını okur.
     """
     assert [s.slug for s in sports.SPORTS if s.individual] == [
@@ -176,7 +176,7 @@ def test_unregistered_lookalikes_keep_the_legacy_mapping():
 
 
 def test_registered_lookalikes_resolve_to_their_own_sport():
-    """SP-1'den önce "American football" ve "minifootball" futbol, SP-2'den önce "Table tennis" tenis sayılıyordu."""
+    """Eskiden "American football" ve "minifootball" futbol, "Table tennis" tenis sayılıyordu."""
     assert _normalize_before_registry("American football") == "football"
     assert sports.normalize_sport("American football") == "american-football"
     assert sports.normalize_sport("minifootball") == "minifootball"
@@ -221,8 +221,8 @@ def test_detail_slice_table():
         ("innings", "/event/{event_id}/innings"),
     ]
     assert all(s.default_enabled for s in sports.DETAIL_SLICES)
-    assert all(s.required for s in sports.DETAIL_SLICES)  # esports_games da (FX-31)
-    # spora göre: point_by_point teniste, dartta (FX-16), badmintonda ve masa tenisinde (FX-31) tamlığa girer
+    assert all(s.required for s in sports.DETAIL_SLICES)  # esports_games da
+    # spora göre: point_by_point teniste, dartta, badmintonda ve masa tenisinde tamlığa girer
     # (tests/test_sport_slices.py); istatistik gibi maç başlayınca vardır
     assert sports.get_slice("point_by_point").sports == frozenset({"tennis", "darts", "badminton", "table-tennis"})
     assert sports.get_slice("point_by_point").optional_in == frozenset()
@@ -252,7 +252,7 @@ def test_slice_url():
 
 
 # Spor başına bütün dilimler ve tamlık: tests/test_sport_slices.py (kanıt tablosuna karşı)
-# FX-16: futbol, basketbol ve teniste pregame_form istenir ama tamlığa girmez; teniste kadro ve olaylar istenmez,
+# Futbol, basketbol ve teniste pregame_form istenir ama tamlığa girmez; teniste kadro ve olaylar istenmez,
 # point_by_point tamlığa girer
 NO_FORM = tuple(k for k in COMMON_KEYS if k != "pregame_form")
 TENNIS_KEYS = ("statistics", "team_streaks", "pregame_form", "h2h", "point_by_point")
@@ -263,9 +263,9 @@ TENNIS_KEYS = ("statistics", "team_streaks", "pregame_form", "h2h", "point_by_po
     ("basketball", COMMON_KEYS, NO_FORM),
     ("tennis", TENNIS_KEYS, ("statistics", "team_streaks", "h2h", "point_by_point")),
     ("handball", COMMON_KEYS, COMMON_KEYS),
-    # FX-36: voleybolda istatistik, kadro, olaylar ve pregame_form isteğe bağlı
+    # Voleybolda istatistik, kadro, olaylar ve pregame_form isteğe bağlı
     ("volleyball", COMMON_KEYS, ("team_streaks", "h2h")),
-    # FX-31: masa tenisinde kadro istenmez, pregame_form isteğe bağlı, point_by_point tamlığa girer
+    # Masa tenisinde kadro istenmez, pregame_form isteğe bağlı, point_by_point tamlığa girer
     ("table-tennis", ("statistics", "team_streaks", "pregame_form", "h2h", "incidents", "point_by_point"),
      ("statistics", "team_streaks", "h2h", "incidents", "point_by_point")),
     ("waterpolo", COMMON_KEYS, COMMON_KEYS),
@@ -310,7 +310,7 @@ def test_frontend_locales_have_every_sport_label(locale):
 def test_detail_slice_is_the_slice_spec_with_todays_defaults():
     assert sports.DetailSlice is sports.SliceSpec
     for s in sports.DETAIL_SLICES:
-        # e-sporun oyunları (SP-3), kriketin innings'i, istatistik ve sayı sayı akış (FX-31) maç başlamadan
+        # e-sporun oyunları, kriketin innings'i, istatistik ve sayı sayı akış maç başlamadan
         # yoktur: yalnızca canlı ve bitmiş evrede
         started = ("statistics", "point_by_point", "esports_games", "innings")
         phases = frozenset({"live", "post"}) if s.key in started else sports.ALL_PHASES
@@ -352,7 +352,7 @@ def test_select_slices_without_a_selection_is_slices_for(sport):
     for phase in sports.PHASES:
         assert sports.select_slices("event", sport, phase=phase) == tuple(
             s for s in sports.slices_for(sport) if phase in s.phases)
-    # FX-31: istatistik yalnızca maç başlayınca
+    # İstatistik yalnızca maç başlayınca
     assert "statistics" not in {s.key for s in sports.select_slices("event", sport, phase="pre")}
     assert "statistics" in {s.key for s in sports.select_slices("event", sport, phase="live")}
     assert sports.select_slices("season", sport) == ()
@@ -370,12 +370,12 @@ def test_select_slices_with_a_selection():
                                                                            if k not in ("h2h", "point_by_point"))
     narrow = sports.SliceSelection(base=("h2h",), enable=("statistics",))
     assert _keys(sports.select_slices("event", "tennis", narrow)) == ("statistics", "h2h")
-    # FX-16: teniste olaylar istenmez; seçim onu açamaz
+    # Teniste olaylar istenmez; seçim onu açamaz
     no_incidents = sports.SliceSelection(base=("h2h",), enable=("incidents",))
     assert _keys(sports.select_slices("event", "tennis", no_incidents)) == ("h2h",)
     # "statistics" hem dilim anahtarı hem (tasarımda) grup adı
     assert _keys(sports.select_slices("event", "football", ["statistics"])) == ("statistics",)
-    # P28: `odds` grubu maçın dört oran dilimini seçer (varsayılan olarak kapalılar)
+    # `odds` grubu maçın dört oran dilimini seçer (varsayılan olarak kapalılar)
     assert _keys(sports.select_slices("event", "football", ["odds"])) == (
         "odds_featured", "odds_all", "odds_changes", "winning_odds")
 

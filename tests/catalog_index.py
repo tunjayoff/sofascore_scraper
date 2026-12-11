@@ -2,8 +2,8 @@
 Testin elle yazdığı eski düzen dosyalarını kataloğa alan yardımcılar.
 
 Eski düzen yazıcılarının Store kancaları (`shadow_event`, `shadow_schedules`, `shadow_season_lists`,
-`shadow_changes`, `shadow_cleared`; plan maddesi ST-11) ürün kodunda çağıranı kalmadığı için plan maddesi FX-15'te
-kalktı. Eski düzende bir kayıt kuran testler (tests/legacy_writer.py, tests/detail_records.py ve birkaç test)
+`shadow_changes`, `shadow_cleared`) ürün kodunda çağıranı kalmadığı için kaldırıldı.
+Eski düzende bir kayıt kuran testler (tests/legacy_writer.py, tests/detail_records.py ve birkaç test)
 kancanın işini burada, deponun kendi dizinleyicisiyle yapar (`Catalog.index_event`, `sync_listings`): katalog,
 testin yazdığını bir sonraki açılışı beklemeden görür.
 

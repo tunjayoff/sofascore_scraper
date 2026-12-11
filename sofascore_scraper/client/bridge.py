@@ -10,13 +10,12 @@ sofascore.com/captcha.html sayfasındaki gömülü Turnstile'ı Scrapling'in sol
 özelliğiyle geçerek çözülür; sonuç sofa_captcha cookie'si ve JWT token'dır. Standart
 Playwright ile headless modda Turnstile hiç geçilemiyordu (ölçüm: 0/12 istek).
 
-Modül P24 ile sofascore_scraper/challenge_solver.py'den buraya taşındı; eski ad FX-32 ile kalktı (araştırma betikleri de
-bu modülü içe aktarır).
+Modül sofascore_scraper/challenge_solver.py'den buraya taşındı; eski ad kaldırıldı.
 API kökü sofascore_scraper/client/transport.py'deki ayardan (`api_url`) gelir; köprü kendi kökünü tutmaz.
 
-İptal (docs/design/02-services.md 2.4; plan bölüm 15, satır 61 ve 92): köprünün sonucunu bekleyen çağıran kendi
-iptal kontrolüne de bakar, sync yolda (_run_sync, P24) ve her indirmenin geçtiği async yolda
-(_run_on_background_loop, FX-18). Ortak challenge çözümünü ya da sayfanın fetch()'ini bekleyen bir çağıran iş
+İptal: köprünün sonucunu bekleyen çağıran kendi
+iptal kontrolüne de bakar, sync yolda (_run_sync) ve her indirmenin geçtiği async yolda
+(_run_on_background_loop). Ortak challenge çözümünü ya da sayfanın fetch()'ini bekleyen bir çağıran iş
 durdurulunca beklemeyi bırakır; ortak çözüm (asyncio.shield) diğer bekleyenler için sürer. Köprüden çıkan bir
 istek, bütçeden sıra ayırmadan önce de iptale bakar (_wait_for_slot): durdurmadan sonra hiçbir istek gönderilmez.
 """
@@ -246,9 +245,9 @@ async def _wait_for_slot() -> None:
     """
     Ortak bütçeden sıra alır ve bekler; beklenen süre çağrının zaman aşımına eklenir.
 
-    İş iptal edildiyse sıra hiç ayrılmaz (FX-18, plan bölüm 15 satır 92): istek semaforunu durdurmadan önce
+    İş iptal edildiyse sıra hiç ayrılmaz: istek semaforunu durdurmadan önce
     almış, köprünün içinde (ensure_ready, ortak çözüm) bekleyen bir istek durdurmadan sonra gönderilmez.
-    Ayrılmış ve zamanı gelmiş bir sıra ise geri verilmez, istek gider (FX-6'nın kuralı; kontrol bu yüzden
+    Ayrılmış ve zamanı gelmiş bir sıra ise geri verilmez, istek gider (kontrol bu yüzden
     ayırmadan önce yapılır).
 
     Bekleme, çağıranın işi iptal edilince en geç _CANCEL_CHECK_SECONDS içinde kesilir (sync yolda
@@ -269,12 +268,12 @@ async def _wait_for_slot() -> None:
         with throttle.give_back_if_interrupted(delay):
             sleep = asyncio.sleep if shared else _cancellable_sleep
             await sleep(delay)
-            # Etkileşimli bir istek önüne geçtiyse (FX-23, F16) kaydırılan sırayı bekler
+            # Etkileşimli bir istek önüne geçtiyse kaydırılan sırayı bekler
             extra = await throttle.settle_async(delay, sleep)
             if extra and wait is not None:
                 wait.own += extra
             waited = float(delay) + (extra or 0.0)
-    # Sırası gelen istek çağıranın işine bildirilir (işin istek sayacı, B2): görev çağıranın bağlamını taşır
+    # Sırası gelen istek çağıranın işine bildirilir (işin istek sayacı): görev çağıranın bağlamını taşır
     notify_request(waited)
 
 
@@ -282,7 +281,7 @@ def _session_class() -> Any:
     """
     Scrapling'in tarayıcı oturumu sınıfı. Scrapling içe aktarılırken "scrapling" logger'ına kendi konsol handler'ını
     kurar; satırlar hem onunla hem kök logger'la iki kez yazılıyordu. Logger uygulamanın handler'larına bağlanır:
-    her satır bir kez, uygulamanın biçiminde (FX-23, bulgu F3).
+    her satır bir kez, uygulamanın biçiminde.
     """
     from scrapling.fetchers import AsyncStealthySession
 
@@ -735,7 +734,7 @@ async def _run_on_background_loop(coro, timeout: float = REQUEST_TIMEOUT, *, can
     (örn. asyncio.run ile açılıp kapanan geçici döngü) kullanılırsa sonraki çağrılar askıda kalır.
     `timeout`: ortak bütçede sıra beklenen süre HARİÇ en uzun çalışma süresi.
 
-    `cancellable`: _run_sync'teki gibi (FX-18, plan bölüm 15 satır 61). Çağıran beklerken kendi iptal kontrolüne
+    `cancellable`: _run_sync'teki gibi. Çağıran beklerken kendi iptal kontrolüne
     _CANCEL_CHECK_SECONDS'ta bir bakar; iptalde coroutine'e kısa bir süre tanınır (sıra beklemesindeyse kendisi
     biter ve sırayı geri verir; o arada gelen yanıt döndürülür), bitmezse çağıran FetchCancelled fırlatır ve
     coroutine iptal edilir. Ortak challenge çözümü (asyncio.shield) öteki bekleyenler için sürer. Tarayıcının

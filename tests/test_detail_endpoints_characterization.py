@@ -5,8 +5,8 @@ Beklenen listeler bu dosyada elle yazılıdır; kayıt defterinden (sofascore_sc
 tablo değişirse hangi isteğin eklendiği ya da düştüğü burada görünür. Gerçek ağ yok: istekler sahte taşıyıcıya
 gider (tests/fakes/sofascore.py), istek katmanı gerçektir.
 
-P13'ten beri bütün yollar tek boru hattıdır (sofascore_scraper/services/pipeline.py); üç giriş noktası yine ayrı ayrı sabitlenir:
-  - toplu indirme: sporun bütün dilimleri, teniste point-by-point dahil (FX-16: teniste kadro ve olaylar yok)
+Bütün yollar tek boru hattıdır (sofascore_scraper/services/pipeline.py); üç giriş noktası yine ayrı ayrı sabitlenir:
+  - toplu indirme: sporun bütün dilimleri, teniste point-by-point dahil (teniste kadro ve olaylar yok)
   - tek maç indirme: aynısı (eskiden teniste de point-by-point yoktu)
   - eksik dilim tamamlama (refill): yalnızca eksik ve "yok" sayılmayan dilimler, isteğe bağlılar dahil
 Dilimler eşzamanlı istendiği için sıra karşılaştırılmaz.
@@ -35,7 +35,7 @@ COMMON = [
 ]
 POINT_BY_POINT = f"{EVENT}/point-by-point"
 COMMON_KEYS = ["statistics", "team_streaks", "pregame_form", "h2h", "lineups", "incidents"]
-# FX-16: teniste kadro ve olaylar istenmez, point-by-point istenir
+# Teniste kadro ve olaylar istenmez, point-by-point istenir
 TENNIS = [f"{EVENT}/statistics", f"{EVENT}/team-streaks", f"{EVENT}/pregame-form", f"{EVENT}/h2h", POINT_BY_POINT]
 TENNIS_KEYS = ["statistics", "team_streaks", "pregame_form", "h2h", "point_by_point"]
 

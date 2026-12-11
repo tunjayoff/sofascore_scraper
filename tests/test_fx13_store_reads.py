@@ -64,7 +64,7 @@ def test_tournaments_with_a_season_list_are_listed_by_layout(data_dir: Path) -> 
 
 
 def test_a_v3_only_list_of_an_unknown_tournament_is_found(data_dir: Path) -> None:
-    """ST-22'nin notu: maçı, takibi ve satırı olmayan bir turnuvanın yalnızca v3'te duran listesi."""
+    """Maçı, takibi ve satırı olmayan bir turnuvanın yalnızca v3'te duran listesi bulunur."""
     store = open_store(data_dir)
     listing.store_season_list(store, 4242, season_list(1, 2))
     store = reopened(data_dir)
@@ -74,7 +74,7 @@ def test_a_v3_only_list_of_an_unknown_tournament_is_found(data_dir: Path) -> Non
 
 def test_a_v3_list_wins_over_a_name_only_legacy_file(data_dir: Path) -> None:
     """
-    Plan bölüm 15'in yeni satırı (ST-22): yapılandırmadaki ad takip adından farklıyken adında kimlik olmayan eski
+    Yapılandırmadaki ad takip adından farklıyken adında kimlik olmayan eski
     dosya (`LaLiga_seasons.json`) v3 listesinin önüne geçiyordu. v3 listesi saklandıysa o konuşur.
     """
     write(data_dir, "seasons/LaLiga_seasons.json", season_list(81))

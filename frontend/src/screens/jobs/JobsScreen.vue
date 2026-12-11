@@ -18,10 +18,10 @@ import { faceText, jobErrorText, jobKindText, jobTarget, readProgress, STARTABLE
 import { loadTournaments } from '@/screens/events/eventText'
 
 /**
- * Jobs (6.8): every piece of work from every face (web, CLI, scheduler) and every process. State and kind
+ * Jobs: every piece of work from every face (web, CLI, scheduler) and every process. State and kind
  * are filtered by the server; "started by" within the shown page (the API has no such filter). Cursor
  * paging, the page size and the filters live in the query string. The list refreshes every 10 s while
- * the screen is open and the tab is visible (5.1).
+ * the screen is open and the tab is visible.
  */
 const JOBS_EVERY_MS = 10000
 

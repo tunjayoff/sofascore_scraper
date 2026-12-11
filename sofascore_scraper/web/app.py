@@ -147,7 +147,7 @@ async def security_boundary(request: Request, call_next: RequestResponseEndpoint
     # Yönlendiricinin eşleştirdiği yolun kendisi. request.url, Host başlığıyla birleştirilerek kurulur:
     # "*" izin listesinde "x/y?" gibi bir Host, oradan okunan yolu değiştirip belirteç denetimini
     # atlatabilirdi. Kök yolla çalışırken (`--root-path`) `path` kökü de içerir; yönlendirici onu atar,
-    # denetim de atmalı: yoksa "/<kök>/api/v1/..." belirteçsiz geçiyordu (B2, `route_path`).
+    # denetim de atmalı: yoksa "/<kök>/api/v1/..." belirteçsiz geçiyordu (`route_path`).
     path = route_path(request.scope)
     v1 = is_v1(path)
     if v1:
@@ -166,7 +166,7 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
 from sofascore_scraper.web.api import v1  # noqa: E402
 from sofascore_scraper.store import JobStoreConflict  # noqa: E402
 
-# 2.x'in `/api` yolları 3.1'de kalktı (P30): HTTP API yalnızca `/api/v1`dir
+# 2.x'in `/api` yolları 3.1'de kalktı: HTTP API yalnızca `/api/v1`dir
 app.include_router(v1.router)
 errors.install(app)
 

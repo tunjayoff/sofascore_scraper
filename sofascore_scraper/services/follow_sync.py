@@ -1,22 +1,22 @@
 """
-Takım, oyuncu ve maç takiplerinin eşitlemesi (plan maddesi FX-19; sahibin kararı 2026-10-06: bu takipler 3.0.0'da
-maçlarını indirir). Eşitleme servisi (sofascore_scraper/services/sync.py) bunu iki adımda çağırır: listeler maç listesi
+Takım, oyuncu ve maç takiplerinin eşitlemesi. Eşitleme servisi (sofascore_scraper/services/sync.py) bunu iki
+adımda çağırır: listeler maç listesi
 aşamasında, maçlar detay aşamasında.
 
 Liste (`list_follow`):
 
   takım   `/team/{id}/events/next/0` (gelecek maçlar, tek sayfa) ve `/team/{id}/events/last/{n}` (oynanmış maçlar,
           n = 0'dan geriye)
-  oyuncu  yalnızca `/player/{id}/events/last/{n}`: oyuncunun `next` sayfası uç nokta kataloğunda yok
+  oyuncu  yalnızca `/player/{id}/events/last/{n}`: oyuncunun `next` sayfası yok
   maç     liste yok: takibin kendisi maçtır
 
-Uç noktalar docs/all-sports/endpoints.csv'dendir, yanıt biçimi research/all_sports örneklerinden
-(tests/fixtures/fx19): `{"events": [...], "hasNextPage": bool}`, maç nesnesi sezon programındakiyle aynı biçimde.
+Yanıt biçimi (fixture'lar `tests/fixtures/fx19` altında): `{"events": [...], "hasNextPage": bool}`, maç nesnesi
+sezon programındakiyle aynı biçimde.
 Listenin yanıtı saklanmaz (Store'da takımın ya da oyuncunun program dilimi yok): her eşitlemede yeniden okunur ve
 hangi maçların indirileceğini söyler; maçlar maç olarak saklanır. Oyuncu listesinin yalnızca maç kimlikleri
 saklanır (aşağıda).
 
-Oyuncu takibinin maçları (B2; bulgu F23, 05-web-ui.md G40). Saklanan bir maç kimin oynadığını söylemez (takımın
+Oyuncu takibinin maçları. Saklanan bir maç kimin oynadığını söylemez (takımın
 maçı ise `event_participants`ten bulunur): bu yüzden oyuncu listesinin maç kimlikleri, yanıtın kendisi değil
 yalnızca kimlikler, state.db'nin çalışma zamanı bilgilerine yazılır (`store.runtime`, anahtar
 `follow_events:player:<kimlik>`; `remember_listing`). Durum ekranı oyuncunun kapsamını ve maç listesini bundan
@@ -47,8 +47,8 @@ sayfası) zaman penceresine takılmaz, sezon kimlikleri verildiyse onlara takıl
 Maç takibinde liste yoktur: katalogda yoksa `full`; bitmemiş kaydın başlangıcı geçtiyse `full` (yeniden okunur);
 öteki durumlarda `compute_need`.
 
-Maçlar getirme boru hattıyla (sofascore_scraper/services/pipeline.py) indirilir, veri seçimi takiplerinkidir (P27
-`SelectionPolicy`: en dar takip kazanır; oyuncunun listesinden gelen maç, onu kapsayan daha dar bir takip yoksa
+Maçlar getirme boru hattıyla (sofascore_scraper/services/pipeline.py) indirilir, veri seçimi takiplerinkidir
+(`SelectionPolicy`: en dar takip kazanır; oyuncunun listesinden gelen maç, onu kapsayan daha dar bir takip yoksa
 oyuncu takibinin seçimini alır, `SelectionPolicy.with_follow_events`). İstekler işin istek bağlamındadır: ortak
 istek bütçesi, işin devre kesicisi ve iptal sorusu.
 """
@@ -341,7 +341,7 @@ def remember_listing(store: "Store", listing: FollowListing, *, complete: bool =
 
 def follow_scope(store: "Store", kind: str, entity_id: int) -> Optional[Scope]:
     """
-    Bir takibin saklanan maçlarının kapsamı (durum ekranının kapsamı ve maç listesi, B2): turnuvanın maçları,
+    Bir takibin saklanan maçlarının kapsamı (durum ekranının kapsamı ve maç listesi): turnuvanın maçları,
     takımın maçları (`event_participants`), maçın kendisi, oyuncunun son listesinin maçları. Oyuncunun listesi
     yoksa ya da boşsa None (sayılacak maç yok).
     """

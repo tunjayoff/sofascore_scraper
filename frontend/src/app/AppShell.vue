@@ -21,10 +21,10 @@ import { applyDensity } from '@/ui/prefs'
 import { BELOW_DESKTOP, BELOW_TABLET, useMedia } from '@/ui/media'
 
 /**
- * The frame of the new app (3.3): side rail on desktop (collapsed on tablet), bottom bar with "More" on
+ * The frame of the app: side rail on desktop (collapsed on tablet), bottom bar with "More" on
  * phone, the top bar, the banner while the server cannot be reached, toasts, the quick search, the
- * shortcuts, the help panel and the token prompt. Global keys (4.9) are off while the user types in a
- * field. Download jobs are watched here, so their end is told wherever the user is (FX-14a).
+ * shortcuts, the help panel and the token prompt. Global keys are off while the user types in a
+ * field. Download jobs are watched here, so their end is told wherever the user is.
  */
 const { t } = useI18n()
 const route = useRoute()

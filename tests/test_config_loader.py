@@ -4,7 +4,7 @@ Ayar modeli ve yükleyici (sofascore_scraper/config).
 Dört grup:
 
   modüller           ayarı okuyan modüller etkin ayarlardan okur (3.1: ortamı doğrudan okumaz); 2.x'in ortam
-                     adları okunmaz, her biri yerini alan adı söyleyen bir uyarı verir (plan maddesi P30)
+                     adları okunmaz, her biri yerini alan adı söyleyen bir uyarı verir
   yapılandırma       sofascore.toml: bölümler, öncelik sırası, göreli yollar, hatalar, listeler
   etkin ayarlar      ConfigManager getter'ları, yeniden yükleme
   şema               JSON Schema modelden üretilir
@@ -255,7 +255,7 @@ def test_modules_read_the_effective_settings(monkeypatch, tmp_path):
 
 def test_legacy_names_are_not_read_and_each_one_names_its_replacement(monkeypatch):
     """
-    2.x'in adları 3.1'de okunmaz (plan maddesi P30): ayarları değiştirmez, her biri için bir uyarı. Korumalı dördü
+    2.x'in adları 3.1'de okunmaz: ayarları değiştirmez, her biri için bir uyarı. Korumalı dördü
     (GUARDED_NAMES) 3.2'de kapalı kalarak düşer: tests/test_guarded_names.py.
     """
     env = {"MAX_CONCURRENT": "4", "REQUEST_RATE_LIMIT": "fast", "SAVE_EMPTY_ROUNDS": "true", "SOFA_CAPTCHA_TOKEN": "t"}
@@ -312,7 +312,7 @@ def test_effective_base_url_is_the_one_the_request_layer_applies(monkeypatch, tm
         settings = _from_process_env().client
         assert settings.effective_base_url == transport._configured_base_url(), repr(raw)
         assert settings.effective_base_url == (raw or endpoints.DEFAULT_BASE_URL).rstrip("/"), repr(raw)
-        # İstemcinin kendi ayar sınıfı (P05) modelden kurulabilir: alan adları aynı
+        # İstemcinin kendi ayar sınıfı modelden kurulabilir: alan adları aynı
         built = client.ClientSettings(
             base_url=settings.effective_base_url, retries=settings.retries, timeout_seconds=settings.timeout_seconds,
         )
@@ -945,7 +945,7 @@ league_id = 8
 
 def test_describe_masks_the_value_of_a_task_option_the_scheduler_does_not_define(tmp_path):
     """
-    FX-34: `_task_row` gösterdiği görev seçeneklerini sink'lerinkiyle aynı kuralla maskeler (mask_task_options):
+    `_task_row` gösterdiği görev seçeneklerini sink'lerinkiyle aynı kuralla maskeler (mask_task_options):
     görevin `run`ının tanımladığı seçenek görünür, başkasının yalnızca adı.
     """
     loaded = _load(tmp_path, toml=TASKS_WITH_UNKNOWN_OPTIONS)
@@ -1021,7 +1021,7 @@ def test_overrides_file(tmp_path):
     assert loaded.source("client.rate").locked is False     # arayüzün yazdığı değer kilitli değildir
     assert loaded.overrides_file == str(tmp_path / "overrides.json")
     assert dict(loaded.settings.slices) == {"tennis": model.SliceOverride(disable=("lineups",))}
-    # Hedefler ve takipler arayüzün dosyasından verilemez (karar D11)
+    # Hedefler ve takipler arayüzün dosyasından verilemez
     for doc, what in (
         ({"sink": [{"name": "a", "type": "stdout"}]}, "sink"), ({"follow": [{"tournament": 17}]}, "follow"),
         ({"schedule": {"task": [{"run": "sync", "every": "1h"}]}}, "schedule.task"),
@@ -1467,7 +1467,7 @@ def test_schema_is_generated_from_the_model():
 
 
 def test_schema_accepts_what_the_loader_accepts(tmp_path):
-    """Tasarımdaki örnek dosyanın her bölümü ve anahtarı şemada tanımlı (şema ile yükleyici ayrışmasın)."""
+    """Örnek yapılandırma dosyasının her bölümü ve anahtarı şemada tanımlı (şema ile yükleyici ayrışmasın)."""
     try:
         import tomllib
     except ImportError:  # Python 3.10

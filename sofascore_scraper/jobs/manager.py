@@ -1,4 +1,4 @@
-"""İş yöneticisi: web ve komut satırı için tek iş yürütücüsü, süreçler arasında (docs/design/02-services.md 2.8).
+"""İş yöneticisi: web ve komut satırı için tek iş yürütücüsü, süreçler arasında.
 
 Bir iş onu yaratan süreçte çalışır; arka planda çalışan bir servis ya da kuyruk yoktur. Yönetici iş deposunun
 (`sofascore_scraper.store.JobStore`) üzerinde durur ve SQL içermez:

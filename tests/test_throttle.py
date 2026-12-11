@@ -425,7 +425,7 @@ def test_two_processes_share_the_budget(tmp_path):
     assert merged[-1] - merged[0] >= (2 * count - 1) * interval - eps  # 400 istek, tek sıra
 
 
-# --- GCRA: kullanılmayan sıranın geri verilmesi (FX-6) -----------------------------------------
+# --- GCRA: kullanılmayan sıranın geri verilmesi ------------------------------------------------
 # İptal edilen isteğin sırası kuyrukta kalırsa sonraki istek onun arkasında bekler (PR #33'ün
 # açık bıraktığı durum). put_back sırayı geri alır; hiçbir sıra iki isteğe verilmez.
 
@@ -987,7 +987,7 @@ def test_calls_do_not_share_their_slot_wait(monkeypatch):
     asyncio.run(run())
 
 
-# --- iptal: istek katmanı ve köprü sırayı geri verir, köprünün beklemesi kesilir (FX-6) ---------
+# --- iptal: istek katmanı ve köprü sırayı geri verir, köprünün beklemesi kesilir ----------------
 
 def _queued_seconds():
     """Ortak durum dosyasına göre kuyruğun sonu şimdiden kaç saniye ileride."""
@@ -1043,7 +1043,7 @@ def test_stopped_bulk_job_leaves_no_queue_behind(shared_dir, monkeypatch):
     assert throttle.reserve() <= 1.0
 
 
-# --- iptal: istek semaforunu durdurmadan sonra alan istek gönderilmez (FX-9) --------------------
+# --- iptal: istek semaforunu durdurmadan sonra alan istek gönderilmez ---------------------------
 # _request_async iptale yalnızca semaforu beklemeden önce bakıyordu. Semaforu durdurmadan sonra alan
 # istek bütçeden sıra ayırıyordu; sıranın zamanı gelmişse (bütçe kapalı ya da yüksekken hep, bütçe
 # sınırken kuyruğun iptali bir aralıktan uzun sürdüğünde) istek gidiyordu. Yukarıdaki test bu yüzden
@@ -1142,7 +1142,7 @@ def test_stop_reaches_browser_first_requests_waiting_for_a_request_slot(monkeypa
     Önce-tarayıcı modunda istek curl'e uğramadan köprüden gider ve aynı semaforu bekler: semaforu
     durdurmadan sonra alan istek köprüye verilmez. Eskiden bekleyenlerin hepsi köprüden giderdi.
 
-    Durdurma anında semaforu tutan istekler köprünün içindedir (ensure_ready). FX-18'den beri onlar da
+    Durdurma anında semaforu tutan istekler köprünün içindedir (ensure_ready). Artık onlar da
     gitmez: köprü bütçeden sıra ayırmadan önce iptale bakar (sofascore_scraper/client/bridge.py, _wait_for_slot).
     Eskiden köprü iptale yalnızca sıra beklerken bakıyordu ve zamanı gelmiş sıradaki REQUEST_SLOTS istek
     durdurmadan sonra gidiyordu; şimdi hiçbiri gitmez ve hiçbiri sıra ayırmaz.
@@ -1161,7 +1161,7 @@ def test_stop_reaches_browser_first_requests_waiting_for_a_request_slot(monkeypa
     with patch.object(cs.BrowserBridge, "get_instance", return_value=bridge):
         results = _stopped_job(lambda n: transport.make_api_request_async(session, f"/event/{n}"), count=30)
 
-    assert len(evaluated) == 0 and len(reservations) == 0  # FX-18: eskiden request_slots
+    assert len(evaluated) == 0 and len(reservations) == 0  # eskiden request_slots kadardı
     assert session.get.await_count == 0
     assert all(isinstance(r, request_ctx.FetchCancelled) for r in results)
 
@@ -1247,7 +1247,14 @@ def test_one_cancelled_job_does_not_stop_a_shared_solve(monkeypatch):
 
 
 def _custom_lane(clock: "Clock", *, shared: bool = True) -> RequestThrottle:
-    return throttle.lane("custom", 1.0, shared=shared, clock=clock, sleep=clock.sleep)
+    return RequestThrottle(
+        "custom",
+        1.0,
+        burst=1,
+        shared=(lambda: throttle.configured_rate() > 0) if shared else False,
+        clock=clock,
+        sleep=clock.sleep,
+    )
 
 
 def test_a_private_lane_stays_in_process(shared_dir, tmp_path):
@@ -1305,7 +1312,7 @@ def env_file_restored():
     Ayarlar uç noktası paylaşılan test `.env`'ine yazar (REQUEST_RATE_LIMIT) ve yükleyiciye o değerin `.env`'den
     geldiğini bildirir. Dosya ve yükleyicinin durumu testten sonra eski haline döner: yoksa sonraki bir test
     süreç ortamındaki REQUEST_RATE_LIMIT=0'ı `.env`'in değeri sayar ve yapılandırma dosyası onu ezer
-    (tests/test_config_loader.py, bu dosyadan sonra çalışınca; FX-15).
+    (tests/test_config_loader.py, bu dosyadan sonra çalışınca).
     """
     import conftest
     from sofascore_scraper.config import loader

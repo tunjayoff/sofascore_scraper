@@ -1,6 +1,5 @@
 """
-Web yüzünün (v1 rotaları, zamanlayıcı ve uygulamanın ara katmanı) paylaştığı nesneler (docs/design/02-services.md
-bölüm 6). 2.x'in `/api` bağdaştırıcıları 3.1'de kalktı (P30).
+Web yüzünün (v1 rotaları, zamanlayıcı ve uygulamanın ara katmanı) paylaştığı nesneler. 2.x'in `/api` bağdaştırıcıları 3.1'de kalktı.
 
   * servis bağlamı: web sürecinin yapılandırma yöneticisi, iş deposu ve onun üzerindeki iş yöneticisi, geçerli
     ayarlar ve veri dizininin deposu. v1 rotaları ve zamanlayıcı aynı nesneleri kullanır ve aynı "tek iş" kuralına
@@ -118,7 +117,7 @@ class _LegacyLeagues:
 def follows_service() -> "FollowsService":
     """
     Takipler servisi: veri dizininin deposu ve leagues.txt yazıcısı (ayna, kaldırma, spor, takip tablosuna alma).
-    Yeni takip her zaman takip tablosuna yazılır (FX-19): bir yapılandırma dosyasının olup olmadığı sorulmaz.
+    Yeni takip her zaman takip tablosuna yazılır: bir yapılandırma dosyasının olup olmadığı sorulmaz.
     """
     from sofascore_scraper.services.follows import FollowsService
 

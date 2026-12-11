@@ -26,18 +26,18 @@ _VOLATILE_KEYS = frozenset({"observed_at_utc", "at", "ts_utc"})
 # İçeriği kodun ürettiği küçük dosyalar goldende açık yazılır; gerisi (SofaScore yanıtının kopyaları,
 # dışa aktarılan CSV'ler) özetle (sha256'nın ilk 12 hanesi) karşılaştırılır.
 _INLINE_NAMES = frozenset({"_unavailable.json", "_slice_status.json", "observation.json", "score_changes.jsonl"})
-# v3 varlık dizininin manifesti (ST-22) açık yazılır: dilimlerin durumu, meta'sı ve yük özetleri (sha256) goldende
+# v3 varlık dizininin manifesti açık yazılır: dilimlerin durumu, meta'sı ve yük özetleri (sha256) goldende
 # görünür; zamanları çalıştırma anına, sıkıştırılmış boyutu (`bytes`) platformun zlib'ine bağlıdır. Yük dosyaları
 # (`.json.gz`) yalnızca varlıklarıyla karşılaştırılır: içerikleri manifestteki `sha256` ve `raw_bytes` ile sabittir.
 _MANIFEST_NAME = "manifest.json"
 _MANIFEST_VOLATILE_KEYS = frozenset({"created_at", "updated_at", "fetched_at", "checked_at", "at", "bytes"})
 # Yerel saatle yazılan tarihler (özet CSV'deki match_date) makinenin saat dilimine göre değişir
 _LOCAL_DATETIME = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?")
-# Dosya adındaki çalıştırma zamanı: 2.x'in epoch'u (processed/all_matches_<epoch>.csv) ve FX-34'ten beri `ssc
-# export`'un UTC tarih ve saati (processed/events-wide_<date-time>.csv)
+# Dosya adındaki çalıştırma zamanı: 2.x'in epoch'u (processed/all_matches_<epoch>.csv) ve `ssc export`'un
+# UTC tarih ve saati (processed/events-wide_<date-time>.csv)
 _EPOCH_IN_NAME = re.compile(r"_\d{9,}(?=\.)")
 _DATE_TIME_IN_NAME = re.compile(r"_\d{4}-\d{2}-\d{2}_\d{6}(?=\.)")
-# Değişiklik günlüğünün ay parçası (changes/<yyyy>-<mm>.jsonl, ST-21): adı satırın yazıldığı aydır. Kök veri
+# Değişiklik günlüğünün ay parçası (changes/<yyyy>-<mm>.jsonl): adı satırın yazıldığı aydır. Kök veri
 # dizini (fetch goldenları) ya da onu içeren kum havuzu (CLI goldenları: data/changes/...) olabilir.
 _MONTH_SEGMENT = re.compile(r"(?:^|(?<=/))changes/\d{4}-\d{2}(?=\.jsonl$)")
 _TEXT_SUFFIXES = frozenset({".json", ".jsonl", ".csv", ".txt"})

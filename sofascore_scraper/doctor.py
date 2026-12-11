@@ -199,7 +199,7 @@ class Context:
 
     def _app_language(self) -> str:
         # Uygulamayla aynı kural (sofascore_scraper/language.py): açık ayar > sistem dili > İngilizce. Açık ayar, ayar
-        # yükleyicisinin katman sırasıyla aranır (sofascore_scraper/config/loader.py; FX-22): ortam (`.env` dahil:
+        # yükleyicisinin katman sırasıyla aranır (sofascore_scraper/config/loader.py): ortam (`.env` dahil:
         # uygulama onu ortama yükler) > sofascore.toml > overrides.json (Ayarlar sayfası). 2.x'in APP_LANGUAGE adı
         # 3.1'de okunmaz. Yükleyici dotenv'e bağlı olduğu için burada yalnızca standart kütüphaneyle okunur:
         # başlatıcı (scripts/start_web.py) ve başlatma betikleri dili buradan alır.
@@ -228,7 +228,7 @@ class Context:
     # Uygulamanın kullandığı yollar (göreli olanlar proje köküne göre: main.py oraya chdir eder)
     def data_dir(self) -> Path:
         """
-        Veri dizini, uygulamanın ayar yükleyicisinin kuralıyla (FX-23, bulgu F1; `ssc status` de onu kullanır):
+        Veri dizini, uygulamanın ayar yükleyicisinin kuralıyla (`ssc status` de onu kullanır):
         ortam (`.env` dahil) > yapılandırma dosyasının `storage.data_dir`'i > overrides.json > "data". Yükleyici
         içe aktarılamıyorsa (paketler eksik) ya da ayarlar kurulamıyorsa (`config` denetimi bunu bildirir)
         yalnızca ortama ve `.env`'e bakılır (SOFASCORE_STORAGE__DATA_DIR).
@@ -913,7 +913,7 @@ def _env_problems(ctx: Context) -> List[Tuple[str, str, str, str]]:
         problems.append((FAIL, "line {}".format(number), ctx.t("doctor_env_bad_line", line=number, text=text),
                          ORIGIN_FILE))
 
-    # 2.x'in adları 3.1'de okunmaz (plan maddesi P30): her biri bulunduğu yer ve yeni adıyla söylenir. Korumalı
+    # 2.x'in adları 3.1'de okunmaz: her biri bulunduğu yer ve yeni adıyla söylenir. Korumalı
     # dördü 3.2'de kalktı ve kapalı kalarak düşer: yeni adı verilmemişse ayarlar yüklenmez (FAIL), verilmişse eski ad
     # yok sayılır (uyarı)
     for name, replacement, state, winner in _legacy_names(ctx):
@@ -1246,8 +1246,8 @@ def check_live_browser(ctx: Context, fetch: Optional[Callable[[str], Any]] = Non
     """
     Tarayıcı köprüsünü ayrıca sınar (`--live --browser`): köprü üzerinden TEK istek. Açılışı SofaScore'un ana
     sayfasını yükler; indirmeler köprüye yalnızca challenge'da düşer, bu yüzden varsayılan olarak çalışmaz. Profil
-    başka bir süreçte açıksa (çalışan web uygulaması) köprü geçici bir kardeş profille açılır (FX-23;
-    sofascore_scraper/client/profile_lock.py). `live` denetimi köprüye düştüyse aynı süreçteki köprü yeniden
+    başka bir süreçte açıksa (çalışan web uygulaması) köprü geçici bir kardeş profille açılır
+    (sofascore_scraper/client/profile_lock.py). `live` denetimi köprüye düştüyse aynı süreçteki köprü yeniden
     kullanılır (ikinci açılış yok).
     """
     if fetch is None:
@@ -1309,7 +1309,7 @@ CHECK_IDS = tuple(check_id for check_id, _ in CHECKS)
 LIVE_CHECK_IDS = ("live", "live_browser")
 
 # Eskiden yalnızca yeni CLI'nin (`run_checks(extra=True)`) çalıştırdığı denetimler. 2.x'in `python main.py --doctor`u
-# `ssc doctor`un takma adı olunca (plan maddesi P19) istek bütçesi denetimi CHECKS'e katıldı; liste boş kalır,
+# `ssc doctor`un takma adı olunca istek bütçesi denetimi CHECKS'e katıldı; liste boş kalır,
 # `extra` parametresi eski çağıranlar için durur.
 EXTRA_CHECKS: Tuple[Tuple[str, Callable[[Context], CheckResult]], ...] = ()
 EXTRA_CHECK_IDS = tuple(check_id for check_id, _ in EXTRA_CHECKS)

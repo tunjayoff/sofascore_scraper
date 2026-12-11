@@ -1,5 +1,5 @@
 """
-sofascore_scraper/client: istek katmanının yeni yeri ve üzerindeki Client yüzü (plan maddesi P05).
+sofascore_scraper/client: istek katmanının yeni yeri ve üzerindeki Client yüzü.
 
 Ağ yok: istekler tests/fakes/sofascore.py'deki sahte taşıyıcıya gider; istek katmanının kendisi gerçektir.
 """
@@ -50,11 +50,11 @@ def fake() -> Iterator[FakeSofaScore]:
         yield world
 
 
-# --- taşıma: 2.x'in sofascore_scraper/transport.py'si kalktı (P30) -------------------------------------------------
+# --- taşıma: 2.x'in sofascore_scraper/transport.py'si kalktı -------------------------------------------------------
 
 
 def test_the_utils_module_is_gone() -> None:
-    """İstek katmanı P05'te sofascore_scraper/client'e taşındı; eski adları yeniden dışa aktaran utils 3.1'de kalktı."""
+    """İstek katmanı sofascore_scraper/client'e taşındı; eski adları yeniden dışa aktaran utils 3.1'de kalktı."""
     code = "import importlib.util, sys\nsys.exit(0 if importlib.util.find_spec('sofascore_scraper.utils') is None else 1)\n"
     assert subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).resolve().parent.parent).returncode == 0
 
@@ -693,7 +693,7 @@ def sent_urls(monkeypatch: pytest.MonkeyPatch) -> List[str]:
 
 @pytest.fixture
 def sent_async_urls(monkeypatch: pytest.MonkeyPatch) -> List[str]:
-    """Oturumdan (async) giden tam adresler (P13'ten beri maç detayları boru hattının oturumundan istenir)."""
+    """Oturumdan (async) giden tam adresler (maç detayları boru hattının oturumundan istenir)."""
     import contextlib
 
     urls: List[str] = []

@@ -1,7 +1,7 @@
 """
 İstek bağlamı: bir işin isteklerine eşlik eden iptal kontrolü, bekleme bildirimi, istek bildirimi ve devre kesici.
 
-İstek bildirimi (`on_request`, B2; bulgu F17, 05-web-ui.md G41): SofaScore'a giden her istek (her deneme, köprünün
+İstek bildirimi (`on_request`): SofaScore'a giden her istek (her deneme, köprünün
 fetch'i ve oturum ısıtması dahil) gönderilmeden hemen önce bir kez bildirilir, ortak istek bütçesinde
 (sofascore_scraper/throttle.py) beklediği saniyeyle. İş ilerlemesi bununla işin istek sayısını ve bütçe beklemesini
 tutar: kullanıcı işin neden yavaş olduğunu görür. Bekleme sırasında kesilen (gönderilmeyen) istek bildirilmez.
@@ -11,7 +11,7 @@ etkiler; aynı anda gelen diğer istekler (lig arama, tek maç çekme) etkilenme
 bildirimi 2.x'in sofascore_scraper/utils.py'sinden buraya taşındı (utils 3.1'de kalktı); devre kesicinin ContextVar'ı
 sofascore_scraper/breaker.py'de kalır, buradan yalnızca kurulur.
 
-`request_context` üçünü tek blokta kurar ve çıkışta geri alır (docs/design/02-services.md 2.4).
+`request_context` üçünü tek blokta kurar ve çıkışta geri alır.
 """
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ class FetchCancelled(BaseException):
     """
 
 
-# Tasarımdaki adı (docs/design/02-services.md 2.4); aynı sınıf
+# Kısa takma adı; aynı sınıf
 Cancelled = FetchCancelled
 
 

@@ -1,10 +1,10 @@
 """
-SofaScore'da ada göre arama: turnuva, takım ve oyuncu (plan maddesi FX-19; `POST /api/v1/tournaments/search`).
+SofaScore'da ada göre arama: turnuva, takım ve oyuncu (`POST /api/v1/tournaments/search`).
 
-  * yalnızca turnuva (varsayılan): `/search/unique-tournaments/{q}`, FX-13'teki gibi tek istek;
+  * yalnızca turnuva (varsayılan): `/search/unique-tournaments/{q}`, tek istek;
   * takım ya da oyuncu istenince `/search/all?q=...&page=0`, yine tek istek; sonuçlar
     `kind` ile tiplenir, sporu, ülkesi, oyuncunun takımı ve "zaten takipte" bilgisiyle;
-  * 404 "bulunamadı"dır (boş liste), öteki hatalar FX-13'teki gibi tipli hatadır.
+  * 404 "bulunamadı"dır (boş liste), öteki hatalar tipli hatadır.
 
 Ağ yok: istekler tests/fakes/sofascore.py'nin sahte taşıyıcısına gider. `/search/all`'ın yanıtı
 tests/fixtures/fx19/search_all.json'dır (kısaltılmış örnekte yalnızca takım ve oyuncu var, turnuva sonucu sentetiktir).
@@ -97,13 +97,13 @@ def test_teams_and_players_are_found_by_name_with_one_request(store: Store, fake
     assert team["category"] == {"id": None, "name": None, "slug": None, "country_code": "TR"}
     assert (player["sport"], player["country"], player["team"], player["followed"]) == (
         "football", {"code": "NG", "name": "Nigeria"}, {"id": 3061, "name": "Galatasaray"}, True)
-    # FX-23 (F26): takımın cinsiyeti ve milli takım olup olmadığı; oyuncuda SofaScore söylemez
+    # Takımın cinsiyeti ve milli takım olup olmadığı; oyuncuda SofaScore söylemez
     assert (team["gender"], team["national"]) == ("M", False)
     assert (player["gender"], player["national"]) == (None, None)
 
 
 def test_same_named_mens_and_womens_teams_are_told_apart(store: Store, fake: FakeSofaScore) -> None:
-    """F26 (FX-23): "Fenerbahçe · Voleybol · Türkiye" iki kez görünüyordu (erkek ve kadın takımı)."""
+    """"Fenerbahçe · Voleybol · Türkiye" gibi aynı adlı erkek ve kadın takımları cinsiyetle ayırt edilir."""
     def team(eid: int, gender: object, national: object) -> Dict[str, Any]:
         return {"type": "team", "entity": {"id": eid, "name": "Fenerbahçe", "slug": "fenerbahce", "gender": gender,
                                            "national": national, "sport": {"slug": "volleyball", "name": "Volleyball"},
@@ -125,7 +125,7 @@ def test_every_kind_together_and_by_sport(store: Store, fake: FakeSofaScore) -> 
         52, "football", "Türkiye", {"code": "TR", "name": None})
     assert data(client.post("/api/v1/tournaments/search", json={**body, "sport": "basketball"})) == []
     assert data(client.post("/api/v1/tournaments/search", json={**body, "kinds": ["team"]}))[0]["id"] == 3061
-    # tek istek: aynı metnin genel araması sunucuda saklanır (FX-20); süzgeç ve türler yanıttan seçilir
+    # tek istek: aynı metnin genel araması sunucuda saklanır; süzgeç ve türler yanıttan seçilir
     assert api_paths(fake) == ["/search/all?q=galatasaray&page=0"]
 
 

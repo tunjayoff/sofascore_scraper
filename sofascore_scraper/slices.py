@@ -3,7 +3,7 @@ Dilim sonucu (Outcome) ve "bu yanıtta veri var mı" kuralları.
 
 Saf modül: disk, ağ, yapılandırma ve günlük yoktur; import edildiğinde standart kitaplık ile sofascore_scraper.exceptions
 dışında hiçbir şey yüklenmez. Boru hattı (sofascore_scraper/services/pipeline.py), istemci ve depo aynı sonuç tipini ve aynı
-kuralları buradan alır (docs/design/01-storage.md 2.3, docs/design/02-services.md 2.4).
+kuralları buradan alır.
 """
 from __future__ import annotations
 
@@ -209,7 +209,7 @@ def _point_by_point_state(body: Any) -> BodyState:
 
 def _esports_games_state(body: Any) -> BodyState:
     """
-    {"games": [...]} (e-spor, SP-3): liste doluysa veri var. Kuralı point_by_point'inkiyle aynıdır: None, boş
+    {"games": [...]} (e-spor): liste doluysa veri var. Kuralı point_by_point'inkiyle aynıdır: None, boş
     nesne, boş liste ve `games` anahtarı olmayan nesne "veri yok"; nesne olmayan başka gövde ile liste olmayan
     `games` okunamaz.
     """

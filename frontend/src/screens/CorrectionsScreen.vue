@@ -17,7 +17,7 @@ import ChangeFields from './events/ChangeFields.vue'
 import { eventTitle, loadTournaments, tournamentName, tournamentNames } from './events/eventText'
 
 /**
- * Corrections (6.7, decision 19): the change log, newest first: results SofaScore corrected after they were
+ * Corrections: the change log, newest first — results SofaScore corrected after they were
  * stored. Tournament and dates are filtered by the server; sport and "status regressed only" within the
  * page (the route has no such filters). The names of the matches are read for the rows shown.
  */

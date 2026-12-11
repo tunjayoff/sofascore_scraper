@@ -43,7 +43,7 @@ API_PREFIX = "/api/v1"
 SITE_ROOT = "https://www.sofascore.com/"
 
 # İstek katmanının gövdesinin bulunduğu modüller: `AsyncSession`, `_sleep` ve `_asleep` adları burada
-# değiştirilir. Gövde sofascore_scraper/client/transport.py'dedir (plan: P05; 2.x'in sofascore_scraper.utils'i P30'da kalktı).
+# değiştirilir. Gövde sofascore_scraper/client/transport.py'dedir (2.x'in sofascore_scraper.utils'i 3.1'de kalktı).
 REQUEST_LAYER_MODULES: Tuple[str, ...] = ("sofascore_scraper.client.transport",)
 
 # Beklemenin kaynağı: istek katmanı (yeniden deneme geri çekilmesi, istek sonrası kısa bekleme ve

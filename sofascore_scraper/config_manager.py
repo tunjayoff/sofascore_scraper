@@ -2,14 +2,14 @@
 Yapılandırma dosyalarını yöneten modül.
 Lig bilgilerini okur ve yönetir.
 
-Ayar getter'ları (get_data_dir, get_max_concurrent...) etkin `Settings`ten okur (sofascore_scraper/config; plan maddeleri
-P09 ve P30). `.env` süreç ortamına yüklenir ve oradaki SOFASCORE_<BÖLÜM>__<ANAHTAR> satırları ortam katmanıdır;
+Ayar getter'ları (get_data_dir, get_max_concurrent...) etkin `Settings`ten okur (sofascore_scraper/config).
+`.env` süreç ortamına yüklenir ve oradaki SOFASCORE_<BÖLÜM>__<ANAHTAR> satırları ortam katmanıdır;
 2.x'in ortam adları 3.1'de okunmaz. Uygulama `.env`'i yazmaz (2.x'in `update_env_variable`i 3.1'de kalktı:
 Ayarlar sayfası overrides.json'a yazar).
 
 Lig dosyası doğruluk kaynağı olmayı sürdürür: bugünkü gibi okunur ve yazılır. Her yüklemeden ve her
 değişiklikten sonra içeriği (league_sports.json'daki sporlarla birlikte) veri dizininin `follows` tablosuna
-"legacy" kaynağıyla yansıtılır (sofascore_scraper/store/follows.py; plan maddesi ST-17). Dosyalar tablodan asla yeniden
+"legacy" kaynağıyla yansıtılır (sofascore_scraper/store/follows.py). Dosyalar tablodan asla yeniden
 yazılmaz; ayna yazılamazsa lig işlemleri etkilenmez.
 """
 
@@ -40,8 +40,7 @@ def read_league_file(path: str) -> Dict[int, str]:
     """
     leagues.txt'in ligleri (kimlik → ad), ConfigManager'ın kuralıyla (`Ad: ID` ya da eski `ID Ad`; BOM, yorum,
     geçersiz ve adsız satırlar atlanır; yinelenen kimlikte sonuncusu). Yalnızca okunur: dosya yoksa boş sözlük;
-    ConfigManager gibi örnek dosya yaratmaz ve takipleri `state.db`'ye yansıtmaz (`ssc config init --from-legacy`;
-    plan maddesi FX-15).
+    ConfigManager gibi örnek dosya yaratmaz ve takipleri `state.db`'ye yansıtmaz (`ssc config init --from-legacy`).
     """
     leagues: Dict[int, str] = {}
     try:
@@ -101,7 +100,7 @@ class ConfigManager:
         # Yapılandırma dizinlerini kontrol et
         self._ensure_config_dir()
 
-        # Lig listesi yoksa örneğinden oluşturulur, ama yalnızca eski liste takiplerin kaynağıyken (FX-23, F24)
+        # Lig listesi yoksa örneğinden oluşturulur, ama yalnızca eski liste takiplerin kaynağıyken
         if not os.path.exists(self.league_config_path) and self._legacy_list_in_use():
             self._create_sample_league_config()
 
@@ -129,7 +128,7 @@ class ConfigManager:
     def _legacy_list_in_use() -> bool:
         """
         Eski lig listesi (leagues.txt) takiplerin kaynağı mı: yapılandırma dosyası (sofascore.toml) yokken evet
-        (docs/design/02-services.md, çözüm 9: dosya yokken eski dosyalar geçerlidir ve tabloya yansıtılır). Dosya
+        (dosya yokken eski dosyalar geçerlidir ve tabloya yansıtılır). Dosya
         varsa takipler ondan ve takip tablosundan gelir: yalnızca yorum satırları taşıyan bir örnek yaratılmaz
         (yedeklere giriyordu). Var olan liste her durumda okunur. Ayarlar okunamazsa eski davranış: evet.
         """

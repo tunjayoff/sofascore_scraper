@@ -6,7 +6,7 @@ import SidePanel from '@/ui/SidePanel.vue'
 import { PHONE, useMedia } from '@/ui/media'
 
 /**
- * Filter controls above a table (4.7) with the count of active filters and "Clear filters". On phone the
+ * Filter controls above a table with the count of active filters and "Clear filters". On phone the
  * controls move into a side panel and the active filters stay visible as removable chips. The screen keeps
  * the filters in the query string. The control `/` should focus carries `data-filter-focus`.
  */

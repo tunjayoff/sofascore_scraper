@@ -1,9 +1,7 @@
 -- catalog.db şeması, sürüm 2 (PRAGMA user_version = CATALOG_SCHEMA, sofascore_scraper/store/catalog.py). Sürüm 2
--- (3.1, plan maddesi P30): 2.x liste ve CSV biçimlerinin `home_score_current` / `away_score_current` sütunları kalktı.
--- Kaynak: docs/design/01-storage.md, bölüm 3.3. Aşağıdaki DDL belgede basıldığı haliyle durur.
--- tests/test_store_catalog.py ikisini karşılaştırır.
+-- (3.1): 2.x liste ve CSV biçimlerinin `home_score_current` / `away_score_current` sütunları kalktı.
 -- Katalog tümüyle türetilmiştir ve göç betiği yoktur: buradaki her değişiklik CATALOG_SCHEMA artırılarak
--- yapılır, eski dosya yeniden kurulur. Belge de aynı değişiklikle güncellenir.
+-- yapılır, eski dosya yeniden kurulur.
 
 CREATE TABLE meta (
   key   TEXT PRIMARY KEY,
@@ -215,7 +213,7 @@ CREATE TABLE changes (
 CREATE INDEX changes_event ON changes(event_id, seq);
 CREATE INDEX changes_ts    ON changes(ts);
 
-CREATE TABLE pending_writes (                      -- write-intent markers (crash recovery, 6.2)
+CREATE TABLE pending_writes (                      -- write-intent markers (crash recovery)
   kind       TEXT    NOT NULL,
   entity_id  INTEGER NOT NULL,
   started_at INTEGER NOT NULL,

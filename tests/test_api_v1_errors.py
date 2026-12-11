@@ -310,7 +310,7 @@ def test_paths_outside_v1_get_no_request_id() -> None:
 
 
 def test_the_removed_legacy_routes_answer_not_found() -> None:
-    """2.x'in `/api` yolları 3.1'de kalktı (P30): 404 ya da 405, Deprecation başlığı yok."""
+    """2.x'in `/api` yolları 3.1'de kalktı: 404 ya da 405, Deprecation başlığı yok."""
     for method, path in (("GET", "/api/status"), ("GET", "/api/jobs/unknown"), ("POST", "/api/fetch"),
                          ("GET", "/api/settings"), ("POST", "/api/auth/login"), ("GET", "/api/export/csv")):
         r = client.request(method, path)

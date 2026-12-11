@@ -3,7 +3,7 @@ Bahis oranı dilimleri: varsayılan olarak kapalı, seçilince
 sağlayıcı alt anahtarıyla istenir, her değişen okuma dilimin geçmişine bir anlık görüntü ekler; başlamamış maçta
 `max_age`'den eskiyse maç başlayana kadar yeniden, bitmiş maçta bir kez daha okunur.
 
-Ağ yok: istekler tests/fakes/sofascore.py'nin sahte taşıyıcısına gider (G-01'in dünyası); istek katmanı,
+Ağ yok: istekler tests/fakes/sofascore.py'nin sahte taşıyıcısına gider; istek katmanı,
 planlayıcı, boru hattı ve Store gerçektir. Yanıt gövdeleri tests/fixtures/p28/ altındadır.
 """
 from __future__ import annotations
@@ -101,7 +101,7 @@ def test_odds_slices_are_registered_off_by_default() -> None:
         assert spec.default_enabled is False and spec.required is False
         assert spec.subs == sports.PROVIDER_SUBS and spec.keep_history and spec.max_age == sports.ODDS_MAX_AGE
         assert spec.phases == sports.ALL_PHASES and "{sub}" in spec.path
-    # FX-27: winning_odds'un biçimi canlı doğrulamada görüldü; artık deneysel değil
+    # winning_odds'un biçimi canlı doğrulamada görüldü; artık deneysel değil
     assert not any(sports.get_slice(key).experimental for key in ODDS_KEYS)
     # Varsayılan seçim (kayıt defteri, `core`) hiçbir sporda ve evrede oran seçmez
     for sport in (*sports.sport_slugs(), None):
@@ -138,7 +138,7 @@ def test_the_odds_body_rule() -> None:
     assert body_state("odds_all", "markets") == BODY_MALFORMED
     assert body_state("odds_featured", body("odds_featured")) == BODY_DATA
     assert body_state("odds_changes", body("odds_changes")) == BODY_DATA
-    # winning_odds: iki taraflı gövde, bir taraf null olabilir (FX-27)
+    # winning_odds: iki taraflı gövde, bir taraf null olabilir
     assert body_state("winning_odds", body("winning_odds")) == BODY_DATA
     assert body_state("winning_odds", {"home": body("winning_odds")["away"], "away": None}) == BODY_DATA
     assert body_state("winning_odds", {"home": None, "away": None}) == BODY_NO_DATA
@@ -146,7 +146,7 @@ def test_the_odds_body_rule() -> None:
     assert body_state("winning_odds", {}) == BODY_NO_DATA and body_state("winning_odds", None) == BODY_NO_DATA
     assert body_state("winning_odds", {"home": "13/10", "away": None}) == BODY_MALFORMED
     assert body_state("winning_odds", ["x"]) == BODY_MALFORMED
-    # P28 öncesi dilimlerin kuralı değişmez
+    # Önceki dilimlerin kuralı değişmez
     assert body_state("lineups", {"home": {"players": [1]}}) == BODY_DATA
 
 
@@ -196,7 +196,7 @@ def test_the_configured_provider_is_the_sub_key(fake: FakeSofaScore, store: Stor
 
 
 def test_the_odds_country_is_recorded_only_when_the_user_sets_it(fake: FakeSofaScore, store: Store) -> None:
-    """FX-15 (sahibin kararı): sağlayıcı her zaman, ülke yalnızca `[client] odds_country` verilmişse yazılır."""
+    """Sağlayıcı her zaman, ülke yalnızca `[client] odds_country` verilmişse yazılır."""
     add_odds(fake, FINISHED)
     download(store, [FINISHED], dataclasses.replace(WITH_ODDS, country="TR"))
     assert store.events.slice(FINISHED, "odds_all", "1").meta == {"provider_id": 1, "country": "TR"}
@@ -304,7 +304,7 @@ def test_pre_match_odds_are_read_again_until_kick_off(fake: FakeSofaScore, store
     assert items[0].slices == tuple((key, "1") for key in ODDS_KEYS)
     FetchPipeline(store, concurrency=1, selection=WITH_ODDS).run_sync(items)
     assert store.events.slice(NOT_STARTED, "odds_all", "1").state == "ok"
-    # Bitmemiş maçta 404 sayılmaz: gövdesi olmayan dilime sayılmayan bir "veri yok" kaydı açılır (FX-27 V5)
+    # Bitmemiş maçta 404 sayılmaz: gövdesi olmayan dilime sayılmayan bir "veri yok" kaydı açılır
     unanswered = store.events.slice(NOT_STARTED, "odds_changes", "1")
     assert (unanswered.state, unanswered.empty_count, unanswered.has_payload) == ("empty", 0, False)
 
@@ -356,7 +356,7 @@ def test_the_new_models_carry_their_contract(model: type) -> None:
         assert item.metadata["doc"].endswith(".") and item.metadata["source"], f"{model.__name__}.{item.name}"
         if item.name.endswith("_utc"):
             assert item.metadata["format"] == "date-time" and item.metadata["unit"] == "ISO 8601 UTC"
-    # FX-21'den beri sözleşmededirler: JSON Schema'da ve belgenin üretilmiş alan tablolarında
+    # Sözleşmededirler: JSON Schema'da ve belgenin üretilmiş alan tablolarında
     assert model in models.MODELS
 
 
@@ -412,7 +412,7 @@ def test_the_api_lists_odds_and_their_snapshots(fake: FakeSofaScore, store: Stor
 def test_a_winning_odds_answer_with_a_null_side_is_stored_raw_and_kept_out_of_the_odds_dataset(
         fake: FakeSofaScore, store: Store) -> None:
     """
-    FX-27: /event/{id}/provider/1/winning-odds yanıtında bir taraf null olabilir. Gövde veri sayılır ve ham
+    /event/{id}/provider/1/winning-odds yanıtında bir taraf null olabilir. Gövde veri sayılır ve ham
     saklanır; şemanın Odds kaydına girmez (mappers.ODDS_KEYS), oran veri kümesi onu atlar ve hata vermez.
     """
     add_odds(fake, FINISHED)

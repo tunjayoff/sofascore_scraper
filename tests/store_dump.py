@@ -9,15 +9,15 @@ Dökümde yol, dosya adı, dosya zamanı ve sıkıştırma yoktur; yalnızca sak
   changes       değişiklik günlüğü satırları, sıra numarasıyla
 
 Yük özeti, yükün kurallı JSON baytlarının sha256'sıdır (sofascore_scraper/store/codec.py); eski düzendeki girintili
-dosya ile v3'teki sıkıştırılmış dosya aynı yük için aynı özeti verir. Yazıcıları Store'a geçiren plan
-maddeleri (ST-21, ST-22), taşıma (ST-23) ve yedekten dönüş (ST-24) dökümün önce ve sonra eşit kaldığını
+dosya ile v3'teki sıkıştırılmış dosya aynı yük için aynı özeti verir. Store yazıcıları,
+taşıma ve yedekten dönüş testleri dökümün önce ve sonra eşit kaldığını
 gösterir.
 
 İki düzen ayrı ayrı dökülür (`dump_legacy`, `dump_v3`) ve `dump` ikisini birleştirir: aynı maç, aynı program
 sayfası ya da aynı turnuvanın sezon listesi iki düzende de duruyorsa v3'teki geçerlidir (okuyucuların ve
-yeniden kurmanın kuralı, bölüm 3.4 adım 5). Değişiklik günlüğünde eski dosyanın satırları (sıra numarası satır
+yeniden kurmanın kuralı). Değişiklik günlüğünde eski dosyanın satırları (sıra numarası satır
 numarası) ile v3 parçalarının satırları (sıra numarası satırın içinde; dökümde satırdan çıkarılır) sıra
-numarasına göre birleşir. Eski dosyanın taşınmış kopyası (`changes/0000-legacy.jsonl`, ST-23) varsa eski dosyanın
+numarasına göre birleşir. Eski dosyanın taşınmış kopyası (`changes/0000-legacy.jsonl`) varsa eski dosyanın
 yerini alır: satırları v3 dökümünden gelir, eski dosyanınkiler sayılmaz.
 
 v3 dökümü dosyaları kendisi okur: durum ve sayaçlar manifestten, yük özeti yük dosyasının kendisinden gelir
@@ -168,7 +168,7 @@ def dump_v3(data_dir: PathLike) -> Dict[str, Any]:
     """
     v3 ağacının ve `changes/` parçalarının dökümü, `dump_legacy` ile aynı biçimde. Manifesti okunamayan dizin
     dökülmez. Program sayfaları sezon dizininin `schedule/<alt anahtar>` dilimleri, sezon listesi turnuva
-    dizininin `seasons` dilimidir (bölüm 2.3 ve 4.2).
+    dizininin `seasons` dilimidir.
     """
     events: Dict[str, Any] = {}
     for event_id, _rel in indexer.scan_v3_events(data_dir):

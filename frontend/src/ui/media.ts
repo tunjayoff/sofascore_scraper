@@ -1,6 +1,6 @@
 import { onUnmounted, ref, type Ref } from 'vue'
 
-/** Breakpoints of 05-web-ui.md 4.2. */
+/** Responsive breakpoints. */
 export const PHONE = '(max-width: 639px)'
 export const BELOW_TABLET = '(max-width: 767px)'
 export const BELOW_DESKTOP = '(max-width: 1023px)'

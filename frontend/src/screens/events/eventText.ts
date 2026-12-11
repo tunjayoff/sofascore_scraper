@@ -4,7 +4,7 @@ import { v1 } from '@/api/v1/client'
 import type { Event, EventListItem, Season, SliceSummary, TournamentRecord } from '@/api/v1/schema'
 
 /**
- * Events in words (05-web-ui.md 6.5, 6.6): names, the headline score by score family, slice names, and the
+ * Events in words: names, the headline score by score family, slice names, and the
  * names of tournaments and seasons by id (read once from the catalog; a missing name shows the id).
  */
 const t = (key: string, args?: Record<string, unknown>) => i18n.global.t(key, args ?? {})
@@ -20,12 +20,12 @@ export function eventTitle(e: Pick<Event, 'participants'>) {
   return `${homeName(e)} – ${awayName(e)}`
 }
 
-// Skorun metni spora göre ayrı modülde (FX-26); eski içe aktarmalar buradan devam eder
+// Skorun metni spora göre ayrı modülde; eski içe aktarmalar buradan devam eder
 export { scoreDetail, scoreText } from './scoreText'
 
 /**
  * SofaScore's round names ("Quarterfinals", "Round of 128", "Qualification Round 1") are English; the common
- * ones are named in the reader's language (FX-26, M5), any other as SofaScore gives it. A round without a name
+ * ones are named in the reader's language, any other as SofaScore gives it. A round without a name
  * is "Round 5" by its number.
  */
 const ROUND_PATTERNS: [RegExp, string, ((m: RegExpMatchArray) => Record<string, unknown>)?][] = [
@@ -74,7 +74,7 @@ export function summaryText(s: SliceSummary | null | undefined): string | null {
 
 /**
  * True when a selected slice is not stored yet or failed (the event needs "Fetch missing data"). A match not
- * played yet misses nothing: its statistics and line-ups come after it (FX-26, M12b).
+ * played yet misses nothing: its statistics and line-ups come after it.
  */
 export function needsData(e: Pick<EventListItem, 'slices_summary' | 'quality' | 'status'>): boolean {
   if (e.status.class === 'not_started' && e.quality.source === 'event') return false
@@ -148,5 +148,5 @@ export function fetchSelections(events: Pick<Event, 'id' | 'tournament_id'>[]) {
   return { selections: [...by.entries()].map(([league_id, match_ids]) => ({ league_id, match_ids })), skipped }
 }
 
-/** A friendly view exists for these sports (decision 6); the others show the raw tree. */
+/** A friendly view exists for these sports; the others show the raw tree. */
 export const FRIENDLY_SPORTS = ['football', 'basketball', 'tennis']

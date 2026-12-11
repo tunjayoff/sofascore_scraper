@@ -14,9 +14,9 @@ import { flush, mockFetch } from './helpers'
 import { axeViolations, mountScreen, page, setting, settingsDoc, status } from './v1'
 
 /**
- * FX-26: the score of every sport as the live validation of 2026-10-08 found it (M7 to M11, M19). The events
- * are the API's answers for real SofaScore payloads of finished matches (`fixtures/fx26-events.json`, written
- * by tests/test_fx26_event_header.py from tests/fixtures/fx26/).
+ * The score of every sport as the live validation of 2026-10-08 found it. The events are the API's answers
+ * for real SofaScore payloads of finished matches (`fixtures/fx26-events.json`, written by
+ * tests/test_fx26_event_header.py from tests/fixtures/fx26/).
  */
 const t = i18n.global.t
 const FIXTURE = JSON.parse(readFileSync(resolve(__dirname, 'fixtures/fx26-events.json'), 'utf8')) as Record<string, { data: Event; extra: EventExtra }>

@@ -129,7 +129,7 @@ class Handle:
 
 
 class OldHandle(Handle):
-    """FX-13'ten önceki imza: `log(message)`; kod verilmez."""
+    """Eski imza: `log(message)`; kod verilmez."""
 
     def log(self, message: str) -> None:  # type: ignore[override]
         self.lines.append({"message": message})
@@ -201,7 +201,7 @@ def test_a_context_without_a_store_reads_the_leagues_of_the_configuration() -> N
 
 def test_an_unreadable_follows_table_is_logged_as_an_error_and_the_configuration_is_used(
         store: Store, monkeypatch: pytest.MonkeyPatch) -> None:
-    """FX-34: yedek yol kalır (leagues.txt), ama depo hatasını gizlemez: hata olarak loglanır."""
+    """Yedek yol kalır (leagues.txt), ama depo hatasını gizlemez: hata olarak loglanır."""
     from sofascore_scraper.exceptions import StorageError
     from sofascore_scraper.services import sync as sync_module
 

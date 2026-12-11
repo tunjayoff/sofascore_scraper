@@ -3,9 +3,8 @@ import en from '@/locales/en'
 import tr from '@/locales/tr'
 
 /**
- * FX-34: small leftovers of the docs update after P30. The help text of `fetch.only_finished` names what the
- * setting does today (the league download, the Overview counts and ssc status), not the match lists of the
- * 2.x /api that P30 removed.
+ * The help text of `fetch.only_finished` names what the setting does today (the league download, the
+ * Overview counts and ssc status), not the match lists of the removed 2.x /api.
  */
 describe('fetch.only_finished help text', () => {
   it.each([

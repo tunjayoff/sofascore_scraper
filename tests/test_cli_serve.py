@@ -1,5 +1,5 @@
 """
-`ssc serve` (sofascore_scraper/cli/commands/serve.py; plan maddesi P25): bağımsız değişkenler, Host izin listesi kuralları
+`ssc serve` (sofascore_scraper/cli/commands/serve.py): bağımsız değişkenler, Host izin listesi kuralları
 (PR #43'ünkiler), belirteçsiz açık adres uyarısı, sink dağıtıcısının barındırılması, durdurma ve çıkış kodları,
 `python main.py serve`. Başlatıcı tests/test_start_web.py'de, Docker giriş noktası tests/test_packaging.py'dedir.
 
@@ -237,7 +237,7 @@ def test_one_warning_when_exposed_without_a_token(cli: CliRunner, server: FakeSe
 def test_every_interface_warns_too_even_when_only_published_locally(cli: CliRunner, server: FakeServer,
                                                                     monkeypatch: pytest.MonkeyPatch,
                                                                     caplog: pytest.LogCaptureFixture) -> None:
-    # Docker: uygulama `-p 127.0.0.1:...` yayımını göremez; uyarı yazılır (karar D17, belgede açıklanır)
+    # Docker: uygulama `-p 127.0.0.1:...` yayımını göremez; uyarı yazılır (belgede açıklanır)
     monkeypatch.setenv(security.ALLOWED_HOSTS_ENV, ",".join(LOOPBACK))
     with caplog.at_level(logging.WARNING):
         assert serve(cli, "--host", "0.0.0.0").exit_code == 0
@@ -375,7 +375,7 @@ def test_main_py_serve_is_ssc_serve_and_the_old_web_flag_is_a_usage_error(
     # Her arayüz, izin listesi yok: başlamaz (kod 2), sunucu çağrılmaz
     assert legacy_main.main(["serve", "--host", "0.0.0.0"]) == 2
     assert len(server.calls) == 1 and "--allow-any-host" in capsys.readouterr().err
-    # 2.x'in `--web` bayrağı 3.1'de kalktı (P30): hiçbir şey başlamaz, ileti `ssc serve`i söyler
+    # 2.x'in `--web` bayrağı 3.1'de kalktı: hiçbir şey başlamaz, ileti `ssc serve`i söyler
     assert legacy_main.main(["--web", "--port", "9010"]) == 2
     assert len(server.calls) == 1 and "use `ssc serve`" in capsys.readouterr().err
 

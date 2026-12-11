@@ -8,10 +8,10 @@ import { useStatusStore } from '@/app/statusStore'
 import { railCollapsed } from '@/ui/prefs'
 
 /**
- * The side rail (3.3): four groups, one item per screen; 232 px, or 64 px icons only (tablet, or when the
+ * The side rail: four groups, one item per screen; 232 px, or 64 px icons only (tablet, or when the
  * user collapses it; stored per browser). Jobs carries the count of running jobs, Health a dot when
  * anything is not OK. The last group (score changes, outputs, data cleanup) is drawn smaller, so the
- * screens a newcomer needs stand out; Help sits in the foot (FX-14a).
+ * screens a newcomer needs stand out; Help sits in the foot.
  */
 const props = defineProps<{ forceCollapsed?: boolean }>()
 const emit = defineEmits<{ palette: []; help: [] }>()

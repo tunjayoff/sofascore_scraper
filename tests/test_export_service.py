@@ -1,15 +1,15 @@
 """
-Dışa aktarma servisi (plan maddesi EX-1): `legacy-wide-csv` profili depodan okur.
+Dışa aktarma servisi: `legacy-wide-csv` profili depodan okur.
 
 Denetlenenler:
 
   1. Satır kuralı (`legacy_wide_row`): eski `process_match_for_csv`'nin kuralı; diziliş sütunları SofaScore'un
-     gönderdiği metinden dolar (FX-7).
+     gönderdiği metinden dolar.
   2. Hangi maçlar: detayı (olay yükü) saklanan her maç bir kez, başlangıç zamanı sırasıyla; iki düzen de.
   3. `league_folder` / `season_folder`: eski düzende dizin adları, düz kayıtta yok, v3'te eski yazıcının adları.
   4. Akışa ve dosyaya yazma, lig süzgeci (birleşik satırlar, pandas yok), boş seçim, desteklenmeyen biçim.
-  5. Yüzler: MatchDataFetcher'ın eski girişleri servisi çağırır (2.x'in `/api/export/csv` yolu 3.1'de kalktı, P30).
-  6. Web işinin sonunda CSV aşaması yoktur (karar D9).
+  5. Yüzler: MatchDataFetcher'ın eski girişleri servisi çağırır (2.x'in `/api/export/csv` yolu 3.1'de kalktı).
+  6. Web işinin sonunda CSV aşaması yoktur.
 """
 from __future__ import annotations
 
@@ -109,7 +109,7 @@ def test_the_row_rule_is_the_one_of_the_old_export() -> None:
     assert (row["home_form"], row["away_form"], row["away_points"]) == ("W_D", None, None)
     assert (row["h2h_home_wins"], row["h2h_away_wins"], row["h2h_draws"]) == (4, 1, 2)
     assert (row["lineups_confirmed"], row["home_starting_xi_count"], row["home_substitutes_count"]) == (True, 1, 1)
-    # SofaScore dizilişi metin olarak gönderir; eski kodun beklediği nesne biçimi de okunur (FX-7)
+    # SofaScore dizilişi metin olarak gönderir; eski kodun beklediği nesne biçimi de okunur
     assert row["home_formation"] == "4-3-3" and row["away_formation"] == "4-4-2"
 
 
@@ -233,7 +233,7 @@ def test_the_league_download_holds_the_rows_of_the_whole_export(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """
     Birleşik tablonun sütunları kalır; satırlar birleşik dışa aktarmadakilerle bayt bayt aynıdır. Eskiden tablo
-    pandas'tan geçiyor, boşluklu tamsayı sütunu `1.0` oluyordu (FX-7).
+    pandas'tan geçiyor, boşluklu tamsayı sütunu `1.0` oluyordu.
     """
     fixture = _fixture("canonical", tmp_path, monkeypatch)
     service = ExportService(open_store(fixture.data_dir))

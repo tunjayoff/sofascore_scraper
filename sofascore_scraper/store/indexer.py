@@ -1,11 +1,11 @@
 """
-Dizinleyici: yük dosyalarından katalog satırları (docs/design/01-storage.md, bölüm 3.4 ve 5.2).
+Dizinleyici: yük dosyalarından katalog satırları.
 
 Bu modül maçları ve dilimlerini dizinler (`events`, `event_slices`, `event_participants`, `participants` ve
 olay yükünde geçen `sports` / `categories` / `tournaments` / `seasons` satırları) ve öteki kaynakların
 dizinlenmesini sıraya koyar: sezon listeleri, program sayfaları ve liste satırları (sofascore_scraper/store/entities.py),
 değişiklik günlüğü (sofascore_scraper/store/changes.py). Kataloğu dosyalarla yeniden eşitleyen uzlaştırma da buradadır
-(`CatalogAdmin.reconcile`, bölüm 3.5).
+(`CatalogAdmin.reconcile`).
 
 Kaynaklar ve öncelik:
 
@@ -14,8 +14,8 @@ Kaynaklar ve öncelik:
     yük dosyaları okunmaz.
   * Eski düzen: `match_details` altındaki bütün biçimler (sofascore_scraper/store/legacy.py). Dilim satırları dosyalardan
     ve işaret dosyalarından gelir; `fetched_at` dosyanın mtime'ıdır.
-  * Aynı maç iki düzende de varsa v3 geçerlidir; eski dizin `legacy_path` sütununa yazılır (bölüm 3.4,
-    adım 5). v3 kopyası okunamıyorsa sorun bildirilir ve eski kopya dizinlenir.
+  * Aynı maç iki düzende de varsa v3 geçerlidir; eski dizin `legacy_path` sütununa yazılır.
+    v3 kopyası okunamıyorsa sorun bildirilir ve eski kopya dizinlenir.
   * Aynı maçın birden çok eski dizini varsa olay yükü en yeni olan geçerlidir (LegacyReader.iter_events
     ile aynı kural); ötekiler raporda `superseded` olarak durur.
 
@@ -26,43 +26,43 @@ Varlık satırlarının kuralı: `sports`, `categories`, `tournaments` ve `seaso
 eklenir (tarama sırasında ilk gören kazanır; listeler ve sezon dosyaları bu satırların asıl kaynağıdır).
 `participants` satırında en yeni olay yükü kazanır (`updated_at` karşılaştırılır).
 
-Yeniden kurma (`CatalogAdmin.rebuild`) iki kiptedir (bölüm 3.4):
+Yeniden kurma (`CatalogAdmin.rebuild`) iki kiptedir:
 
   * yerinde: tek `BEGIN IMMEDIATE` işlemi bütün satırları siler ve yeniden yazar. Başka bağlantılar
     commit'e kadar eski, tutarlı kataloğu görür; hata olursa eski katalog kalır.
   * yeniden yaratma: `catalog.db.build` kurulur, sonra `catalog.db`'nin yerine konur.
 
-Yeniden kurmanın tarama sırası (bölüm 3.4): v3 varlık dizinleri (turnuva, sezon, takım, oyuncu, spor; aşağıya
+Yeniden kurmanın tarama sırası: v3 varlık dizinleri (turnuva, sezon, takım, oyuncu, spor; aşağıya
 bakın); sezon listeleri; tur / sayfa dosyası olan sezonların listeleri; v3 maçları; eski düzen maçları;
 yalnızca özet CSV'si olan sezonlar; değişiklik günlüğü (eski dosya, sonra `changes/` altındaki aylık parçalar).
-v3 maçlarının geçmiş dosyaları (`_history/`, bölüm 3.4 adım 7) maçın kendisiyle okunur (`read_v3_event`) ve
+v3 maçlarının geçmiş dosyaları (`_history/`) maçın kendisiyle okunur (`read_v3_event`) ve
 `slice_history` satırları maçın öteki satırlarıyla birlikte yazılır (`RowWriter`): tek maçın yeniden
 dizinlenmesi de geçmiş satırlarını dosyalardan yeniden kurar.
 Listeler maçlardan önce yazılır, çünkü turnuva ve sezon satırlarının asıl kaynağı onlardır (olay yükü satırı
 yalnızca yoksa ekler). Özet CSV'sinden gelen sezonlar maçlardan sonra yazılır: o satırlar sporunu söylemez,
 spor turnuvanın katalogdaki satırından alınır.
 
-v3 varlık dizinlerinin taraması (bölüm 3.4, adım 1 ve 3) sofascore_scraper/store/entities.py'nin işidir ve o dizinleri yazan
+v3 varlık dizinlerinin taraması sofascore_scraper/store/entities.py'nin işidir ve o dizinleri yazan
 adımla (`EntityStore.put`) gelir. Dizinleyici iki giriş noktasını adıyla arar (`V3_ENTITY_SCAN`,
 `V3_ENTITY_INDEX`); modülde yoksa o kaynak henüz yoktur ve maç olmayan varlıkların yarım yazma işaretlerine
 dokunulmaz.
 
-Yarım kalmış yazmalar (bölüm 4.4 ve 6.2): bir varlığa yazan, işe başlamadan önce `pending_writes` tablosuna
+Yarım kalmış yazmalar: bir varlığa yazan, işe başlamadan önce `pending_writes` tablosuna
 işaret koyar ve iş bitince siler. Süreç arada ölürse işaret kalır; bir sonraki açılış (ya da aynı maça bir
 sonraki yazma) o varlığı dosyalardan yeniden dizinler. v3 maçında önce dizin kendi içinde tutarlı hale
 getirilir (`heal_v3_event`): yük dosyası manifestteki kaydından yeniyse dosyaya güvenilir (özet ve boyut
 dosyadan, `fetched_at` dosyanın zamanından), yarım kalmış geçici dosyalar silinir.
 
-Uzlaştırma (bölüm 3.5), kataloğun arkasından değişen dosyaları yeniden dizinler ve yeniden kurmaktan
+Uzlaştırma, kataloğun arkasından değişen dosyaları yeniden dizinler ve yeniden kurmaktan
 ucuzdur: dosyalar yalnızca imzası değişen dizinlerde okunur. İmzalar: eski düzen maç dizini `events.sig`
 ("<mtime_ns>:<girdi sayısı>"), v3 maçı manifest dosyası ("<mtime_ns>:<boyut>"), program dizinleri, sezon
 listesi dosyaları ve `score_changes.jsonl` `legacy_roots` tablosunda. İmza kabadır: bir dosya yerinde
 düzenlenir ve zamanı da korunursa değişiklik görülmez (`deep=True` her şeyi yeniden okur).
 
-Yeniden kurma `maintenance` kilidini (bölüm 6.1) gerektirir; kilitler Store cephesindedir, burada alınmaz:
+Yeniden kurma `maintenance` kilidini gerektirir; kilitler Store cephesindedir, burada alınmaz:
 çağıran, aynı anda başka yazar olmadığından emin olmalıdır.
 
-Gölge kip (plan maddesi ST-11): eski düzen yazıcıları her yazmadan sonra Store'un kancalarını çağırır
+Gölge kip: eski düzen yazıcıları her yazmadan sonra Store'un kancalarını çağırır
 (sofascore_scraper/store/api.py, `shadow_*`); kancalar buradaki iki giriş noktasını kullanır. `index_event` yazılan maçı,
 `sync_listings` değişen liste kaynaklarını (program dizinleri, sezon listeleri, değişiklik günlüğü) yeniden
 dizinler; ikisi de yalnızca dokunulan kaynağı okur. `diff_from_rebuild` kataloğu aynı ağacın sıfırdan
@@ -168,7 +168,7 @@ PROBLEM_NAME = legacy.PROBLEM_NAME
 PROBLEM_TOO_NEW = "schema_too_new"  # manifest bu sürümün bildiğinden yeni bir biçimde
 PROBLEM_SEASON_MISMATCH = entities.PROBLEM_SEASON_MISMATCH
 
-# legacy_roots.kind: imzası tutulan eski düzen kökleri (bölüm 3.5). Maç dizinlerinin imzası `events.sig`'dedir.
+# legacy_roots.kind: imzası tutulan eski düzen kökleri. Maç dizinlerinin imzası `events.sig`'dedir.
 ROOT_LEAGUE_DIR = "league_dir"  # matches/<turnuva>_<ad>: sezon dizinleri ve özet dosyaları
 ROOT_SCHEDULE_DIR = "schedule_dir"  # matches/<turnuva>_<ad>/<sezon>_<ad>: tur ve sayfa dosyaları
 ROOT_SEASONS_FILE = "seasons_file"  # seasons/*_seasons.json ve league_seasons.csv
@@ -182,7 +182,7 @@ LISTING_KINDS = LISTING_SCHEDULES | LISTING_SEASON_LISTS | LISTING_CHANGES
 
 # `diff_from_rebuild`: karşılaştırmanın kuralları
 # Uzlaştırma ve kancalar bu tablolardan satır silmez, "yalnızca yoksa eklenen" satır da ilk yazanın
-# değerlerini taşır (bölüm 3.5): yeniden kurmanın her satırı katalogda olmalıdır, fazlası ve farklı değer serbesttir
+# değerlerini taşır: yeniden kurmanın her satırı katalogda olmalıdır, fazlası ve farklı değer serbesttir
 DIFF_GROWING_TABLES: Tuple[str, ...] = ("sports", "categories", "tournaments", "seasons", "participants")
 DIFF_SKIPPED_TABLES: Tuple[str, ...] = ("meta",)  # kurulumun kendisini anlatır (zaman, kip, sayımlar)
 DIFF_SKIPPED_COLUMNS: Mapping[str, Tuple[str, ...]] = {"legacy_roots": ("scanned_at",)}  # taramanın saati
@@ -250,8 +250,8 @@ class V3Event:
     path: str  # v3 dizini (DATA_DIR'e göre)
     manifest: Manifest
     event: Dict[str, Any]
-    sig: str  # manifest dosyasının imzası: "<mtime_ns>:<boyut>" (bölüm 3.5)
-    history: Tuple[Row, ...] = ()  # geçmiş dosyalarından `slice_history` satırları (bölüm 3.4, adım 7)
+    sig: str  # manifest dosyasının imzası: "<mtime_ns>:<boyut>"
+    history: Tuple[Row, ...] = ()  # geçmiş dosyalarından `slice_history` satırları
 
 
 @dataclass(frozen=True)
@@ -548,13 +548,13 @@ def _change_ts(payload: Any) -> Optional[int]:
 
 def heal_v3_event(data_dir: PathLike, event_id: int) -> bool:
     """
-    Yarım kalmış bir yazmadan sonra v3 maç dizinini kendi içinde tutarlı hale getirir (bölüm 4.4): yük
+    Yarım kalmış bir yazmadan sonra v3 maç dizinini kendi içinde tutarlı hale getirir: yük
     dosyaları manifestten önce yazılır, arada süreç ölürse dosya manifestteki kaydından yeni kalır. Dosyaya
     güvenilir: kaydın özeti ve boyutları dosyadan, `fetched_at` dosyanın zamanından alınır; kaydı hiç olmayan
     dosya da kaydedilir. Olay yükü değiştiyse gözlem de ona göre yenilenir. Dilimin `history` alanı (sayı ve son
     özet) geçmiş dosyasındaki sağlam üyelere göre düzeltilir. Yarım kalmış geçici dosyalar silinir.
 
-    Katalogun yazma kilidi altında çağrılır (manifest o kilit altında okunup yazılır, bölüm 6.2). Manifest
+    Katalogun yazma kilidi altında çağrılır (manifest o kilit altında okunup yazılır). Manifest
     değiştiyse True döner. Manifesti olmayan ya da okunamayan dizine, okunamayan yük dosyasına ve manifestin
     var dediği ama diskte olmayan yüke dokunmaz: onları doğrulama bildirir.
     """
@@ -757,7 +757,7 @@ def v3_event_record(event: V3Event, *, legacy_path: Optional[str] = None) -> Eve
 
 def legacy_event_record(event: LegacyEvent) -> EventRecord:
     """
-    Eski düzendeki bir maçın katalog satırları (bölüm 5.2). `observed_at` observation.json'dan gelir, dosya
+    Eski düzendeki bir maçın katalog satırları. `observed_at` observation.json'dan gelir, dosya
     yoksa NULL'dır. Manifest olmadığı için `first_seen_at` / `updated_at` yük dosyalarının en eski / en
     yeni mtime'ıdır; `sig` dizin imzasıdır.
     """
@@ -962,7 +962,7 @@ def _diff_catalogs(actual: Catalog, expected: Catalog) -> List[str]:
 
 class CatalogAdmin:
     """
-    Kataloğun yönetimi (bölüm 2.3): yeniden kurma, uzlaştırma, tek maçı yeniden dizinleme, doğrulama, sayımlar.
+    Kataloğun yönetimi: yeniden kurma, uzlaştırma, tek maçı yeniden dizinleme, doğrulama, sayımlar.
 
     catalog: paylaşılan Catalog nesnesi (Store cephesi verir); verilmezse DATA_DIR/.meta/catalog.db için
     yenisi açılır ve `close()` onu kapatır. clock: `built_at`, `scanned_at` ve onarım işaretleri için saat.
@@ -1008,7 +1008,7 @@ class CatalogAdmin:
     def rebuild(self, *, progress: Optional[Progress] = None,
                 should_stop: Optional[Callable[[], bool]] = None, mode: str = MODE_AUTO) -> RebuildReport:
         """
-        Kataloğu dosyalardan yeniden kurar (bölüm 3.4).
+        Kataloğu dosyalardan yeniden kurar.
 
         mode="auto": katalog açılıyor ve şeması uyuyorsa yerinde, aksi halde (dosya yok, bozuk, başka
         şema sürümü) yeniden yaratarak. "in_place" / "recreate" kipi zorlar; şeması uymayan dosya yerinde
@@ -1099,7 +1099,7 @@ class CatalogAdmin:
 
     def _fill(self, cat: Catalog, report: RebuildReport, progress: Optional[Progress],
               should_stop: Optional[Callable[[], bool]]) -> None:
-        """Boş tabloları doldurur (bölüm 3.4, adım 1-6 ve 8); `cat.write()` bloğunun içinde çağrılır."""
+        """Boş tabloları doldurur; `cat.write()` bloğunun içinde çağrılır."""
 
         def tick(stage: str, done: int, total: int, *, force: bool = False) -> None:
             if should_stop is not None and should_stop():
@@ -1113,10 +1113,10 @@ class CatalogAdmin:
         scan = self._scan_listings(report.problems, report.superseded_files)
         tick(STAGE_SCAN, 1, 1, force=True)
 
-        # Adım 1 ve 3: v3 varlık dizinleri, eski listelerden önce (v3 kopyası olan liste ve sayfa geçerlidir)
+        # v3 varlık dizinleri, eski listelerden önce (v3 kopyası olan liste ve sayfa geçerlidir)
         self._apply_v3_entities(cat, report.problems, fresh=True)
 
-        # Adım 2: sezon listeleri, sonra tur / sayfa dosyası olan sezonlar. Listelenen her maç bir liste satırı
+        # Sezon listeleri, sonra tur / sayfa dosyası olan sezonlar. Listelenen her maç bir liste satırı
         # alır; olay yükü olanların satırı aşağıda o yükten yeniden yazılır ve `marks`'tan listed_in / stale alır.
         marks: Dict[int, ListingMark] = {}
         report.season_lists = entities.apply_season_lists(cat, self.reader, scan.season_lists, fresh=True)
@@ -1157,7 +1157,7 @@ class CatalogAdmin:
                 self._index_season(cat, scan, key, report.problems)
         self._fill_sports(cat, scan)
 
-        # Adım 6: değişiklik günlüğü (eski dosya, sonra v3 parçaları); sonra uzlaştırmanın karşılaştıracağı imzalar
+        # Değişiklik günlüğü (eski dosya, sonra v3 parçaları); sonra uzlaştırmanın karşılaştıracağı imzalar
         notes: List[LegacyProblem] = []
         report.changes = changes_mod.index_all(cat, self.reader, notes)
         report.problems.extend(_from_legacy(notes))
@@ -1182,7 +1182,7 @@ class CatalogAdmin:
     def _apply_mark(record: EventRecord, marks: Mapping[int, ListingMark], problems: List[IndexProblem]) -> None:
         """
         Yeniden kurma: olay satırının `listed_in` ve `stale` sütunları, maçı listeleyen en yeni sayfadan
-        (bölüm 8.2). Maç, yalnızca olay yükü de sayfanın turnuvasını ve sezonunu söylüyorsa o sayfaya bağlanır.
+        gelir. Maç, yalnızca olay yükü de sayfanın turnuvasını ve sezonunu söylüyorsa o sayfaya bağlanır.
         """
         row = record.event
         mark = marks.get(record.event_id)
@@ -1200,7 +1200,7 @@ class CatalogAdmin:
     # -- v3 varlık dizinleri (taramanın kendisi sofascore_scraper/store/entities.py'de) ---------------------------
 
     def _apply_v3_entities(self, cat: Catalog, problems: List[IndexProblem], *, fresh: bool) -> bool:
-        """v3 varlık dizinlerini dizinler (bölüm 3.4, adım 1 ve 3); dizinleyicisi henüz yoksa False döner."""
+        """v3 varlık dizinlerini dizinler; dizinleyicisi henüz yoksa False döner."""
         scan = getattr(entities, V3_ENTITY_SCAN, None)
         if scan is None:
             return False
@@ -1227,7 +1227,7 @@ class CatalogAdmin:
 
     def _root_signature(self, rel: str, newest: Iterable[int] = ()) -> Optional[str]:
         """
-        Bir kökün imzası (bölüm 3.5): dosyada "<mtime_ns>:<boyut>"; dizinde "<mtime_ns>:<girdi sayısı>" ve
+        Bir kökün imzası: dosyada "<mtime_ns>:<boyut>"; dizinde "<mtime_ns>:<girdi sayısı>" ve
         zaman, dizinin kendi mtime'ı ile `newest` (içindeki kaynak dosyaların mtime'ları) arasında en yenisi.
         Böylece yerinde yeniden yazılan bir dosya da (dizinin mtime'ını değiştirmez) imzayı değiştirir.
         """
@@ -1359,7 +1359,7 @@ class CatalogAdmin:
         dizin). Başka bir yerdeki yeni kopyayı bulmak tam taramanın işidir. candidates: tam tarama yapmış
         çağıranın verdiği, öncelik sırasındaki adaylar; verilirse yalnızca onlar kullanılır.
 
-        Listeler (bölüm 8.2): satırın `listed_in` sütunu korunur ve `stale` yeniden hesaplanır (olay yükü
+        Listeler: satırın `listed_in` sütunu korunur ve `stale` yeniden hesaplanır (olay yükü
         listeden eskiyse liste sayfası okunur). Dizini kalmayan maç bir sayfada hâlâ listeleniyorsa satırı
         silinmez, liste satırına döner: o sezonun listesi yeniden dizinlenir. Olay yükü, sporu bilinmeyen
         liste satırları olan bir turnuvanın sporunu ilk kez getirdiyse o sezonlar da yeniden dizinlenir
@@ -1378,7 +1378,7 @@ class CatalogAdmin:
     def recover_event(self, event_id: int, *, candidates: Optional[Sequence[LegacyEventDir]] = None,
                       problems: Optional[List[IndexProblem]] = None) -> Optional[str]:
         """
-        Yarım kalmış bir yazmadan sonra maçı toparlar (bölüm 4.4 ve 6.2): v3 dizini kendi içinde tutarlı hale
+        Yarım kalmış bir yazmadan sonra maçı toparlar: v3 dizini kendi içinde tutarlı hale
         getirilir (`heal_v3_event`), sonra maç dosyalardan yeniden dizinlenir (`index_event`). Yarım yazma
         işaretini silmek çağıranın işidir.
         """
@@ -1451,7 +1451,7 @@ class CatalogAdmin:
 
     def reconcile(self, *, deep: bool = False, v3: bool = False, quiet: bool = False) -> ReconcileReport:
         """
-        Kataloğu, arkasından değişen dosyalarla yeniden eşitler (bölüm 3.5). Tek bir yazma işleminde:
+        Kataloğu, arkasından değişen dosyalarla yeniden eşitler. Tek bir yazma işleminde:
 
           1. Yarım kalmış yazma işaretleri (`pending_writes`): her varlık dosyalarından yeniden dizinlenir ve
              işareti silinir. v3 maçında önce manifest, ondan yeni kalmış yük dosyalarıyla eşitlenir
@@ -1537,7 +1537,7 @@ class CatalogAdmin:
             if event_id is not None:
                 candidates[event_id] = found
 
-        # Yarım kalmış yazmaların değişiklik satırları (niyet dosyaları, bölüm 6.2): maçlar dizinlenmeden önce
+        # Yarım kalmış yazmaların değişiklik satırları (niyet dosyaları): maçlar dizinlenmeden önce
         events_mod.recover_changes(self.catalog, self.data_dir)
         for kind, entity_id in conn.execute(
                 "SELECT kind, entity_id FROM pending_writes ORDER BY kind, entity_id").fetchall():
@@ -1621,7 +1621,7 @@ class CatalogAdmin:
 
     def sync_listings(self, kinds: Iterable[str] = LISTING_KINDS) -> ReconcileReport:
         """
-        Uzlaştırmanın liste yarısı (bölüm 3.5, adım 3-6), maç dizinlerine bakmadan: `kinds` türündeki köklerin
+        Uzlaştırmanın liste yarısı, maç dizinlerine bakmadan: `kinds` türündeki köklerin
         imzaları `legacy_roots` ile karşılaştırılır ve yalnızca değişenler yeniden dizinlenir. Eski düzen
         yazıcılarının kancaları bunu çağırır (gölge kip): tur / sayfa ya da sezon özeti yazıldıktan sonra
         `LISTING_SCHEDULES`, sezon listesi yazıldıktan sonra `LISTING_SEASON_LISTS`, değişiklik günlüğüne satır
@@ -1653,7 +1653,7 @@ class CatalogAdmin:
         kurulur ve iş bitince silinir. Yük dosyalarının hepsi okunur (yeniden kurmanın maliyeti); testler ve
         elle denetim içindir.
 
-        Kural (bölüm 3.5'teki iki farkı karara bağlar):
+        Kural (uzlaştırmadaki iki farkı karara bağlar):
           * `meta` karşılaştırılmaz, `legacy_roots.scanned_at` de (kurulumun ve taramanın saati).
           * Varlık tabloları (`DIFF_GROWING_TABLES`) yalnızca büyür: yeniden kurmanın yazdığı her satır
             katalogda da olmalıdır; katalogdaki fazla satır ve farklı değer fark sayılmaz.
@@ -1679,7 +1679,7 @@ class CatalogAdmin:
     # -- doğrulama ve sayımlar ---------------------------------------------------------------------
 
     def verify(self, *, deep: bool = False, repair: bool = False) -> "VerifyReport":
-        """Tutarlılık denetimi (bölüm 3.6); ayrıntı sofascore_scraper/store/verify.py'de. VerifyReport döndürür."""
+        """Tutarlılık denetimi; ayrıntı sofascore_scraper/store/verify.py'de. VerifyReport döndürür."""
         from sofascore_scraper.store import verify as verify_mod  # döngüsel içe aktarma: verify bu modülü kullanır
 
         return verify_mod.verify(self, deep=deep, repair=repair)

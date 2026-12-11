@@ -17,7 +17,7 @@ Belgedeki alan tabloları modellerden üretilir; model değişince tablolar şö
 
     REGEN_SCHEMA_DOC=1 python -m pytest tests/test_schema_v1.py
 
-Alan silmek, yeniden adlandırmak ya da anlamını değiştirmek SCHEMA_VERSION'ı artırır (belge, bölüm 3).
+Alan silmek, yeniden adlandırmak ya da anlamını değiştirmek SCHEMA_VERSION'ı artırır (docs/schema-v1.md, Versioning).
 
 Ağ yok.
 """
@@ -257,7 +257,7 @@ def test_version_and_ids():
         "Sport", "Category", "Tournament", "Season", "Participant", "Event", "Slice", "Change", "LogEvent",
         "Odds", "OddsLine", "StandingsRow"]
     assert set(schema.RECORDS) <= set(schema.MODELS)
-    # P28'in beş modeli FX-21'den beri sözleşmededir; pazar ve seçenek yalnızca `Odds`un parçasıdır
+    # Oran ve puan durumu modelleri sözleşmededir; pazar ve seçenek yalnızca `Odds`un parçasıdır
     assert [model.__name__ for model in schema.MODELS[-5:]] == [
         "Odds", "OddsMarket", "OddsChoice", "OddsLine", "StandingsRow"]
     assert not hasattr(models, "PENDING_MODELS")
@@ -319,7 +319,7 @@ def test_enums_follow_the_domain_modules():
 
 
 def test_slice_key_lists_every_registered_slice():
-    """`Slice.key` açık bir sayımdır; bilinen değerleri dilim kayıt defterinin her anahtarını sayar (FX-21)."""
+    """`Slice.key` açık bir sayımdır; bilinen değerleri dilim kayıt defterinin her anahtarını sayar."""
     meta = {item.name: item.metadata for item in dataclasses.fields(models.Slice)}
     known = meta["key"]["known"]
     assert len(known) == len(set(known))
@@ -429,7 +429,7 @@ def _expected_score(event: Mapping[str, Any], sport: str) -> Dict[str, Any]:
     if family is None:
         return {"family": None, **common}
     if family == "football":
-        # Uzatma: kod 110, ya da kod 120 ve SofaScore uzatma anahtarı yolladı (uzatmasız penaltılar: FX-23, F10)
+        # Uzatma: kod 110, ya da kod 120 ve SofaScore uzatma anahtarı yolladı (uzatmasız doğrudan penaltılar hariç)
         extra_time = code == 110 or (code == 120 and any(
             _expected_pair(home, away, key) for key in ("overtime", "extra1", "extra2")))
         return {
@@ -454,7 +454,7 @@ def _expected_score(event: Mapping[str, Any], sport: str) -> Dict[str, Any]:
             "final": _expected_pair(home, away, "current"),
             "penalties": _expected_pair(home, away, "penalties") if fixed else None,
         }
-    if family == "innings":  # beyzbol (SP-3): inningN.run, o inning yoksa periodN
+    if family == "innings":  # beyzbol: inningN.run, o inning yoksa periodN
         def runs(score: Mapping[str, Any], n: int) -> Any:
             inning = (score.get("innings") or {}).get(f"inning{n}")
             run = inning.get("run") if isinstance(inning, dict) else None
@@ -470,7 +470,7 @@ def _expected_score(event: Mapping[str, Any], sport: str) -> Dict[str, Any]:
             "hits": _expected_pair(*totals, "hits"),
             "errors": _expected_pair(*totals, "errors"),
         }
-    if family == "cricket":  # kriket (SP-3): her tarafın innings'leri, önce ev sahibi
+    if family == "cricket":  # kriket: her tarafın innings'leri, önce ev sahibi
         return {
             "family": "cricket", **common,
             "innings": [{"side": side, "number": n, "runs": inning.get("score"), "wickets": inning.get("wickets"),
@@ -478,7 +478,7 @@ def _expected_score(event: Mapping[str, Any], sport: str) -> Dict[str, Any]:
                         for side, score in (("home", home), ("away", away))
                         for n in range(1, 5) if (inning := (score.get("innings") or {}).get(f"inning{n}"))],
         }
-    if family == "fight":  # MMA (SP-3): skor yok
+    if family == "fight":  # MMA: skor yok
         return {"family": "fight", **common, "method": event.get("winType"), "final_round": event.get("finalRound")}
     unit = set_format(sport)  # None: tenis
     best_of_sets = event.get("bestOfSets")
@@ -560,9 +560,9 @@ def test_golden_shows_every_status_class_and_every_settlement(golden_events):
     assert any(r["score"].get("overtime") for r in records)
     assert any(r["score"].get("match_tiebreak") for r in records)
     assert any(s["tiebreak"] for r in records for s in r["score"].get("sets", ()))
-    assert sum(r["aggregate"] is not None for r in records) == 3  # iki futbol maçı, bir hentbol rövanşı (SP-1)
+    assert sum(r["aggregate"] is not None for r in records) == 3  # iki futbol maçı, bir hentbol rövanşı
     assert any(r["quality"]["change_ts"] is None for r in records)
-    # SP-3: kriketin gün sonu canlıdır; her set birimi, uzatma inning'i, iki innings'li taraf ve sonuç yöntemi
+    # Kriketin gün sonu canlıdır; her set birimi, uzatma inning'i, iki innings'li taraf ve sonuç yöntemi
     assert {r["status"]["class"] for r in records if r["status"]["type"] == "willcontinue"} == {"live"}
     assert {r["score"]["format"] for r in records if r["score"]["family"] == "sets"} == set(
         typing.get_args(models.SetsFormat))
@@ -581,7 +581,7 @@ def golden_payloads() -> Dict[str, Any]:
 
 def test_inputs_are_the_reviewed_set(golden_payloads):
     assert sorted(golden_payloads) == sorted(path.stem for path in INPUTS)
-    assert len(INPUTS) == 12  # SC-1'in yedisi + SP-3'ün beş sporundan birer tam yük
+    assert len(INPUTS) == 12  # 7 temel örnek + 5 B sınıfı sporundan birer tam yük
     for path in INPUTS:
         document = json.loads(path.read_text(encoding="utf-8"))
         assert sorted(document) == ["event", "fetched_at_utc", "source_file"]
@@ -653,7 +653,7 @@ def test_entities_equal_the_payload_paths(path):
 def test_inputs_cover_the_participant_types_and_a_country_category(golden_payloads):
     types = {p["type"] for records in golden_payloads.values() for p in records["participants"]}
     assert types == {"team", "player", "pair"}
-    # Dart ve MMA'da taraflar kişidir (karar 13 yalnızca futbol, basketbol ve teniste doğrulanmıştı; SP-3)
+    # Dart ve MMA'da taraflar kişidir (daha önce yalnızca futbol, basketbol ve teniste doğrulanmıştı)
     persons = {records["sport"]["slug"]: {p["type"] for p in records["participants"]}
                for records in golden_payloads.values() if records["sport"]["slug"] in ("darts", "mma")}
     assert persons == {"darts": {"player"}, "mma": {"player"}}
@@ -743,7 +743,7 @@ def test_sets_keep_a_tiebreak_without_its_set():
 
 
 def test_numbered_sets_keep_their_number():
-    """Tenis dışındaki set sporları (SP-2): `sets` sözlüğü set numarasıyla; canlı yükte yalnızca o anki set."""
+    """Tenis dışındaki set sporları: `sets` sözlüğü set numarasıyla; canlı yükte yalnızca o anki set."""
     sheet = json.dumps({"family": "sets", "format": "points", "sets_won": [1, 2], "sets": {"4": [9, 6]},
                         "tiebreaks": {}, "match_tiebreak": False})
     score = schema.event_from_row(_row(sport="table-tennis", scores_json=sheet)).score.to_dict()
@@ -755,7 +755,7 @@ def test_numbered_sets_keep_their_number():
 
 
 def test_class_b_scores_from_rows():
-    """SP-3: beyzbol, kriket ve MMA çizelgeleri; okunamayan parça atlanır ya da null kalır, kayıt düşmez."""
+    """Beyzbol, kriket ve MMA çizelgeleri; okunamayan parça atlanır ya da null kalır, kayıt düşmez."""
     innings = json.dumps({"family": "innings", "innings": {"2": [1, 0], "1": [0, None], "x": [1, 1], "0": [5, 5],
                                                             "3": "1-0"},
                           "regulation": [3, 3], "extra_innings": None, "hits": [7, "x"], "errors": [0, 1]})
@@ -960,7 +960,7 @@ def test_log_events_are_the_stream_envelope(canon: Store):
     assert system["data"] == {"reason": "403"}
 
 
-# --- oranlar ve puan durumu (P28; sözleşmeye FX-21 ile girdi) ------------------------------------------
+# --- oranlar ve puan durumu ----------------------------------------------------------------------------
 
 P28_FIXTURES = Path(__file__).parent / "fixtures" / "p28"
 

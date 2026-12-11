@@ -68,7 +68,7 @@ describe('the application shell', () => {
   it('has the side rail with its groups, every screen, and the current page marked', async () => {
     await app('/jobs')
     const rail = w.find('nav.u-rail-nav')
-    // FX-14a: score changes, outputs and data cleanup sit in a smaller last group
+    // Score changes, outputs and data cleanup sit in a smaller last group
     expect(rail.findAll('.u-rail-label').map((x) => x.text())).toEqual(['data', 'operations', 'system', 'advanced'].map((g) => t(`ui.nav.group.${g}`)))
     expect(rail.findAll('.u-rail-group.is-minor [data-nav]').map((x) => x.attributes('data-nav'))).toEqual(['corrections', 'sinks', 'maintenance'])
     const items = rail.findAll('[data-nav]').map((x) => x.attributes('data-nav'))
@@ -174,7 +174,7 @@ describe('keyboard', () => {
     const input = w.find('input[role="combobox"]')
     expect(document.activeElement).toBe(input.element)
     await input.setValue('heal')
-    // the stored results, then the SofaScore section (FX-20), here only its "Search SofaScore" entry so far
+    // the stored results, then the SofaScore section, here only its "Search SofaScore" entry so far
     expect(w.findAll('[role="option"]').map((o) => o.text())).toEqual([
       expect.stringContaining(t('ui.nav.health')),
       expect.stringContaining(t('ui.palette.searchSofascore', { q: 'heal' })),
@@ -222,7 +222,7 @@ describe('keyboard', () => {
     await w.find('input[role="combobox"]').setValue('lig')
     await new Promise((r) => setTimeout(r, 260))
     await flush()
-    // the catalog's suggestions (FX-28), its tournaments only
+    // the catalog's suggestions, its tournaments only
     expect(callsTo(f, 'GET /api/v1/catalog/suggest').map(([u]) => new URL(String(u), 'http://x').searchParams.get('q'))).toContain('lig')
     expect(w.findAll('[role="option"]').some((o) => o.text().includes('Ligue Team'))).toBe(false)
     const options = w.findAll('[role="option"]').map((o) => o.text())

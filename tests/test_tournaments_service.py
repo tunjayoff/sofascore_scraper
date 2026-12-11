@@ -1,5 +1,5 @@
 """
-Turnuva okuma servisi ve ona geçen okuyucular (plan maddesi RD-5): sezon listeleri, "maç listesi indirilmiş mi"
+Turnuva okuma servisi ve ona geçen okuyucular: sezon listeleri, "maç listesi indirilmiş mi"
 sorusu ve liglerin sporu katalogdan okunur.
 
 Sınananlar:
@@ -9,10 +9,10 @@ Sınananlar:
     verir;
   * okunamayan listeler için verilen yanıtlar;
   * adında kimlik olmayan dosyanın (`<ad>_seasons.json`), takip tablosu başka bir ad taşısa da, ligin
-    yapılandırmadaki adıyla bulunması (plan bölüm 15 satır 74);
+    yapılandırmadaki adıyla bulunması;
   * bugünkü yazıcıların ürettiği dizinde (canonical) hiçbir şeyin değişmediği.
 
-2.x'in `GET /api/leagues`, `/api/leagues/search` ve `/api/leagues/{id}/seasons` yolları 3.1'de kalktı (P30);
+2.x'in `GET /api/leagues`, `/api/leagues/search` ve `/api/leagues/{id}/seasons` yolları 3.1'de kalktı;
 `get_seasons` o yolun servisi nasıl çağırdığını (yapılandırmadaki lig adıyla) yeniden üretir.
 
 Testin kendi yazdığı dosyaları katalog, depo bir sonraki açılışta görür (süreç içinde açık duran depo dosya
@@ -55,7 +55,7 @@ class Leagues:
 
 class Seasons:
     """
-    Sezon listesinin servis okuyucuları (2.x'te SeasonFetcher'ın yüzleri; P30): bir ligin listesi eşitleme
+    Sezon listesinin servis okuyucuları (2.x'te SeasonFetcher'ın yüzleri): bir ligin listesi eşitleme
     servisinden (`sync.stored_seasons`, ligin yapılandırmadaki adıyla), bütün saklanan listeler katalogdan
     (`tournaments.season_lists`). Depo her okumada açılır (testin yazdığı dosyaları sonraki açılış görür).
     """
@@ -154,7 +154,7 @@ def configured(leagues: Dict[int, str], sports: Optional[bytes] = None) -> Itera
 
 def test_several_season_list_files_every_reader_uses_the_newest(data_dir: Path) -> None:
     """
-    Davranış değişikliği (RD-5). Eskiden web uç noktası yalın `<id>_seasons.json`'ı (daha eski olsa da),
+    Davranış değişikliği: eskiden web uç noktası yalın `<id>_seasons.json`'ı (daha eski olsa da),
     SeasonFetcher (3.1'de kalktı) ise ligin yapılandırmadaki adıyla yazılmış dosyayı (daha eski olsa da) seçerdi.
     """
     # 54: yalın ad eski, adlı dosya yeni → adlı dosya (web eskiden 541'i verirdi)
@@ -217,7 +217,7 @@ UNREADABLE = {
 @pytest.mark.parametrize("content", UNREADABLE.values(), ids=UNREADABLE.keys())
 def test_an_unreadable_file_is_not_a_season_list(data_dir: Path, content: bytes) -> None:
     """
-    Karar (RD-5): okunamayan dosya sezon listesi sayılmaz. Ligin başka dosyası yoksa listesi yoktur (uç nokta
+    Okunamayan dosya sezon listesi sayılmaz. Ligin başka dosyası yoksa listesi yoktur (uç nokta
     200, boş liste, `fetched: false`); varsa, daha eski de olsa, okunabilen en yeni dosya geçerlidir.
     """
     write(data_dir, "seasons/52_Broken_seasons.json", content, NEWER)
@@ -282,7 +282,7 @@ def test_a_store_that_cannot_be_read_is_answered_like_a_missing_list(
     assert "Stored season list of league 17 could not be read" in caplog.text
 
 
-# --- adında kimlik olmayan dosya (plan bölüm 15, satır 74) -----------------------------------------------
+# --- adında kimlik olmayan dosya -------------------------------------------------------------------------
 
 
 def test_a_name_only_file_is_resolved_with_the_configured_league_name(data_dir: Path) -> None:
@@ -312,7 +312,7 @@ def test_a_name_only_file_is_resolved_with_the_configured_league_name(data_dir: 
 
 def test_a_name_only_file_is_found_when_the_config_file_names_the_league_differently(data_dir: Path) -> None:
     """
-    Plan bölüm 15 satır 74. Yapılandırma dosyası (sofascore.toml) turnuvaya başka bir ad verince takip tablosu
+    Yapılandırma dosyası (sofascore.toml) turnuvaya başka bir ad verince takip tablosu
     o adı taşır; diskteki dosya ve dizin adları ise leagues.txt'teki addan kurulmuştur. Katalog dosyayı
     bağlayamaz; okuyucular ligin leagues.txt'teki adını verdikleri için yine bulurlar.
     """
@@ -388,7 +388,7 @@ def test_a_stored_list_is_what_the_readers_see_next(data_dir: Path) -> None:
     assert fetcher.get_seasons_for_league(17) == fresh["seasons"]
     assert Seasons(Leagues(), str(data_dir)).get_seasons_for_league(17) == fresh["seasons"]
     assert get_seasons(17) == {"seasons": fresh["seasons"], "fetched": True}
-    # ST-22: liste v3 düzenine yazılır; eski dosya yerinde kalır, okunmaz
+    # Liste v3 düzenine yazılır; eski dosya yerinde kalır, okunmaz
     assert sorted(p.name for p in (data_dir / "seasons").iterdir()) == ["17_seasons.json"]
     assert (data_dir / "v3" / "tournaments" / "17" / "seasons.json.gz").is_file()
 
@@ -415,7 +415,7 @@ def _downloaded(store: Store, league_id: int, season_id: int) -> Tuple[int, bool
 
 
 def _files_say(data_dir: Path, league_id: int, league_name: Optional[str], season: Dict[str, Any]) -> Tuple[int, bool]:
-    """RD-5'ten önceki kural: ligin ve sezonun adından kurulan dizindeki sayfa dosyaları ya da özet JSON'u."""
+    """Eski dosya tabanlı kural: ligin ve sezonun adından kurulan dizindeki sayfa dosyaları ya da özet JSON'u."""
     league_dir = data_dir / "matches" / f"{league_id}_{sf.safe_name(league_name or f'League_{league_id}')}"
     season_label = f"{season['id']}_{sf.safe_name(season.get('name', ''))}"
     season_dir = league_dir / season_label

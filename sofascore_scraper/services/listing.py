@@ -1,6 +1,5 @@
 """
-Listeler: sezon listeleri ve sezon programları, tipli iş birimleri olarak (docs/design/02-services.md 3.3, plan
-maddesi P14).
+Listeler: sezon listeleri ve sezon programları, tipli iş birimleri olarak.
 
 İki tür liste iş birimi vardır (sofascore_scraper/services/planning.py `season_list_item`, `schedule_item`):
 
@@ -19,14 +18,14 @@ Kurallar (2.x'in season_fetcher.py ve match_fetcher.py modüllerinden taşındı
     tur bir daha istenmez; tamamlanmamış tur ROUND_CACHE_TTL_SECONDS dolunca yeniden istenir. `complete`'i
     olmayan (eski sürümün süzerek yazdığı) tur bir kez yeniden istenir.
   * Olay sayfaları maç kimliğine göre tekilleştirilir; meta'sı `{"filtered": True}` (eski düzenin adı). Her
-    durumdaki maç saklanır (plan maddesi ST-27): sayfa, maçı olduğu sürece bütün maçlarıyla yazılır. "Yalnızca
+    durumdaki maç saklanır: sayfa, maçı olduğu sürece bütün maçlarıyla yazılır. "Yalnızca
     bitmiş maçlar" (`only_finished`) yalnızca sonucun `chunks`'ını süzer (çağıranın "maç listelendi mi" sorusu);
     neyin saklandığını değiştirmez. Okuyanlar ayarı okurken uygular (sofascore_scraper/services/query.py).
-  * Maçı olmayan tur atlanır ve saklanmaz (ST-27; SAVE_EMPTY_ROUNDS ayarı 3.1'de kalktı). 404 "yok"tur, hata değildir.
+  * Maçı olmayan tur atlanır ve saklanmaz (SAVE_EMPTY_ROUNDS ayarı 3.1'de kalktı). 404 "yok"tur, hata değildir.
   * Deneme sayıları istek katmanınınki gibidir: tur listesi 1, olay sayfası 2, tur ve sezon listesi ayardaki
     (`client.retries`).
 
-Tazelik (02-services.md 3.5, yeniden çalıştırma): eşitleme işi bir listeyi, son çekiminin üzerinden belli bir
+Tazelik (yeniden çalıştırma): eşitleme işi bir listeyi, son çekiminin üzerinden belli bir
 süre geçmediyse yeniden istemez (`max_age`; bkz. SEASON_LIST_TTL_SECONDS ve SCHEDULE_TTL_SECONDS). Program için
 "taze": sezonun saklanan sayfalarından en yenisi bu süreden genç ve her sayfa ya tamamlanmış ya da bu süreden genç.
 Tur listesinin kendisi saklanmaz; bu yüzden her turu tamamlanmış bir sezonun tur listesi süre dolduktan sonraki
@@ -108,7 +107,7 @@ EVENT_PAGE_RETRIES = 2
 TERMINAL_STATUS_TYPES = ("finished", "canceled", "cancelled")
 # Tamamlanmamış bir tur sayfası bu süre içinde yeniden kullanılır (aynı işte tekrar istek atmamak için)
 ROUND_CACHE_TTL_SECONDS = 6 * 3600
-# Eşitleme işinin tazelik kuralı (02-services.md 3.5): bu süreden genç sezon listesi ve program yeniden istenmez
+# Eşitleme işinin tazelik kuralı: bu süreden genç sezon listesi ve program yeniden istenmez
 SEASON_LIST_TTL_SECONDS = 6 * 3600
 SCHEDULE_TTL_SECONDS = 15 * 60
 

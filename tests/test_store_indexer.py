@@ -7,7 +7,7 @@ değiştiyse şöyle yeniden üretilir:
 
     REGEN_CATALOG_GOLDEN=1 python -m pytest tests/test_store_indexer.py
 
-Ağ yok. v3 dizinlerini henüz hiçbir yazıcı üretmiyor (ST-20); testler onları manifest ve codec
+Ağ yok. Testler v3 dizinlerini manifest ve codec
 modülleriyle kendisi kurar.
 
 İmzalar mtime'a bakar ve dosya sistemlerinin saat çözünürlüğü kabadır: bir ağacı değiştiren testler
@@ -81,7 +81,7 @@ def make_admin() -> Iterator[Callable[..., CatalogAdmin]]:
 def details_only(fixture: sf.LegacyFixture) -> sf.LegacyFixture:
     """
     Bu dosyanın testleri maç dizinlerini sınar: öteki kaynaklar (`matches/`, `seasons/`, `league_seasons.csv`,
-    `score_changes.jsonl`) ağaçtan çıkarılır. Yeniden kurma onları da dizinler (ST-08); tam ağaçların
+    `score_changes.jsonl`) ağaçtan çıkarılır. Yeniden kurma onları da dizinler; tam ağaçların
     satırları tests/test_store_indexer_listings.py ve tests/golden/catalog_listings/ altındadır.
     """
     for name in ("matches", "seasons"):
@@ -1538,7 +1538,7 @@ def test_stats(old_forms: sf.LegacyFixture, make_admin) -> None:
 # --- katmanlama -----------------------------------------------------------------------------------------
 
 def test_modules_import_only_what_the_store_may_import() -> None:
-    """Bölüm 2.1: Store yalnızca sofascore_scraper.sports, sofascore_scraper.status, sofascore_scraper.slices, sofascore_scraper.exceptions ve sofascore_scraper.version'ı içe aktarabilir."""
+    """Store yalnızca sofascore_scraper.sports, sofascore_scraper.status, sofascore_scraper.slices, sofascore_scraper.exceptions ve sofascore_scraper.version'ı içe aktarabilir."""
     code = (
         "import sys, json; import sofascore_scraper.store.indexer, sofascore_scraper.store.verify; "
         "print(json.dumps(sorted(m for m in sys.modules if m == 'sofascore_scraper' or m.startswith('sofascore_scraper.'))))"
@@ -1552,7 +1552,7 @@ def test_modules_import_only_what_the_store_may_import() -> None:
 
 
 def test_store_package_root_exports_the_admin_and_its_reports() -> None:
-    """ST-11: yönetim sınıfı ve raporları kökten alınır (`Store.catalog` onları döndürür)."""
+    """Yönetim sınıfı ve raporları kökten alınır (`Store.catalog` onları döndürür)."""
     import sofascore_scraper.store
     from sofascore_scraper.store import verify as verify_mod
 

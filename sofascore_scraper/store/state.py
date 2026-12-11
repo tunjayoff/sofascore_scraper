@@ -1,5 +1,5 @@
 """
-state.db: yeniden kurulamayan durumun SQLite dosyası (docs/design/01-storage.md, bölüm 3.1-3.3 ve 7.3).
+state.db: yeniden kurulamayan durumun SQLite dosyası.
 
 catalog.db tümüyle dosyalardan türetilir ve silinip yeniden kurulabilir; state.db ise yetkilidir:
 takipler, işler, olay akışları, sink imleçleri, izleyici durumu, çalışma zamanı bilgileri. Bu yüzden
@@ -13,7 +13,7 @@ Bu modülde:
     açılış, betiğin adını söyleyen bir StoreError ile biter. Dosya koddan yeniyse SchemaTooNew.
   * `RuntimeFacts`: süreçler arası küçük bilgiler için anahtar/değer API'si (`runtime` tablosu).
 
-Geçişler bölüm 7.3'e göre `maintenance` kilidi altında çalışır: kilidi `migration_guard` verir
+Geçişler `maintenance` kilidi altında çalışır: kilidi `migration_guard` verir
 (sofascore_scraper/store/lease.py). Verilmediğinde süreçler arası sıralamayı geçiş işleminin kendisi sağlar
 (BEGIN IMMEDIATE, sürüm işlem içinde yeniden okunur).
 
@@ -223,7 +223,7 @@ class StateDb:
         ve WAL'a geçmeden önce yapılır: yanlışlıkla verilen başka bir veritabanı (ör. 2.x jobs.db) değişmez.
 
         Yeni bir state.db'yi yaratan açılış budur (SQLite dosyayı bağlanırken oluşturur), bu yüzden dosya
-        önce Store'un izniyle oluşturulur: umask'e uyar (karar S15). Var olan dosyaya dokunulmaz.
+        önce Store'un izniyle oluşturulur: umask'e uyar. Var olan dosyaya dokunulmaz.
         """
         create_database_file(self.path)
         probe = sqlite3.connect(self.path, timeout=BUSY_TIMEOUT_MS / 1000, isolation_level=None)
@@ -267,7 +267,7 @@ class StateDb:
     def _backup(self, conn: sqlite3.Connection, version: int) -> None:
         """
         Geçişten önce dosyayı SQLite'ın çevrimiçi yedekleme API'siyle kopyalar; eski sürüm başına bir kopya.
-        Kopya yeni bir dosyadır: state.db'nin o anki iznini değil, sürecin umask'ini izler (karar S15).
+        Kopya yeni bir dosyadır: state.db'nin o anki iznini değil, sürecin umask'ini izler.
         """
         target = self.backup_path(version)
         tmp = f"{target}.{uuid.uuid4().hex}.tmp"
@@ -351,7 +351,7 @@ class RuntimeFact:
 
 class RuntimeFacts:
     """
-    Süreçler arası küçük bilgiler, ör. "bridge_health" (bölüm 2.3). Satırlar yalnızca bilgidir: yazan süreç
+    Süreçler arası küçük bilgiler, ör. "bridge_health". Satırlar yalnızca bilgidir: yazan süreç
     ölmüş olabilir, okuyan `pid` ve `updated_at` ile ne kadar güveneceğine kendisi karar verir.
     """
 

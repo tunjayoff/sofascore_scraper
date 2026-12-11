@@ -206,7 +206,7 @@ def test_update_and_remove_of_a_config_follow_raise_follow_managed(follows: Foll
 
 
 def test_adopt_moves_a_legacy_row_to_api_and_keeps_its_fields(follows: FollowStore):
-    """FX-19: leagues.txt'in satırı takip tablosuna alınır; alanlar ve konum aynı, sonraki ayna geri almaz."""
+    """leagues.txt'in satırı takip tablosuna alınır; alanlar ve konum aynı, sonraki ayna geri almaz."""
     follows.apply([PL, LALIGA], origin="legacy")
     before = follows.get("tournament", 8)
     adopted = follows.adopt("tournament", 8)
@@ -1075,7 +1075,7 @@ def test_build_context_is_idempotent(setup: Setup, config_file):
 def test_build_context_without_follows_does_not_create_a_store(setup: Setup, config_file):
     """
     Yapılandırma dosyası yok ya da `[[follow]]` içermiyor: `.meta/` kurulmaz. Bağlam 2.x'in alt dizinlerini de
-    kurmaz (ST-28, P30): veri dizini hiç oluşmaz.
+    kurmaz: veri dizini hiç oluşmaz.
     """
     setup.write_leagues("Premier League: 17\n")
     cm = setup.manager()

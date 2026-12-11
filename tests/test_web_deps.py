@@ -1,8 +1,8 @@
 """
-Web yüzünün paylaşılan nesneleri (sofascore_scraper/web/deps.py; plan maddesi P21): eski `sofascore_scraper/web/routes/common.py`nin modül
+Web yüzünün paylaşılan nesneleri (sofascore_scraper/web/deps.py): eski `sofascore_scraper/web/routes/common.py`nin modül
 durumu buraya taşındı ve ilk kullanımda kurulur.
 
-  * uygulamayı içe aktarmak lig dosyasını ve iş deposunu oluşturmaz (plan bölüm 15, satır 6 ve 27'nin web tarafı);
+  * uygulamayı içe aktarmak lig dosyasını ve iş deposunu oluşturmaz;
   * yapılandırma yöneticisi süreçteki tek ConfigManager'dır; iş deposu yapılandırılmış veri dizinindedir;
   * eski arayüzün iş görüntüsü hep aynı sözlüktür ve yerinde güncellenir.
 """

@@ -1,5 +1,5 @@
 """
-CLI'nin sinyalleri (docs/design/02-services.md bölüm 4.6; plan maddesi P19).
+CLI'nin sinyalleri.
 
 İki kural vardır:
 

@@ -22,7 +22,7 @@ sonraki isteğe verilir. Her sıra en çok bir isteğe verildiği için bütçen
 bir T saniyelik pencerede en çok hız × T + patlama payı kadar istek) iadelerle de aşılmaz.
 Yalnızca zamanı henüz gelmemiş sıralar iade edilir (bkz. RequestThrottle.give_back).
 
-Öncelik şeridi (FX-23, bulgu F16): kullanıcının beklediği etkileşimli istekler (web arayüzünde arama ve
+Öncelik şeridi: kullanıcının beklediği etkileşimli istekler (web arayüzünde arama ve
 yazarken öneriler) `interactive()` bloğunda yapılır ve kuyruğun sonuna değil, bekleyen ilk arka plan sırasının
 yerine girer. O sıra ve arkasındakiler birer aralık geri kayar, kuyruk bir aralık uzar: bütçe aşılmaz, yalnızca
 sıra değişir. Kayma dosyaya "bumps" olarak yazılır (konum, sayaç); arka plan isteği uyanınca `settle` ile
@@ -715,29 +715,6 @@ async def wait_async() -> float:
             await asyncio.sleep(delay)
             await settle_async(delay, asyncio.sleep)
     return delay
-
-
-def lane(
-    name: str,
-    min_interval: float,
-    *,
-    shared: bool = True,
-    clock: Callable[[], float] = time.time,
-    sleep: Callable[[float], None] = time.sleep,
-) -> RequestThrottle:
-    """
-    Kendi alt bütçesi olan çağıranlar için (ör. istekler arası ≥ 1 sn). Şerit,
-    ortak bütçe açıkken süreçler arasıdır; `client.rate` 0 ile ortak bütçe kapatılırsa
-    aralık yine uygulanır ama yalnızca süreç içinde.
-    """
-    return RequestThrottle(
-        name,
-        1.0 / min_interval,
-        burst=1,
-        shared=(lambda: configured_rate() > 0) if shared else False,
-        clock=clock,
-        sleep=sleep,
-    )
 
 
 def status() -> Dict[str, Any]:

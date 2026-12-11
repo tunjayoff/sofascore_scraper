@@ -4,7 +4,7 @@ import { v1 } from '@/api/v1/client'
 import type { OddsProviderInfo } from '@/api/v1/schema'
 
 /**
- * The bookmakers whose names the server knows (`GET /api/v1/odds/providers`, B4): a provider id (the odds of a
+ * The bookmakers whose names the server knows (`GET /api/v1/odds/providers`): a provider id (the odds of a
  * match, an odds slice's sub-key, `client.odds_provider`) is shown by name, none is hard-coded here. Read once
  * per page load; a failure leaves the list empty, ids stay numbered ("Bookmaker 5"), and it is tried again on
  * the next call.

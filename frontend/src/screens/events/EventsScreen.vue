@@ -5,7 +5,7 @@ import PageHeader from '@/ui/PageHeader.vue'
 import UiIcon from '@/ui/UiIcon.vue'
 import EventsList from './EventsList.vue'
 
-/** Events (6.5): find stored matches, see their state, fetch what is missing. */
+/** Events: find stored matches, see their state, fetch what is missing. */
 const { t } = useI18n()
 const listRef = ref<InstanceType<typeof EventsList> | null>(null)
 </script>

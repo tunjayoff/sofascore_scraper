@@ -1,5 +1,5 @@
 """
-v3 düzeninin yol kuralları (docs/design/01-storage.md, bölüm 4.2). Saf işlevler: diske dokunmaz.
+v3 düzeninin yol kuralları. Saf işlevler: diske dokunmaz.
 
 Bütün yollar DATA_DIR'e göre görelidir ve ayırıcı olarak "/" kullanır; katalog da yolları bu biçimde
 saklar, böylece bir veri dizini işletim sistemleri arasında taşınabilir. Gerçek dosya yolu için
@@ -41,14 +41,14 @@ BACKUPS_DIR = "backups"
 
 MANIFEST_NAME = "manifest.json"
 HISTORY_DIR_NAME = "_history"
-EXTRA_DIR_NAME = "_extra"  # taşınan eski maç dizininin tanınmayan dosyaları, olduğu gibi (migrate, bölüm 5.4)
+EXTRA_DIR_NAME = "_extra"  # taşınan eski maç dizininin tanınmayan dosyaları, olduğu gibi (migrate)
 PAYLOAD_SUFFIX = ".json.gz"  # 3.0 yalnızca gzip yazar; okuyucu sonekten seçer (sofascore_scraper/store/codec.py)
 HISTORY_SUFFIX = ".jsonl.gz"
 
 KINDS: Tuple[str, ...] = ("event", "tournament", "season", "team", "player", "sport")
 
 _KEY_RE = re.compile(r"[a-z][a-z0-9_]{0,39}")
-# Yalnızca küçük harf (karar S13): Windows ve varsayılan macOS dosya sistemleri büyük/küçük harf ayırmaz,
+# Yalnızca küçük harf: Windows ve varsayılan macOS dosya sistemleri büyük/küçük harf ayırmaz,
 # "A" ile "a" alt anahtarları orada aynı dosyaya düşerdi
 _SUB_RE = re.compile(r"[a-z0-9_.-]{0,80}")
 _LEASE_RE = re.compile(r"([a-z][a-z0-9_]{0,39})(?::([a-z0-9][a-z0-9_-]{0,39}))?")
@@ -80,7 +80,7 @@ def validate_sub(sub: str) -> str:
     """
     Alt anahtar: [a-z0-9_.-]{0,80} (boş = alt anahtar yok). Geçersizse LayoutError.
 
-    Büyük harf kabul edilmez ve küçültülmez (karar S13): çağıran alt anahtarı küçük harfle üretir
+    Büyük harf kabul edilmez ve küçültülmez: çağıran alt anahtarı küçük harfle üretir
     (`round_12`, `last_0`, `total`, sağlayıcı kimliği, `<ut>-<sid>`); sessizce küçültmek, yalnızca
     harf büyüklüğüyle ayrılan iki alt anahtarı tek dosyada birleştirirdi.
     """

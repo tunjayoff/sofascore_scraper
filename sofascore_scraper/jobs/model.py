@@ -1,4 +1,4 @@
-"""İş modeli: web ve CLI için tek bir Job tanımı (docs/design/02-services.md, bölüm 2.8).
+"""İş modeli: web ve CLI için tek bir Job tanımı.
 
 Saf veri: SQL, dosya erişimi ve süreç bilgisi (pid, host) okuma yok. Satırları okuyup yazmak depo
 katmanının, işi yürütmek JobManager'ın görevi; ikisi de bu türleri kullanır.
@@ -76,7 +76,7 @@ class Origin:
 
 @dataclass(frozen=True)
 class ErrorInfo:
-    """İşi durduran hata: hata tablosundaki kod (02-services.md 2.6) ve okunur mesaj."""
+    """İşi durduran hata: hata tablosundaki kod ve okunur mesaj."""
 
     code: str
     message: str
@@ -145,7 +145,7 @@ def job_state_from_status(status: Optional[str], *, breaker_triggered: bool = Fa
 
 def terminal_state(*, failed: bool = False, cancelled: bool = False, breaker: bool = False,
                    failed_items: int = 0) -> JobState:
-    """Bitiş durumu kuralı (02-services.md 2.8).
+    """Bitiş durumu kuralı.
 
     Ölümcül bir hata işi durdurduysa `FAILED`; değilse iptal edildiyse `CANCELLED`; değilse devre kesici
     durdurduysa ya da en az bir öğe başarısızsa `PARTIAL`; değilse `SUCCEEDED`.
@@ -261,7 +261,7 @@ def job_from_record(record: Mapping[str, Any]) -> Job:
     """İş deposunun tam kaydı (`JobStore.get_record` / `list_records`) → Job.
 
     Durum adları okurken normalleştirilir: `completed` satırı SUCCEEDED'dır, devre kesici bayrağı duruyorsa
-    PARTIAL (plan kararı D15: eski satırlarda yalnızca bu bayrağa bakılır). Tanınmayan bir durum metni
+    PARTIAL (eski satırlarda yalnızca bu bayrağa bakılır). Tanınmayan bir durum metni
     FAILED sayılır: neyle bittiği bilinmeyen iş başarılı gösterilmez. `created_at` sütunu olmayan (geçiş
     0002'den önce yazılmış) satırlar `started_at` değerini verir; `spec` yoksa istek gövdesi (`payload`) okunur.
     """

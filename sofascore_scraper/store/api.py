@@ -1,5 +1,5 @@
 """
-Store cephesi: bir veri dizinini açan tek giriş noktası (docs/design/01-storage.md, bölüm 2.3 ve 7.1).
+Store cephesi: bir veri dizinini açan tek giriş noktası.
 
 `open_store(data_dir)` süreç başına, mutlak veri dizini başına tek bir `Store` verir (kayıt defteri).
 Açılışta `.meta/` altında eksik olanlar kurulur: `schema.json`, `state.db` (geçişleriyle), `catalog.db`
@@ -18,27 +18,27 @@ Bu adımda cephede kilitler (`Store.lease`), çalışma zamanı bilgileri (`Stor
 (`Store.follows`), olay akışları (`Store.streams`), işler (`Store.jobs`),
 `Store.info`, kataloğun yönetimi (`Store.catalog`) ve okuma API'leri var: maçlar (`Store.events`), maç dışı
 varlıklar (`Store.entities`) ve değişiklik günlüğü (`Store.changes`). Okuma API'leri kataloğa sorar. Yedek
-(`Store.backup`, bugünkü zip düzeni) ve temizleme (`Store.clear`, bölüm 9.3) plan maddesi ST-19 ile geldi;
-öteki yazma API'leri (history, migrate, export) kendi plan maddeleriyle eklenir.
+(`Store.backup`, bugünkü zip düzeni), temizleme (`Store.clear`) ve
+öteki yazma API'leri (`history`, `migrate`, `export`) de bu cephededir.
 Store içindeki modüller `_state`, `_catalog` ve `_leases` özniteliklerini kullanır; paket dışındaki kod
 yalnızca açık yöntemleri.
 
-Katalog açılışta güncellenir (bölüm 3.4 ve 3.5): kullanılabilir durumda değilse (dosya yok, başka şema ya da
+Katalog açılışta güncellenir: kullanılabilir durumda değilse (dosya yok, başka şema ya da
 türetme sürümü, bozuk) dosyalardan yeniden kurulur, kullanılabilirse dosyalarla uzlaştırılır
 (`Store._sync_catalog`). Yeniden kurma `maintenance` kilidini alır; kilit başkasındaysa (aynı süreçteki bir
 iş `writer` tutarken depo ilk kez açılıyorsa böyledir) ve şema uyuyorsa kilitsiz, tek bir yazma işleminde
 yerinde kurulur; dosyanın yeniden yaratılması gerekiyorsa beklenir (uyarı, katalog bir sonraki açılışa kadar
 kullanılamaz). Uzlaştırma kilit almaz: tek bir yazma işlemidir ve kancalarla aynı kuralla sıralanır.
 Kataloğun güncellenememesi `open_store`'u düşürmez; uyarı yazılır. Açılıştaki uzlaştırmanın özet satırı DEBUG
-düzeyindedir (komut çıktısı değişmez); kurulum, dizinde veri varsa tek bir INFO satırı yazar. Karar S17:
-aynı dizinin bir açılışı eski düzen maç dizinlerini bir dakikadan kısa süre önce taradıysa açılış o taramayı
+düzeyindedir (komut çıktısı değişmez); kurulum, dizinde veri varsa tek bir INFO satırı yazar.
+Aynı dizinin bir açılışı eski düzen maç dizinlerini bir dakikadan kısa süre önce taradıysa açılış o taramayı
 atlar (`Store._reconcile_on_open`; ayarı `storage.open_reconcile_seconds`, sofascore_scraper/store/files.py
 `open_reconcile_seconds`).
 
-Gölge kip (plan maddesi ST-11): eski düzen yazıcıları dosyalarını yazdıktan sonra buradaki kancalarla kataloğu
-güncelliyordu. Yazıcıların hepsi Store'a geçti (ST-21, ST-22; terminal menüsü P26 ile gitti) ve çağıranı kalmayan
-beş kanca (`shadow_event`, `shadow_schedules`, `shadow_season_lists`, `shadow_changes`, `shadow_cleared`) plan
-maddesi FX-15'te kalktı; eski düzende kayıt kuran testler kataloğu kendileri dizinler (tests/catalog_index.py).
+Gölge kip: eski düzen yazıcıları dosyalarını yazdıktan sonra buradaki kancalarla kataloğu
+güncelliyordu. Yazıcıların hepsi Store'a geçti ve çağıranı kalmayan
+beş kanca (`shadow_event`, `shadow_schedules`, `shadow_season_lists`, `shadow_changes`, `shadow_cleared`)
+kaldırıldı; eski düzende kayıt kuran testler kataloğu kendileri dizinler (tests/catalog_index.py).
 Ortak gövde (`_shadow`) `Store.clear`'ın yeniden kurmasını sarar.
 
 `STORE_SHADOW_CHECK=1` (test paketi, tests/conftest.py): Store'un dışında eski düzen köklerine yazan ürün kodu ve
@@ -101,7 +101,7 @@ CATALOG_RETRY_SECONDS = 30.0  # eşitlenemeyen katalog için kancalar en çok bu
 # Kataloğun güncellenmesini engelleyen, beklenen hatalar: depolama (dolu disk, izin, meşgul veritabanı)
 _CATALOG_ERRORS = (StoreError, sqlite3.Error, OSError)
 
-# Karar S17: açılıştaki uzlaştırmanın sınırı. Aynı dizinin bir açılışı eski düzen maç dizinlerini bundan kısa
+# Açılıştaki uzlaştırmanın sınırı. Aynı dizinin bir açılışı eski düzen maç dizinlerini bundan kısa
 # süre önce taradıysa sonraki açılış o taramayı atlar (liste yarısı yine çalışır). `catalog reconcile` her
 # zaman tarar. Süre `storage.open_reconcile_seconds` ayarıdır (files.open_reconcile_seconds); 0 her açılışta taratır.
 OPEN_RECONCILE_SECONDS = files.OPEN_RECONCILE_SECONDS
@@ -161,7 +161,7 @@ class ClearReport:
 
 
 def _open_reconcile_seconds() -> float:
-    """Karar S17'nin süresi (saniye): `storage.open_reconcile_seconds` (sofascore_scraper/store/files.py)."""
+    """Açılıştaki eski düzen tarama aralığı (saniye): `storage.open_reconcile_seconds` (sofascore_scraper/store/files.py)."""
     return files.open_reconcile_seconds()
 
 
@@ -334,7 +334,7 @@ class Store:
             files.write_bytes(self._schema_path, text.encode("utf-8"))
             return schema
 
-    # --- katalog: açılışta kurma ve uzlaştırma (bölüm 3.4, 3.5) -------------------------------
+    # --- katalog: açılışta kurma ve uzlaştırma --------------------------------------------------
 
     def _league_names(self) -> Dict[int, str]:
         """
@@ -346,7 +346,7 @@ class Store:
         return names
 
     def _unclean_writer(self) -> bool:
-        """Önceki yazar temiz kapanmadı mı: işaret duruyor ve şu an `writer` kilidini tutan yok (bölüm 6.1)."""
+        """Önceki yazar temiz kapanmadı mı: işaret duruyor ve şu an `writer` kilidini tutan yok."""
         try:
             return os.path.exists(self._leases.unclean_marker) and self._leases.holder("writer") is None
         except _CATALOG_ERRORS:
@@ -357,9 +357,9 @@ class Store:
         Kataloğu kullanılır hale getirir ve dosyalarla eşitler; başardıysa True. Açılışta ve, katalog
         eşitlenememişse, kancalardan çağrılır.
 
-          * Kullanılabilir katalog uzlaştırılır (bölüm 3.5). Önceki yazar temiz kapanmadıysa önce
+          * Kullanılabilir katalog uzlaştırılır. Önceki yazar temiz kapanmadıysa önce
             `PRAGMA quick_check` çalışır ve v3 maç dizinleri de imzalarıyla karşılaştırılır.
-          * on_open=True (yalnızca deponun kurucusu): karar S17'nin sınırı uygulanır
+          * on_open=True (yalnızca deponun kurucusu): açılıştaki uzlaştırma süresi sınırı uygulanır
             (`_reconcile_on_open`). Kancaların ve yeniden denemelerin eşitlemesi her zaman tam taramadır:
             az önce yazılan maç dizini onunla dizinlenir.
           * Kullanılamayan (yok, başka şema ya da türetme sürümü) ya da bozuk katalog yeniden kurulur
@@ -412,7 +412,7 @@ class Store:
 
     def _reconcile_on_open(self, *, deep: bool, unclean: bool) -> None:
         """
-        Açılıştaki uzlaştırma, karar S17'nin sınırıyla. Aynı dizinin bir açılışı (bu ya da başka bir süreçte)
+        Açılıştaki uzlaştırma, tarama aralığı sınırıyla. Aynı dizinin bir açılışı (bu ya da başka bir süreçte)
         eski düzen maç dizinlerini `_open_reconcile_seconds()` saniyeden kısa süre önce taradıysa, bekleyen
         yazma işareti yoksa, önceki yazar temiz kapandıysa ve dizin elle değiştirilmiş sayılmıyorsa (`deep`)
         o tarama atlanır ve yalnızca liste yarısı çalışır (`sync_listings`: sezon listeleri, programlar,
@@ -466,7 +466,7 @@ class Store:
 
     def _build_catalog(self, state: CatalogState) -> bool:
         """
-        Kullanılamayan kataloğu dosyalardan yeniden kurar (bölüm 3.4); kuramadıysa False.
+        Kullanılamayan kataloğu dosyalardan yeniden kurar; kuramadıysa False.
 
         `maintenance` kilidiyle (amaç `op:rebuild`): şema uyuyorsa yerinde, uymuyorsa ya da dosya bozuksa
         yeniden yaratarak. Kilit başkasındaysa (çalışan bir iş `writer` tutuyor; web işi depoyu ilk kez
@@ -513,7 +513,7 @@ class Store:
         Katalog bu süreçte dosyalarla eşitlendi ve o günden beri her kanca onu güncelledi mi. False ise
         katalog eşitlenemedi (uyarı yazıldı) ya da bir kanca yazamadı: okuyucular onu güncel saymamalıdır
         (ör. her maçı "eksik" saymak yerine planlamayı reddetmek). Kanca olmadan (elle, 2.x süreciyle)
-        değişen dosyaları bilmez; onları açılıştaki uzlaştırma görür (karar S17'nin sınırıyla).
+        değişen dosyaları bilmez; onları açılıştaki uzlaştırma görür (tarama aralığı sınırıyla).
         """
         return not self._closed and self._catalog_ready
 
@@ -530,7 +530,7 @@ class Store:
 
     def lease(self, name: str, *, purpose: str = "", wait: float = 0.0) -> Lease:
         """
-        Veri dizininin bir kilidini alır (bölüm 6.1): "writer", "sinks", "export",
+        Veri dizininin bir kilidini alır: "writer", "sinks", "export",
         "maintenance". Bağlam yöneticisidir; `release()` ile de bırakılır. Kilit başka bir sahipteyse
         `wait` saniye beklenir, sonra sahibin pid, makine, amaç ve başlangıç bilgisiyle LeaseHeld.
         """
@@ -595,7 +595,7 @@ class Store:
 
     def clear(self, scope: Union[str, Iterable[str]]) -> ClearReport:
         """
-        Verinin bir kısmını siler (bölüm 9.3): `events` maç detaylarını (`match_details/` ve `v3/events`),
+        Verinin bir kısmını siler: `events` maç detaylarını (`match_details/` ve `v3/events`),
         `schedules` maç listelerini (`matches/` ve v3'teki program sayfaları), `seasons` sezon listelerini
         (`seasons/` ve v3'teki sezon listeleri), `all` üçünü. Birden
         çok kapsam bir dizi olarak verilebilir. Var olan eski düzen ağacı silinir ve boş dizin olarak yeniden
@@ -631,7 +631,7 @@ class Store:
                         continue
                     if name == "events":
                         v3_events = files.remove_tree(layout.resolve(self.data_dir, layout.EVENTS_DIR))
-                    elif name in _CLEAR_V3_LISTINGS:  # v3'teki program sayfaları ya da sezon listeleri (ST-22)
+                    elif name in _CLEAR_V3_LISTINGS:  # v3'teki program sayfaları ya da sezon listeleri
                         clear_v3_listings(self.data_dir, _CLEAR_V3_LISTINGS[name])
                     path = os.path.join(self.data_dir, tree)
                     if os.path.exists(path):
@@ -668,7 +668,7 @@ class Store:
         `Store.jobs`'ta bitmekte olan bir iş varsa (satırı bitmiş, son depo erişimleri sürüyor) önce onun bitmesi
         beklenir (en çok 30 s; `JobStore.wait_for_finishing_job`): state.db onu kullanan iş thread'inin altından
         kapatılmaz. Ortasında olan bir işi ya da başka bir thread'in süren okumasını beklemez; kapatan, onların
-        bittiğinden emin olmalıdır (docs/design/01-storage.md, bölüm 3.2).
+        bittiğinden emin olmalıdır.
         """
         if self._closed:
             return

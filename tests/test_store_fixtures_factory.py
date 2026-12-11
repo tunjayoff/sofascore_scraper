@@ -2,8 +2,8 @@
 Testlerin veri dizini fabrikası (tests/store_fixtures.py): belirlenimci kurulum, eski düzenin her biçimi ve
 bugünkü (ya da dondurulmuş eski) yazıcılarla aynı dosyalar ("fabrika sadakati").
 
-Bu testler 3.1'e kadar okuyucu goldenlarıyla (G-02, tests/characterization/test_reader_goldens.py) bir
-dosyadaydı; goldenlar 2.x'in okuyucularıyla birlikte kalktı (plan maddesi P30), fabrikanın testleri buraya taşındı.
+Bu testler 3.1'e kadar okuyucu goldenlarıyla (tests/characterization/test_reader_goldens.py) bir
+dosyadaydı; goldenlar 2.x'in okuyucularıyla birlikte kalktı, fabrikanın testleri buraya taşındı.
 """
 from __future__ import annotations
 
@@ -137,14 +137,14 @@ def test_listed_matches_have_distinct_dates(name: str, tmp_path: Path) -> None:
 # --- fabrika sadakati: bugünkü yazıcılarla aynı dosyalar ------------------------------------------
 
 
-# Program sayfalarının ve sezon özetinin sadakati (eski test_fidelity_schedule_and_summary_files) ST-22 ile
+# Program sayfalarının ve sezon özetinin sadakati (eski test_fidelity_schedule_and_summary_files)
 # tests/test_store_entities_put.py'ye taşındı: yazıcı artık v3'e yazar; aynı yanıtlardan v3'teki mantıksal döküm
 # fabrikanın eski düzen dosyalarınınkine eşittir.
 
 
 def test_fidelity_detail_directories(tmp_path: Path) -> None:
     """
-    Maç dizininin yeri (L1, L5) ve dosyaları: eski düzen yazıcısı aynısını yazar. Yazıcı ST-21'den beri v3'e yazar;
+    Maç dizininin yeri (L1, L5) ve dosyaları: eski düzen yazıcısı aynısını yazar. Yazıcı artık v3'e yazar;
     fabrika eski sürümlerin verisini kurar, karşılaştırma eski yazıcının dondurulmuş kopyasıyladır
     (tests/legacy_writer.py).
     """
@@ -202,7 +202,7 @@ def test_fidelity_slices_and_names() -> None:
     from sofascore_scraper.store import legacy
 
     assert sf.REQUIRED_SLICES == DETAIL_SLICE_KEYS
-    # FX-16: teniste pregame_form tamlığa girmez, point_by_point (fixture'ların SPORT_SPECIFIC_SLICES'ı) girer
+    # Teniste pregame_form tamlığa girmez, point_by_point (fixture'ların SPORT_SPECIFIC_SLICES'ı) girer
     assert tuple(s.key for s in slices_for("tennis") if not s.counts_in("tennis")) == ("pregame_form",)
     assert all(s.counts_in("tennis") for s in slices_for("tennis") if s.key in sf.SPORT_SPECIFIC_SLICES)
     assert NO_TOURNAMENT_DIR in sf.detail_dir(sf.Detail(sf.FRIENDLY_A, form="L5"))

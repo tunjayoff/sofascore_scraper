@@ -17,8 +17,8 @@ import { callsTo, flush, mockFetch } from './helpers'
 import { axeViolations, event, follow, mountScreen, setting, settingsDoc, sportWithOdds, status } from './v1'
 
 /**
- * FX-26: the findings of the live validation of 2026-10-08 outside the match header (M1 to M4, M12 to M17;
- * the header and the odds are in multiSport.test.ts). No test reaches a server or SofaScore.
+ * Findings of the live validation of 2026-10-08 outside the match header (the header and the odds are in
+ * multiSport.test.ts). No test reaches a server or SofaScore.
  */
 const t = i18n.global.t
 let w: VueWrapper

@@ -11,13 +11,13 @@ import SliceChecklist from '@/screens/follows/SliceChecklist.vue'
 import { compress, costPerMatch, layerFor, resolveDefaults, union } from '@/screens/follows/sliceSelection'
 
 /**
- * Settings › Data, the data to download (6.16, P27; FX-14b): the default data types of every league as a
+ * Settings › Data, the data to download: the default data types of every league as a
  * checklist (`defaults.slices`, a list of keys and groups; a fully ticked group is written by its name),
  * and per sport its changes over them (`slices.<sport>` = {enable, disable}). Unset defaults are the
  * registry's own (`default_enabled`: betting odds and the season, team and player data are off). Locked
  * values (config file, environment) are shown with the reason and cannot be ticked. Changes are staged
  * with the other settings and saved by the same "Save changes". The sports of the follows come first, and
- * those with a saved change of their own; every other sport is under "Other sports", closed (FX-20).
+ * those with a saved change of their own; every other sport is under "Other sports", closed.
  */
 const props = defineProps<{ doc: SettingsDocument; staged: Record<string, unknown>; configFile?: string | null; problems: Record<string, string> }>()
 const emit = defineEmits<{ stage: [key: string, value: unknown]; unstage: [key: string] }>()

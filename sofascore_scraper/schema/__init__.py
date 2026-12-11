@@ -1,12 +1,12 @@
 """
 Normalleştirilmiş şema v1: platformun dışarıya verdiği kayıtların sözleşmesi
-(docs/design/04-schema-v1.md; docs/design/00-platform.md bölüm 3).
+(docs/schema-v1.md).
 
   models      kayıt türleri: Sport, Category, Tournament, Season, Participant, Event, Slice, Change, LogEvent
   mappers     Store satırlarından (EventRow, SliceInfo, ChangeRow, StreamRecord, ...) bu kayıtlara
   jsonschema  kayıtların JSON Schema belgesi (`ssc describe schemas`)
 
-Paket saftır (docs/design/02-services.md 2.1, madde 4): disk, veritabanı, ağ, ayar ve saat yoktur ve
+Paket saftır: disk, veritabanı, ağ, ayar ve saat yoktur ve
 sofascore_scraper.store çalışma anında içe aktarılmaz. Ham SofaScore yükü bu paketten geçmez; Store'dan olduğu gibi okunur.
 
 Kullanım:

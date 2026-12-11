@@ -8,7 +8,7 @@ import { loadTournaments } from '@/screens/events/eventText'
 import { isSeasonList, isTerminal, jobFollows, jobLeague, jobTarget } from '@/screens/jobs/jobText'
 
 /**
- * The end of a job, told wherever the user is (FX-14a). The shell (`watchJobs`) follows the jobs started
+ * The end of a job, told wherever the user is. The shell (`watchJobs`) follows the jobs started
  * here and the running job `/status` reports (started here, from the command line or by the scheduler);
  * each is read every few seconds until it has ended. Then the screens that asked (`onJobEnded`) are told,
  * e.g. a follow's page reads its last download and counts again, and a download says so in a toast:
@@ -66,7 +66,7 @@ async function tick() {
 
 async function ended(job: Job) {
   for (const fn of [...listeners]) fn(job)
-  // a season list only (FX-13 `only: "seasons"`) downloads no match: whoever started it shows its seasons
+  // a season list only (`only: "seasons"`) downloads no match: whoever started it shows its seasons
   if (TOLD.includes(job.kind) && !isSeasonList(job.spec)) {
     await loadTournaments().catch(() => {})
     tellEnd(job)

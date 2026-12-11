@@ -11,8 +11,8 @@ Dört küme:
   * her yöntem, elle denetlenmiş beklentilere karşı (kanonik dizin);
   * dosya tabanlı okuyucularla eşitlik: `missing()` = `_needs_detail_fetch == 'refill'` kümesi,
     `refresh_candidates()` = `refresh_due` (ve `refresh_due_ids`), rastgele işaret ve gözlem durumlarında da;
-  * yük okurken dosyanın yer değiştirmesi (bölüm 6.3'teki bir kez yeniden deneme);
-  * sorgu planları: API'nin gerçekten çalıştırdığı SQL, bölüm 3.7'deki dizinleri kullanır.
+  * yük okurken dosyanın yer değiştirmesi (bir kez yeniden deneme);
+  * sorgu planları: API'nin gerçekten çalıştırdığı SQL, katalog dizinlerini kullanır.
 
 Ağ yok.
 """
@@ -109,11 +109,11 @@ CUP_PEN_2 = 17090707  # FA Cup yarı finalinin detayı olmayan maçı (Arsenal -
 PL_DETAILS = "match_details/17_Premier_League/season_Premier_League_26_27"
 PL_MATCHES = "matches/17_Premier_League/96668_Premier_League_26_27"
 REQUIRED = {"": [detail.key for detail in slices_for(None, required_only=True)]}
-# Dosya tabanlı kuralla karşılaştırmada her spor kendi tamlık dilimlerini bekler (`exclusive=True`): FX-16'dan beri
+# Dosya tabanlı kuralla karşılaştırmada her spor kendi tamlık dilimlerini bekler (`exclusive=True`):
 # futbol, basketbol ve teniste ortak kümeden farklıdır (pregame_form isteğe bağlı, tenisin point_by_point'i sayılır)
 BY_SPORT = required_detail_keys()
 FINISHED = ("completed", "decided_without_play")
-SETTLED = FINISHED + ("void",)  # ST-27: yenileme politikasının baktığı durumlar (planning.SETTLED_CLASSES)
+SETTLED = FINISHED + ("void",)  # yenileme politikasının baktığı durumlar (planning.SETTLED_CLASSES)
 
 # Kanonik dizinin maçları, başlangıç zamanı (eşitlikte kimlik) sırasıyla: fixture tanımlarından
 CANONICAL_ORDER = [
@@ -214,7 +214,7 @@ def at(seconds: int) -> dt.datetime:
 
 # --- cephe ve dışa açılan adlar -----------------------------------------------------------------------
 
-# EntityStore'un yazma yöntemleri sonraki adımda eklenir (ST-22); EventStore ve ChangeLog'unkiler ST-20 ile geldi
+# Depo yazma yöntemleri: EntityStore yalnızca `put` taşır, EventStore ve ChangeLog ötekileri
 WRITE_METHODS = ("put", "observe", "reset_empty_markers", "delete", "append")
 
 
@@ -229,8 +229,8 @@ def test_store_has_the_event_store(canon: Store) -> None:
 
 def test_an_unbuilt_catalog_answers_empty(tmp_path: Path) -> None:
     """
-    Kurulmamış katalog (şeması var, satırları yok): sorular hata vermez, boş döner. Açılış kataloğu kurar
-    (ST-11); bu hal yalnızca kurulum yapılamadığında ya da `sync_catalog=False` ile açıldığında kalır.
+    Kurulmamış katalog (şeması var, satırları yok): sorular hata vermez, boş döner. Açılış kataloğu kurar;
+    bu hal yalnızca kurulum yapılamadığında ya da `sync_catalog=False` ile açıldığında kalır.
     """
     fx = sf.build_fixture("canonical", tmp_path / "data")
     store = open_store(fx.data_dir, sync_catalog=False)
@@ -259,7 +259,7 @@ def test_a_closed_store_refuses_reads(canon: Store) -> None:
 
 
 def test_read_modules_import_only_what_the_store_may_import() -> None:
-    """Bölüm 2.1: Store yalnızca sofascore_scraper.sports, sofascore_scraper.status, sofascore_scraper.slices, sofascore_scraper.exceptions ve sofascore_scraper.version'ı içe aktarabilir."""
+    """Store yalnızca sofascore_scraper.sports, sofascore_scraper.status, sofascore_scraper.slices, sofascore_scraper.exceptions ve sofascore_scraper.version'ı içe aktarabilir."""
     code = (
         "import sys, json; import sofascore_scraper.store.events; "
         "print(json.dumps(sorted(m for m in sys.modules if m == 'sofascore_scraper' or m.startswith('sofascore_scraper.'))))"
@@ -735,7 +735,7 @@ def test_a_legacy_payload_that_is_json_null_is_not_missing(own: Tuple[sf.LegacyF
     assert "h2h" in store.events.payloads(ARS) and store.events.payloads(ARS)["h2h"] is None
 
 
-# --- bölüm 6.3: dosya yer değiştirirken okuma -------------------------------------------------------------
+# --- dosya yer değiştirirken okuma ------------------------------------------------------------------------
 
 def test_reader_retries_once_when_the_event_moved_to_v3(own: Tuple[sf.LegacyFixture, Store],
                                                          monkeypatch: pytest.MonkeyPatch) -> None:
@@ -989,12 +989,12 @@ def _file_needs(fetcher: DetailPhase, event_ids: Sequence[int]) -> Dict[int, str
 
 def _deferred(store: Store, needs: Dict[int, str]) -> Set[int]:
     """
-    Planlamanın (P13) evreye ve listeye bakan kurallarıyla karar verilen kayıtlar: canlı kayıt (`none`, canlı
+    Planlamanın evreye ve listeye bakan kurallarıyla karar verilen kayıtlar: canlı kayıt (`none`, canlı
     servisin işi) ve daha yeni bir listenin bayatlamış saydığı kayıt (`refresh`). Store'un `missing()` ve
     `refresh_candidates()` sorguları evreye ve `stale`e bakmaz; eşitlik öteki kayıtlarda aranır, bunların kararı
     burada sabitlenir.
 
-    ST-27: yalnızca listeden bilinen bitmemiş maç (başlamamış, oynanıyor, void) indirilmez (`none`); açık kayıt
+    Yalnızca listeden bilinen bitmemiş maç (başlamamış, oynanıyor, void) indirilmez (`none`); açık kayıt
     (başlamamış, oynanıyor, bilinmiyor) `none`; void kayıt dilim beklemez, yalnızca yenilenir.
     """
     from sofascore_scraper.services.planning import SETTLED_CLASSES, refresh_due
@@ -1031,7 +1031,7 @@ def _file_missing_keys(fetcher: DetailPhase, event_id: int) -> Tuple[str, ...]:
     data = stored.stored(str(event_id))
     sport = event_sport_slug(data["basic"]) or ""
     expected = legacy_writer.expected_slices(directory, sport, UNAVAILABLE_AFTER_ATTEMPTS)
-    # Eski yanıt spora özel dilimleri taşımaz (`LEGACY_DETAIL_KEYS`); FX-16'dan beri tamlığa giren tenisin
+    # Eski yanıt spora özel dilimleri taşımaz (`LEGACY_DETAIL_KEYS`); tamlığa giren tenisin
     # point_by_point'i dosyasından okunur
     for key in set(expected) - set(LEGACY_DETAIL_KEYS):
         path = Path(directory) / f"{key}.json"
@@ -1056,16 +1056,16 @@ def test_missing_equals_the_file_based_refill_set(built: Dict[str, sf.LegacyFixt
     assert refill - deferred == {event_id for event_id, need in needs.items() if need == "refill"}
     for event_id in refill - deferred - ({AVL} if name == "legacy" else set()):
         assert rows[event_id].missing_keys == _file_missing_keys(fetcher, event_id)
-    # `full`: olay yükü yok (RD-1'den beri `_needs_detail_fetch` de depodan okur: birleşik dosyalı dizin dahil eşit)
+    # `full`: olay yükü yok (`_needs_detail_fetch` de depodan okur: birleşik dosyalı dizin dahil eşit)
     full = {event_id for event_id, need in needs.items() if need == "full"}
     assert {event_id for event_id, row in rows.items() if not row.has_event_payload} - deferred == full
     if name == "canonical":
-        # ST-27: 6 maç yalnızca listeden biliniyor ve bitmemiş (başlamamış ya da void): indirilmez. FX-16: yarıda
+        # 6 maç yalnızca listeden biliniyor ve bitmemiş (başlamamış ya da void): indirilmez; yarıda
         # kalan tenis maçı (WIM_RET) point_by_point'i için yeniden doldurulur (8 → 9)
         assert len(refill) == 9 and len(full) == 6 and sf.event_id(sf.WIM_RET) in refill
     if name == "legacy":
         assert refill == {15500003, AVL} and store.events.get(BRE).has_event_payload  # type: ignore[union-attr]
-        # yarıda kesilmiş dilim dosyası yalnızca o dilimi düşürür (RD-1 öncesinin okuyucusu maçın bütün dosyalarını bırakırdı)
+        # yarıda kesilmiş dilim dosyası yalnızca o dilimi düşürür (eski okuyucu maçın bütün dosyalarını bırakırdı)
         assert rows[AVL].missing_keys == ("statistics",) == _file_missing_keys(fetcher, AVL)
 
 
@@ -1112,8 +1112,8 @@ def test_refresh_candidates_equal_refresh_due_ids(built: Dict[str, sf.LegacyFixt
                                                   monkeypatch: pytest.MonkeyPatch, name: str) -> None:
     """
     `refresh_due_ids` eksik dilimi olan maçı vermez (o `refill`dir): adaylardan `missing()` çıkarılınca iki
-    küme eşittir. RD-3'ten beri `refresh_due_ids` de katalogdan okur: düz dizinler (LEE, BRE) dahil fark yoktur.
-    Birleşik dosyası olan kaydın (LIV) gözlemi RD-1'den beri iki tarafta da okunur.
+    küme eşittir. `refresh_due_ids` de katalogdan okur: düz dizinler (LEE, BRE) dahil fark yoktur.
+    Birleşik dosyası olan kaydın (LIV) gözlemi iki tarafta da okunur.
     """
     fx = built[name]
     store = open_store(fx.data_dir)
@@ -1140,12 +1140,12 @@ def test_refresh_candidates_equal_refresh_due_ids(built: Dict[str, sf.LegacyFixt
     with monkeypatch.context() as patch:
         patch.setenv("SOFASCORE_REFRESH__INCLUDE_LEGACY", "true")
         legacy_only = differences(catalog(include_unobserved=True), fetcher.refresh_due())
-        # düz dizinler (biri yalnızca birleşik dosya): RD-3'e kadar ağaç gezintisi bunlara ulaşmıyordu
+        # düz dizinler (biri yalnızca birleşik dosya): eski ağaç gezintisi bunlara ulaşmıyordu
         assert legacy_only == set()
     with monkeypatch.context() as patch:
         patch.setenv("SOFASCORE_REFRESH__WINDOW_HOURS", "0")
         assert [] == store.events.refresh_candidates(now=NOW, window_s=0, min_interval_s=MIN_INTERVAL_S)
-        # ST-27: politika kapalıyken de bayat kayıt yenilenir (listeden gelen düzeltme, pencereye bağlı değil)
+        # Politika kapalıyken de bayat kayıt yenilenir (listeden gelen düzeltme, pencereye bağlı değil)
         assert fetcher.refresh_due() == [str(event_id) for event_id in store.events.stale()]
     with monkeypatch.context() as patch:
         patch.setenv("SOFASCORE_REFRESH__MIN_INTERVAL_HOURS", "0")
@@ -1235,14 +1235,14 @@ def test_needs_from_the_catalog_equal_the_file_based_ones_for_random_states(
         if refresh.refresh_due(basic, observation, now=float(NOW)):
             due.append(record.event_id)
     assert candidates == sorted(due)
-    # ST-27: bayat kayıtlar da yenilenir (deferred içindeki `refresh` kararları)
+    # Bayat kayıtlar da yenilenir (deferred içindeki `refresh` kararları)
     assert sorted([event_id for event_id in candidates if event_id not in refill | deferred]
                   + [event_id for event_id in deferred if needs[event_id] == "refresh"]) == sorted(
         int(mid) for mid in fetcher.refresh_due())
     assert sorted(event_id for event_id, need in needs.items() if need == "refresh" and event_id not in deferred) \
         == [event_id for event_id in candidates if event_id not in refill | deferred]
 
-    # durumu bitmemiş bir sınıfa dönen kayıt: durum süzülmedikçe aday kalır (bölüm 8.3)
+    # durumu bitmemiş bir sınıfa dönen kayıt: durum süzülmedikçe aday kalır
     regressed = fx.details[0].event_id
     assert store.events.get(regressed).status_class == "live"  # type: ignore[union-attr]
     assert regressed in candidates
@@ -1301,7 +1301,7 @@ def test_summary_groups_events_without_a_tournament(old: Store) -> None:
     assert [row.tournament_id for row in old.events.summary()] == [None, 8, 17]
 
 
-# --- sorgu planları (bölüm 3.7) -------------------------------------------------------------------------
+# --- sorgu planları -------------------------------------------------------------------------------------
 
 Statement = Tuple[str, Any]
 
@@ -1327,7 +1327,7 @@ def synthetic_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 @pytest.fixture
 def synthetic(synthetic_dir: Path) -> Store:
-    # Sentetik katalogun dosyaları yoktur: açılıştaki uzlaştırma (ST-11) dizini olmayan maçları silerdi
+    # Sentetik katalogun dosyaları yoktur: açılıştaki uzlaştırma dizini olmayan maçları silerdi
     return open_store(synthetic_dir, sync_catalog=False)
 
 
@@ -1507,7 +1507,7 @@ def test_ids_are_written_as_literals_so_long_lists_work(synthetic: Store) -> Non
 def test_store_has_the_entity_store(canon: Store, tmp_path: Path) -> None:
     assert isinstance(canon.entities, EntityStore)
     assert {"EntityStore", "TournamentRow", "SeasonRow", "ParticipantRow"} <= set(sofascore_scraper.store.__all__)
-    # ST-22: yazma yöntemi `put`tur; maç dışı varlıklar gözlenmez, silinmez
+    # Yazma yöntemi `put`tur; maç dışı varlıklar gözlenmez, silinmez
     assert [name for name in WRITE_METHODS if hasattr(EntityStore, name)] == ["put"]
     # kurulmamış katalog boş yanıt verir
     unbuilt = open_store(tmp_path / "data")

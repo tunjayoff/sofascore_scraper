@@ -18,11 +18,11 @@ import { exportText, isTerminal } from '@/screens/jobs/jobText'
 import ExportDialog from './ExportDialog.vue'
 
 /**
- * Exports (6.10): every export with its file, newest first; the file is downloaded at full size from the
+ * Exports: every export with its file, newest first; the file is downloaded at full size from the
  * server. An export runs as a job: a running one is listed with its state and a link to the job, and the
  * list is read again every 5 s while one runs. "New export" offers what the API writes (normalized data
  * as CSV, JSONL, Parquet or SQLite, the match table, the original data); `?new=1` (the quick search's
- * "Export") opens it at once. Files have readable names (league or dataset and date, FX-19), and the
+ * "Export") opens it at once. Files have readable names (league or dataset and date), and the
  * files `ssc export` wrote on the server are listed too (`source: "file"`), with no job to open.
  */
 const RUNNING_EVERY_MS = 5000

@@ -8,7 +8,7 @@ SofaScore Scraper'ın depo kökündeki giriş noktası: `ssc` komutunun (sofasco
 
 Kurulum yapılmadan çalışır (proje klasöründen); kurulumdan sonra `ssc` aynı komuttur. 2.x'in bayrakları
 (`--headless --update-all`, `--refresh-only`, `--watch`, `--web`, `--doctor`, ...) 3.0.0'da kullanımdan kalktı ve 3.1'de
-silindi (plan maddesi P30): onlarla çalıştırma bir kullanım hatasıdır ve ileti yerine geçen `ssc` komutunu söyler
+silindi: onlarla çalıştırma bir kullanım hatasıdır ve ileti yerine geçen `ssc` komutunu söyler
 (sofascore_scraper/cli/removed_flags.py).
 
 Çıkış kodları yeni CLI'nin tablosudur (sofascore_scraper/cli/exit_codes.py): 0 başarı, 2 kullanım ya da yapılandırma

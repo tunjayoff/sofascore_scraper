@@ -4,7 +4,7 @@ Paketleme dosyalarının statik kontrolleri (Docker çalıştırılmaz, ağ yok)
 İmajın kendisi yayın iş akışında derlenip duman testinden geçer; buradaki testler güvenlikle
 ilgili varsayılanların (root olmayan kullanıcı, yalnızca 127.0.0.1'de yayımlanan port, imaja
 kullanıcı verisi girmemesi) bir düzenlemede sessizce kaybolmasını önler. Giriş noktası (docker/entrypoint.sh)
-sahte bir `python` ile gerçekten çalıştırılır: hangi komutu hangi izin listesiyle başlattığı sınanır (P25).
+sahte bir `python` ile gerçekten çalıştırılır: hangi komutu hangi izin listesiyle başlattığı sınanır.
 """
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ def test_dockerfile_runs_as_non_root_with_healthcheck_and_volumes():
 
 def test_image_installs_the_package_for_the_ssc_command():
     """
-    İmajda `ssc` komutu vardır (REN-1): paket kodu ve pyproject.toml kopyalandıktan sonra proje düzenlenebilir
+    İmajda `ssc` komutu vardır: paket kodu ve pyproject.toml kopyalandıktan sonra proje düzenlenebilir
     kipte, bağımlılıksız kurulur (bağımlılıklar requirements.txt + constraints.txt ile kuruldu).
     """
     ins = _instructions(_read("Dockerfile"))
@@ -106,7 +106,7 @@ def test_entrypoint_is_a_valid_lf_shell_script():
     assert b"\r" not in raw, "CRLF breaks the shebang inside the container"
     text = raw.decode("utf-8")
     code = [w for ln in text.splitlines() if not ln.lstrip().startswith("#") for w in ln.split()]
-    # Web sunucusu `ssc serve` ile başlar (karar D17); doğrudan uvicorn ve eski `--web` yolu yoktur
+    # Web sunucusu `ssc serve` ile başlar; doğrudan uvicorn ve eski `--web` yolu yoktur
     assert "sofascore_scraper.cli.main serve" in " ".join(code)
     assert "uvicorn" not in code and "--web" not in code
     sh = shutil.which("sh")
@@ -135,7 +135,7 @@ def test_compose_publishes_on_localhost_only():
 
 
 def test_compose_runs_serve_with_an_explicit_allow_list():
-    """Karar D17: Compose örneği izin listesini açıkça verir."""
+    """Compose örneği izin listesini açıkça verir."""
     services = _services(_compose())
     assert set(services) == {"sofascore-scraper"}
     web = services["sofascore-scraper"]
@@ -164,7 +164,7 @@ def test_compose_keeps_every_image_volume_in_a_named_volume():
 def test_image_uses_the_new_setting_name_for_the_browser_profile_and_serve_by_default():
     final_stage = _instructions(_read("Dockerfile"))
     env = " ".join(ln for ln in final_stage if ln.startswith("ENV "))
-    # Yalnızca 3.1 adı: 2.x'in SOFASCORE_BROWSER_PROFILE adı okunmaz ve her açılışta uyarı verirdi (P30)
+    # Yalnızca 3.1 adı: 2.x'in SOFASCORE_BROWSER_PROFILE adı okunmaz ve her açılışta uyarı verirdi
     assert "SOFASCORE_CLIENT__BROWSER_PROFILE=/app/browser-profile" in env
     assert "SOFASCORE_BROWSER_PROFILE" not in env
     assert final_stage[-1] == 'CMD ["serve"]'
@@ -213,7 +213,7 @@ def test_entrypoint_starts_serve_on_every_interface_with_the_loopback_names(tmp_
     # Sonraki seçenekler serve'e geçer; HOST ve PORT ortamdan
     started = _entrypoint(tmp_path, "serve", "--dev", env={"PORT": "9000", "HOST": "::"})
     assert started["argv"] == ["-m", "sofascore_scraper.cli.main", "serve", "--host", "::", "--port", "9000", "--dev"]
-    # 2.x'in `web` takma adı 3.1'de kalktı (P30): CLI'ye bilinmeyen bir komut olarak gider (kullanım hatası)
+    # 2.x'in `web` takma adı 3.1'de kalktı: CLI'ye bilinmeyen bir komut olarak gider (kullanım hatası)
     assert _entrypoint(tmp_path, "web")["argv"] == ["-m", "sofascore_scraper.cli.main", "web"]
 
 

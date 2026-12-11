@@ -1,7 +1,7 @@
 import type { InjectionKey, Ref } from 'vue'
 
 /**
- * Paths and search of the JSON viewer (4.7 JsonViewer). A path is written as in JavaScript:
+ * Paths and search of the JSON viewer. A path is written as in JavaScript:
  * `$.statistics[0].groups`, with `["odd key"]` for keys that are not identifiers.
  */
 export const ROOT = '$'

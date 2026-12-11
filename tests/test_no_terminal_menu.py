@@ -3,8 +3,8 @@ Terminal menüsü 3.0'da kaldırıldı: insanlar web arayüzünü,
 sunucular ve otomasyon komut satırını (`ssc`) kullanır.
 
   * sofascore_scraper/ui/ ve sofascore_scraper/SofaScoreUi.py yok ve hiçbir modül onları içe aktarmaz;
-  * `python main.py` argümansız `ssc` gibi komutların listesini yazar ve 2 ile çıkar; 2.x'in bayrakları 3.1'de kalktı
-    (P30): onlarla çalıştırma kullanım hatasıdır.
+  * `python main.py` argümansız `ssc` gibi komutların listesini yazar ve 2 ile çıkar; 2.x'in bayrakları 3.1'de kalktı:
+    onlarla çalıştırma kullanım hatasıdır.
 """
 from __future__ import annotations
 
@@ -107,14 +107,14 @@ def test_the_command_list_is_in_the_app_language(capsys: pytest.CaptureFixture[s
 # --- çeviri anahtarları -----------------------------------------------------------------------------
 #
 # locales/*.json'daki her anahtarı ürün kodu kullanır. Menüyle birlikte yalnızca onun kullandığı anahtarlar
-# kaldırıldı (P26). Kod bazı anahtarları önek + değişken ile kurar; o önekler aşağıda.
+# kaldırıldı. Kod bazı anahtarları önek + değişken ile kurar; o önekler aşağıda.
 
 DYNAMIC_PREFIXES = {
     "bridge_reason_": "sofascore_scraper/bridge_health.py",  # t(f"bridge_reason_{kind}")
     "doctor_label_": "sofascore_scraper/doctor.py",  # ctx.t("doctor_label_" + check_id)
     "launcher_": "scripts/start_web.py",  # _messages.t("launcher_" + key)
     "ssc_error_": "sofascore_scraper/cli/output.py",  # "ssc_error_" + error.code
-    # doğrulamanın sorun türleri ve taramaların sorun kodları: _label(t, "ssc_catalog_kind_", kind) (B2)
+    # doğrulamanın sorun türleri ve taramaların sorun kodları: _label(t, "ssc_catalog_kind_", kind)
     "ssc_catalog_kind_": "sofascore_scraper/cli/commands/catalog.py",
     "ssc_catalog_problem_": "sofascore_scraper/cli/commands/catalog.py",
 }

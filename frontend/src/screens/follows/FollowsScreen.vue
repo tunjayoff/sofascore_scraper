@@ -24,11 +24,11 @@ import { followCoverage, leagueCoverage, serverCoverage, type FollowCoverage } f
 import { FOLLOW_KINDS, dataText, followPath, hasOdds, lastSyncOf, seasonsText } from './followText'
 
 /**
- * Leagues & follows (6.2): what the platform downloads, one row per follow with its seasons, data
+ * Leagues & follows: what the platform downloads, one row per follow with its seasons, data
  * selection, matches with details (from the data summary of `/status`) and last download. Name, kind,
  * origin and "enabled only" are filtered by the server; the sport within the list (the route has no sport
  * filter). A follow from the config file is locked: its actions say where to change it. When a download
- * ends, the last downloads and the counts are read again (FX-14a).
+ * ends, the last downloads and the counts are read again.
  */
 const { t } = useI18n()
 const route = useRoute()
@@ -86,7 +86,7 @@ async function load() {
 }
 
 const shown = computed(() => (f.value.sport ? rows.value.filter((x) => x.sport === f.value.sport) : rows.value))
-/** Follows with the same kind, sport and name (a men's and a women's team, FX-24 F26): their number is shown. */
+/** Follows with the same kind, sport and name (e.g. a men's and a women's team): their number is shown. */
 const twins = computed(() => {
   const key = (x: FollowRecord) => `${x.kind}|${x.sport ?? ''}|${x.name.trim().toLowerCase()}`
   const count = new Map<string, number>()
@@ -94,9 +94,9 @@ const twins = computed(() => {
   return new Set(rows.value.filter((x) => (count.get(key(x)) ?? 0) > 1).map((x) => x.id))
 })
 const coverage = computed(() => new Map((status.status?.summary?.tournaments ?? []).filter((x) => x.tournament_id != null).map((x) => [x.tournament_id as number, x])))
-/** Every follow counted by the server (B2, G40: `summary.follows`); an older server has none. */
+/** Every follow counted by the server (`summary.follows`); an older server has none. */
 const perFollow = computed(() => (status.status?.summary?.follows ? new Map(status.status.summary.follows.map((x) => [x.follow_id, x])) : null))
-/** Teams and single matches, counted from their stored matches on an older server (FX-24 F23). */
+/** Teams and single matches, counted from their stored matches on an older server. */
 const counted = ref<Map<string, FollowCoverage>>(new Map())
 let countCtl: AbortController | null = null
 function loadCounts() {
@@ -111,7 +111,7 @@ function loadCounts() {
       .catch(() => {})
 }
 /**
- * "Matches with details" of a row: from the server's count of the follow (B2), else a league's from the data
+ * "Matches with details" of a row: from the server's count of the follow, else a league's from the data
  * summary and a team's or a match's counted here.
  */
 function coverageOf(row: FollowRecord): { coverage: number; details: number; matches: number } | null {

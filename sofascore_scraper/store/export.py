@@ -1,5 +1,5 @@
 """
-Dışa aktarma: ham yükler ve satır yazıcıları (docs/design/01-storage.md, bölüm 4.5; plan maddesi ST-25).
+Dışa aktarma: ham yükler ve satır yazıcıları.
 
 `Exporter.raw` saklanan yükleri sıkıştırmasız dışa verir:
 
@@ -34,9 +34,9 @@ Yazma kuralları:
     adlandırmayla yerine konur: yarım bir dışa aktarma hedefte görünmez. Hedef zaten varsa `overwrite=True`
     olmadıkça StoreError (boş bir dizin hedef sayılmaz).
   * Hedef bir ikili akışsa (`BinaryIO`, ör. bir HTTP yanıtı) JSONL ve CSV doğrudan akışa yazılır; SQLite ve
-    Parquet önce `.meta/tmp/export.<rastgele>` altında kurulur (karar S16'nın `export` etiketi), sonra akışa
+    Parquet önce `.meta/tmp/export.<rastgele>` altında kurulur (`export` etiketi), sonra akışa
     kopyalanır ve hazırlık silinir. Akış kapatılmaz.
-  * Dışa aktarma kilit almaz (`02-services.md` 2.8).
+  * Dışa aktarma kilit almaz.
 """
 from __future__ import annotations
 
@@ -94,7 +94,7 @@ PathLike = Union[str, "os.PathLike[str]"]
 RAW_FORMATS: Tuple[str, ...] = ("tree", "jsonl")
 ROW_FORMATS: Tuple[str, ...] = ("jsonl", "csv", "parquet", "sqlite")
 EVENTS_SUBDIR = "events"  # ağaç kipinde maç dizinlerinin üst dizini
-STAGING_LABEL = "export"  # .meta/tmp'deki hazırlık girdisinin sahibi (karar S16)
+STAGING_LABEL = "export"  # .meta/tmp'deki hazırlık girdisinin sahibi
 SKIP_MISSING = "missing"  # katalog yük var diyor, dosya yok (görüntüden sonra silinmiş ya da taşınmış)
 SKIP_CORRUPT = "corrupt"  # dosya açılamıyor ya da JSON değil
 PARQUET_PACKAGE = "pyarrow"
@@ -121,7 +121,7 @@ class ExportSkip:
 
 @dataclass(frozen=True)
 class ExportFile:
-    """`exports/` dizinindeki bir dosya (FX-19: API'nin ve `ssc export`'un yazdıkları). modified_at epoch saniye."""
+    """`exports/` dizinindeki bir dosya (API'nin ve `ssc export`'un yazdıkları). modified_at epoch saniye."""
 
     name: str
     size: int
@@ -466,7 +466,7 @@ class Exporter:
         self._data_dir = str(store.data_dir)
         self._reader = LegacyReader(self._data_dir)
 
-    # -- `exports/` dizini (FX-19) ---------------------------------------------------------------------
+    # -- `exports/` dizini -----------------------------------------------------------------------------
 
     def files(self) -> List[ExportFile]:
         """
@@ -501,7 +501,7 @@ class Exporter:
             fmt: Literal["tree", "jsonl"] = "tree", pretty: bool = False,
             overwrite: bool = False) -> ExportReport:
         """
-        Sorguya uyan maçların saklanan yüklerini sıkıştırmasız yazar (bölüm 4.5). Sıra sorgunun sırasıdır
+        Sorguya uyan maçların saklanan yüklerini sıkıştırmasız yazar. Sıra sorgunun sırasıdır
         (`q.sort`); `q.cursor` verilirse oradan sürer, `q.limit` ve `q.offset` yok sayılır. keys: yalnızca bu
         dilim anahtarları (bütün alt anahtarlarıyla); None hepsi.
 

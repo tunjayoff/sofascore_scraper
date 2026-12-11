@@ -13,9 +13,9 @@ from sofascore_scraper.status import BasketballScores, FootballScores, ScoreShee
 from sofascore_scraper.web import league_sports
 
 REGISTERED = ("football", "basketball", "tennis", "american-football", "aussie-rules", "ice-hockey", "handball",
-              "rugby", "futsal", "minifootball", "floorball",  # SP-1: + sekiz periyot sporu
-              "volleyball", "badminton", "table-tennis", "padel", "snooker",  # SP-2: + beş set sporu
-              "baseball", "cricket", "esports", "darts", "mma")  # SP-3: + beş B sınıfı spor
+              "rugby", "futsal", "minifootball", "floorball",  # + sekiz periyot sporu
+              "volleyball", "badminton", "table-tennis", "padel", "snooker",  # + beş set sporu
+              "baseball", "cricket", "esports", "darts", "mma")  # + beş B sınıfı spor
 COMMON_KEYS = ("statistics", "team_streaks", "pregame_form", "h2h", "lineups", "incidents")
 
 
@@ -110,7 +110,7 @@ def test_disabled_slice_is_neither_requested_nor_expected(tmp_path, monkeypatch)
     assert _batch_urls(tmp_path, "football") == ["", "/h2h", "/incidents", "/pregame-form", "/statistics",
                                                   "/team-streaks"]
     f = Details(tmp_path)
-    # FX-16: futbolda pregame_form istenir ama beklenmez
+    # Futbolda pregame_form istenir ama beklenmez
     assert f.expected_keys(42, "football") == ["statistics", "team_streaks", "h2h", "incidents"]
 
 

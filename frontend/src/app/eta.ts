@@ -1,12 +1,11 @@
 import { ref } from 'vue'
 
 /**
- * The time a running download still needs (FX-24 F17). The server's estimate (`progress.eta_seconds`) was the
- * phase's average pace since it began: the first matches of a phase often go faster than the rest (a match
- * already stored is passed over, the request budget starts full), so at a low request rate it was about
- * twice too optimistic in the end-to-end test (33 of 70 matches: "1 min 11 s left"; it took 2.5 min). Since
- * FX-26 (M14) the server takes the longest of that average, the pace of the last minutes and, for team, player
- * and match follows, the requests still to send at the job's measured request rate.
+ * The time a running download still needs. The phase's average pace since it began can be too optimistic
+ * because the first matches of a phase often go faster than the rest (a match already stored is passed over,
+ * the request budget starts full). The server therefore takes the longest of that average, the pace of the
+ * last minutes and, for team, player and match follows, the requests still to send at the job's measured
+ * request rate (`progress.eta_seconds`).
  *
  * The UI also measures the pace of the last minutes itself, from the progress it reads (`/status` every 15 s
  * on Overview, every event on Job detail), and shows the longer of the two estimates: one rule on both sides,

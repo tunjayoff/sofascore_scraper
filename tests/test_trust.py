@@ -461,17 +461,6 @@ def test_trust_presented_stores_only_the_certificate_that_was_confirmed(serve: A
         trust.trust_presented("zz", env)
 
 
-def test_client_context_trusts_the_store_for_python_sockets(serve: Any, env: Dict[str, str]) -> None:
-    server = serve(["leaf", "root"], "leaf")
-    assert trust.client_context(env) is None  # depo boş: çağıran olağan bağlamını kullanır
-    trust.add(cert("root"), env)
-    context = trust.client_context(env)
-    assert context is not None
-    with socket.create_connection(("127.0.0.1", server.port), timeout=5) as raw:
-        with context.wrap_socket(raw, server_hostname="127.0.0.1") as tls:
-            assert tls.version()
-
-
 # --- tarayıcı --------------------------------------------------------------------------------------
 
 

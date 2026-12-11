@@ -3,7 +3,7 @@ import ui from './ui/tr'
 /**
  * Turkish texts. `sport.<slug>` names the sports of the registry (`GET /api/v1/sports` gives each its
  * `i18n_key`); everything else of the web UI is under `ui` (./ui/tr.ts). The texts of the classic views
- * went with them (FX-14b).
+ * went with them.
  */
 export default {
   sport: {

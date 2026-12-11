@@ -1,5 +1,5 @@
 """
-Bahis sağlayıcılarının adları (B4; canlı doğrulama M20: arayüz sağlayıcıyı "Bahis şirketi 1" diye yazıyordu).
+Bahis sağlayıcılarının adları (eskiden arayüz sağlayıcıyı "Bahis şirketi 1" diye yazıyordu).
 
 Kaynak, sofascore_scraper/sports.py'deki yerleşik tablodur (`ODDS_PROVIDERS`); GET /api/v1/odds/providers onu
 verir, web arayüzü ve ayar açıklaması oradan okur. Fixture (tests/fixtures/odds_providers/tr_web.json) SofaScore'un

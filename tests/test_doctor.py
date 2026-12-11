@@ -125,7 +125,7 @@ def test_required_modules_cover_requirements_txt():
         wanted.add(re.split(r"[\[<>=!~ ;]", line, maxsplit=1)[0].lower().replace("_", "-"))
     known = {dist.lower().replace("_", "-") for _, dist in doctor.REQUIRED_MODULES}
     assert wanted and wanted <= known, wanted - known
-    # Ters yön de: kaldırılan bir paket (3.0'da terminal menüsüyle colorama ve tqdm, P26) listede kalmamalı.
+    # Ters yön de: kaldırılan bir paket (3.0'da terminal menüsüyle colorama ve tqdm) listede kalmamalı.
     # patchright ve playwright scrapling[fetchers] ile gelir: requirements.txt'te ayrı satırları yoktur.
     assert known - wanted == {"patchright", "playwright"}, known - wanted
     assert not {"colorama", "tqdm"} & known
@@ -403,7 +403,7 @@ def test_data_dir_comes_from_env_file_and_process_env_wins(make_ctx, tmp_path):
 
 
 def test_data_dir_comes_from_the_configuration_file_like_ssc_status(make_ctx, tmp_path):
-    """F1 (FX-23): `ssc doctor` sofascore.toml'daki storage.data_dir'i görmüyor, ./data gösteriyordu."""
+    """`ssc doctor` sofascore.toml'daki storage.data_dir'i görür (önceden ./data gösteriyordu)."""
     ctx = make_ctx(env_text="")
     (ctx.root / "sofascore.toml").write_text(f"[storage]\ndata_dir = {json.dumps(str(tmp_path / 'from-toml'))}\n",
                                             encoding="utf-8")
@@ -457,7 +457,7 @@ def test_config_dir_follows_the_override(make_ctx, tmp_path):
     assert doctor.check_config_dir(ctx).detail["path"] == str(tmp_path / "cfg")
 
 
-# --- yapılandırma dosyası (FX-15) -------------------------------------------------------------
+# --- yapılandırma dosyası ----------------------------------------------------------------------
 
 
 def test_config_without_a_file_is_ok(make_ctx):
@@ -634,8 +634,8 @@ def test_env_proxy_password_never_reaches_the_report(make_ctx):
 )
 def test_env_legacy_names_are_warnings_that_name_the_new_name(make_ctx, line, name, new):
     """
-    3.1 2.x'in adlarını okumaz (plan maddesi P30): kullanıcıya neyi yeniden adlandıracağı ve adın nerede durduğu
-    söylenir. Çözüm satırı `.env`'i yalnızca ad oradaysa gösterir (FX-33).
+    3.1 2.x'in adlarını okumaz: kullanıcıya neyi yeniden adlandıracağı ve adın nerede durduğu
+    söylenir. Çözüm satırı `.env`'i yalnızca ad oradaysa gösterir.
     """
     in_file = make_ctx(env_text=line + "\n")
     in_environ = make_ctx(env_text="", environ=dict([line.split("=", 1)]))  # .env boş (aynı kök)
@@ -914,7 +914,7 @@ def test_budget_in_turkish(make_ctx):
 
 def test_budget_is_a_regular_check(make_ctx, capsys):
     """
-    `python main.py --doctor` `ssc doctor`un takma adı olunca (P19) bütçe denetimi her listeye girdi: iki giriş
+    `python main.py --doctor` `ssc doctor`un takma adı olduğundan bütçe denetimi her listeye girdi: iki giriş
     noktasının denetimleri aynıdır. `extra=True` eski çağıranlar için durur ve bir şey eklemez.
     """
     assert doctor.CHECK_IDS[-1] == "budget" and doctor.EXTRA_CHECK_IDS == ()
@@ -1222,10 +1222,10 @@ def test_live_tls_codes_are_the_tls_codes_of_the_connection_check():
 
 
 def test_bridge_errors_point_at_the_doctor_not_at_playwright():
-    solver = (REPO / "sofascore_scraper" / "client" / "bridge.py").read_text(encoding="utf-8")  # köprü P24 ile taşındı
+    solver = (REPO / "sofascore_scraper" / "client" / "bridge.py").read_text(encoding="utf-8")
     health = (REPO / "sofascore_scraper" / "bridge_health.py").read_text(encoding="utf-8")
     assert "playwright install" not in solver and "playwright install" not in health
-    # FX-23 (F34): İngilizce ve bugünkü komut, `python main.py --doctor` değil
+    # İngilizce ve bugünkü komut, `python main.py --doctor` değil
     assert "ssc doctor" in solver and "ssc doctor" in health
     assert "main.py --doctor" not in solver and "main.py --doctor" not in health
 

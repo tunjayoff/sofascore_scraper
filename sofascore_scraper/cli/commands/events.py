@@ -1,5 +1,5 @@
 """
-`events`: olay günlüğünü okur (docs/design/02-services.md bölüm 4.1 ve 5). Çalışan bir servis gerekmez; kilit
+`events`: olay günlüğünü okur. Çalışan bir servis gerekmez; kilit
 almaz ve günlüğe yazmaz.
 
     ssc events                              günlükteki bütün olaylar, baştan
@@ -7,7 +7,7 @@ almaz ve günlüğe yazmaz.
     ssc events --after 1842                 1842'den sonraki olaylar (kalınan yerden)
     ssc events --follow --type 'change.*'   yeni değişiklik olaylarını yazıldıkça izle (Ctrl+C ile durur)
 
-Çıktı (bölüm 4.4): akış komutudur, stdout'a satır başına bir nesne yazar (NDJSON). Her satır bir olay zarfıdır
+Çıktı: akış komutudur, stdout'a satır başına bir nesne yazar (NDJSON). Her satır bir olay zarfıdır
 (`sofascore.event/1`; `type` olayın türüdür); akış kendiliğinden bittiğinde son satır şudur:
 
     {"type":"end","stream_id":"...","last_seq":1860,"count":18,"gap":false}
@@ -21,7 +21,7 @@ almaz ve günlüğe yazmaz.
 `--follow` bir belgeye sığmaz, `--json` ile birlikte kullanım hatasıdır. `--follow` Ctrl+C ya da SIGTERM ile
 durduğunda `end` satırı yazılmaz ve çıkış kodu 0'dır. Akışın ortasındaki bir hata stdout'a
 `{"type":"error","error":{...},"exit_code":N}` satırı olarak yazılır; okuyan boruyu erken kapatırsa (`ssc events |
-head -1`) çıkış kodu 0'dır (sofascore_scraper/cli/output.py, plan maddesi P19).
+head -1`) çıkış kodu 0'dır (sofascore_scraper/cli/output.py).
 
 Henüz depo olmayan bir veri dizininde (hiçbir komut çalışmamış) olay yoktur: boş sonuç döner; `--follow`
 izleyecek bir günlük bulamaz ve depolama hatasıyla biter.

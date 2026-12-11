@@ -2,7 +2,7 @@
 
 Web kartı düz `current_task` metni yerine bunu (`detail`) okur; metinler ön yüzde çevrilir.
 
-Tahmini süre (`eta_seconds`, FX-26, canlı doğrulama M14) üç ölçümün en uzunudur:
+Tahmini süre (`eta_seconds`) üç ölçümün en uzunudur:
 
   * aşamanın ortalama hızı: başından beri maç başına geçen süre × kalan maç;
   * son dakikaların hızı (`ETA_WINDOW` saniye): aşamanın ilk maçları çoğu zaman hızlı geçer (saklanmış maç
@@ -12,10 +12,10 @@ Tahmini süre (`eta_seconds`, FX-26, canlı doğrulama M14) üç ölçümün en 
     (`note_cost`): kalan maçların sınıflarının şimdiye dek ölçülen maç başına isteğiyle beklenen istek sayısı,
     bu işin ölçülen istek hızına bölünür. Celtics indirmesi (31/128 maç) "69 sn" demişti: ilk maçlar tek istekli
     fikstürlerdi, kalan 97 maçın çoğu ~9 istekliydi; 2 istek/sn'de ~7 dakika sürdü. Lig indirmesinin detay
-    aşaması da maçlarını ihtiyaçlarına göre sınıflar (B2: `full` ~7 istek, `refill` 1-2, `refresh` 1); ilk
+    aşaması da maçlarını ihtiyaçlarına göre sınıflar (`full` ~7 istek, `refill` 1-2, `refresh` 1); ilk
     maçlar ucuz dilim tamamlamalarıysa ortalama yine iyimser kalırdı.
 
-İstek sayaçları (`requests`, B2; bulgu F17, 05-web-ui.md G41): işin SofaScore'a gönderdiği istekler (her deneme,
+İstek sayaçları (`requests`): işin SofaScore'a gönderdiği istekler (her deneme,
 köprünün fetch'i ve oturum ısıtması dahil; sofascore_scraper/client/context.py `notify_request`), bunların ortak
 istek bütçesinde (sofascore_scraper/throttle.py, `client.rate`) bekledikleri toplam süre ve SofaScore'un geri
 çekilme istekleri (429/403) yüzünden bekledikleri toplam süre. Süreler isteklerin toplamıdır: eşzamanlı istekler

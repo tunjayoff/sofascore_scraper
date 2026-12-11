@@ -10,10 +10,10 @@ import { CALLS_SOFASCORE, jobKindText } from './jobText'
 import { startJob } from './startJob'
 
 /**
- * Starts a job after saying what it does (4.1 principle 3, 6.8): the kinds that send requests to SofaScore
+ * Starts a job after saying what it does: the kinds that send requests to SofaScore
  * say so before the click; the others say they work on the data folder only. A refusal (409 while another
  * job writes, 501 for a kind the API cannot start) stays in the dialog with a link to the job that holds
- * the data folder. On success a toast links to the new job's detail (3.1).
+ * the data folder. On success a toast links to the new job's detail.
  */
 const props = defineProps<{ body: StartJobBody; again?: boolean; title?: string; text?: string }>()
 const emit = defineEmits<{ close: []; started: [Job] }>()

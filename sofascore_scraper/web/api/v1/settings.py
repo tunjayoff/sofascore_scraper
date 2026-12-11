@@ -1,5 +1,5 @@
 """
-API v1: ayarlar (docs/design/02-services.md bölüm 4.3 ve 6; karar D4).
+API v1: ayarlar.
 
     GET   /api/v1/settings    her ayar: değeri, hangi katmandan geldiği, kilitli mi, buradan değiştirilebilir mi
     PATCH /api/v1/settings    {"values": {"client.rate": 3, "display.language": null}}
@@ -10,7 +10,7 @@ değerler maskelenir: belirteçler `***` olarak, proxy adresi parolası maskelen
 Katmanlar ve kilit. Bir değer yapılandırma dosyasından, süreç ortamından ya da bir bayraktan geliyorsa
 kilitlidir (`locked`): arayüzden yazılan değer onun altında kalır ve etkisi olmaz. PATCH kilitli bir anahtarı
 reddeder (400 `invalid_request`, `details.locked`) ve hiçbir şey yazmaz. `.env`'deki SOFASCORE_*__* satırları süreç
-ortamıdır, onlar da kilitlidir (2.x'in `.env` katmanı ve ortam adları 3.1'de kalktı, plan maddesi P30).
+ortamıdır, onlar da kilitlidir (2.x'in `.env` katmanı ve ortam adları 3.1'de kalktı).
 
 Yazma. PATCH, `CONFIG_DIR/overrides.json`'a yazar (sofascore_scraper/config/overrides.py): varsayılanların üstünde,
 yapılandırma dosyasının altında duran, makinenin yazdığı katman. `null` anahtarı oradan siler (alttaki katmanın değeri
@@ -22,19 +22,19 @@ okunur; yapılandırma dosyasından ya da ortamdan verilir. Tablodaki kurallar y
 güvenlik sınırlarıdır: API adresi yalnızca SofaScore'un https adresleri olabilir, veri dizini proje ya da ev
 dizininin içinde kalır.
 
-Dilim seçimi (plan maddesi P27). `defaults.slices` ([defaults] slices) yazılabilir bir ayardır. Sporların
+Dilim seçimi. `defaults.slices` ([defaults] slices) yazılabilir bir ayardır. Sporların
 farkı ([slices.<spor>]) belgenin `slices` listesindedir ve PATCH'e `slices.<spor>` anahtarıyla verilir:
 `{"values": {"slices.football": {"enable": ["odds"], "disable": []}}}`; `null` farkı siler. Adlar kayıt
 defterinin dilim anahtarları ya da grup adlarıdır (sofascore_scraper/sports.py `check_slice_names`); bilinmeyen ad 400.
 
-Her ayarın üst verisi (05-web-ui.md G4): türü, alt / üst sınırı, seçenekleri, bölümü ve değişikliğin yeniden
+Her ayarın üst verisi: türü, alt / üst sınırı, seçenekleri, bölümü ve değişikliğin yeniden
 başlatma isteyip istemediği (`restart_needed`).
 
 Veri dizini değişimi çalışan iş varken reddedilir (409 `job_running`). Yeni dizin önce iş deposuyla açılır;
 açılamıyorsa hiçbir şey yazılmaz ve neden hata kodundan okunur: başka bir sürecin kilidi 409 (sahibi
 `details.holder`da), deponun açamadığı bir dizin 507 `storage_error` (`details.class`: SchemaTooNew,
 StoreBusy, ...; işletim sistemi hatasında `details.reason`). Değişimden sonra eski dizinin deposu bu süreçte
-kapatılır (`close_data_dir`; plan maddesi FX-13): eski dizin uygulama çalışırken taşınabilir ya da silinebilir.
+kapatılır (`close_data_dir`): eski dizin uygulama çalışırken taşınabilir ya da silinebilir.
 """
 from __future__ import annotations
 
@@ -177,7 +177,7 @@ _TYPES: Mapping[str, str] = {
 
 
 class SettingMetadata(BaseModel):
-    """How a setting can be changed (05-web-ui.md G4). One row per setting, in the order of `settings`."""
+    """How a setting can be changed. One row per setting, in the order of `settings`."""
 
     key: str = Field(description="`section.key`, as in the config file.")
     section: str = Field(description="The config file section (`[client]`, `[defaults]` ...).")
@@ -491,7 +491,7 @@ def _move_data_dir(changes: Mapping[str, Any], target: str) -> None:
 def close_data_dir(data_dir: str) -> bool:
     """
     Eski veri dizininin bu süreçteki depolarını (yazılabilir ve salt okunur; `open_store`un kayıt defteri) kapatır:
-    Windows'ta açık bir veri dizini taşınamaz ve silinemez (#120, plan maddesi FX-13). Depo açık değilse
+    Windows'ta açık bir veri dizini taşınamaz ve silinemez (#120). Depo açık değilse
     kurulmadan açılır (`create=False`, katalog eşitlenmeden) ve kapatılır; dizin bir depo değilse bir şey yapılmaz.
     Bu süreç o dizinin bir kilidini tutuyorsa (ör. `serve`in sink dağıtıcısı `sinks`i) depo açık kalır: onu
     kullanan thread'in altından kapatılmaz; uyarı yazılır. Kapattıysa True.

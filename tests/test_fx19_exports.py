@@ -1,5 +1,5 @@
 """
-Dışa aktarmalar (plan maddesi FX-19):
+Dışa aktarmalar:
 
   * dosya adı okunur: `<lig ya da veri kümesi>_<UTC tarih>_<iş kimliğinin son 8 harfi>.<uzantı>`; indirmenin adı da o;
   * `GET /api/v1/exports` `exports/` dizininde hiçbir işin yazmadığı dosyaları da listeler (`ssc export`):
@@ -104,7 +104,7 @@ def test_an_export_job_writes_and_serves_the_readable_name(store: Store, jobs: J
 
 
 def test_the_name_of_an_ssc_export_file_is_the_jobs_with_the_time(store: Store) -> None:
-    """FX-34: `ssc export`'un `--out` verilmeyen dosyası işinkiyle aynı etiketi ve tarihi taşır, epoch'u değil."""
+    """`ssc export`'un `--out` verilmeyen dosyası işinkiyle aynı etiketi ve tarihi taşır, epoch'u değil."""
     moment = 1791386130.0  # 2026-10-07T15:15:30Z
     nba = ExportRequest(dataset="events", format="jsonl", tournament_ids=(sf.NBA.id,))
     assert local_export_name(store, nba, now=moment) == "nba_2026-10-07_151530.jsonl"
@@ -163,7 +163,7 @@ def test_files_written_by_ssc_export_are_listed_and_served(store: Store, jobs: J
 
 def test_a_file_named_after_a_league_or_a_player_has_no_dataset(store: Store, jobs: JobStore, cli: Any) -> None:
     """
-    Since FX-34 `ssc export` names its file after the league, team or player: the name does not say the dataset,
+    `ssc export` names its file after the league, team or player: the name does not say the dataset,
     so the record says "unknown" (the web UI leaves it out). A raw export's label ends in `-raw` (`export_label`).
     """
     league = cli("--data-dir", str(store.data_dir), "export", "--dataset", "events", "--tournament",

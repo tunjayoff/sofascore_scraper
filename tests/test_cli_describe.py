@@ -176,7 +176,7 @@ def test_sports_are_the_registry(described: Dict[str, Any]):
 
 
 def test_slices_are_the_registry(described: Dict[str, Any]):
-    # P28: kayıt defterinin bütün dilimleri, oranlar ve maç dışı dilimler dahil
+    # Kayıt defterinin bütün dilimleri, oranlar ve maç dışı dilimler dahil
     assert [entry["key"] for entry in described["slices"]] == [item.key for item in sports.registered_slices()]
     for entry, item in zip(described["slices"], sports.registered_slices(), strict=True):
         assert entry == {
@@ -188,7 +188,7 @@ def test_slices_are_the_registry(described: Dict[str, Any]):
             "default_enabled": item.default_enabled,
             "counts_for_completeness": item.required,
             "optional_in": sorted(item.optional_in),
-            # P27: kayıt defterinin seçim alanları ve varsayılan seçimin seçtiği sporlar
+            # Kayıt defterinin seçim alanları ve varsayılan seçimin seçtiği sporlar
             "group": item.group,
             "phases": [phase for phase in sports.PHASES if phase in item.phases],
             "keep_history": item.keep_history,
@@ -196,11 +196,11 @@ def test_slices_are_the_registry(described: Dict[str, Any]):
             "selected_in": [sport for sport in sports.sport_slugs() if item.applies_to(sport) and item.default_enabled],
         }
     by_key = {entry["key"]: entry for entry in described["slices"]}
-    assert by_key["point_by_point"]["sports"] == ["badminton", "darts", "table-tennis", "tennis"]  # FX-31
+    assert by_key["point_by_point"]["sports"] == ["badminton", "darts", "table-tennis", "tennis"]
     assert by_key["point_by_point"]["counts_for_completeness"] is True
-    assert by_key["point_by_point"]["optional_in"] == []  # FX-16: teniste de tamlığa girer
+    assert by_key["point_by_point"]["optional_in"] == []  # teniste de tamlığa girer
     assert by_key["lineups"]["not_in"] == ["badminton", "darts", "floorball", "mma", "padel", "snooker", "table-tennis",
-                                           "tennis"]  # FX-36: florbol
+                                           "tennis"]  # florbol dahil
     assert {"football", "basketball", "tennis"} <= set(by_key["pregame_form"]["optional_in"])
     assert by_key["statistics"]["sports"] is None and by_key["statistics"]["path"] == "/event/{event_id}/statistics"
 
@@ -254,7 +254,7 @@ def test_schemas_describe_the_envelope(cli: CliRunner, described: Dict[str, Any]
     doc = described["schemas"]
     assert doc["cli"] == {"id": "sofascore.cli/1", "envelope": output.ENVELOPE_SCHEMA}
     assert doc["config"] == {"id": "sofascore.config/1", "version": model.SCHEMA_VERSION, "describe": "config"}
-    # Normalleştirilmiş kayıtların şeması (SC-1; P19 bağladı)
+    # Normalleştirilmiş kayıtların şeması
     from sofascore_scraper import schema
 
     assert sorted(doc) == ["cli", "config", "data"]

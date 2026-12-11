@@ -2,7 +2,7 @@
 import { nextTick } from 'vue'
 
 /**
- * Keyboard-navigable tabs (4.7, WAI-ARIA tabs): ←/→ move, Home/End jump; the selected tab is the only one
+ * Keyboard-navigable tabs (WAI-ARIA tabs): ←/→ move, Home/End jump; the selected tab is the only one
  * in the Tab order. The screen keeps the selection in the query string (v-model). The default slot is the
  * panel of the selected tab.
  */

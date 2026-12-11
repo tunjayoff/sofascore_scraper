@@ -266,7 +266,7 @@ def test_unusual_legacy_values_do_not_block_a_promotion(tmp_path: Path) -> None:
 
 def test_a_promotion_that_cannot_be_verified_leaves_everything_as_it_was(canonical: sf.LegacyFixture,
                                                                        monkeypatch: pytest.MonkeyPatch) -> None:
-    """Bölüm 5.4, adım 3: geri okunan dosya eski yükle aynı değilse hazırlık dizini silinir, eski dizin durur."""
+    """Geri okunan dosya eski yükle aynı değilse hazırlık dizini silinir, eski dizin durur."""
     store = open_store(canonical.data_dir)
     before_tree = tree_state(canonical.data_dir)
     before_row = store.events.get(ARS)
@@ -303,7 +303,7 @@ def test_manifest_from_legacy_needs_the_payloads(canonical: sf.LegacyFixture) ->
     assert not os.path.exists(layout.resolve(canonical.data_dir, layout.META_DIR))  # hiçbir şey yazmaz
 
 
-# --- hazırlık dizinleri: sahibinin adı (karar S16) ------------------------------------------------------
+# --- hazırlık dizinleri: sahibinin adı ------------------------------------------------------------------
 
 def test_staging_entries_carry_the_name_of_their_holder(canonical: sf.LegacyFixture,
                                                         monkeypatch: pytest.MonkeyPatch) -> None:

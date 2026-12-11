@@ -1,5 +1,5 @@
 """
-Normalleştirilmiş şema v1'in modelleri (docs/design/04-schema-v1.md; docs/design/00-platform.md bölüm 3).
+Normalleştirilmiş şema v1'in modelleri (docs/schema-v1.md).
 
 Dışarıya verilen sözleşme budur: API v1, dışa aktarma, `ssc events` ve sink'ler bu kayıtları yazar. Ham
 SofaScore yükü ayrı durur ve istenince olduğu gibi verilir.
@@ -31,7 +31,7 @@ from sofascore_scraper.sports import PeriodFormat, ScoreFamily, SetFormat
 # değiştirmek ve kapalı bir sayıma değer eklemek sürümü artırır (belge, bölüm 3).
 SCHEMA_VERSION = 1
 SCHEMA_ID = f"sofascore.data/{SCHEMA_VERSION}"
-# Akış olaylarının zarfı (docs/design/02-services.md 5.1); `LogEvent` bu zarfın modelidir.
+# Akış olaylarının zarfı; `LogEvent` bu zarfın modelidir.
 EVENT_ENVELOPE_ID = "sofascore.event/1"
 
 StatusClassName = Literal["not_started", "live", "completed", "decided_without_play", "void", "unknown"]
@@ -273,8 +273,8 @@ class PeriodScore(Model):
 class PeriodsScore(Model):
     """
     Periyot ailesi skoru: basketbol, Amerikan futbolu, Avustralya futbolu, ragbi (sayı) ile buz hokeyi, hentbol,
-    futsal, minifutbol ve floorball (gol). Alan tabloları belgeyle bağlı olduğundan birim `points` kalır (SP-1);
-    gol sporlarında sayılanın gol olduğunu metinler söyler (FX-21).
+    futsal, minifutbol ve floorball (gol). Alan tabloları belgeyle bağlı olduğundan birim `points` kalır;
+    gol sporlarında sayılanın gol olduğunu metinler söyler.
     """
 
     SUMMARY: ClassVar[str] = ("Score family `periods`: points by period (basketball, American football, Aussie rules, "
@@ -342,8 +342,8 @@ class SetsScore(Model):
     Set ailesi skoru: tenis, padel (oyun), voleybol, badminton, masa tenisi (sayı), dart (set usulünde leg),
     yalnızca bir sayı veren snooker (frame) ve setsiz ya da tek setlik dart (leg); bu ikisinde set listesi boştur.
     E-sporda (oyun) her set bir oyundur (harita), skoru SofaScore'un verdiği gibi (raunt ya da kazanana 1).
-    Alan tabloları belgeyle bağlı olduğundan birimler tenisin birimleri kalır (SP-2); neyin sayıldığını `format`
-    söyler (SP-3).
+    Alan tabloları belgeyle bağlı olduğundan birimler tenisin birimleri kalır; neyin sayıldığını `format`
+    söyler.
     """
 
     SUMMARY: ClassVar[str] = (
@@ -737,9 +737,9 @@ class LogEvent(Model):
     data: Mapping[str, Any] = spec("Type-specific content (see LogEvent data).", source="the producer")
 
 
-# --- bahis oranları ve puan durumu (plan maddesi P28) ---------------------------------------------------
+# --- bahis oranları ve puan durumu ----------------------------------------------------------------------
 #
-# Oranlar ve puan durumu, şemanın ham vermediği iki maç dışı yük biçimidir. Öteki P28 dilimleri (sezon bilgisi,
+# Oranlar ve puan durumu, şemanın ham vermediği iki maç dışı yük biçimidir. Öteki maç dışı dilimler (sezon bilgisi,
 # kupa ağacı, en iyiler listeleri, sıralamalar, oyuncu istatistikleri) Slice kaydıyla ham verilir.
 
 @dataclass(frozen=True)
@@ -885,7 +885,7 @@ MODELS: Tuple[type, ...] = (
     Odds, OddsMarket, OddsChoice, OddsLine, StandingsRow,
 )
 # Kendi başına verilen kayıtlar (API kaynağı, dışa aktarma veri kümesi, akış satırı); gerisi bunların parçası.
-# P28'in oran ve puan durumu kayıtları FX-21'den beri buradadır: `Odds` (API v1'in oran anlık görüntüsü),
+# Oran ve puan durumu kayıtları da buradadır: `Odds` (API v1'in oran anlık görüntüsü),
 # `OddsLine` (dışa aktarmanın `odds` satırı), `StandingsRow` (puan durumu ve `standings` veri kümesinin satırı).
 RECORDS: Tuple[type, ...] = (Sport, Category, Tournament, Season, Participant, Event, Slice, Change, LogEvent,
                              Odds, OddsLine, StandingsRow)

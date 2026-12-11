@@ -365,7 +365,7 @@ def test_export_writes_the_wide_csv_to_the_legacy_place_a_file_or_stdout(cli: Cl
     default = run_in(cli, seeded, "export", "--json")
     assert default.exit_code == 0, default.stderr
     path = Path(default.data["path"])
-    # FX-34: web'in dışa aktarmasıyla aynı okunur ad (veri kümesi `-wide`, UTC tarih ve saat), epoch değil
+    # Web'in dışa aktarmasıyla aynı okunur ad (veri kümesi `-wide`, UTC tarih ve saat), epoch değil
     assert path.parent == seeded / "match_details" / "processed"
     assert re.fullmatch(r"events-wide_\d{4}-\d{2}-\d{2}_\d{6}\.csv", path.name), path.name
     assert default.data["rows"] == 1 and path.read_text(encoding="utf-8").startswith("match_id,")
@@ -399,7 +399,7 @@ def test_raw_export_and_its_usage_rules(cli: CliRunner, seeded: Path, tmp_path: 
     forced = run_in(cli, seeded, "export", "--schema", "raw", "--out", str(tmp_path / "raw.jsonl"), "--force")
     assert forced.exit_code == 0
 
-    # SC-2: normalleştirilmiş veri kümeleri yazılır (tests/test_export_datasets.py); `pyarrow` olmadan Parquet
+    # Normalleştirilmiş veri kümeleri yazılır (tests/test_export_datasets.py); `pyarrow` olmadan Parquet
     # yazılamaz
     monkeypatch.setattr("sofascore_scraper.services.export.parquet_available", lambda: False)
     for argv, code in ((["--schema", "raw"], "invalid_request"), (["--schema", "raw", "--out", "-"], "invalid_request"),
@@ -619,7 +619,7 @@ def test_a_stream_error_is_a_typed_line_and_the_result_envelope_is_not_printed()
 
 @pytest.mark.skipif(os.name == "nt", reason="kapanan boru POSIX'te EPIPE'dir")
 def test_a_reader_that_closes_a_stream_early_is_not_an_error(box: Sandbox) -> None:
-    """`ssc events | head -1`: akış komutunda okuyanın kapanması başarıdır (P19'dan önce çıkış kodu 1)."""
+    """`ssc events | head -1`: akış komutunda okuyanın kapanması başarıdır."""
     data = box.root / "data"
     open_store(data).streams.append("system", [_system_event(n) for n in range(2000)])
     proc = subprocess.Popen(

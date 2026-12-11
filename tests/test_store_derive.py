@@ -82,8 +82,8 @@ def golden() -> dict:
 
 def test_golden_covers_every_status_fixture_and_names_the_derive_version(golden):
     assert sorted(golden["rows"]) == sorted(_key(p) for p in PATHS)
-    # 154 + 25 örnek: SP-1'in sekiz periyot sporu; + 24: SP-2'nin beş set sporu; + 28: SP-3'ün beş B sınıfı sporu
-    # + 2: tek setlik dart ve harita skorlu bitmiş e-spor maçı (B3)
+    # 154 temel örnek + 25 sekiz periyot sporu + 24 beş set sporu + 28 beş B sınıfı sporu
+    # + 2: tek setlik dart ve harita skorlu bitmiş e-spor maçı
     assert len(PATHS) == 233
     # Sürüm artınca altın dosya yeniden üretilir; altın dosya değişince sürüm artırılır
     assert golden["derive_version"] == derive.DERIVE_VERSION
@@ -126,7 +126,7 @@ def test_scores_and_status_columns_are_read_from_the_payload_as_documented(path)
 
     assert row["home_score"] == home.get("display", home.get("current"))
     assert row["away_score"] == away.get("display", away.get("current"))
-    assert "home_score_current" not in row and "away_score_current" not in row  # 3.1'de kalktı (P30)
+    assert "home_score_current" not in row and "away_score_current" not in row  # 3.1'de kalktı
     assert (row["status_type"], row["status_code"], row["status_description"]) == (
         event["status"].get("type"), event["status"].get("code"), event["status"].get("description"))
     assert row["start_ts"] == event["startTimestamp"]
@@ -250,7 +250,7 @@ def test_observed_at_accepts_datetime_float_and_none():
     assert derive.event_row(EVENT, "event", aware.replace(tzinfo=None))["observed_at"] == stamp  # saat dilimsiz = UTC
     assert derive.event_row(EVENT, "event", aware.astimezone(dt.timezone(dt.timedelta(hours=3))))["observed_at"] == stamp
     assert derive.event_row(EVENT, "event", stamp + 0.9)["observed_at"] == stamp
-    # Ertelenen maç: başlangıç ileri alındı, gözlem ondan önce → aralık negatif (bölüm 8.3)
+    # Ertelenen maç: başlangıç ileri alındı, gözlem ondan önce → aralık negatif
     assert derive.event_row(EVENT, "event", 1787493600 - 3600)["observed_gap"] == -3600
     no_start = {k: v for k, v in EVENT.items() if k != "startTimestamp"}
     row = derive.event_row(no_start, "event", stamp)
@@ -331,8 +331,8 @@ def test_malformed_values_are_coerced_or_dropped():
 @pytest.mark.parametrize("name", sorted(EVENTS), ids=str)
 def test_legacy_summary_columns_can_be_rebuilt_from_the_row(name):
     """
-    Özet CSV'sinin sütunları (2.x'te sofascore_scraper/match_fetcher.py:547-575) satırdan geri kurulabilmeli (bölüm 3.3,
-    8.2); skor sütunları hariç: CSV'nin `current` skorunun sütunları 3.1'de kalktı (P30), satırda normalleştirilmiş skor
+    Özet CSV'sinin sütunları (2.x'te sofascore_scraper/match_fetcher.py:547-575) satırdan geri kurulabilmeli;
+    skor sütunları hariç: CSV'nin `current` skorunun sütunları 3.1'de kalktı, satırda normalleştirilmiş skor
     (`display`, yoksa `current`) durur.
     """
     ev = EVENTS[name]
@@ -553,7 +553,7 @@ def test_event_participant_rows():
 # --- saflık ---------------------------------------------------------------------------------------------
 
 def test_module_is_pure_and_respects_the_store_layering():
-    """Taze yorumlayıcıda sofascore_scraper.store.derive yalnızca Store'un izinli olduğu sofascore_scraper modüllerini yükler (bölüm 2.1)."""
+    """Taze yorumlayıcıda sofascore_scraper.store.derive yalnızca Store'un izinli olduğu sofascore_scraper modüllerini yükler."""
     code = (
         "import sys, json; import sofascore_scraper.store.derive; "
         "print(json.dumps(sorted(m for m in sys.modules if m == 'sofascore_scraper' or m.startswith('sofascore_scraper.'))))"

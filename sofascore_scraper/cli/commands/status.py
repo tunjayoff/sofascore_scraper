@@ -1,18 +1,18 @@
 """
-`status`: veri dizininin durumu (docs/design/02-services.md bölüm 4.1; plan maddesi P19). Yalnızca okur; kilit
+`status`: veri dizininin durumu. Yalnızca okur; kilit
 almaz, SofaScore'a istek atmaz.
 
     ssc status                 veri özeti, depo sürümleri, kilitler, çalışan ve son iş, sink'ler
                                ve gecikmeleri, son taşıma
     ssc status --coverage      ayrıca turnuva başına maç ve detay sayıları
-    ssc status --disk          ayrıca veri klasörünün disk kullanımı (klasörü gezer; v3 ağacı dahil, FX-13)
+    ssc status --disk          ayrıca veri klasörünün disk kullanımı (klasörü gezer; v3 ağacı dahil)
     ssc status --check         yalnızca çıkış kodu: 0 sağlıklı, 1 sağlıksız (katalog yeniden kurulmalı)
 
   * Henüz depo olmayan bir veri dizini (hiçbir komut çalışmamış) boş bir durumdur, hata değildir; hiçbir şey
     oluşturulmaz.
   * Sink'lerin konumu ve son hatası olay günlüğünün sink imleçlerindendir; gecikme (`lag_events`) günlüğün son
-    sıra numarası eksi konumdur (plan maddesi FX-13).
-  * Son taşıma (`ssc migrate`) `migration_runs`ın son gerçek çalışmasıdır (`Migrator.last_run`, FX-13).
+    sıra numarası eksi konumdur.
+  * Son taşıma (`ssc migrate`) `migration_runs`ın son gerçek çalışmasıdır (`Migrator.last_run`).
 
 Ağır içe aktarmalar (servisler, Store) işlevin içindedir.
 """

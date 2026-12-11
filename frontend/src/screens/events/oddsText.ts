@@ -1,8 +1,8 @@
 import { i18n } from '@/i18n'
 
 /**
- * Odds in words (6.6; FX-24 F11, FX-26 M20). SofaScore names markets, groups, outcomes and periods in English:
- * the common ones of every sport the end-to-end test met are named in the reader's language, any other keeps
+ * Odds in words. SofaScore names markets, groups, outcomes and periods in English:
+ * common names across sports are translated to the reader's language, and any other keeps
  * SofaScore's name (shown with `lang="en"`).
  */
 const t = (key: string, args?: Record<string, unknown>) => i18n.global.t(key, args ?? {})
@@ -34,7 +34,7 @@ export function choiceName(name: string): string {
 
 /**
  * Sports that can go to extra time or overtime. SofaScore files some markets of other sports under the period
- * "Extra time" (tennis' "Total games won" in the end-to-end test): there it means nothing and is not shown.
+ * "Extra time" (e.g. tennis' "Total games won"): there it means nothing and is not shown.
  */
 const EXTRA_TIME_SPORTS = new Set(['football', 'basketball', 'ice-hockey', 'handball', 'american-football', 'futsal', 'rugby', 'aussie-rules', 'floorball', 'minifootball', 'waterpolo', 'bandy', 'baseball'])
 
@@ -47,7 +47,7 @@ export function periodName(period: string | null | undefined, sport?: string | n
 
 /**
  * The group of a market ("1X2", "Home/Away", "Over/Under") when it tells the reader something the name does
- * not: whether a draw is an outcome. Other groups repeat the market's name and are not shown (FX-26, M20).
+ * not: whether a draw is an outcome. Other groups repeat the market's name and are not shown.
  */
 export function groupName(group: string | null | undefined, name: string | null | undefined): string {
   if (!group || keyOf(group) === keyOf(name ?? '')) return ''

@@ -16,7 +16,7 @@ from sofascore_scraper.store import LayoutError, layout
 @pytest.mark.parametrize(
     "event_id, expected",
     [
-        (16416346, "v3/events/16/416/16416346"),  # tasarım belgesindeki örnek
+        (16416346, "v3/events/16/416/16416346"),  # örnek iki düzeyli parçalama
         (0, "v3/events/0/000/0"),
         (7, "v3/events/0/000/7"),
         (999, "v3/events/0/000/999"),
@@ -180,7 +180,7 @@ def test_invalid_subs(sub):
 )
 def test_subs_are_lower_case_only(sub):
     """
-    Karar S13: Windows ve varsayılan macOS dosya sistemleri büyük/küçük harf ayırmaz; "A" ile "a" orada
+    Windows ve varsayılan macOS dosya sistemleri büyük/küçük harf ayırmaz; "A" ile "a" orada
     aynı dosyaya düşerdi. Büyük harfli alt anahtar reddedilir, sessizce küçültülmez.
     """
     with pytest.raises(LayoutError) as caught:

@@ -18,9 +18,9 @@ import { flush, mockFetch } from './helpers'
 import { axeViolations, job, page, status, useFakeES } from './v1'
 
 /**
- * FX-14b, the job's words: the coded log lines of the download path (FX-13, FX-19) in the reader's
- * language, with ids shown by name; the kinds that have a variant by their spec (a season list, the
- * clean-up of old odds, the deletion of one league's data, a real restore); and where Health is found.
+ * The job's words: the coded log lines of the download path in the reader's language, with ids shown by
+ * name; the kinds that have a variant by their spec (a season list, the clean-up of old odds, the deletion
+ * of one league's data, a real restore); and where Health is found.
  */
 const t = i18n.global.t
 let w: VueWrapper | null = null
@@ -42,7 +42,7 @@ afterEach(() => {
   setLocale('en')
 })
 
-/** Every code the download path writes (sofascore_scraper/services/sync.py, FX-13 and FX-19). */
+/** Every code the download path writes (sofascore_scraper/services/sync.py). */
 const CODES: Record<string, Record<string, unknown>> = {
   sync_season_list: { league_id: 17 },
   sync_season_list_fresh: { league_id: 17 },
@@ -231,7 +231,7 @@ describe('job kinds and targets by their spec', () => {
   })
 
   it('"Run again" keeps the follows, the season-list choice and the event ids', () => {
-    // the body's fields, as recorded since FX-20; a `sync` of event details only (`ssc sync --only events`) is a fetch
+    // the recorded body's fields; a `sync` of event details only (`ssc sync --only events`) is a fetch
     expect(rerunBody(job({ spec: { league_id: 52, selections: [], follows: [], only: 'seasons', event_ids: [], names: { 'tournament:52': 'Süper Lig' } } }))).toEqual({ kind: 'sync', spec: { league_id: 52, only: 'seasons' } })
     expect(rerunBody(job({ spec: { league_id: 17, selections: [], follows: [], only: 'events', event_ids: [] } }))).toEqual({ kind: 'fetch', spec: { league_id: 17 } })
     expect(rerunBody(job({ spec: { follows: ['team:42'], only: null, names: { 'team:42': 'Arsenal' } } }))).toEqual({ kind: 'sync', spec: { follows: ['team:42'], only: null } })

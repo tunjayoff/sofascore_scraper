@@ -1,5 +1,5 @@
 /**
- * How each setting is shown (05-web-ui.md 6.16). The API has no setting metadata yet (gap G4 of 7.3, P27):
+ * How each setting is shown. The API has no setting metadata yet:
  * until then this table gives every known key its section and control, with the limits of the server's
  * model (sofascore_scraper/config/settings.py) and of its write rules (sofascore_scraper/web/api/v1/settings.py: WRITABLE). Whether a
  * key can be changed always comes from the server (`writable`, `locked`); a key missing here is shown as
@@ -17,8 +17,8 @@ export type Control =
   | { type: 'list' }
 
 /**
- * `advanced`: shown last, under a closed "Advanced" fold (FX-24 F20): rarely changed, risky to change.
- * `names`: the value is an id the server can name; the row shows the known names beside the free entry (B4).
+ * `advanced`: shown last, under a closed "Advanced" fold: rarely changed, risky to change.
+ * `names`: the value is an id the server can name; the row shows the known names beside the free entry.
  */
 export type Meta = { section: Section; control: Control; advanced?: boolean; names?: 'oddsProviders' }
 
@@ -81,8 +81,7 @@ export const META: Record<string, Meta> = {
 
 /**
  * Settings the server still reports but that do nothing any more; not shown at all (not even under
- * "Other"). `fetch.save_empty_rounds` retired with ST-27: a round without a match is never stored (FX-20;
- * P30 removes the setting itself).
+ * "Other"). `fetch.save_empty_rounds` is retired: a round without a match is never stored.
  */
 export const RETIRED: readonly string[] = ['fetch.save_empty_rounds']
 

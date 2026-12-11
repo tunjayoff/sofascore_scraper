@@ -27,7 +27,7 @@ başınadır: web uygulaması kendi köprüsünü, her CLI süreci kendininkini 
 
 Durumu başka bir sürecin de görebilmesi için (ör. `status` komutu) bu modül hiçbir şey yazmaz:
 her geçişte `on_health_change` geri çağrıları görüntüyle (snapshot) çağrılır; görüntüyü nereye
-saklayacağına çağıran karar verir (docs/design/02-services.md 2.4: istemci DATA_DIR'e yazmaz).
+saklayacağına çağıran karar verir (istemci DATA_DIR'e yazmaz).
 """
 from __future__ import annotations
 
@@ -229,7 +229,7 @@ class BridgeHealth:
             self._change_callbacks.remove(fn)
 
 
-# --- bağlantı: istek katmanının son sonucu (plan maddesi FX-19) --------------------------------------------
+# --- bağlantı: istek katmanının son sonucu ------------------------------------------------------------------
 
 # Bağlantı durumları: hiç istek bitmedi / son istek yanıt aldı / son istek yanıt alamadı
 CONNECTION_NEVER = "never_tried"
@@ -248,7 +248,7 @@ class ConnectionState:
     Durum son kaydedilen sonuçtur, saatin değil kayıt sırasının kararıdır: her kayıt artan bir sıra numarası
     alır ve `state` en yüksek numaralı sonucu söyler. Zamanlar saniye çözünürlüğündedir; aynı saniyede (ya da
     kaba bir saatte aynı anda) gelen bir yanıt ve bir başarısızlıkta zaman karşılaştırması (`success >= failure`)
-    eşitlikte hep "ok" diyordu, sonra gelen başarısızlık da olsa (FX-30'un açık bıraktığı eşitlik kuralı).
+    eşitlikte hep "ok" diyordu, sonra gelen başarısızlık da olsa.
     """
 
     def __init__(self, clock: Callable[[], float] = time.time) -> None:
@@ -268,8 +268,8 @@ class ConnectionState:
 
     def record_check(self, ok: bool, reason: Optional[str] = None) -> float:
         """
-        Bağlantı denetiminin sonucu: arayüz onu sekme başına hatırlamak zorunda kalmasın (FX-19). Denetimin anını
-        döndürür: yanıttaki `checked_at_utc` ile `/status`taki `last_check.at` aynı saat okumasıdır (FX-30).
+        Bağlantı denetiminin sonucu: arayüz onu sekme başına hatırlamak zorunda kalmasın. Denetimin anını
+        döndürür: yanıttaki `checked_at_utc` ile `/status`taki `last_check.at` aynı saat okumasıdır.
         """
         with self._lock:
             at = self._clock()
@@ -328,12 +328,12 @@ _connection = ConnectionState()
 
 
 def record_answer() -> None:
-    """SofaScore bir isteğe yanıt verdi (istek katmanından; FX-19)."""
+    """SofaScore bir isteğe yanıt verdi (istek katmanından)."""
     _connection.record_answer()
 
 
 def record_unanswered(reason: str, status: Optional[int] = None) -> None:
-    """Bir istek yanıt alamadı: reason sofascore_scraper/breaker.py `failure_kind`'ın türüdür (FX-19)."""
+    """Bir istek yanıt alamadı: reason sofascore_scraper/breaker.py `failure_kind`'ın türüdür."""
     _connection.record_unanswered(reason, status)
 
 
@@ -343,13 +343,13 @@ def connection() -> Dict[str, Any]:
 
 
 def record_check(ok: bool, reason: Optional[str] = None) -> float:
-    """Bağlantı denetiminin sonucu (`POST /status/check`; FX-19); denetimin anını döndürür (epoch saniye)."""
+    """Bağlantı denetiminin sonucu (`POST /status/check`); denetimin anını döndürür (epoch saniye)."""
     return _connection.record_check(ok, reason)
 
 
 def public_snapshot() -> BridgeHealthSnapshot:
     """
-    API'nin gösterdiği köprü görüntüsü (FX-19): `snapshot()`, yalnızca `last_success_at` ve `last_failure_at` her
+    API'nin gösterdiği köprü görüntüsü: `snapshot()`, yalnızca `last_success_at` ve `last_failure_at` her
     taşıyıcının son sonucunu da kapsar (curl yolunun yanıtları köprüye uğramaz; köprünün kendi zamanları onları
     görmezdi ve arayüz bir indirmeden sonra da "henüz denenmedi" derdi). Durum, seri ve son hata köprünündür.
     İçerideki çağıranlar (devre kesici, sofascore_scraper/web/upstream.py) köprünün kendi zamanlarını `snapshot()`tan okur.
@@ -396,7 +396,7 @@ def remove_on_health_change(fn: HealthChangeCallback) -> None:
 
 
 def reset(clock: Callable[[], float] = time.time) -> None:
-    """Durumu sıfırlar (testler): köprü ve bağlantı. `clock`: ikisinin de saati (testler zamanı dondurur; FX-30)."""
+    """Durumu sıfırlar (testler): köprü ve bağlantı. `clock`: ikisinin de saati (testler zamanı dondurur)."""
     global _health, _connection
     _health = BridgeHealth(clock=clock)
     _connection = ConnectionState(clock=clock)

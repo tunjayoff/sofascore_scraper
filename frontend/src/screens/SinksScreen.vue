@@ -16,10 +16,10 @@ import { sinkState } from '@/ui/status'
 import { duration, num } from '@/ui/time'
 
 /**
- * Sinks (6.13, decision 18): read-only. Each configured sink with its state, how far behind it is (events
+ * Sinks: read-only. Each configured sink with its state, how far behind it is (events
  * and the age of the oldest undelivered one) and its last delivery; which process delivers (the holder of
  * the `sinks` lease in `/status`). Sinks are configured in sofascore.toml; the web UI never adds an
- * outbound target (decision D11). Read every 15 s while the screen is open.
+ * outbound target. Read every 15 s while the screen is open.
  */
 const SINKS_EVERY_MS = 15000
 const { t } = useI18n()

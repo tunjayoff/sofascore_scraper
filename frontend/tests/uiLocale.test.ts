@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest'
 import en from '@/locales/en'
 
 /**
- * The texts of the new UI (05-web-ui.md 4.10): every key the code names exists, and every key of `ui` is
- * used, by its full name or under a prefix the code completes at run time (`ui.status.job.${state}`).
- * tests/i18n.test.ts checks that both languages have the same keys and placeholders.
+ * The texts of the new UI: every key the code names exists, and every key of `ui` is used, by its full name
+ * or under a prefix the code completes at run time (`ui.status.job.${state}`). tests/i18n.test.ts checks
+ * that both languages have the same keys and placeholders.
  */
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

@@ -1,8 +1,8 @@
 import type { UiIconName } from '@/ui/UiIcon.vue'
 
 /**
- * The screens of the new app and their place in the menu (05-web-ui.md 3.1, 3.2). Score changes, outputs
- * and data cleanup sit in a lower-weight group at the end (FX-14a), so that Leagues & follows and Matches
+ * The screens of the app and their place in the menu. Score changes, outputs
+ * and data cleanup sit in a lower-weight group at the end, so that Leagues & follows and Matches
  * stand out for a newcomer.
  */
 export type NavGroup = 'start' | 'data' | 'operations' | 'system' | 'advanced'
@@ -14,9 +14,9 @@ export type NavItem = {
   group: NavGroup
   /** Hidden from the menu (a screen whose route is missing); the address still answers. */
   hidden?: boolean
-  /** In the phone's bottom bar (3.3); the others are under "More". */
+  /** In the phone's bottom bar; the others are under "More". */
   bottom?: boolean
-  /** g + this key opens the screen (4.9). */
+  /** g + this key opens the screen. */
   hotkey?: string
 }
 

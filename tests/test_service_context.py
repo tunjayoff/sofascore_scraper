@@ -1,5 +1,5 @@
 """
-Servis bağlamı: 2.x'in indiricileri (P15'ten beri bağlamın eski adlı yüzleri) 3.1'de kalktı (plan maddesi P30).
+Servis bağlamı: 2.x'in indiricileri (bağlamın eski adlı yüzleri) 3.1'de kalktı.
 
 Bağlam yalnızca yapılandırmayı, veri dizinini ve istemciyi taşır; detay aşaması her iş için ayrı kurulur
 (sofascore_scraper/services/sync.py `detail_phase`). Ağ yok. Diğer bağlam testleri tests/test_sync_service.py'dedir

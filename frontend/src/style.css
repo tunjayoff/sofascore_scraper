@@ -53,8 +53,7 @@
 
 /*
  * The page itself. The colours are the design tokens of src/ui/tokens.css (loaded after this file); the
- * classic views' own classes and colour names (`.btn`, `.card`, `--surface-3` …) went with them (FX-14b,
- * pruned in FX-20).
+ * classic views' own classes and colour names (`.btn`, `.card`, `--surface-3` …) have been removed.
  */
 :root {
   color-scheme: light;

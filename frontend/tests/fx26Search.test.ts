@@ -16,10 +16,10 @@ import { flush, mockFetch } from './helpers'
 import { axeViolations, follow, job, mountScreen, page, sport, status, useFakeES } from './v1'
 
 /**
- * FX-26, M16 and M17: suggestions follow SofaScore's own relevance order across kinds, one list with the kind of
- * every row (the owner's choice "like the site"; grouped by kind, "sinner" showed six e-sports and football teams
- * before Jannik Sinner); follows and stored names stay on top; Ctrl K the same. A hit without a sport shows
- * none and nothing breaks.
+ * Suggestions follow SofaScore's own relevance order across kinds, one list with the kind of every row (the
+ * owner's choice "like the site"; grouped by kind, "sinner" showed six e-sports and football teams before
+ * Jannik Sinner); follows and stored names stay on top; Ctrl K the same. A hit without a sport shows none
+ * and nothing breaks.
  */
 const t = i18n.global.t
 let wrappers: VueWrapper[] = []

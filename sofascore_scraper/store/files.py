@@ -1,5 +1,5 @@
 """
-Store'un dosya ilkelleri (docs/design/01-storage.md, bölüm 4.4): atomik yazma, yerine koyma, silme,
+Store'un dosya ilkelleri: atomik yazma, yerine koyma, silme,
 hazırlık (.meta/tmp) ve çöp (.meta/trash) dizinleri.
 
 Atomik yazma: içerik önce aynı dizinde `.<ad>.<rastgele>.tmp` adlı geçici dosyaya yazılır, sonra
@@ -11,7 +11,7 @@ dizini fsync edilir (`durability_full`). Ayarları Store'a çağıranı verir (`
 aktarmaz. Veri dizini dışındaki yapılandırma dosyaları (leagues.txt, league_sports.json, overrides.json) bu modülle
 değil sofascore_scraper/config_files.py ile yazılır.
 
-Dosya izinleri (karar S12): Store katmanının yazdığı dosyalar (yükler, manifestler, .meta/schema.json)
+Dosya izinleri: Store katmanının yazdığı dosyalar (yükler, manifestler, .meta/schema.json)
 sürecin umask'ine uyar: umask 022 ile 0644, 077 ile 0600. Böylece Docker bağlama noktasını başka bir
 kullanıcıyla okuyan ya da başka hesapla çalışan bir yedekleme aracı veriyi okuyabilir (iki SQLite dosyası
 zaten böyledir). Dizinler os.makedirs ile açılır, yani onlar da umask'e uyar. Gizli bilgi taşıyan dosyalar
@@ -38,7 +38,7 @@ PathLike = Union[str, "os.PathLike[str]"]
 
 REPLACE_RETRIES = 10
 REPLACE_RETRY_PAUSE = 0.02  # saniye
-# Karar S17: aynı dizinin bir açılışı eski düzen maç dizinlerini bu kadar saniye önce taradıysa sonraki açılış
+# Aynı dizinin bir açılışı eski düzen maç dizinlerini bu kadar saniye önce taradıysa sonraki açılış
 # o taramayı atlar (`storage.open_reconcile_seconds`; sofascore_scraper/store/api.py `Store._reconcile_on_open`)
 OPEN_RECONCILE_SECONDS = 60.0
 # Store katmanının dosyaları bu izinle açılır; çekirdek sürecin umask'ini kendisi düşer (022 → 0644)
@@ -92,7 +92,7 @@ def durability_full() -> bool:
 
 
 def open_reconcile_seconds() -> float:
-    """Karar S17'nin süresi (saniye): `storage.open_reconcile_seconds`, yoksa OPEN_RECONCILE_SECONDS."""
+    """Açılıştaki eski düzen tarama aralığı (saniye): `storage.open_reconcile_seconds`, yoksa OPEN_RECONCILE_SECONDS."""
     storage = _storage_settings()
     return OPEN_RECONCILE_SECONDS if storage is None else max(0.0, float(storage.open_reconcile_seconds))
 
@@ -136,7 +136,7 @@ _TMP_OPEN_FLAGS = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW
 def _open_store_tmp(directory: str, name: str, mode: int = STORE_FILE_MODE) -> Tuple[int, str]:
     """
     Store katmanının geçici dosyası: mkstemp ile aynı ad biçimi (`.<ad>.<rastgele>.tmp`), ama
-    STORE_FILE_MODE (ya da verilen `mode`) ile açılır ve izni çekirdek umask'e göre belirler (karar S12).
+    STORE_FILE_MODE (ya da verilen `mode`) ile açılır ve izni çekirdek umask'e göre belirler.
 
     umask burada okunmaz: os.umask değeri yalnızca değiştirerek döndürür, bu da o anda başka bir iş
     parçacığının açtığı dosyanın iznini bozar. İzin açılışta verilir; sonradan chmod yapılmaz.
@@ -198,7 +198,7 @@ def write_bytes(path: PathLike, data: bytes, *, durable: Optional[bool] = None,
     """
     Atomik yazma. durable=None → `storage.durability` ayarı karar verir (`durability_full`).
 
-    Dosyanın izni sürecin umask'ine uyar (karar S12), hedef daha önce başka bir izinle var olsa bile:
+    Dosyanın izni sürecin umask'ine uyar, hedef daha önce başka bir izinle var olsa bile:
     yerine konan dosya yeni dosyadır. `mode` umask'ten önceki izindir: 0o600 dosyayı yalnızca sahibinin
     okuyabileceği biçimde yaratır (gizli değer taşıyan ayar dosyası; Windows'ta etkisizdir).
     """
@@ -251,7 +251,7 @@ def new_staging_dir(data_dir: PathLike, label: str = "") -> str:
     """
     DATA_DIR/.meta/tmp altında yeni, boş bir dizin açar ve yolunu döndürür. Birden çok dosyadan oluşan
     bir varlık dizini burada kurulur, sonra `publish_dir` ile tek yeniden adlandırmayla yerine taşınır.
-    Dizin os.makedirs ile açılır (tempfile.mkdtemp ile değil), yani izni umask'e uyar (karar S12).
+    Dizin os.makedirs ile açılır (tempfile.mkdtemp ile değil), yani izni umask'e uyar.
     """
     path = os.path.join(layout.resolve(data_dir, layout.TMP_DIR), _unique_name(label))
     try:
@@ -266,7 +266,7 @@ def publish_dir(staged: PathLike, final: PathLike, *, durable: Optional[bool] = 
     Hazırlık dizinini tek yeniden adlandırmayla yerine taşır: dizin ya tam görünür ya hiç görünmez.
     Hedef zaten varsa (boş bile olsa) StoreError; hiçbir şeyin üzerine yazılmaz.
 
-    İzinler (karar S12): yeniden adlandırma izinlere dokunmaz, yayımlanan ağaç hazırlandığı izinlerle
+    İzinler: yeniden adlandırma izinlere dokunmaz, yayımlanan ağaç hazırlandığı izinlerle
     görünür. Dizin `new_staging_dir` ile açılıp içi `write_bytes` ile doldurulduysa (alt dizinler dahil)
     her şey umask'e uyar; burada açılan üst dizinler de öyle. Başka yoldan (mkdtemp, mkstemp, kopyalama)
     hazırlanmış bir dizin kendi izinleriyle yayımlanır.
@@ -321,7 +321,7 @@ def _purge(directory: str, keep: Optional[Callable[[str], bool]] = None) -> int:
 
 
 def staging_holder(name: str) -> str:
-    """Hazırlık girdisinin sahibi (karar S16): `new_staging_dir`'in verdiği `<etiket>.<rastgele>` adındaki etiket."""
+    """Hazırlık girdisinin sahibi: `new_staging_dir`'in verdiği `<etiket>.<rastgele>` adındaki etiket."""
     label, dot, _ = name.rpartition(".")
     return label if dot else ""
 
@@ -331,7 +331,7 @@ def purge_staging(data_dir: PathLike, holder: Optional[str] = None, *, older_tha
     """
     .meta/tmp'deki yarıda kalmış hazırlıkları siler; silinen girdi sayısını döndürür.
 
-    Girdiler sahibinin adını taşır (karar S16; `new_staging_dir(data_dir, etiket)` → `<etiket>.<rastgele>`):
+    Girdiler sahibinin adını taşır (`new_staging_dir(data_dir, etiket)` → `<etiket>.<rastgele>`):
     bir kilit alındığında yalnızca o sahibin girdileri silinir, çünkü başka bir sahip (dışa aktarma, canlı
     servis) aynı anda orada hazırlık yapıyor olabilir.
 

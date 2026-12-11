@@ -1,6 +1,5 @@
 """
-`follows`: veri dizininin takipleri (state.db `follows` tablosu; docs/design/01-storage.md 2.3, 02-services.md
-4.1; plan maddesi P19).
+`follows`: veri dizininin takipleri (state.db `follows` tablosu).
 
     ssc follows list                                   bütün takipler
     ssc follows add tournament 17 --name "Premier League" --sport football
@@ -11,9 +10,9 @@
     (`config/leagues.txt`) ya da `api` (bu komut ve HTTP API'si). Yapılandırma dosyasından gelen takip burada
     değiştirilemez ve silinemez (`follow_managed`); dosyada düzenlenir.
   * İndirme (`ssc sync`) her kaynağın etkin turnuva
-    takiplerini indirir (plan maddesi FX-13): buradan eklenen bir turnuva bir sonraki eşitlemede indirilir.
+    takiplerini indirir: buradan eklenen bir turnuva bir sonraki eşitlemede indirilir.
   * Komutlar takipler servisinden geçer (sofascore_scraper/services/follows.py, `FollowsService`; web'in kullandığı servis).
-    Yeni takip her zaman `api` kaynağıyla state.db'ye yazılır (P19'un kuralı; yapılandırma dosyası olmasa da).
+    Yeni takip her zaman `api` kaynağıyla state.db'ye yazılır (yapılandırma dosyası olmasa da).
     `config/leagues.txt`ten gelen bir takibin kaldırılması dosyadan (ve spor dosyasından) çıkarır: bir sonraki
     yansıtmada geri gelmez.
   * Takipler kilit almadan yazılır (tek satırlık state.db işlemi).

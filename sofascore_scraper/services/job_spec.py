@@ -1,5 +1,5 @@
 """
-İndirme işlerinin (sync, fetch, refresh) iş kaydındaki belirtimi (plan maddesi FX-20).
+İndirme işlerinin (sync, fetch, refresh) iş kaydındaki belirtimi.
 
 Kayıt, işi başlatan isteğin gövdesiyle aynı alan adlarını taşır (`POST /api/v1/jobs`, sofascore_scraper/web/api/v1/jobs.py:
 SyncJobSpec ve RefreshJobSpec); servisin iç belirtimi (SyncSpec: `mode`) kaydedilmez:
@@ -10,14 +10,14 @@ SyncJobSpec ve RefreshJobSpec); servisin iç belirtimi (SyncSpec: `mode`) kayded
                   events`; API gövdesinde yoktur, orada bu iş `fetch`tir); null tam indirme
                   event_ids: kimliğiyle seçilen maçlar (`fetch {event_ids}`, `ssc fetch event`); yanında
                   `selections` sunucunun onları ayırdığı turnuvalardır (turnuva başına `match_ids`; bilinmeyen maç
-                  `league_id: 0`), böylece `GET /jobs?target=tournament:17` ligin maçlarını indiren işi bulur (G12)
+                  `league_id: 0`), böylece `GET /jobs?target=tournament:17` ligin maçlarını indiren işi bulur
     refresh      {"league_id", "event_ids"}; kimlikle seçilen maçlarda yanında aynı `selections`
 
 İsteğe bağlı `names`: işin adını verdiği takiplerin ve liglerin adları, iş başlarken (`{"team:42": "Arsenal"}`).
 Arayüz işi bununla adlandırır ("Takım #42" yerine), takip sonradan silinse ya da ligin verisi temizlense de. Ad
 gövdenin alanı değildir; aynı işi yeniden başlatan gövde onu taşımaz.
 
-FX-20'den önceki kayıtlar servisin belirtimidir (`mode`, kimlikle seçilen maçlar turnuva başına `selections`
+Eski kayıtlar servisin belirtimidir (`mode`, kimlikle seçilen maçlar turnuva başına `selections`
 olarak, yanında `event_ids`). `body` ikisini de okur ve gövde biçimine çevirir: API iş kayıtlarını hep bu biçimde
 verir (`GET /api/v1/jobs`), zamanlayıcı kendi işlerini bu biçimde karşılaştırır.
 """
@@ -53,7 +53,7 @@ def record(kind: str, spec: "SyncSpec", *, event_ids: Sequence[int] = (),
             ids = [int(m) for s in spec.selections for m in s.match_ids]
         out: Dict[str, Any] = {"league_id": None if ids else spec.league_id, "event_ids": ids}
         if ids and selections:
-            out["selections"] = selections  # maçların turnuvaları (`target` süzgeci, G12)
+            out["selections"] = selections  # maçların turnuvaları (`target` süzgeci için)
     else:
         out = {
             "league_id": spec.league_id,
@@ -77,7 +77,7 @@ def _only(kind: str, mode: Optional[str]) -> Optional[str]:
 
 def body(kind: str, recorded: Mapping[str, Any]) -> Dict[str, Any]:
     """
-    İş kaydının belirtimi → istek gövdesinin biçimi. FX-20'den önceki kayıtları (`mode`) da okur; indirme işi
+    İş kaydının belirtimi → istek gövdesinin biçimi. Eski kayıtları (`mode`) da okur; indirme işi
     olmayan türlerin belirtimi olduğu gibi döner. Tanınmayan alanlar korunur (`names` dahil).
     """
     spec = dict(recorded)

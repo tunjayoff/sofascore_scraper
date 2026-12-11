@@ -1,4 +1,4 @@
-/** Keyboard helpers of the design system (05-web-ui.md 4.9). */
+/** Keyboard helpers of the design system. */
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'

@@ -2,8 +2,7 @@ import { i18n } from '@/i18n'
 import type { Aggregate, CricketInnings, Event, EventExtra, InningsScore, ScorePair, SetScore, SetsScore } from '@/api/v1/schema'
 
 /**
- * The score of a match in words, by score family (05-web-ui.md 6.5, 6.6; FX-26, the multi-sport findings of
- * the live validation): the headline score, the line under it, the inning-by-inning line of baseball and the
+ * The score of a match in words, by score family: the headline score, the line under it, the inning-by-inning line of baseball and the
  * result of a fight. The match page's header and the Matches list read the same text.
  *
  *  - cricket: runs, wickets and overs of each side ("172/2 (14.4 ov) – 171/10 (19.1 ov)"); SofaScore's result

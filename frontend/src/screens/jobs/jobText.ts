@@ -6,7 +6,7 @@ import { seasonName, tournamentNames } from '@/screens/events/eventText'
 import { duration } from '@/ui/time'
 
 /**
- * Jobs in words (05-web-ui.md 6.8, 6.9). Everything shown is built from codes and numbers of the job
+ * Jobs in words. Everything shown is built from codes and numbers of the job
  * (kind, state, spec, progress); the server's free text is never shown as the label of anything.
  */
 
@@ -15,14 +15,14 @@ const t = (key: string, args?: Record<string, unknown>) => i18n.global.t(key, ar
 export const TERMINAL: readonly JobState[] = ['succeeded', 'partial', 'failed', 'cancelled', 'interrupted']
 export const isTerminal = (s: JobState) => TERMINAL.includes(s)
 
-/** The kinds that need no form, offered by "Start a job" (6.8); each asks first in a ConfirmDialog. */
+/** The kinds that need no form, offered by "Start a job"; each asks first in a ConfirmDialog. */
 export const STARTABLE: readonly JobKind[] = ['sync', 'fetch', 'refresh', 'rebuild']
 
-/** The kinds that send requests to SofaScore; the others work on the data folder only (4.1, principle 3). */
+/** The kinds that send requests to SofaScore; the others work on the data folder only. */
 export const CALLS_SOFASCORE: readonly JobKind[] = ['sync', 'fetch', 'refresh']
 
 /**
- * A job's kind in words. Some kinds have a variant by their spec (FX-14b): a download of the season lists
+ * A job's kind in words. Some kinds have a variant by their spec: a download of the season lists
  * only ("Season list"), the clear of one league, a real restore ("Restore") next to the backup check, and
  * the scheduled clean-up of old odds snapshots (`clear` with `scope: history`, the `prune-history` task).
  */
@@ -37,8 +37,8 @@ export function jobKindText(kind: string, spec?: unknown): string {
 }
 
 /**
- * A download of the season lists only: `only: "seasons"`, in the body that starts it and, since FX-20, in the
- * spec the job records; `mode: "seasons"` in the records of a server before FX-20.
+ * A download of the season lists only: `only: "seasons"` in the request body and recorded job spec,
+ * or `mode: "seasons"` in records from older servers.
  */
 export function isSeasonList(spec: unknown): boolean {
   const s = asSpec(spec)
@@ -67,7 +67,7 @@ type Spec = {
   season_id?: number | null
   older_than?: string | null
   dry_run?: boolean
-  /** The names of the follows and leagues the job names, when it started (FX-20): `{"team:42": "Arsenal"}`. */
+  /** The names of the follows and leagues the job names, when it started: `{"team:42": "Arsenal"}`. */
   names?: Record<string, string> | null
   // the data jobs
   dataset?: string
@@ -82,15 +82,15 @@ function asSpec(spec: unknown): Spec {
   return spec && typeof spec === 'object' ? (spec as Spec) : {}
 }
 
-/** The names a job recorded when it started (FX-20), by follow id. */
+/** The names a job recorded when it started, by follow id. */
 export function jobNames(spec: unknown): Record<string, string> {
   const names = asSpec(spec).names
   return names && typeof names === 'object' ? names : {}
 }
 
 /**
- * A league by its name (FX-14a): the stored catalog's name (`loadTournaments` in events/eventText.ts, read
- * once by the screens that show jobs), else the name the job recorded (FX-20; a league whose data was
+ * A league by its name: the stored catalog's name (`loadTournaments` in events/eventText.ts, read
+ * once by the screens that show jobs), else the name the job recorded (a league whose data was
  * deleted is no longer in the catalog), else the name the job's progress reported, else "League #17".
  */
 export function leagueName(id: number, progress?: unknown, names: Record<string, string> = {}): string {
@@ -115,7 +115,7 @@ export function noteFollowNames(list: Pick<FollowRecord, 'id' | 'name'>[]) {
 
 /**
  * "Arsenal", "Premier League", else "Team #42": a follow id (`<kind>:<id>`) in words; the follows read in
- * this tab first, then the name the job recorded (FX-20).
+ * this tab first, then the name the job recorded.
  */
 export function followName(id: string, progress?: unknown, names: Record<string, string> = {}): string {
   const known = followNames.value.get(id) ?? names[id]
@@ -127,7 +127,7 @@ export function followName(id: string, progress?: unknown, names: Record<string,
   return kind !== 'tournament' && i18n.global.te(key, 'en') ? t(key, { id: raw }) : id
 }
 
-/** The follow ids of a download's spec (`follows`, FX-13/FX-19). */
+/** The follow ids of a download's spec (`follows`). */
 export function jobFollows(job: Pick<Job, 'spec'>): string[] {
   const follows = asSpec(job.spec).follows
   return Array.isArray(follows) ? follows.filter((x): x is string => typeof x === 'string') : []
@@ -186,8 +186,8 @@ export function ageText(value: string): string {
 const SECONDS: Record<string, number> = { s: 1, m: 60, h: 3600, d: 86400 }
 
 /**
- * A scheduler task's interval (`every`: a number and s, m, h or d, as the config file has it) in words
- * (FX-24 F37): "20m" → "every 20 minutes" / "20 dakikada bir", "1d" → "once a day" / "günde bir", "90m"
+ * A scheduler task's interval (`every`: a number and s, m, h or d, as the config file has it) in words:
+ * "20m" → "every 20 minutes" / "20 dakikada bir", "1d" → "once a day" / "günde bir", "90m"
  * → "every 90 minutes", "1.5h" → "every 90 minutes". Anything else as "every <text>".
  */
 export function everyText(every: string): string {
@@ -206,8 +206,8 @@ function textOr(key: string, fallback: string): string {
 /** "Wide CSV (2.x columns)", "Raw · Slices · JSONL". */
 /**
  * An export in words: schema, dataset and format. A file `ssc export` wrote has no job record, so the server reads
- * the dataset from the file name and says "unknown" when the name does not start with one (since FX-34 the name
- * starts with the league, team or player); an unknown part is left out, so such a file reads as its format.
+ * the dataset from the file name and says "unknown" when the name does not start with one (exported names
+ * start with the league, team or player); an unknown part is left out, so such a file reads as its format.
  */
 export function exportText(spec: { dataset?: string; format?: string; schema?: string; profile?: string | null }): string {
   if (spec.profile === 'legacy-wide-csv') return t('ui.exports.kind.legacy')
@@ -226,7 +226,7 @@ export function scopeText(scope: string): string {
 }
 
 /**
- * The request counters of a download (B2, F17; `progress.requests` and `result.requests`): requests sent to
+ * The request counters of a download (`progress.requests` and `result.requests`): requests sent to
  * SofaScore and the seconds they waited, summed over the requests, for the shared request budget and for
  * SofaScore's back-off. Null for a job without them (another kind, or an older server).
  */
@@ -301,8 +301,8 @@ export function readProgress(raw: unknown): ProgressView {
 const PHASE_COUNTS: Record<string, string> = { seasons: 'ui.job.countsSeasons', matches: 'ui.job.countsLists', details: 'ui.job.countsMatches' }
 
 /**
- * "3 / 10 maç": the counts with the unit of the current phase (FX-14a for details; FX-24 F25 for every
- * phase: "0 / 1 sezon listesi", "2 / 5 maç listesi"); another phase is named ("Dışa aktarma: 3 / 10"),
+ * "3 / 10 maç": the counts with the unit of the current phase ("0 / 1 sezon listesi", "2 / 5 maç listesi");
+ * another phase is named ("Dışa aktarma: 3 / 10"),
  * counts without a phase are bare.
  */
 export function countsText(p: Pick<ProgressView, 'phase' | 'done' | 'total'>, num: (n: number) => string = String): string {
@@ -347,7 +347,7 @@ export function rerunBody(job: Pick<Job, 'kind' | 'spec'>): StartJobBody | null 
   if (job.kind === 'refresh') return { kind: 'refresh', spec: eventIds.length ? { event_ids: eventIds } : { league_id: leagueId } }
   if (job.kind === 'fetch' && eventIds.length) return { kind: 'fetch', spec: { event_ids: eventIds } }
   const follows = jobFollows(job)
-  // `ssc sync --only events`: event details only, which the API starts as a fetch (FX-20)
+  // `ssc sync --only events`: event details only, which the API starts as a fetch
   if (job.kind === 'sync' && spec.only === 'events') return { kind: 'fetch', spec: { league_id: leagueId } }
   if (job.kind === 'sync' && (follows.length || isSeasonList(spec)))
     return { kind: 'sync', spec: { ...(follows.length ? { follows } : leagueId ? { league_id: leagueId } : {}), only: isSeasonList(spec) ? 'seasons' : null } }
@@ -373,7 +373,7 @@ export function jobErrorText(job: Pick<Job, 'error'>): string | null {
   return i18n.global.te(key, 'en') ? t(key) : code
 }
 
-/** Counts of a backup a user has no use for (the outputs' delivery positions); not shown (FX-14a). */
+/** Counts of a backup a user has no use for (the outputs' delivery positions); not shown. */
 const HIDDEN_COUNTS: readonly string[] = ['sink_cursors']
 
 /** Whether a count of a backup is shown. */

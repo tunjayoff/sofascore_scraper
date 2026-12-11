@@ -6,7 +6,7 @@ listesi yoktur, bu yüzden modelden sapamaz. Dosyayı gerçekte denetleyen kod y
 (sofascore_scraper/config/loader.py); şema aynı kuralların makinece okunur anlatımıdır.
 
 Her sayıl ayarın yanında `x-env` durur: onu ezen SOFASCORE_<BÖLÜM>__<ANAHTAR> değişkeni. 3.0'ın `x-legacy-env`
-alanı (2.x'in adı) eski adlarla birlikte 3.1'de kalktı (plan maddesi P30).
+alanı (2.x'in adı) eski adlarla birlikte 3.1'de kalktı.
 """
 from __future__ import annotations
 

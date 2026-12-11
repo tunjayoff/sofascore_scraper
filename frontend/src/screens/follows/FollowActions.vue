@@ -15,11 +15,11 @@ import StartJobDialog from '@/screens/jobs/StartJobDialog.vue'
 import { followPath, lockReason } from './followText'
 
 /**
- * The actions of one follow (6.2 row menu, 6.4 header): Download now, Edit, Disable or Enable, Move to
+ * The actions of one follow (list row menu and detail header): Download now, Edit, Disable or Enable, Move to
  * here, Remove. A follow from the config file is locked and says where it is changed; a follow of the old
- * league list (leagues.txt) can only have its sport changed until it is moved here (`PATCH {origin: "api"}`,
- * FX-19). Download now downloads this follow with its own seasons (`follows: [id]`; teams, players and
- * single matches too since FX-19). Removing a league can delete its stored matches as well
+ * league list (leagues.txt) can only have its sport changed until it is moved here (`PATCH {origin: "api"}`).
+ * Download now downloads this follow with its own seasons (`follows: [id]`; works for teams, players and
+ * single matches too). Removing a league can delete its stored matches as well
  * (`delete_data=true`): the answer names the clear job, which is followed like any job.
  */
 const props = defineProps<{ follow: FollowRecord; compact?: boolean }>()

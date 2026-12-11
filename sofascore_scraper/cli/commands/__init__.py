@@ -1,5 +1,5 @@
 """
-Komut kaydı (docs/design/02-services.md bölüm 4.1): her komut bu paketin altındaki bir modüldür ve kendini
+Komut kaydı: her komut bu paketin altındaki bir modüldür ve kendini
 kaydeder. Yeni bir komut ekleyen iş bir dosya ekler; ortak bir dosyayı düzenlemez.
 
     from sofascore_scraper.cli.commands import CommandResult, Invocation, command, group
@@ -152,8 +152,8 @@ def command(
 
 def logs_to_stderr() -> None:
     """
-    Uygulamanın konsol log satırlarını stderr'e yönlendirir: yeni CLI'de stdout yalnızca sonucu taşır
-    (02-services.md 4.4). Log modülünü (rich, dotenv) içe aktarır; bu yüzden yalnızca uygulama kodunu
+    Uygulamanın konsol log satırlarını stderr'e yönlendirir: yeni CLI'de stdout yalnızca sonucu taşır.
+    Log modülünü (rich, dotenv) içe aktarır; bu yüzden yalnızca uygulama kodunu
     çalıştıran komutlar çağırır.
     """
     from sofascore_scraper import logger as app_logger

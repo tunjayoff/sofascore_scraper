@@ -179,7 +179,7 @@ def test_venv_is_not_created_with_an_old_python(launcher, monkeypatch, tmp_path,
 
 
 def test_the_launcher_starts_ssc_serve_on_this_computer_only(launcher):
-    """P25: doğrudan uvicorn yerine `serve` komutu; adres yapılandırma dosyasından bağımsız olarak 127.0.0.1."""
+    """Doğrudan uvicorn yerine `serve` komutu; adres yapılandırma dosyasından bağımsız olarak 127.0.0.1."""
     command = launcher.server_command(PY)
     assert command == [str(PY), "-m", "sofascore_scraper.cli.main", "serve", "--host", "127.0.0.1", "--port", str(launcher.PORT)]
     assert "--dev" not in command  # çift tıklama oturumu tek süreç kalır

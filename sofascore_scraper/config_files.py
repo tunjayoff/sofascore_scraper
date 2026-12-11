@@ -3,7 +3,7 @@ Veri dizini dışındaki yapılandırma dosyalarının yazımı: atomik yazma ve
 
 Kullananlar: leagues.txt (sofascore_scraper/config_manager.py), league_sports.json (sofascore_scraper/web/league_sports.py),
 overrides.json (sofascore_scraper/config/overrides.py) ve log dosyasının çevrilmesi (sofascore_scraper/logger.py, yalnızca kilit).
-DATA_DIR'e yazmaz: veri dizinine yalnızca Store dokunur (docs/design/01-storage.md bölüm 2.1); Store'un kendi
+DATA_DIR'e yazmaz: veri dizinine yalnızca Store dokunur; Store'un kendi
 dosya ilkelleri sofascore_scraper/store/files.py'dedir.
 
 Atomik yazma: içerik önce aynı dizinde `.<ad>.<rastgele>.tmp` adlı geçici dosyaya yazılır, sonra os.replace
@@ -16,8 +16,8 @@ Windows: hedef başka bir süreçte açıkken os.replace PermissionError verir. 
 REPLACE_RETRIES kez, REPLACE_RETRY_PAUSE aralıkla yeniden denenir; denemeler tükenirse son PermissionError
 çıkar.
 
-Bu kod 2.x'te sofascore_scraper/fsutil.py'deydi, ST-03 ile sofascore_scraper/store/files.py'ye taşınmıştı; ST-28 onu Store'un dışına,
-yapılandırma dosyalarının yanına aldı.
+Bu kod 2.x'te sofascore_scraper/fsutil.py'deydi, sonra sofascore_scraper/store/files.py'ye taşınmıştı; ardından
+Store'un dışına, yapılandırma dosyalarının yanına alındı.
 """
 from __future__ import annotations
 
@@ -85,7 +85,7 @@ def file_lock(path: str) -> Iterator[None]:
     `fcntl` bu modülün adı üzerinden okunur: testler kilitsiz dalı `config_files.fcntl = None` ile dener.
     Store'un kendi kilitleri (lease) bu değildir: onlar sofascore_scraper/store/lease.py'dedir.
 
-    `.lock` dosyası iş bitince, kilit hâlâ tutulurken silinir (FX-25: ayar kaydından sonra
+    `.lock` dosyası iş bitince, kilit hâlâ tutulurken silinir (eskiden ayar kaydından sonra
     `overrides.json.lock` kalıyordu). Silinmiş bir dosyada bekleyen süreç kilidi alınca yolun hâlâ aynı
     dosyayı (inode) gösterdiğine bakar; göstermiyorsa yeniden açıp yeniden dener, böylece iki süreç iki ayrı
     dosyada aynı anda kilit tutamaz. Kilit dosyası geçici bir dizine taşınmadı: CLI ve servis farklı

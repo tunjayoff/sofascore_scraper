@@ -5,7 +5,7 @@ import UiIcon from '@/ui/UiIcon.vue'
 import { focusables, trapTab } from '@/ui/focus'
 
 /**
- * A panel from the right for secondary content (4.7): filters on phone, a raw payload, a job's log.
+ * A panel from the right for secondary content: filters on phone, a raw payload, a job's log.
  * 480 px wide, full width on phone; modal like a dialog (focus trapped, Esc closes). The slide is off
  * when the system asks for reduced motion.
  */

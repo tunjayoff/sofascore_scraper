@@ -577,15 +577,6 @@ def _verifying_context(cafile: Optional[str]) -> ssl.SSLContext:
     return context
 
 
-def client_context(environ: Optional[Mapping[str, str]] = None) -> Optional[ssl.SSLContext]:
-    """
-    Depo boş değilse, depodaki sertifikalara da güvenen doğrulayan TLS bağlamı (Python'un kendi soketleri için:
-    canlı `direct` kaynağı); depo boşsa None (çağıran olağan bağlamını kullanır).
-    """
-    path = bundle_path(environ)
-    return _verifying_context(path) if path else None
-
-
 def verifies(
     host: str, port: int, cafile: Optional[str], extra: Sequence[Certificate] = (), timeout: float = PROBE_TIMEOUT,
 ) -> Tuple[bool, Optional[str]]:

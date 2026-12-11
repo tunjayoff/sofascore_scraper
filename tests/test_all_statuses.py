@@ -1,7 +1,7 @@
 """
 Her durumdaki maç saklanır; bayatlamış kayıt yenilenir.
 
-Ağ yok: istekler tests/fakes/sofascore.py'deki sahte taşıyıcıya gider (G-01'in dünyası); istek katmanı, liste
+Ağ yok: istekler tests/fakes/sofascore.py'deki sahte taşıyıcıya gider; istek katmanı, liste
 servisi, planlayıcı, boru hattı ve Store gerçektir. Sınananlar:
 
   * liste sayfası her durumdaki maçıyla saklanır: katalogda başlamamış, oynanan, ertelenmiş ve bitmiş maç vardır;

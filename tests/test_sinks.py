@@ -1644,7 +1644,7 @@ READ_ONLY_SINK_SCHEMAS = ("SinkListResponse", "SinkStatus", "SinksSummary")
 
 
 def test_no_http_route_and_no_web_module_knows_sinks():
-    """Karar D11: sink'ler yalnızca yapılandırma dosyasından ve ortamdan gelir; HTTP API'si dışarıya adres kaydetmez."""
+    """Sink'ler yalnızca yapılandırma dosyasından ve ortamdan gelir; HTTP API'si dışarıya adres kaydetmez."""
     from sofascore_scraper.web.app import app
 
     document = app.openapi()

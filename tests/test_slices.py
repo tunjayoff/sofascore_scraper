@@ -4,7 +4,7 @@ sofascore_scraper/slices.py: sonuç tipi (Outcome) ve "bu yanıtta veri var mı"
 Beklenen değerler tabloya elle yazıldı ve yüklemler sofascore_scraper/slices.py'ye taşınmadan ÖNCEKİ kodla
 (2.x'te MatchDataFetcher metotları ve match_data_fetcher.py'deki SliceOutcome) doğrulandı. Aynı tablolar
 IMPLEMENTATIONS'taki her uygulamaya uygulanır (sofascore_scraper.slices'taki dağıtıcı). MatchDataFetcher'ın vekil
-metotları P15'te kalktı; onların iki satırı tablodan çıktı. Dilim başına ayrı yüklemler (`has_lineups_data_dict`...)
+metotları kalktı; onların iki satırı tablodan çıktı. Dilim başına ayrı yüklemler (`has_lineups_data_dict`...)
 hiçbir yerden çağrılmadığı için kalktı; "doğrudan" satırı da onlarla gitti.
 
 Kurallar toplamdır ve üç yanıt verir (slice_body_state: veri var, veri yok, okunamadı). Altı eski kuralın
@@ -150,7 +150,7 @@ BODY_CASES: List[Tuple[str, Any, bool]] = [
     ("point_by_point", {"error": {"code": 404, "message": "Not Found"}}, False),
     ("point_by_point", {"pointByPoint": [{"games": []}]}, True),
     ("point_by_point", {"pointByPoint": [{}]}, True),
-    # --- esports_games: {"games": [...]} listesi dolu olmalı (SP-3)
+    # --- esports_games: {"games": [...]} listesi dolu olmalı
     ("esports_games", {}, False),
     ("esports_games", [], False),
     ("esports_games", {"games": []}, False),

@@ -1,6 +1,6 @@
 """
-`serve`: HTTP API'yi ve web arayüzünü ön planda çalıştırır (docs/design/02-services.md bölüm 4.1 ve 4.6; plan
-maddesi P25). 2.x'in `main.py --web`inin (3.1'de kalktı) ve doğrudan uvicorn başlatmalarının yerini alır; başlatıcılar
+`serve`: HTTP API'yi ve web arayüzünü ön planda çalıştırır. 2.x'in `main.py --web`inin (3.1'de kalktı) ve doğrudan
+uvicorn başlatmalarının yerini alır; başlatıcılar
 (scripts/start_web.py) ve Docker giriş noktası bu komutu çalıştırır.
 
     ssc serve                                       127.0.0.1:8000 ya da [server] host / port
@@ -8,7 +8,7 @@ maddesi P25). 2.x'in `main.py --web`inin (3.1'de kalktı) ve doğrudan uvicorn b
     ssc serve --host 0.0.0.0 --allowed-hosts localhost,127.0.0.1,sunucum.lan
     ssc serve --dev                                 kod değişince yeniden başlar (geliştirme)
 
-Host izin listesi (DNS rebinding; kurallar PR #43'ündür, sofascore_scraper/web/security.allowed_hosts_for_bind):
+Host izin listesi (DNS rebinding; kurallar sofascore_scraper/web/security.allowed_hosts_for_bind):
 
   * Kullanıcının verdiği liste (`--allowed-hosts`, `[server] allowed_hosts`, SOFASCORE_SERVER__ALLOWED_HOSTS,
     `.env`) yazıldığı gibi kullanılır; hiçbir zaman üzerine yazılmaz.
@@ -18,7 +18,7 @@ Host izin listesi (DNS rebinding; kurallar PR #43'ündür, sofascore_scraper/web
     seçenektir ("*").
   * Yerel olmayan bir adreste erişim belirteci yoksa (SOFASCORE_SERVER__TOKEN ya da `[server] token_env`) bir
     uyarı yazılır. Uygulama, adresin dışarıya nasıl yayımlandığını göremez (Docker `-p 127.0.0.1:...`): uyarı
-    o durumda da yazılır; dağıtım belgesi (docs/deploy/) ne zaman yok sayılabileceğini söyler (karar D17).
+    o durumda da yazılır; dağıtım belgesi (docs/deploy/) ne zaman yok sayılabileceğini söyler.
 
 Erişim belirteci komut satırından verilmez (süreç listesinde görünürdü): ayarlardan okunur.
 
@@ -26,7 +26,7 @@ Yapılandırılmış sink'ler (`[[sink]]`, `SOFASCORE_SINKS`) bu süreçte, ayr�
 kilidiyle) ve olay günlüğünü saatte bir budar. Yapılandırılmış sink yoksa olay günlüğü saatte bir hafif bir
 budama döngüsüyle budanır.
 
-Uygulama içi zamanlayıcı (plan maddesi P29; sofascore_scraper/jobs/scheduler.py) isteğe bağlıdır ve varsayılan olarak
+Uygulama içi zamanlayıcı (sofascore_scraper/jobs/scheduler.py) isteğe bağlıdır ve varsayılan olarak
 kapalıdır: `--scheduler` ya da `[schedule] enabled = true` açar, `--no-scheduler` ayarı bu çalıştırma için
 kapatır. Görevler `[[schedule.task]]`tandır; bilinmeyen bir görev ya da seçenek sunucu başlamadan reddedilir
 (config_invalid, çıkış kodu 2). Görev yoksa zamanlayıcı başlamaz (uyarı). Zamanlanmış çalışmalar web
@@ -36,7 +36,7 @@ süreçte çalıştırır ve zamanlayıcıyı göremezdi (`--scheduler --dev` ku
 
 Durdurma: Ctrl+C ya da SIGTERM sunucuyu düzgünce kapatır (uvicorn), sink'lerin birikenleri en çok 10 sn teslim
 edilir, zamanlayıcının başlattığı ve süren iş iptal edilir (en çok 30 sn beklenir); çıkış kodu 0 (uzun çalışan
-servis, bölüm 4.5). Sunucu başlayamazsa (port kullanımda) çıkış kodu 1.
+servis). Sunucu başlayamazsa (port kullanımda) çıkış kodu 1.
 
 Ağır içe aktarmalar (uvicorn, ayarlar, Store, sink'ler) işlevin içindedir (sofascore_scraper/cli/commands/__init__.py).
 """
@@ -127,7 +127,7 @@ class Bind:
 
 def resolve_bind(host: str, port: int, explicit: Optional[str], allow_any: bool, *, from_flag: bool = False) -> Bind:
     """
-    Adres ve izin listesi (PR #43'ün kuralları, sofascore_scraper/web/security.allowed_hosts_for_bind). `explicit`: kullanıcının
+    Adres ve izin listesi (sofascore_scraper/web/security.allowed_hosts_for_bind). `explicit`: kullanıcının
     verdiği liste (virgülle ayrılmış) ya da None; `from_flag`: o liste `--allowed-hosts` ile mi verildi. Her
     arayüzde dinlenecek ve liste yoksa UsageError (çıkış kodu 2).
     """
@@ -211,7 +211,7 @@ def _uvicorn_options(bind: Bind, dev: bool) -> Dict[str, Any]:
 
 def log_config() -> Dict[str, Any]:
     """
-    uvicorn'un log ayarı, erişim satırları stderr'e: CLI'de stdout yalnızca sonucu taşır (02-services.md 4.4).
+    uvicorn'un log ayarı, erişim satırları stderr'e: CLI'de stdout yalnızca sonucu taşır.
     uvicorn varsayılan olarak erişim satırlarını stdout'a yazar.
     """
     import copy

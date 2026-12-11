@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 
 /**
- * In-app help (FX-14a): the glossary of the words a newcomer meets, the getting-started steps and a link
+ * In-app help: the glossary of the words a newcomer meets, the getting-started steps and a link
  * to the project's README. The panel is opened from the ⋯ menu, the rail's foot, the phone's "More"
  * sheet and the quick search; the (i) tips next to the words read the same texts.
  */

@@ -1,8 +1,8 @@
 """
-`main.py` ve komutların servisleri nasıl çağırdığı (plan maddeleri P10, P19 ve P30).
+`main.py` ve komutların servisleri nasıl çağırdığı.
 
 `main.py` `ssc`nin yönlendiricisidir (`python main.py sync` = `ssc sync`). 2.x'in bayrakları 3.0.0'da kullanımdan
-kalktı ve 3.1'de silindi (P30): onlarla çalıştırma, hiçbir şey yapmadan yerine geçen komutu söyleyen bir kullanım
+kalktı ve 3.1'de silindi: onlarla çalıştırma, hiçbir şey yapmadan yerine geçen komutu söyleyen bir kullanım
 hatasıdır (sofascore_scraper/cli/removed_flags.py). Buradaki senaryolar o bayrakların çalıştırdığı komutlardır:
 
   * `sync`, `refresh` ve `data recheck-unavailable` terminal arayüzünü kurmaz; SyncService / MaintenanceService'i
@@ -94,7 +94,7 @@ class Recorder:
         def run(self: SyncService, spec: SyncSpec, *, handle: Any = None) -> SyncResult:
             recorder.specs.append(spec)
             recorder.holders.append(lease_holder(recorder.data_dir))
-            assert handle is not None  # komut satırı işi iş yöneticisiyle çalışır: servise tutamaç verilir (P11)
+            assert handle is not None  # komut satırı işi iş yöneticisiyle çalışır: servise tutamaç verilir
             if recorder.error is not None:
                 raise recorder.error
             return recorder.result
@@ -176,7 +176,7 @@ def test_sync_calls_the_sync_service_under_the_writer_lease(
     recorder = Recorder(data_dir, sync_result(details_done=5, details_total=5, failed_count=1, refreshed=2,
                                               refresh_changed=1)).install(monkeypatch)
 
-    assert run_cli("sync", *argv) == 3  # bir maç alınamadı: kısmi (P19'dan önce 0)
+    assert run_cli("sync", *argv) == 3  # bir maç alınamadı: kısmi
 
     assert recorder.specs == [expected]
     held = recorder.holders[0]
@@ -230,7 +230,7 @@ def test_a_storage_error_from_the_service_exits_with_5_and_releases_the_lease(
         OSError(errno.ENOSPC, os.strerror(errno.ENOSPC)), str(data_dir / "match_details" / "17_PL")
     )
 
-    assert run_cli("sync") == 5  # P19'dan önce 1
+    assert run_cli("sync") == 5  # depolama hatası çıkış kodu 5
 
     err = capsys.readouterr().err
     assert "17_PL" in err and os.strerror(errno.ENOSPC) in err and "Traceback" not in err
@@ -264,7 +264,7 @@ def test_export_takes_no_lease(
 def test_export_with_nothing_to_export_exits_with_1(
     run_cli: RunCli, data_dir: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """P19'dan önce hata satırıyla 0 dönüyordu (bölüm 15); şimdi `not_found`, dosya yazılmaz."""
+    """Dışa aktarılacak maç yoksa `not_found` (çıkış kodu 1), dosya yazılmaz."""
     assert run_cli("export") == 1
 
     assert "Not found: there is no downloaded match to export" in capsys.readouterr().err

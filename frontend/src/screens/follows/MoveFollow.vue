@@ -10,7 +10,7 @@ import { toast } from '@/ui/toast'
 
 /**
  * A follow of the old league list (`config/leagues.txt`, origin `legacy`) can change only its sport. "Move
- * to here" moves it into the app's follows (`PATCH {origin: "api"}`, FX-19): it leaves the file, keeps its
+ * to here" moves it into the app's follows (`PATCH {origin: "api"}`): it leaves the file, keeps its
  * name, sport and position, and every field becomes editable. Nothing is downloaded or deleted.
  */
 const props = defineProps<{ follow: FollowRecord }>()

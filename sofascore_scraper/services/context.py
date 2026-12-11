@@ -1,8 +1,8 @@
 """
-Servis bağlamı: bir servisin çalışmak için ihtiyaç duyduğu nesneler (docs/design/02-services.md 2.3).
+Servis bağlamı: bir servisin çalışmak için ihtiyaç duyduğu nesneler.
 
 `build_context` bir servisin bağlamını kurar (takiplerin eşitlenmesi, istemci); web, CLI ve
-zamanlayıcı aynı bağlamı kurar. Eskiden bu iş terminal arayüzünün kurucusundaydı (P08 taşıdı, P26 arayüzü kaldırdı).
+zamanlayıcı aynı bağlamı kurar.
 
 Bağlam SofaScore istemcisini ve veri dizininin deposuna giden yolu taşır:
 
@@ -13,12 +13,10 @@ Bağlam SofaScore istemcisini ve veri dizininin deposuna giden yolu taşır:
               yaratmaz (yalnızca takip girdisi olan bir yapılandırma dosyası state.db'yi kurar, aşağıya bakın).
   * `jobs`    o deponun iş yöneticisi (sofascore_scraper/jobs/manager.py): komut satırı işlerini bununla yürütür.
 
-Tasarımdaki diğer alanlar (Settings, Clock) onları getiren plan maddeleriyle eklenir.
+2.x'in indiricileri (`season_fetcher`, `match_fetcher`, `match_data_fetcher`) 3.1'de
+kalktı: servisler listeleri ListingService ile, detayları DetailPhase ve boru hattıyla çalıştırır.
 
-2.x'in indiricileri (`season_fetcher`, `match_fetcher`, `match_data_fetcher`; P15'ten beri eski adlı yüzler) 3.1'de
-kalktı (plan maddesi P30): servisler listeleri ListingService ile, detayları DetailPhase ve boru hattıyla çalıştırır.
-
-Bağlam kurulurken takipler de `follows` tablosuna eşitlenir (plan maddesi ST-17): yapılandırma dosyasının
+Bağlam kurulurken takipler de `follows` tablosuna eşitlenir: yapılandırma dosyasının
 `[[follow]]` girdileri "config" kaynağıyla, lig dosyaları "legacy" kaynağıyla (bkz. `_sync_follows`). Bu eşitleme
 depoyu açmaz: tablo kısa ömürlü bir bağlantıyla güncellenir.
 """
@@ -142,7 +140,7 @@ def _client_for(data_dir: str) -> Optional[Client]:
 def build_context(config_manager: ConfigManager, *, data_dir: Optional[str] = None) -> ServiceContext:
     """
     Takipleri `follows` tablosuna eşitler ve istemciyi kurar. Veri dizinini depo ilk açılışta kurar (`open_store`);
-    2.x'in `match_details/` ve `datasets/` alt dizinleri 3.1'de artık kurulmaz (ST-28, P30). Var olanları `ssc migrate`
+    2.x'in `match_details/` ve `datasets/` alt dizinleri 3.1'de artık kurulmaz. Var olanları `ssc migrate`
     okur.
 
     data_dir verilmezse ayarlardaki veri dizini (`storage.data_dir`) kullanılır (web ve CLI aynı dizine yazar). Her çağrı yeni bir

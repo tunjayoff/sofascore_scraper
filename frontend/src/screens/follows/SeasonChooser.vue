@@ -13,9 +13,9 @@ import { startJob, waitForJob } from '@/screens/jobs/startJob'
 import { jobErrorText } from '@/screens/jobs/jobText'
 
 /**
- * "Choose seasons" of a league (6.3 step 2, G15; FX-14b): the stored season list as checkboxes, by name.
+ * "Choose seasons" of a league (step 2): the stored season list as checkboxes, by name.
  * A league that was never downloaded has no season list yet: "Get the season list from SofaScore" starts
- * the season-list job (`sync` with `league_id` and `only: "seasons"`, FX-13), on that click only; the
+ * the season-list job (`sync` with `league_id` and `only: "seasons"`), on that click only; the
  * dialog follows the job until it ends and then shows the seasons. A refusal (another job holds the data
  * folder) stays here with a link to that job.
  */

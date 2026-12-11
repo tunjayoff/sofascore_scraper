@@ -137,7 +137,7 @@ def test_without_a_target_the_overrides_file_is_skipped(tmp_path: Path) -> None:
 
 def test_an_old_backup_without_the_file_restores_and_leaves_the_settings_alone(tmp_path: Path) -> None:
     store, _ = rich_store(tmp_path / "source")
-    info = backup_all(store)  # FX-22'den önceki yedek gibi: ayar belgesi yok
+    info = backup_all(store)  # eski yedek gibi: ayar belgesi yok
     target_dir = tmp_path / "target" / "data"
     name = into(info.path, target_dir)
     settings = tmp_path / "target" / "config" / "overrides.json"
@@ -259,7 +259,7 @@ def test_settings_that_cannot_be_loaded_are_not_kept(tmp_path: Path, sandbox: Pa
 
 def test_a_settings_save_leaves_no_lock_file_and_a_backup_takes_none(tmp_path: Path, sandbox: Path) -> None:
     """
-    FX-25: ayar kaydından sonra `overrides.json.lock` kalmaz (kilit dosyası iş bitince silinir) ve yedek,
+    Ayar kaydından sonra `overrides.json.lock` kalmaz (kilit dosyası iş bitince silinir) ve yedek,
     önceki bir sürümün bıraktığı `.lock` dosyasını da almaz: ayar dosyaları adlarıyla verilir.
     """
     from sofascore_scraper import config_files

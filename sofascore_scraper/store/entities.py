@@ -1,9 +1,8 @@
 """
 Maç dışı varlıklar: sezon listelerinin, program sayfalarının ve onlardan gelen liste satırlarının
-dizinlenmesi (docs/design/01-storage.md, bölüm 3.4 adım 2, 5.2 ve 8.2) ve okuma API'si `EntityStore`
-(bölüm 2.3).
+dizinlenmesi ve okuma/yazma API'si `EntityStore`.
 
-İki düzen birlikte dizinlenir. Yazıcılar (plan maddesi ST-22) sezon listelerini ve program sayfalarını
+İki düzen birlikte dizinlenir. Yazıcılar sezon listelerini ve program sayfalarını
 `EntityStore.put` ile v3 düzenine yazar: turnuva `v3/tournaments/<ut>/` (`manifest.json`,
 `seasons.json.gz`), sezon `v3/tournaments/<ut>/seasons/<sid>/` (`manifest.json`, `schedule/<alt anahtar>.json.gz`).
 Eski düzen dosyaları (`seasons/`, `matches/`) yerinde kalır ve okunur. Kural: bir turnuvanın v3 sezon listesi
@@ -29,7 +28,7 @@ Katalogda neyin nereden geldiği:
   * `events`: bir sayfada geçen ve `/event/{id}` yükü olmayan maç, onu listeleyen en yeni sayfadan türeyen
     bir liste satırı alır (`row_source = 'listing'`, `has_event_payload = 0`, `layout` NULL). Yükü olan maçın
     satırına liste dokunmaz; yalnızca `listed_in` (onu listeleyen en yeni sayfanın alt anahtarı) ve `stale`
-    yazılır (bölüm 8.2).
+    yazılır.
   * `stale = 1`: liste, saklanan olay yükünden yeniyse **ve** durum üçlüsü, kazanan kodu, başlangıç zamanı ya
     da herhangi bir skor alanında ondan farklıysa. Karşılaştırılan alanlar `sofascore_scraper/refresh.diff_basic` ile
     aynıdır (`diff_fields`; Store `sofascore_scraper.refresh`'i içe aktaramaz, eşitliği test denetler). Olay yükünün zamanı
@@ -39,7 +38,7 @@ Bir sezonun birimi `matches/<turnuva>/<sezon>` dizinidir (aynı sezonun birden �
 sayfada geçen maç o dizinin turnuvasına ve sezonuna yazılır: liste satırının `tournament_id` / `season_id`
 sütunları dizinden gelir (yük başka bir sezon söylüyorsa `season_mismatch` sorunu bildirilir). Yükü olan
 maç yalnızca kendi yükü de aynı turnuvayı ve sezonu söylüyorsa o sayfaya bağlanır. Bu kural sayesinde bir
-sezonun katalogdaki payı yalnızca o sezonun dosyalarından yeniden kurulabilir (uzlaştırma, bölüm 3.5).
+sezonun katalogdaki payı yalnızca o sezonun dosyalarından yeniden kurulabilir (uzlaştırma).
 
 Hiç tur / sayfa dosyası olmayan sezon, özet CSV'lerinden (`*_summary.csv`, eski `*_matches.csv`) dizinlenir:
 CSV satırından küçük bir olay nesnesi kurulur ve aynı türetme işlevinden geçer. Bu satırlarda takım
@@ -236,7 +235,7 @@ def compare_digest(event: Any) -> bytes:
 def is_stale(listing_at: Optional[int], listing_digest: Optional[bytes], payload_at: Optional[int],
              payload_digest: Optional[bytes]) -> bool:
     """
-    Bölüm 8.2, kural 3: liste olay yükünden yeni **ve** karşılaştırılan alanlarda ondan farklı. Özeti
+    Liste olay yükünden yeni **ve** karşılaştırılan alanlarda ondan farklı mı. Özeti
     olmayan liste (özet CSV'si) karşılaştırılamaz; zamanı bilinmeyen yük için "liste daha yeni" denemez.
     """
     if listing_digest is None or payload_digest is None or listing_at is None or payload_at is None:
@@ -584,7 +583,7 @@ def v3_schedule_seasons(data_dir: str, problems: Optional[List[LegacyProblem]] =
 
 
 def v3_slice_row(kind: str, entity_id: int, key: str, sub: str, entry: SliceEntry, directory: str) -> Row:
-    """v3 varlık diliminin `entity_slices` satırı: manifestteki kayıttan (bölüm 4.2); `path` varlık dizinidir."""
+    """v3 varlık diliminin `entity_slices` satırı: manifestteki kayıttan; `path` varlık dizinidir."""
     empty, error, mark = entry.empty, entry.error, entry.history
     return {
         "kind": kind,
@@ -664,7 +663,7 @@ def read_season(reader: LegacyReader, tournament_id: int, season_id: int,
     yazar), öteki sayfalar birlikte okunur. Sayfalar zaman sırasıyla (eski düzende mtime, v3'te manifestteki
     `fetched_at`; eşitlikte yol) uygulanır; aynı maç birden çok sayfada geçiyorsa en yeni sayfadaki hali
     geçerlidir. summaries: sezonun özet dosyaları; yalnızca hiç tur / sayfa dosyası yoksa ve yalnızca CSV'leri
-    okunur (bölüm 3.4, adım 2).
+    okunur.
     """
     out = SeasonListing(tournament_id, season_id)
     current = v3_season_pages(reader.data_dir, tournament_id, season_id, out.problems)
@@ -822,8 +821,7 @@ def write_entity_rows(cat: Catalog, groups: Iterable[derive.EntityRows], *, newe
     Olay nesnelerinde geçen varlıkların satırları; `Catalog.write()` bloğunun içinde çağrılır. Yarışmacı
     satırında en yeni kaynak kazanır (`updated_at`); spor ve kategori satırı yalnızca yoksa eklenir.
 
-    newest=False (olay yükleri, özet CSV'leri): turnuva ve sezon satırı da yalnızca yoksa eklenir (bölüm 3.4,
-    adım 4).
+    newest=False (olay yükleri, özet CSV'leri): turnuva ve sezon satırı da yalnızca yoksa eklenir.
     newest=True (program sayfaları): turnuva satırında ve sezon listesinde olmayan sezonun satırında en yeni
     sayfa kazanır; turnuvanın adı değişince katalog yenisini gösterir. Adı olmayan turnuva satırı yazılmaz.
     """
@@ -973,7 +971,7 @@ def apply_season(cat: Catalog, reader: LegacyReader, listing: SeasonListing, *, 
                  marks: Optional[Dict[int, ListingMark]] = None,
                  problems: Optional[List[LegacyProblem]] = None) -> SeasonCounts:
     """
-    Bir sezonun listesini kataloğa uygular (bölüm 8.2); `Catalog.write()` bloğunun içinde çağrılır.
+    Bir sezonun listesini kataloğa uygular; `Catalog.write()` bloğunun içinde çağrılır.
 
     fresh=True (yeniden kurma, tablolar boş): listelenen her maç için liste satırı yazılır ve `marks`
     doldurulur; olay yükü olan maçların satırı sonradan o yükten yazılır, `listed_in` / `stale` o sırada
@@ -1110,7 +1108,7 @@ def seasons_missing_sport(cat: Catalog) -> List[SeasonKey]:
     return sorted((int(row[0]), int(row[1])) for row in found)
 
 
-# --- v3 varlık dizinleri: dizinleme (bölüm 3.4, adım 1 ve 3) -------------------------------------------
+# --- v3 varlık dizinleri: dizinleme ---------------------------------------------------------------------
 
 _LISTING_SQL = " OR ".join(f"(kind = '{kind}' AND key = '{key}')" for kind, key in LISTING_SLICES)
 
@@ -1130,7 +1128,7 @@ def _write_v3_entity(cat: Catalog, data_dir: str, entity: V3Entity, problems: Op
 def apply_v3_entities(cat: Catalog, data_dir: Union[str, "os.PathLike[str]"], *, fresh: bool,
                       problems: List[LegacyProblem]) -> None:
     """
-    v3 ağacındaki maç dışı varlıkları dizinler (bölüm 3.4, adım 1 ve 3); `write()` bloğunun içinde, eski düzen
+    v3 ağacındaki maç dışı varlıkları dizinler; `write()` bloğunun içinde, eski düzen
     listelerinden önce çağrılır (sofascore_scraper/store/indexer.py, `V3_ENTITY_SCAN`). Burada yazılanlar: liste dilimi
     olmayan her dilimin `entity_slices` satırı ve geçmiş dosyalarının `slice_history` satırları. Liste dilimleri
     (turnuvanın `seasons`'ı, sezonun `schedule/*` sayfaları) eski düzen dosyalarıyla birlikte
@@ -1250,7 +1248,7 @@ def schedule_sub(kind: str, number: Union[int, str], slug: Optional[str] = None)
     """
     Program sayfasının alt anahtarı: tur `round_<n>` ya da `round_<n>_<slug>`, olay sayfası `last_<n>` /
     `next_<n>`. Eski düzendeki dosya adının alt anahtarıyla aynıdır (sofascore_scraper/store/legacy.py `schedule_sub`):
-    SofaScore'un slug'ı küçük harfe çevrilir (FX-4), alt anahtarda geçemeyen karakterler `-` olur.
+    SofaScore'un slug'ı küçük harfe çevrilir, alt anahtarda geçemeyen karakterler `-` olur.
     """
     if kind == "round":
         text = f"round_{number}" + (f"_{slug}" if slug else "")
@@ -1363,7 +1361,7 @@ def _participant_row(row: Sequence[Any]) -> ParticipantRow:
                           None if row[9] is None else bool(row[9]), row[10])
 
 
-# Sözcük başı sayılan yerler (plan maddesi FX-28): adın başı ve bu işaretlerden sonrası ("bodo/glimt"te "glimt")
+# Sözcük başı sayılan yerler: adın başı ve bu işaretlerden sonrası ("bodo/glimt"te "glimt")
 _WORD_BREAKS = (" ", "-", "/", ".", "(", "'", "&", ",")
 
 
@@ -1630,7 +1628,7 @@ class EntityStore:
             count_empties: Union[bool, Collection[str]] = True,
             keep_history: Collection[str] = ()) -> PutResult:
         """
-        Maç dışı bir varlığın dilim sonuçlarını v3 düzenine yazar (bölüm 2.3 ve 4.2): turnuva
+        Maç dışı bir varlığın dilim sonuçlarını v3 düzenine yazar: turnuva
         `v3/tournaments/<ut>/`, sezon `v3/tournaments/<ut>/seasons/<sid>/`, takım, oyuncu ve spor kendi
         dizinlerinde. Kurallar `EventStore.put` ile aynıdır (`ok`, iki `empty` biçimi, `failed`, `skipped`,
         `count_empties`, `keep_history`, `Outcome.meta`); olay yükü ve gözlem yoktur.
@@ -1641,7 +1639,7 @@ class EntityStore:
         Katalog yazmayla aynı kritik bölümde güncellenir ve sıfırdan kurulmuş haline eşit kalır. Turnuvanın
         `seasons` dilimi sezon listesidir (`seasons` satırları); sezonun `schedule/<alt anahtar>` dilimleri
         program sayfalarıdır: yükün `events` dizisindeki her maç bir liste satırı alır ya da (olay yükü
-        varsa) sayfaya bağlanır (bölüm 8.2). Aynı alt anahtarın eski düzen dosyası bundan sonra okunmaz ama
+        varsa) sayfaya bağlanır. Aynı alt anahtarın eski düzen dosyası bundan sonra okunmaz ama
         silinmez. Yazma kilidi `busy_timeout` içinde alınamazsa StoreBusy; açık bir `Catalog.write()` bloğunun
         içinden çağrılmamalıdır.
         """
@@ -1668,7 +1666,7 @@ class EntityStore:
 
     def _locked(self, ref: Ref, body: Callable[[_Write], T]) -> T:
         """
-        Yazmanın çerçevesi (bölüm 6.2; `EventStore._entity_write` ile aynı): yarım yazma işareti (kendi
+        Yazmanın çerçevesi (`EventStore._entity_write` ile aynı): yarım yazma işareti (kendi
         işleminde, türü `ref.kind`), yazma kilidi, `body`, işaretin silinmesi, commit. Diske dokunulduktan sonra
         hata olursa işaret kalır; açılıştaki uzlaştırma varlığı dosyalarından yeniden dizinler.
         """
@@ -1785,7 +1783,7 @@ class EntityStore:
         if dirty:
             found.updated_at = max(found.updated_at, now)
 
-        # --- disk: yük dosyaları, geçmiş üyeleri, en son manifest (bölüm 4.4) ---
+        # --- disk: yük dosyaları, geçmiş üyeleri, en son manifest ---
         written: List[str] = []
         kept: List[str] = []
         for item, encoded in payloads:

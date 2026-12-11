@@ -1,6 +1,6 @@
 """
-`migrate`: eski (2.x) düzende saklanan veriyi yeni düzene (v3) taşır (docs/design/01-storage.md bölüm 5.4,
-docs/design/02-services.md bölüm 4.1). Açık bir komuttur: uygulama eski düzeni kendiliğinden taşımaz.
+`migrate`: eski (2.x) düzende saklanan veriyi yeni düzene (v3) taşır. Açık bir komuttur: uygulama eski düzeni
+kendiliğinden taşımaz.
 
     ssc migrate --dry-run                     ne yapılacağını gösterir, hiçbir şeyi değiştirmez
     ssc migrate --dry-run --exact             boyut tahmini bütün maçlar sıkıştırılarak (yavaş)

@@ -3,7 +3,7 @@ CLI'nin iskeleti (sofascore_scraper/cli).
 
 Gruplar:
 
-  hata tablosu      sofascore_scraper/errors.py: her kodun sınıfı, çıkış kodu ve HTTP durumu tasarımdaki tabloyla aynı; her
+  hata tablosu      sofascore_scraper/errors.py: her kodun sınıfı, çıkış kodu ve HTTP durumu beklenen tabloyla aynı; her
                     PlatformError alt sınıfının bir satırı var; devralınan sınıflar doğru koda bağlanıyor
   çıkış kodları     sofascore_scraper/cli/exit_codes.py: tablo, öncelik
   çıktı kuralları   JSON zarfı, metin kipi, stdout / stderr ayrımı
@@ -14,7 +14,7 @@ Gruplar:
   log               sofascore_scraper/logger.py: konsol akışı seçimi; yeni CLI'de log satırları stderr'de
 
 Komutların çoğu aynı süreçte, `main()` çağrılarak sınanır (kapsam ölçümü alt süreçleri görmez); akış ayrımı,
-çalışma dizini ve "paketler kurulmadan da çalışır" kuralı gerçek bir alt süreçte sınanır. Alt süreç G-03
+çalışma dizini ve "paketler kurulmadan da çalışır" kuralı gerçek bir alt süreçte sınanır. Alt süreç CLI
 goldenları gibi yalıtılmış bir ortamda ve istek bütçesi kapalı çalışır. Hiçbir test SofaScore'a bağlanmaz.
 """
 from __future__ import annotations
@@ -215,7 +215,7 @@ class Sandbox:
             "SOFASCORE_ENV_FILE": str(self.env_file),
             "SOFASCORE_CONFIG": "none",
             "SOFASCORE_LOG__DIR": str(self.root / "logs"),
-            # İstek bütçesi kapalı ve yalıtılmış (G-03 goldenları ve tests/conftest.py ile aynı)
+            # İstek bütçesi kapalı ve yalıtılmış (CLI goldenları ve tests/conftest.py ile aynı)
             "SOFASCORE_CLIENT__RATE": "0",
             "SOFASCORE_CLIENT__THROTTLE_DIR": str(self.root / "throttle"),
             "SOFASCORE_CLIENT__BROWSER_PROFILE": str(self.root / "browser-profile"),
@@ -265,7 +265,7 @@ def test_error_table_is_the_table_of_the_design():
         spec.code: (spec.error_class, spec.exit_code, spec.http_status) for spec in errors.ERROR_TABLE
     }
     assert table == DESIGN_ERROR_TABLE
-    assert [spec.code for spec in errors.ERROR_TABLE] == list(DESIGN_ERROR_TABLE)  # tasarımdaki sıra
+    assert [spec.code for spec in errors.ERROR_TABLE] == list(DESIGN_ERROR_TABLE)  # tanımlı sıra
     assert errors.ERRORS["cancelled"].exit_codes == (130, 143)
     assert [spec.code for spec in errors.ERROR_TABLE if not spec.raised] == ["partial"]
     assert all(spec.meaning for spec in errors.ERROR_TABLE)
@@ -344,7 +344,7 @@ def _lease_held(name: str, purpose: str = "") -> Exception:
     ("writer", "sync", "job_running"),
     ("writer", "op:backup", "data_operation_running"),
     ("maintenance", "restore", "data_operation_running"),
-    ("export", "export", "data_operation_running"),  # web'in dışa aktarma işi (FX-23)
+    ("export", "export", "data_operation_running"),  # web'in dışa aktarma işi
     ("live", "watch", "instance_running"),
     ("watcher:football", "watch", "instance_running"),
     ("sinks", "", "instance_running"),
@@ -527,7 +527,7 @@ def _keys_used_by_the_cli() -> set:
 
 
 def _catalog_code_labels() -> set:
-    """`catalog` komutlarının sorun kodlarına göre kurduğu açıklama anahtarları (B2)."""
+    """`catalog` komutlarının sorun kodlarına göre kurduğu açıklama anahtarları."""
     from sofascore_scraper.store import changes, indexer, legacy, verify
 
     kinds = {value for name, value in vars(verify).items() if name.startswith("KIND_")}
@@ -617,7 +617,7 @@ def test_doctor_json_envelope_and_exit_code(cli, monkeypatch):
 
 
 def test_doctor_warns_about_the_budget_and_strict_makes_it_exit_1(cli):
-    """Testler (ve G-03 goldenları) istek bütçesi kapalı koşar: yeni CLI'nin doctor'ı bunu uyarı olarak bildirir."""
+    """Testler (ve CLI goldenları) istek bütçesi kapalı koşar: yeni CLI'nin doctor'ı bunu uyarı olarak bildirir."""
     assert os.environ["SOFASCORE_CLIENT__RATE"] == "0"
     run = cli("doctor", "--only", "budget")
     assert run.exit_code == 0 and run.stderr == ""
@@ -675,7 +675,7 @@ def test_doctor_reports_a_broken_config_file_as_a_warning(cli, tmp_path):
 
 
 def test_doctor_checks_the_config_file_of_the_flag(cli, tmp_path):
-    """FX-15: the `config` check reads the same file as the command (`--config`) and fails on a broken one."""
+    """The `config` check reads the same file as the command (`--config`) and fails on a broken one."""
     broken = write_config(tmp_path / "broken.toml", BROKEN_CONFIG)
     run = cli("doctor", "--only", "config", "--json", "--config", broken)
     (check,) = run.data["checks"]
@@ -779,7 +779,7 @@ def test_log_level_flags_beat_the_debug_switch(cli, monkeypatch, flags, level):
 
 
 def test_config_show_names_the_new_name_of_every_2x_name_still_set(cli, monkeypatch):
-    """P30/P31: 3.1 2.x adlarını okumaz; `config show` her biri için yeni adı söyler (JSON'da `warnings`)."""
+    """3.1 2.x adlarını okumaz; `config show` her biri için yeni adı söyler (JSON'da `warnings`)."""
     monkeypatch.setenv("MAX_CONCURRENT", "many")
     run = cli("config", "show", "--json")
     rows = {row["key"]: row for row in run.data["values"]}
@@ -1030,7 +1030,7 @@ def test_config_init_from_legacy_command(cli, tmp_path, monkeypatch):
 
 
 def test_config_init_from_legacy_only_reads(cli, tmp_path, monkeypatch):
-    """FX-15: eksik leagues.txt yaratılmaz, takipler state.db'ye yansıtılmaz (ConfigManager kurulmaz)."""
+    """Eksik leagues.txt yaratılmaz, takipler state.db'ye yansıtılmaz (ConfigManager kurulmaz)."""
     config_dir, data_dir = tmp_path / "config", tmp_path / "data"
     monkeypatch.setenv("SOFASCORE_CONFIG_DIR", str(config_dir))
     monkeypatch.setenv("SOFASCORE_STORAGE__DATA_DIR", str(data_dir))
@@ -1257,7 +1257,7 @@ def test_language_of_the_config_file_applies_to_the_text_of_commands_that_load_i
 def test_help_names_every_sport_and_not_only_football(cli):
     run = cli("--help")
     assert run.exit_code == 0 and run.stderr == ""
-    assert f"match data ({', '.join(sport_slugs())})" in run.stdout  # sofascore_scraper/sports.py, SP-1: 11 spor
+    assert f"match data ({', '.join(sport_slugs())})" in run.stdout  # sofascore_scraper/sports.py: 11 spor
     assert "football, basketball, tennis, american-football" in run.stdout
     assert "usage: ssc [global options] [--version] COMMAND ..." in run.stdout
     for name in ("config", "describe", "diagnostics", "doctor", "version"):

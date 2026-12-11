@@ -1,9 +1,9 @@
 """
-Şema v1 kayıtlarının (sofascore_scraper/schema) API v1'deki yanıt modelleri (docs/design/04-schema-v1.md; plan maddesi P21).
+Şema v1 kayıtlarının (sofascore_scraper/schema) API v1'deki yanıt modelleri (docs/schema-v1.md).
 
 Kayıtların sözleşmesi `sofascore_scraper/schema/models.py`'deki dataclass'lardır. FastAPI onlardan doğrudan yanıt modeli
 kuramaz: `Status.class_` alanının JSON adı `class`tır (Python anahtar sözcüğü) ve dataclass'tan kurulan model onu
-yanlış adlandırırdı (SC-1'in notu). Burada her dataclass'ın pydantic aynası alanlarından kurulur: aynı alanlar,
+yanlış adlandırırdı. Burada her dataclass'ın pydantic aynası alanlarından kurulur: aynı alanlar,
 aynı sıra, aynı tipler, JSON adı (`alias`) ve açıklama alanın `metadata`sından. Ayna elle yazılmadığı için modelle
 ayrışamaz; `tests/test_api_v1_resources.py` her kaydın JSON Schema'sını bu aynanınkiyle karşılaştırır.
 

@@ -1,5 +1,5 @@
 """
-Tek setlik dart ve e-spor haritaları normalleştirilmiş dışa aktarmada (post-3.0 B3; DERIVE_VERSION 8).
+Tek setlik dart ve e-spor haritaları normalleştirilmiş dışa aktarmada (DERIVE_VERSION 8).
 
 Fikstürler araştırma örneklerinden gelen gerçek SofaScore olay yükleridir:
 

@@ -1,5 +1,5 @@
 """
-Takipler: state.db'deki `follows` tablosu (docs/design/01-storage.md, bölüm 2.3 "Follows"; plan maddesi ST-17).
+Takipler: state.db'deki `follows` tablosu.
 
 Bir takip, uygulamanın izlediği bir varlıktır: turnuva (bugünkü "lig"), takım, oyuncu ya da tek bir maç.
 Her satırın bir kaynağı (origin) vardır ve satır o kaynağa aittir:
@@ -434,7 +434,7 @@ class FollowStore:
 
     def adopt(self, kind: str, entity_id: int, *, origin: str = ORIGIN_API) -> Follow:
         """
-        Satırı daha güçlü bir kaynağa taşır (bugün yalnızca legacy → api; plan maddesi FX-19): alanları ve konumu
+        Satırı daha güçlü bir kaynağa taşır (bugün yalnızca legacy → api): alanları ve konumu
         aynı kalır, yalnızca `origin` ve `updated_at` değişir. Satır zaten o kaynağınsa hiçbir şey yazılmaz.
         Satır yoksa KeyError, yapılandırma dosyasınınsa FollowManaged, kaynak daha zayıfsa ValueError.
 

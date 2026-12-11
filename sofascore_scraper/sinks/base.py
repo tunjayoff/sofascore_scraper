@@ -1,5 +1,5 @@
 """
-Sink'lerin ortak parçaları (docs/design/02-services.md bölüm 5): zarf, süzgeç, hata sınıfları, protokoller.
+Sink'lerin ortak parçaları: zarf, süzgeç, hata sınıfları, protokoller.
 
 Üreticiler bir sink'i hiç çağırmaz: olayı `store.streams.append` ile kalıcı günlüğe ekler. Sink'ler aynı
 günlüğü sıra numarasıyla okuyan tüketicilerdir.

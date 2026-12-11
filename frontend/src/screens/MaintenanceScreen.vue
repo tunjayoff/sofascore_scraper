@@ -15,12 +15,12 @@ import { jobKindText, scopeText } from '@/screens/jobs/jobText'
 import { startJob } from '@/screens/jobs/startJob'
 
 /**
- * Maintenance (6.11): four cards. Rebuild the index (safe; reads the stored files), shown with the reason
+ * Maintenance: four cards. Rebuild the index (safe; reads the stored files), shown with the reason
  * when `/status` reports one. The old data layout: how many matches are stored in the 2.x layout and the
- * server command that moves them; there is no migrate button (decision 16). Clear data: a scope and a
- * typed confirmation, the shown word of the user's language ("SİL", "DELETE"; FX-14a); follows, job
+ * server command that moves them; there is no migrate button. Clear data: a scope and a
+ * typed confirmation, the shown word of the user's language ("SİL", "DELETE"); follows, job
  * history, the change log, backups and exports stay. One league's data (or one season's) can be deleted
- * too (`clear` with `tournament_id`, `season_id`; FX-19), with the same typed confirmation. The
+ * too (`clear` with `tournament_id`, `season_id`), with the same typed confirmation. The
  * jobs work on the data folder only and send nothing to SofaScore.
  */
 const { t } = useI18n()
@@ -65,7 +65,7 @@ async function clear() {
   }
 }
 
-// ---- one league's data (FX-19: clear with tournament_id, season_id) ----
+// ---- one league's data (clear with tournament_id, season_id) ----
 const leagues = ref<TournamentRecord[]>([])
 const league = ref<number | null>(null)
 const leagueSeasons = ref<Season[]>([])

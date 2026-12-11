@@ -1,17 +1,17 @@
 """
-Sorgu servisi: yüzlerin (web, CLI, kitaplık) okuma tarafı (docs/design/02-services.md 2.3 ve 2.7).
+Sorgu servisi: yüzlerin (web, CLI, kitaplık) okuma tarafı.
 
 Okuyucular dosya ağacını gezmez; her soru deponun okuma API'sine sorulur (`Store.events`, `Store.entities`,
-`Store.changes`: docs/design/01-storage.md 2.3). Katalog, depo açılırken dosyalarla eşitlenir ve Store'un her
-yazmasıyla aynı kritik bölümde güncellenir (01-storage.md 6.2); iki düzen de (eski `match_details/` ağacı ve v3)
+`Store.changes`). Katalog, depo açılırken dosyalarla eşitlenir ve Store'un her
+yazmasıyla aynı kritik bölümde güncellenir; iki düzen de (eski `match_details/` ağacı ve v3)
 aynı çağrılarla okunur.
 
 İki iş var: API v1'in okumaları (maçlar, dilimler, turnuvalar, sezonlar, değişiklikler; şema v1 kayıtları) ve
-indirme planı (RD-3: hangi maçın detayı eksik, hangisi yenilenmeli, bir ligin hangi maçları listelerde geçiyor).
+indirme planı (hangi maçın detayı eksik, hangisi yenilenmeli, bir ligin hangi maçları listelerde geçiyor).
 2.x'in `/api` yanıt biçimlerini (maç listeleri, eksik detaylar) üreten işlevler eski uç noktalarla birlikte
-3.1'de kalktı (P30).
+3.1'de kalktı.
 
-İndirme planı (RD-3) eskiden dosyalardan çıkarılıyordu: maçın ihtiyacı (`full` / `refill` / `refresh` / `none`)
+İndirme planı eskiden dosyalardan çıkarılıyordu: maçın ihtiyacı (`full` / `refill` / `refresh` / `none`)
 bütün dilim dosyaları ve işaret dosyaları (`_unavailable.json`) okunarak, yenilenecek maçlar
 `match_details/<lig>/<sezon>/<id>` ağacı gezilerek, bir ligin maçları sezon özeti CSV'lerinden. Şimdi hepsi
 kataloğa sorulur (`Store.events.missing`, `refresh_candidates` ve maç listesi); hiçbir yük okunmaz. Bugünkü
@@ -55,7 +55,7 @@ FINISHED_CLASSES: Tuple[str, ...] = (StatusClass.COMPLETED.value, StatusClass.DE
 _LISTING_SOURCE = "listing"  # `events.row_source`: maç yalnızca bir listeden biliniyor
 
 
-# -- indirme planı (RD-3) -------------------------------------------------------------------------------
+# -- indirme planı --------------------------------------------------------------------------------------
 
 # Bir maçın ihtiyacı (2.x'te MatchDataFetcher `_needs_detail_fetch`'in dönüş değerleri)
 NEED_FULL = "full"  # kayıt yok ya da olay yükü yok: baştan indirilir
@@ -91,8 +91,8 @@ class RefreshPolicy:
     """
     Yenileme politikası (sofascore_scraper/refresh.py) saniye cinsinden, bir an için. window_s <= 0: politika kapalı.
     include_unobserved: gözlemi olmayan (eski) kayıtlar da yenilenir (--refresh-legacy). confirm_after_s: bitmiş
-    maçta "veri yok" yanıtını doğrulayan istek ilk yanıttan en az bu kadar sonra gider (planning modül belgesi,
-    bulgu F29; `fetch.confirm_empty_after_seconds`); 0 beklemez.
+    maçta "veri yok" yanıtını doğrulayan istek ilk yanıttan en az bu kadar sonra gider (planning modül belgesi;
+    `fetch.confirm_empty_after_seconds`); 0 beklemez.
     """
 
     now: float
@@ -145,7 +145,7 @@ def _chunks(values: Sequence[int], size: int = _ID_CHUNK) -> Iterator[Sequence[i
         yield values[start:start + size]
 
 
-# -- API v1: şema v1 kayıtlarının türleri (plan maddesi P21) --------------------------------------------------------
+# -- API v1: şema v1 kayıtlarının türleri ----------------------------------------------------------------------------
 
 V1_SORTS: Tuple[str, ...] = ("start_desc", "start_asc")
 CHANGE_ORDERS: Tuple[str, ...] = ("asc", "desc")
@@ -159,8 +159,8 @@ class EventFilter:
 
     start_from / start_to: başlangıç zamanı aralığı (epoch saniye), iki uç dahil. has_details: True = olay yükü
     saklananlar, False = yalnızca bir listeden bilinenler. text: yarışmacı adında geçen metin. followed: yalnızca
-    etkin turnuva takiplerinin maçları (`Scope.followed`). event_ids: yalnızca bu maçlar (bir oyuncu takibinin
-    maçları, B2).
+    etkin turnuva takiplerinin maçları (`Scope.followed`). event_ids: yalnızca bu maçlar (ör. bir oyuncu takibinin
+    maçları).
     """
 
     sport: Optional[str] = None
@@ -201,7 +201,7 @@ class EventPage:
 @dataclass(frozen=True)
 class EventExtra:
     """
-    Şema v1 kaydında olmayan, maç sayfasının başlığında gösterilen bilgiler; saklanan olay yükünden (FX-26).
+    Şema v1 kaydında olmayan, maç sayfasının başlığında gösterilen bilgiler; saklanan olay yükünden.
 
     note     SofaScore'un sonuç notu, verdiği gibi (İngilizce): "India beat West Indies by 8 wickets" (kriket)
     series   maçın ait olduğu "best of" serisinde iki tarafın o ana kadar kazandığı maçlar (beyzbol play-off'u,
@@ -240,11 +240,11 @@ class TournamentEntry:
 @dataclass(frozen=True)
 class Suggestion:
     """
-    Katalogda adıyla bulunan bir turnuva ya da yarışmacı (plan maddesi FX-20, yazarken öneri). kind: takip türü
+    Katalogda adıyla bulunan bir turnuva ya da yarışmacı (yazarken öneri). kind: takip türü
     ("tournament" ya da "team"; tek oyunculu sporların oyuncuları da yarışmacıdır, SofaScore'da takım kimliği
     taşırlar). country_code: turnuvada kategorinin, yarışmacıda kendi ülke kodu; category_*: turnuvanın
     kategorisi. followed: aynı türden bir takip bu kimliği adlandırıyor. gender / national: yarışmacının
-    katalogdaki cinsiyeti ("M", "F") ve milli takım olup olmadığı, bilinmiyorsa None (B1, e2e F26: aynı adlı
+    katalogdaki cinsiyeti ("M", "F") ve milli takım olup olmadığı, bilinmiyorsa None (aynı adlı
     erkek ve kadın takımları ayrılsın); turnuvada hep None.
     """
 
@@ -266,7 +266,7 @@ class Suggestion:
 class TeamEntry:
     """
     Bir yarışmacının (takım, bireysel sporda oyuncu ya da çift) katalog kaydı ve bir `team` takibinin onu
-    adlandırıp adlandırmadığı (B1, e2e F5 / F26: takip sayfasının başlığı cinsiyeti, milli takımı ve ülkeyi yazar).
+    adlandırıp adlandırmadığı (takip sayfasının başlığı cinsiyeti, milli takımı ve ülkeyi yazar).
     """
 
     participant: "schema.Participant"
@@ -307,7 +307,7 @@ class QueryService:
     def __init__(self, store: "Store") -> None:
         self._store = store
 
-    # -- indirme planı (RD-3) ------------------------------------------------------------------------
+    # -- indirme planı -------------------------------------------------------------------------------
 
     def require_current(self) -> None:
         """Katalog dosyalarla eşit değilse CatalogNotCurrent (`Store.catalog_current`): plan ondan çıkarılmaz."""
@@ -393,7 +393,7 @@ class QueryService:
         return EventPage(items, page.next_cursor, summaries)
 
     def _slice_summaries(self, event_ids: Sequence[int]) -> Dict[int, SliceSummary]:
-        """`selected`: planlayıcının seçimi (yapılandırma ve takip tablosu; plan maddesi P27), maçın evresinde."""
+        """`selected`: planlayıcının seçimi (yapılandırma ve takip tablosu), maçın evresinde."""
         from sofascore_scraper.services import planning
         from sofascore_scraper.sports import select_slices
 
@@ -456,7 +456,7 @@ class QueryService:
     def _selected_slices(self, row: "EventRow") -> Tuple[Tuple[str, str], ...]:
         """
         Planlayıcının bu maç için seçtiği (anahtar, alt anahtar) çiftleri, tablo sırasıyla: yapılandırmanın ve takip
-        tablosunun seçimi (`planning.configured_policy`; plan maddeleri P27, P28), evreden bağımsız.
+        tablosunun seçimi (`planning.configured_policy`), evreden bağımsız.
         """
         from sofascore_scraper.services import planning
         from sofascore_scraper.sports import select_slices
@@ -493,7 +493,7 @@ class QueryService:
 
     def raw(self, event_id: int, key: str = EVENT_KEY, sub: str = "") -> Optional[RawPayload]:
         """
-        Maçın bir diliminin saklanan yükü, olduğu gibi (docs/design/04-schema-v1.md bölüm 7). Yük saklanmıyorsa
+        Maçın bir diliminin saklanan yükü, olduğu gibi (docs/schema-v1.md bölüm 7). Yük saklanmıyorsa
         (dilim boş, istenmemiş ya da hatalı ve önceki yükü yok) ya da okunamıyorsa None: ham istek "yok" der, boş
         bir yük uydurmaz. Geçersiz anahtar ValueError.
         """
@@ -546,11 +546,11 @@ class QueryService:
 
     def suggest(self, text: str, *, sport: Optional[str] = None, limit: int = 8) -> List[Suggestion]:
         """
-        Yazarken öneri (plan maddesi FX-20): adında `text` geçen turnuvalar ve yarışmacılar (takımlar), yalnızca
+        Yazarken öneri: adında `text` geçen turnuvalar ve yarışmacılar (takımlar), yalnızca
         katalogdan; SofaScore'a istek atılmaz. Sıra: adı metinle başlayanlar, sonra bir sözcüğü metinle başlayanlar
         (boşluk, tire, eğik çizgi gibi bir işaretten sonra), sonra adında geçenler; her birinin içinde takip
         edilenler önce, sonra ad (eşitlikte tür ve kimlik). Adı ya da bir sözcüğü metinle başlayan bir öneri
-        varsa metnin yalnızca bir sözcüğün ortasında geçtiği adlar hiç gösterilmez (FX-28, M23: "la" için Alanyaspor,
+        varsa metnin yalnızca bir sözcüğün ortasında geçtiği adlar hiç gösterilmez (ör. "la" için Alanyaspor,
         Atalanta…). Büyük-küçük harf ve aksan ayrımı yoktur. En çok `limit` öneri.
         """
         if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
@@ -694,7 +694,7 @@ class QueryService:
         asc: artan; desc: `before`dan küçük numaralar (verilmezse en yeniden), azalan. since / until: kaydın zamanı (epoch
         saniye) aralığı, iki uç dahil. Sayfa dolduysa `next_cursor` son satırın numarasıdır: asc'de `after`,
         desc'te `before` olarak verilir. sport: yalnızca bu sporun (slug) satırları; regressed: True yalnızca
-        bitmişten geçersize dönenler, False yalnızca ötekiler (plan maddesi FX-13).
+        bitmişten geçersize dönenler, False yalnızca ötekiler.
         """
         from sofascore_scraper import schema
 

@@ -3,8 +3,8 @@ import { noteAuthLock } from '@/app/session'
 import type { Operations } from './schema'
 
 /**
- * Client of `/api/v1` (docs/design/02-services.md section 6). The new web UI talks to nothing else: no
- * request goes to SofaScore and nothing is loaded from its domains (05-web-ui.md 5.1).
+ * Client of `/api/v1`. The web UI talks to nothing else: no
+ * request goes to SofaScore and nothing is loaded from its domains.
  *
  * Every error is a V1Error with the code of the error table; the screens translate by that code
  * (src/api/v1/errors.ts), never by the server's English `message`. Every request carries its own
@@ -86,7 +86,7 @@ export async function errorFrom(res: Response, sentId: string): Promise<V1Error>
   return new V1Error(res.status, res.status >= 500 ? 'internal' : BAD_ANSWER, res.statusText || '', null, requestId, retryHeader)
 }
 
-/** A 401 means this browser has no session: the token prompt covers the app (05-web-ui.md 5.3). */
+/** A 401 means this browser has no session: the token prompt covers the app. */
 function noteRefusal(e: V1Error) {
   if (e.status !== 401) return
   authNeeded.value = true
@@ -155,7 +155,7 @@ const enc = encodeURIComponent
 /** A follow id `<kind>:<id>` as a path segment; the colon is allowed in a segment and kept readable. */
 const encFollow = (id: string) => enc(id).replace(/%3A/gi, ':')
 
-/** A stored payload exactly as the server keeps it, with what its headers say about it (6.6, raw view). */
+/** A stored payload exactly as the server keeps it, with what its headers say about it (raw view). */
 export type RawPayload = {
   /** The body as text, unchanged: copy and download give exactly what the server sent. */
   text: string
@@ -190,17 +190,17 @@ export async function requestRaw(path: string, query?: Query, signal?: AbortSign
 
 const rawPath = (id: number, key?: string | null) => (!key || key === 'event' ? `/api/v1/events/${id}/raw` : `/api/v1/events/${id}/slices/${enc(key)}/raw`)
 
-/** The routes of `/api/v1` (02-services.md section 6). Single resources resolve with `data`, lists with the page. */
+/** The routes of `/api/v1`. Single resources resolve with `data`, lists with the page. */
 export const v1 = {
   health: (signal?: AbortSignal) => request<Op<'getHealth'>['response']>('GET', '/api/v1/health', { signal }).then((r) => r.data),
   status: (signal?: AbortSignal) => request<Op<'getStatus'>['response']>('GET', '/api/v1/status', { signal }).then((r) => r.data),
-  /** One request to SofaScore through the bridge, on click only (6.12). */
+  /** One request to SofaScore through the bridge, on click only. */
   checkConnection: (): Promise<Data<'checkConnection'>> =>
     request<Op<'checkConnection'>['response']>('POST', '/api/v1/status/check', { body: { target: 'sofascore' } }).then((r) => r.data),
   sports: () => request<Op<'listSports'>['response']>('GET', '/api/v1/sports').then((r) => r.data),
   sport: (slug: string, signal?: AbortSignal): Promise<Data<'getSport'>> =>
     request<Op<'getSport'>['response']>('GET', `/api/v1/sports/${enc(slug)}`, { signal }).then((r) => r.data),
-  /** The bookmakers whose names the server knows (B4): a provider id is shown by name. */
+  /** The bookmakers whose names the server knows: a provider id is shown by name. */
   oddsProviders: () => request<Op<'listOddsProviders'>['response']>('GET', '/api/v1/odds/providers').then((r) => r.data),
   sinks: (signal?: AbortSignal) => request<Op<'listSinks'>['response']>('GET', '/api/v1/sinks', { signal }).then((r) => r.data),
 
@@ -224,26 +224,26 @@ export const v1 = {
     request<Op<'addFollow'>['response']>('POST', '/api/v1/follows', { body }).then((r) => r.data),
   updateFollow: (id: string, body: Op<'updateFollow'>['body']): Promise<Data<'updateFollow'>> =>
     request<Op<'updateFollow'>['response']>('PATCH', `/api/v1/follows/${encFollow(id)}`, { body }).then((r) => r.data),
-  /** `deleteData`: a tournament follow's stored matches go too, by the clear job of the answer (FX-19). */
+  /** `deleteData`: a tournament follow's stored matches go too, by the clear job of the answer. */
   removeFollow: (id: string, deleteData = false): Promise<Data<'removeFollow'>> =>
     request<Op<'removeFollow'>['response']>('DELETE', `/api/v1/follows/${encFollow(id)}`, { query: { delete_data: deleteData || null } }).then((r) => r.data),
   tournaments: (query: ListTournamentsQuery = {}, signal?: AbortSignal) =>
     request<Op<'listTournaments'>['response']>('GET', '/api/v1/tournaments', { query, signal }),
   tournament: (id: number, signal?: AbortSignal): Promise<Data<'getTournament'>> =>
     request<Op<'getTournament'>['response']>('GET', `/api/v1/tournaments/${id}`, { signal }).then((r) => r.data),
-  /** A competitor the catalog knows from its stored matches: gender, national team, country (B1); 404 before. */
+  /** A competitor the catalog knows from its stored matches: gender, national team, country; 404 before. */
   team: (id: number, signal?: AbortSignal): Promise<Data<'getTeam'>> =>
     request<Op<'getTeam'>['response']>('GET', `/api/v1/teams/${id}`, { signal }).then((r) => r.data),
   /**
-   * One request to SofaScore (5.1), unless the server still keeps the answer of the same text (10 minutes,
-   * FX-20). Aborting it before the server sent it means it is never sent.
+   * One request to SofaScore, unless the server still keeps the answer of the same text (10 minutes).
+   * Aborting it before the server sent it means it is never sent.
    */
   searchTournaments: (body: Op<'searchTournaments'>['body'], signal?: AbortSignal): Promise<Data<'searchTournaments'>> =>
     request<Op<'searchTournaments'>['response']>('POST', '/api/v1/tournaments/search', { body, signal }).then((r) => r.data),
-  /** Stored tournaments and teams by name, for suggestions while typing; never SofaScore (FX-20). */
+  /** Stored tournaments and teams by name, for suggestions while typing; never SofaScore. */
   suggestCatalog: (query: Op<'suggestCatalog'>['query'], signal?: AbortSignal): Promise<Data<'suggestCatalog'>> =>
     request<Op<'suggestCatalog'>['response']>('GET', '/api/v1/catalog/suggest', { query, signal }).then((r) => r.data),
-  /** `counts`: each season with its stored counts (FX-13 `include=counts`). */
+  /** `counts`: each season with its stored counts (`include=counts`). */
   tournamentSeasons: (id: number, signal?: AbortSignal, counts = false): Promise<Data<'listTournamentSeasons'>> =>
     request<Op<'listTournamentSeasons'>['response']>('GET', `/api/v1/tournaments/${id}/seasons`, { query: { include: counts ? ['counts'] : null }, signal }).then((r) => r.data),
 
@@ -252,7 +252,7 @@ export const v1 = {
     request<Op<'listEvents'>['response']>('GET', '/api/v1/events', { query, signal }),
   event: (id: number, signal?: AbortSignal): Promise<Data<'getEvent'>> =>
     request<Op<'getEvent'>['response']>('GET', `/api/v1/events/${id}`, { signal }).then((r) => r.data),
-  /** What the stored event payload says beyond the record: result note, series, venue, referee (FX-26). */
+  /** What the stored event payload says beyond the record: result note, series, venue, referee. */
   eventExtra: (id: number, signal?: AbortSignal): Promise<Data<'getEventExtra'>> =>
     request<Op<'getEventExtra'>['response']>('GET', `/api/v1/events/${id}/extra`, { signal }).then((r) => r.data),
   eventSlices: (id: number, signal?: AbortSignal): Promise<Data<'listEventSlices'>> =>
@@ -262,7 +262,7 @@ export const v1 = {
     request<Op<'getEventSlice'>['response']>('GET', `/api/v1/events/${id}/slices/${enc(key)}`, { query: { sub: sub || null }, signal }).then((r) => r.data),
   eventOdds: (id: number, signal?: AbortSignal): Promise<Data<'listEventOdds'>> =>
     request<Op<'listEventOdds'>['response']>('GET', `/api/v1/events/${id}/odds`, { signal }).then((r) => r.data),
-  /** The normalized odds of one odds slice (P28): one record per provider and snapshot; `history: false` the latest only. */
+  /** The normalized odds of one odds slice: one record per provider and snapshot; `history: false` the latest only. */
   eventOddsSnapshots: (id: number, key: string, query: Op<'listEventOddsSnapshots'>['query'] = {}, signal?: AbortSignal): Promise<Data<'listEventOddsSnapshots'>> =>
     request<Op<'listEventOddsSnapshots'>['response']>('GET', `/api/v1/events/${id}/odds/${enc(key)}`, { query, signal }).then((r) => r.data),
   /** Address of a stored payload: the event's own (`key` empty or `event`) or a slice's; a full-size download. */
@@ -302,7 +302,7 @@ export const v1 = {
     request<Op<'updateSettings'>['response']>('PATCH', '/api/v1/settings', { body: { values } }).then((r) => r.data),
 }
 
-/** The session routes of v1 (6.15). */
+/** The session routes of v1. */
 export type AuthState = Data<'getAuth'>
 
 export const session = {

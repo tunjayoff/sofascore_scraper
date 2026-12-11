@@ -5,12 +5,12 @@ Eski iki detay hattının ayrıştığı yerler: her fark bir test.
   eski sync hat:  MatchDataFetcher.fetch_matches_batch, fetch_match_data, refill_missing_match_slices
                   (kimliğiyle seçilen maçlar, tek maç uç noktası, async hattın içinden refill/refresh)
 
-2.x'in MatchDataFetcher'ı 3.1'de kalktı (P30): lig planı bugün DetailPhase.fetch, seçilen maçlar
+2.x'in MatchDataFetcher'ı 3.1'de kalktı: lig planı bugün DetailPhase.fetch, seçilen maçlar
 DetailPhase.fetch_selected (sofascore_scraper/services/detail_phase.py), tek maç ve refill testlerin yolu
-(tests/detail_fetch.py). G-01 bu testlerde iki hattın farklı davranışını sabitlemişti. P13'ten beri iki giriş noktası da aynı boru hattına
+(tests/detail_fetch.py). İki giriş noktası da aynı boru hattına
 (sofascore_scraper/services/pipeline.py) gider; her test, eski farkın yerine iki yolun artık AYNI davrandığını ve bu davranışın
-ne olduğunu sabitler (değişiklikler P13'ün PR metninde satır satır anılır). Satır 13 ve 14, FX-5'in bulduğu iki
-farktır (boş sayılan "falsy" gövde, 404'ün iki nedeni).
+ne olduğunu sabitler. Son iki test, eski iki hat arasındaki ek
+farkları (boş sayılan "falsy" gövde, 404'ün iki nedeni) kapsar.
 
 Ağ yok: istekler tests/fakes/sofascore.py'deki sahte taşıyıcıya gider; istek katmanı gerçektir.
 """
@@ -177,7 +177,7 @@ def test_row01_reached_from(fake: FakeSofaScore, data_dir: Path) -> None:
 
 def test_row02_slices_requested(fake: FakeSofaScore, tmp_path: Path) -> None:
     """
-    İki giriş noktası da sporun bütün dilimlerini ister, isteğe bağlılar dahil (FX-16'dan beri teniste
+    İki giriş noktası da sporun bütün dilimlerini ister, isteğe bağlılar dahil (teniste
     pregame_form); teniste kadro ve olaylar istenmez.
     """
     in_plan, in_picked = _fetcher(tmp_path / "plan"), _fetcher(tmp_path / "picked")
@@ -196,8 +196,8 @@ def test_row02_slices_requested(fake: FakeSofaScore, tmp_path: Path) -> None:
 
 def test_row03_unfinished_events(fake: FakeSofaScore, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """
-    ST-27: her durumdaki maç saklanır; `fetch.only_finished` yalnızca okurken uygulanır. Ayar açık da olsa kapalı
-    da olsa iki yol da oynanan maçı gövdesi gelen dilimleriyle kaydeder (P13'te açıkken atlanıyordu).
+    Her durumdaki maç saklanır; `fetch.only_finished` yalnızca okurken uygulanır. Ayar açık da olsa kapalı
+    da olsa iki yol da oynanan maçı gövdesi gelen dilimleriyle kaydeder.
     """
     for only_finished in (True, False):
         in_plan = _fetcher(tmp_path / f"plan_{only_finished}")
@@ -264,7 +264,7 @@ def test_row06_concurrency(fake: FakeSofaScore, tmp_path: Path) -> None:
 
 def test_row07_pacing(fake: FakeSofaScore, tmp_path: Path, request_budget: Callable[[str], List[float]]) -> None:
     """
-    Kendi sabit beklemesi olan yol yoktur (PR #33'te kalktı; 100'lük batch'ler de P13'te kalktı: bir çalıştırma
+    Kendi sabit beklemesi olan yol yoktur (100'lük batch'ler de kalktı: bir çalıştırma
     tek oturumdur). İstekleri aralayan tek şey ortak istek bütçesidir (sofascore_scraper/throttle.py): her istek, oturum
     ısınması dahil, bütçeden bir sıra alır ve orada bekler. Testlerde bütçe kapalıdır (tests/conftest.py); burada
     ikinci yarıda açılır. (--refresh-only'nin maç başına 1 sn'si de kalktı: test_fetch_flows.py::test_refresh_only.)
@@ -314,8 +314,8 @@ def test_row08_http_session(fake: FakeSofaScore, tmp_path: Path) -> None:
 
 def test_row09_refill_of_a_match_that_is_no_longer_finished(fake: FakeSofaScore, tmp_path: Path) -> None:
     """
-    ST-27: refill sırasında maç artık bitmiş görünmüyorsa da yeni hali saklanır ve eksik dilim bir kez istenir
-    (P13'te refill vazgeçiyor, kayıt olduğu gibi kalıyordu). Yeni kayıt açıktır: planlayıcı ona bir şey
+    Refill sırasında maç artık bitmiş görünmüyorsa da yeni hali saklanır ve eksik dilim bir kez istenir.
+    Yeni kayıt açıktır: planlayıcı ona bir şey
     planlamaz; liste maçı yeniden bitmiş gösterince bayatlar ve yenilenir.
     """
     in_plan, in_picked = _fetcher(tmp_path / "plan"), _fetcher(tmp_path / "picked")
@@ -352,7 +352,7 @@ def test_row10_breaker_scope(fake: FakeSofaScore, data_dir: Path) -> None:
 
 def test_row11_not_finished_outcome(fake: FakeSofaScore, tmp_path: Path) -> None:
     """
-    ST-27: bitmemiş maç iki yolda da olduğu haliyle saklanır (P13'te atlanıyordu): başarısız sayılmaz, "yok"
+    Bitmemiş maç iki yolda da olduğu haliyle saklanır: başarısız sayılmaz, "yok"
     işaretleri tutulmaz.
     """
     in_plan, in_picked = _fetcher(tmp_path / "plan"), _fetcher(tmp_path / "picked")
@@ -360,7 +360,7 @@ def test_row11_not_finished_outcome(fake: FakeSofaScore, tmp_path: Path) -> None
     assert _run_plan(in_plan, [NOT_STARTED]) == []
     assert _run_picked(in_picked, [NOT_STARTED]) == []
 
-    # FX-31: istatistik maç başlamadan istenmez (SliceSpec.phases)
+    # İstatistik maç başlamadan istenmez (SliceSpec.phases)
     pre_match = [name for name in SLICES if name != "statistics"]
     assert sorted(_api_paths(fake)) == sorted(_event_paths(NOT_STARTED, pre_match) * 2)
     for md in (in_plan, in_picked):
@@ -373,8 +373,8 @@ def test_row11_not_finished_outcome(fake: FakeSofaScore, tmp_path: Path) -> None
 
 def test_row12_slice_markers(fake: FakeSofaScore, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """
-    "Yok" işaretleri bitmiş maçta istenen her dilim için tutulur, isteğe bağlılar dahil (FX-16'dan beri teniste
-    pregame_form); bitmemiş maçta hiçbiri için tutulmaz. Teniste kadro ve olaylar istenmez (FX-16): işaretleri yok.
+    "Yok" işaretleri bitmiş maçta istenen her dilim için tutulur, isteğe bağlılar dahil (teniste
+    pregame_form); bitmemiş maçta hiçbiri için tutulmaz. Teniste kadro ve olaylar istenmez: işaretleri yok.
     """
     in_plan, in_picked = _fetcher(tmp_path / "plan"), _fetcher(tmp_path / "picked")
     fake.add(f"/event/{TENNIS}/point-by-point", {"pointByPoint": []})  # tamlığa giren dilim boş geliyor
@@ -401,7 +401,7 @@ def test_row12_slice_markers(fake: FakeSofaScore, tmp_path: Path, monkeypatch: p
 def test_row13_falsy_body_is_read_by_the_rule(fake: FakeSofaScore, tmp_path: Path, body: Any) -> None:
     """
     Yanlış türde "falsy" bir gövde (0, false, "") her yolda dilimin kuralıyla okunur: başarısız istek, neden
-    `parse`; "yok" sayılmaz ve yazılmaz (FX-5'in bulduğu fark: eski async hat bunu boş sayıyordu).
+    `parse`; "yok" sayılmaz ve yazılmaz (eski async hat bunu boş sayıyordu).
     """
     fake.add(f"/event/{FINISHED}/statistics", body)
     for name, run in (("plan", _run_plan), ("picked", _run_picked)):

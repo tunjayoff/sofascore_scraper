@@ -5,9 +5,8 @@ import { seasonName, seasonNames, sliceLabel } from '@/screens/events/eventText'
 import { num, pct } from '@/ui/time'
 
 /**
- * One line of a job's log in words (6.9), translated by event type and `code` (#39, G24). A log line
- * without a code the UI knows is the server's English text and is shown as it is (`raw`), as log messages
- * are (6.14).
+ * One line of a job's log in words, translated by event type and `code`. A log line
+ * without a code the UI knows is the server's English text and is shown as it is (`raw`).
  */
 export type LogLine = { seq: number; ts: number; type: string; text: string; raw?: boolean; eventId?: string }
 
@@ -32,17 +31,17 @@ function whatText(what: string): string {
   return known(key) ? t(key) : what
 }
 
-/** A name the server put next to an id in the params (`season_year`, `league_name` …; G37, F8), else null. */
+/** A name the server put next to an id in the params (`season_year`, `league_name` …), else null. */
 function named(p: Record<string, unknown>, ...keys: string[]): string | null {
   for (const k of keys) if (typeof p[k] === 'string' && p[k]) return p[k] as string
   return null
 }
 
 /**
- * A coded log line (`code` and `params`, G24; the codes of the download path of FX-13 and FX-19) in the
+ * A coded log line (`code` and `params`) in the
  * reader's language, or null when the UI does not know the code (the server's text is shown then). Ids in
  * the params are shown by name: a league, a season, a follow. The server sends the names of the league and
- * the seasons with their ids (G37, F8: "25/26" instead of "#76138"); a line of an older server is named from
+ * the seasons with their ids ("25/26" instead of "#76138"); a line of an older server is named from
  * the season lists the page has read.
  */
 export function codeText(code: unknown, params: unknown): string | null {
@@ -61,7 +60,7 @@ export function codeText(code: unknown, params: unknown): string | null {
 }
 
 /**
- * Maç dışı verilerin türleri (FX-23 F18; `saved` / `unavailable` dilim anahtarlarının listesi) okurun
+ * Maç dışı verilerin türleri (`saved` / `unavailable` dilim anahtarlarının listesi) okurun
  * dilinde ve veri türlerinin adlarıyla: "Puan durumu kaydedildi; Sezon oranları SofaScore’da yok". Boş
  * liste yazılmaz; bilinmeyen bir anahtar olduğu gibi kalır.
  */
@@ -76,9 +75,9 @@ function extrasKindsText(saved: unknown, unavailable: unknown): string {
 }
 
 /**
- * The league whose season names a log line needs and the page does not know yet (FX-24 F8): a line names
+ * The league whose season names a log line needs and the page does not know yet: a line names
  * a season by its id (`season_id`, `resolved`), and the season list of its league (`league_id`) has its
- * name ("2025", "25/26"); null when none is needed. A line that carries the season's name (G37) needs none.
+ * name ("2025", "25/26"); null when none is needed. A line that already carries the season's name needs none.
  */
 export function seasonsWanted(e: JobEventMessage): number | null {
   const d = e.data ?? {}

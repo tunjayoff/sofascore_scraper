@@ -1,5 +1,5 @@
 """
-Sunucular ve otomasyon için komut satırı (docs/design/02-services.md bölüm 4).
+Sunucular ve otomasyon için komut satırı.
 
     ssc <komut> [seçenekler]            # `pip install -e .` ile kurulan komut (pyproject.toml)
     python -m sofascore_scraper.cli.main <komut> ...  # kurulum gerektirmez; proje klasöründen
@@ -14,7 +14,7 @@ Modüller:
   commands/      her komut kendini kaydeden bir modül (commands/__init__.py)
 
 Depo kökündeki `main.py` bu CLI'nin yönlendiricisidir (`python main.py sync` = `ssc sync`). 2.x'in bayrakları 3.1'de
-kalktı (P30): onlarla çalıştırma, yerine geçen komutu söyleyen bir kullanım hatasıdır (cli/removed_flags.py).
+kalktı: onlarla çalıştırma, yerine geçen komutu söyleyen bir kullanım hatasıdır (cli/removed_flags.py).
 
 Bu dosya yalnızca standart kütüphaneyi ve sofascore_scraper/version.py'yi içe aktarır: `ssc --version` paketler
 kurulmadan da çalışır.

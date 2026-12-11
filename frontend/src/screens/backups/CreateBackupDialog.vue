@@ -9,7 +9,7 @@ import { useStatusStore } from '@/app/statusStore'
 import { startJob } from '@/screens/jobs/startJob'
 
 /**
- * Create backup (6.11): the scope (everything, the state only, the data only) and whether the archive also
+ * Create backup: the scope (everything, the state only, the data only) and whether the archive also
  * takes `.env`, off by default and with the warning that it then holds secrets. The backup is a job; a
  * refusal (another job writes, a data operation runs) stays in the dialog.
  */

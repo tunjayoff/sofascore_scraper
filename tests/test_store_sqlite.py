@@ -1,7 +1,7 @@
 """
 sofascore_scraper/store/sqlite.py: catalog.db ve state.db'nin ortak bağlantı katmanı.
 
-ST-06 (catalog.py) ve ST-09 (state.py) paralel yazıldı ve her biri bağlantı kurallarının kendi kopyasını
+catalog.py ve state.py başlangıçta paralel yazıldı ve her biri bağlantı kurallarının kendi kopyasını
 taşıyordu. Buradaki testler ortak kodu doğrudan dener ve iki modülün gerçekten aynı kodu kullandığını
 sabitler. İki modülün kendi davranış testleri yerinde durur (tests/test_store_catalog.py,
 tests/test_store_state.py); onların "aynı anda ilk açılış" testleri de artık bu kodu çalıştırır.
@@ -379,7 +379,7 @@ def test_state_db_turns_the_expired_wal_wait_into_store_busy(tmp_path, monkeypat
 def test_new_file_configured_by_several_connections_at_once(tmp_path, round_no, synchronous):
     """
     Yeni bir dosyayı aynı anda açanların hiçbiri hata almaz: WAL'a geçiş yarışında SQLite beklemeden
-    SQLITE_BUSY döner, `configure` yeniden dener. ST-06 ve ST-09 bu hatayı ayrı ayrı bulmuştu.
+    SQLITE_BUSY döner, `configure` yeniden dener. catalog.py ve state.py bu hatayı ayrı ayrı bulmuştu.
     """
     path = tmp_path / "new.db"
     count = 8
@@ -471,7 +471,7 @@ def test_new_file_configured_by_several_processes_at_once(tmp_path):
     assert [out.strip() for out, _err in outputs] == ["wal"] * 4
 
 
-# --- yeni veritabanı dosyasının izni (karar S15; plan maddesi FX-11) ----------------------------------
+# --- yeni veritabanı dosyasının izni ------------------------------------------------------------------
 
 WINDOWS = os.name == "nt"
 posix_modes = pytest.mark.skipif(WINDOWS, reason="POSIX dosya izinleri Windows'ta yok")

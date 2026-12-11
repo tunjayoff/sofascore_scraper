@@ -35,10 +35,10 @@ import { readColumns, writeColumns } from '@/ui/prefs'
 import { PHONE, useMedia } from '@/ui/media'
 
 /**
- * The one list component (05-web-ui.md 4.8): real <table> with `scope` headers and `aria-sort`; sorting by
+ * The one list component: real <table> with `scope` headers and `aria-sort`; sorting by
  * the server (`sortMode="server"`, the screen reloads) or within the shown page (the header says so);
  * optional columns stored per table in this browser; Previous / Next by cursor with the page size and no
- * page count (decision 14); the whole row opens the detail (`rowTo`), j / k move between rows and Enter
+ * page count; the whole row opens the detail (`rowTo`), j / k move between rows and Enter
  * opens; a card list on phone; skeleton rows, the empty state, the error state, and a thin line on top
  * while rows already shown are refreshed.
  */
@@ -60,7 +60,7 @@ const props = withDefaults(
     hasNext?: boolean
     pageSize?: number
     paged?: boolean
-    /** Rows can be selected for bulk actions (4.8): a checkbox column; the keys are `rowKey`. */
+    /** Rows can be selected for bulk actions: a checkbox column; the keys are `rowKey`. */
     selection?: string[] | null
     /** The accessible name of a row's checkbox. */
     rowLabel?: (row: T) => string

@@ -15,7 +15,7 @@ import { density, type Density } from '@/ui/prefs'
 import { pct } from '@/ui/time'
 
 /**
- * The top bar (3.3): the page title; "Add league", always there (FX-14a; icon only on phone); the health
+ * The top bar: the page title; "Add league", always there (icon only on phone); the health
  * pill (one word and a colour from `/status`, opens Health); the job pill while a job runs (opens its
  * detail); the menu with language, theme, density, quick search, the keyboard shortcuts, Help and, when a
  * token is in use, Sign out.

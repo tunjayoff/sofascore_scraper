@@ -12,8 +12,8 @@ import { callsTo, flush, mockFetch } from './helpers'
 import { axeViolations, follow, job, mountScreen, page, sport, status } from './v1'
 
 /**
- * B1 (post-3.0, batch B): the sport registry's `individual` flag (F31), the team record (F5, F26) and the
- * participant filter of exports (F13). No request leaves the test.
+ * The sport registry's `individual` flag, the team record and the participant filter of exports. No request
+ * leaves the test.
  */
 const t = i18n.global.t
 let wrappers: VueWrapper[] = []

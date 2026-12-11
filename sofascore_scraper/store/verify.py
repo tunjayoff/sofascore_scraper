@@ -1,5 +1,5 @@
 """
-Tutarlılık denetimi: katalog, dosyaların söylediğini söylüyor mu (docs/design/01-storage.md, bölüm 3.6).
+Tutarlılık denetimi: katalog, dosyaların söylediğini söylüyor mu.
 
 Denetlenen kurallar (maçlar ve dilimleri için):
 
@@ -527,7 +527,7 @@ class _Run:
 def mark_corrupt(admin: CatalogAdmin, event_id: int, names: Sequence[str]) -> List[str]:
     """
     Okunamayan v3 yüklerini manifestte `error` / `corrupt` olarak işaretler (dilim yeniden çekilecekler
-    arasına girer). Dosya silinmez. Manifest, katalogun yazma kilidi altında okunup yazılır (bölüm 6.2);
+    arasına girer). Dosya silinmez. Manifest, katalogun yazma kilidi altında okunup yazılır;
     kilit alındıktan sonra yük yeniden denetlenir, o arada düzelmiş dilime dokunulmaz. İşaretlenen
     dilimlerin adlarını döndürür; katalog satırlarını çağıran yeniden dizinler.
     """

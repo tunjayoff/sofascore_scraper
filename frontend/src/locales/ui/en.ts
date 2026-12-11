@@ -1,4 +1,4 @@
-// Texts of the new web UI (docs/design/05-web-ui.md), under the `ui` key of locales/en.ts. The Turkish
+// Texts of the web UI, under the `ui` key of locales/en.ts. The Turkish
 // file (ui/tr.ts) has the same keys; tests/i18n.test.ts and tests/uiLocale.test.ts check both.
 const en = {
   common: {

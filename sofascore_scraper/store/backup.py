@@ -1,8 +1,7 @@
 """
-Veri yedeği, doğrulaması, geri yüklemesi ve eskilerin silinmesi (docs/design/01-storage.md bölüm 9; plan
-maddeleri ST-19 ve ST-24).
+Veri yedeği, doğrulaması, geri yüklemesi ve eskilerin silinmesi.
 
-Biçim 2 (ST-24). Dosya `backups/backup_<kapsam>[_with_env]_<yyyymmdd>_<hhmmss>.zip` (yerel saat); `.env`
+Biçim 2. Dosya `backups/backup_<kapsam>[_with_env]_<yyyymmdd>_<hhmmss>.zip` (yerel saat); `.env`
 pakete giriyorsa adı bunu söyler ve dosya yalnızca sahibince okunur (0600). `overrides.json` (web arayüzünde
 kaydedilen ayarlar; proxy adresi parola taşıyabilir) pakete giriyorsa dosya yine 0600'dür, adı değişmez.
 Üye adları veri dizinine göredir ("/" ayırıcılı):
@@ -19,8 +18,8 @@ kaydedilen ayarlar; proxy adresi parola taşıyabilir) pakete giriyorsa dosya yi
     config/ca.<ad>.pem (güvenilen sertifikalar) +    +
     config/.env (yalnızca istenirse)           +    +
 
-`all`, `state` ve `data` tasarımın kapsamlarıdır. 2.x web API'sinin dört kapsamı (`config`, `seasons`, `matches`,
-`match_details`) 3.0.0'da kullanımdan kaldırıldı ve 3.1'de kalktı (plan maddesi P30); o adlarla alınmış eski
+`all`, `state` ve `data` güncel kapsamlardır. 2.x web API'sinin dört kapsamı (`config`, `seasons`, `matches`,
+`match_details`) 3.0.0'da kullanımdan kaldırıldı ve 3.1'de kalktı; o adlarla alınmış eski
 yedekler yine listelenir, doğrulanır ve geri yüklenir. state.db, WAL kipinde olduğu için dosya kopyalanarak değil
 SQLite'ın çevrimiçi yedekleme API'siyle `.meta/tmp` altına alınır; kopyadaki kilit sahibi satırları
 (`leases`) silinir, çünkü onları tutan süreçler geri yüklemede yoktur. Sonu `.gz` olan üyeler (yükler,
@@ -29,14 +28,14 @@ sıkıştırılır. `exports/`, `backups/`, `.meta` altındaki öteki her şey (
 dizinleri, `pending_changes/`, `state.db.bak-v*`) ve yarım kalmış geçici dosyalar pakete girmez. Katalog
 pakete girmez: geri yüklemeden sonra dosyalardan yeniden kurulur.
 
-Biçim 1, 2.x'in ve ST-19'un zip'idir: `backup.json` yoktur, veri ağaçları `<veri dizininin adı>/seasons/...`
+Biçim 1, 2.x'in eski zip düzenidir: `backup.json` yoktur, veri ağaçları `<veri dizininin adı>/seasons/...`
 biçiminde, ayar dosyaları ve `.env` zip'in kökündedir. Biçim 1 geri yüklenebilir: veri ağaçları eski düzen
 ağaçları olarak yerine konur (Store onları yerinde okur).
 
-Geri yükleme yalnızca `backups/` dizinindeki bir yedeği adıyla alır (web arayüzü kararı 15: yükleme yok).
+Geri yükleme yalnızca `backups/` dizinindeki bir yedeği adıyla alır (dosya yükleme yoktur).
 Ayar dosyaları ve `.env` geri yüklenmez: veri dizininin dışındadırlar ve çalışan kurulumun ayarlarını
 değiştirmek geri yüklemenin işi değildir; rapor onları `skipped` olarak adlandırır. İki istisna var:
-ilki `config/overrides.json`: web arayüzünde kaydedilen ayarlar yoksa geri yüklemeden sonra kaybolurdu (FX-22).
+ilki `config/overrides.json`: web arayüzünde kaydedilen ayarlar yoksa geri yüklemeden sonra kaybolurdu.
 Çağıran onun yerini verirse (`restore(overrides_file=...)`) veriyle aynı adımda, 0600 izniyle yerine konur
 ve bir adım başarısız olursa önceki hali geri gelir; vermezse ya da yedekte yoksa (eski yedekler) dosyaya
 dokunulmaz. İçeriği hiçbir zaman günlüğe yazılmaz.
@@ -84,10 +83,10 @@ if TYPE_CHECKING:
 logger = logging.getLogger("Store")
 
 FORMAT = 2  # bu kodun yazdığı yedek biçimi
-LEGACY_FORMAT = 1  # `backup.json` taşımayan zip: 2.x ve ST-19
+LEGACY_FORMAT = 1  # `backup.json` taşımayan eski 2.x zip biçimi
 MANIFEST_MEMBER = "backup.json"
 
-# Kapsamlar: tasarımın üçü. 2.x'in dört kapsamı (`config`, `seasons`, `matches`, `match_details`) 3.1'de kalktı;
+# Kapsamlar. 2.x'in dört kapsamı (`config`, `seasons`, `matches`, `match_details`) 3.1'de kalktı;
 # eski adlı yedeklerin dosya adları `_NAME_RE` ile yine tanınır (listeleme, doğrulama, geri yükleme)
 BACKUP_SCOPES: Tuple[str, ...] = ("all", "state", "data")
 CONFIG_SCOPES: Tuple[str, ...] = ("all", "state")  # verilen ayar dosyaları (ve istenirse .env) girer
@@ -138,7 +137,7 @@ class BackupInvalid(StoreError):
 
 class RestoreRefused(StoreError):
     """
-    Hedef dizin boş değil ve `force` verilmedi (bölüm 9.2: geri yükleme birleştirmez). `reasons` hedefte
+    Hedef dizin boş değil ve `force` verilmedi (geri yükleme birleştirmez). `reasons` hedefte
     bulunanları adlandırır: "v3", "match_details", "follows", ...
     """
 
@@ -161,7 +160,7 @@ class BackupInfo:
     with_env    pakette `.env` var (gizli değer taşıyabilir)
     created_at  addaki zaman damgası, ISO biçiminde (yerel saat, saat dilimi yok)
     size        bayt
-    format      2 (`backup.json` var), 1 (2.x ya da ST-19 zip'i) ya da None (zip okunamadı)
+    format      2 (`backup.json` var), 1 (eski biçim 2.x zip'i) ya da None (zip okunamadı)
     """
 
     name: str
@@ -212,7 +211,7 @@ class RestoreReport:
     occupied         hedefte bulunan ve `force` gerektiren şeyler; boşsa hedef boştu
     counts           yedeğin sayımları (`backup.json`; biçim 1'de üyelerden sayılır)
     catalog_rebuilt  katalog geri yüklenen dosyalardan yeniden kuruldu
-    verify_ok        geri yüklemeden sonraki tutarlılık denetimi (bölüm 3.6) sorunsuz; deneme çalıştırmasında None
+    verify_ok        geri yüklemeden sonraki tutarlılık denetimi sorunsuz; deneme çalıştırmasında None
     verify_issues    o denetimin giderilmemiş sorun sayısı
     """
 
@@ -593,7 +592,7 @@ class BackupManager:
         now           dosya adındaki zaman (yerel); verilmezse şimdi
         job_id        yedeği alan iş (web'in ya da zamanlayıcının `backup` işi). Kopyadaki satırı bitmiş
                       (`completed`) yazılır: yedek alınırken iş henüz çalışıyordur, geri yüklenen geçmişte
-                      "running" kalsaydı geri yükleme onu yarıda kalmış sayardı (FX-23, F30)
+                      "running" kalsaydı geri yükleme onu yarıda kalmış sayardı
 
         Bilinmeyen kapsam ValueError; dosya sistemi hatası StoreError (yarım zip silinir).
         """
@@ -861,7 +860,7 @@ class BackupManager:
     def restore(self, name: str, *, force: bool = False, dry_run: bool = False,
                 overrides_file: Optional[str] = None, ca_dir: Optional[str] = None) -> RestoreReport:
         """
-        `backups/` altındaki yedeği bu veri dizinine geri yükler (bölüm 9.2).
+        `backups/` altındaki yedeği bu veri dizinine geri yükler.
 
           1. Zip okunur: her üye yolu göreli ve veri dizininin içinde kalmalı, `backup.json` (biçim 2) düzen ve
              state sürümleri bu koddan yeni olmamalı. Biçim 1 (2.x) eski düzen ağaçları olarak yüklenir.
@@ -953,7 +952,7 @@ class BackupManager:
             catalog_rebuilt=rebuilt, verify_ok=verify_ok, verify_issues=verify_issues)
 
     def _occupied(self, plan: _Plan) -> List[str]:
-        """Hedefte bulunan ve geri yüklemenin üzerine yazmayacağı şeyler (bölüm 9.2'nin boş hedef kuralı)."""
+        """Hedefte bulunan ve geri yüklemenin üzerine yazmayacağı şeyler (boş hedef kuralı)."""
         data_dir = self._store.data_dir
         found = [entry for entry in (layout.V3_DIR, *LEGACY_TREES) if _has_files(layout.resolve(data_dir, entry))]
         if plan.data:
@@ -1070,10 +1069,10 @@ class BackupManager:
         kilit sahibi satırları korunur (kilitleri işletim sistemi tutar, satırlar bilgidir), olay günlüğü yeni
         bir kimlik alır: geri yüklenen günlüğün sıra numaraları tüketicinin sakladığı konumla karşılaştırılamaz.
         Çalışan iş (geri yüklemeyi yapan iş, ör. API'nin `restore` işi) satırı ve olaylarıyla korunur: iş
-        bittiğinde kendi satırına yazar; geri yüklenen geçmişte o satır yoktur (plan maddesi FX-13).
+        bittiğinde kendi satırına yazar; geri yüklenen geçmişte o satır yoktur.
 
         Geri yüklenen geçmişte çalışıyor görünen bir iş bu veri dizininde bitmişse (eski bir yedeği alan iş:
-        yedek alınırken çalışıyordu, F30) bugünkü bitmiş satırı ve olayları alınır; yoksa geri yüklemeden
+        yedek alınırken çalışıyordu) bugünkü bitmiş satırı ve olayları alınır; yoksa geri yüklemeden
         sonra yarıda kalmış sayılır ve sahte bir uyarı verirdi.
 
         Korunan satırlar ve yeni kimlik önce `path`teki kopyaya yazılır, sonra kopya tek bir yedekleme adımıyla
@@ -1187,7 +1186,7 @@ class BackupManager:
     def prune(self, keep: Optional[int] = None, max_age_days: Optional[float] = None, *,
               now: Optional[datetime] = None) -> List[BackupInfo]:
         """
-        Eski yedekleri siler ve silinenleri döndürür (bölüm 9.3; varsayılan: hepsi kalır). keep: en yeni
+        Eski yedekleri siler ve silinenleri döndürür (varsayılan: hepsi kalır). keep: en yeni
         `keep` yedeğin dışındakiler silinir. max_age_days: addaki zamanı bundan eski olanlar silinir. İkisi de
         verilirse ikisinin de sildiği değil, herhangi birinin sildiği silinir (`StreamLog.prune` gibi).
         Negatif sınır ValueError; silinemeyen dosya StoreError.

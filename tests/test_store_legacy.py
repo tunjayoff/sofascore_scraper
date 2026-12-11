@@ -1,11 +1,11 @@
 """
-sofascore_scraper/store/legacy.py: eski düzenin salt okunur okuyucusu (plan maddesi ST-05).
+sofascore_scraper/store/legacy.py: eski düzenin salt okunur okuyucusu.
 
 Üç şey denetlenir:
   1. Okuyucu, `tests/store_fixtures.py`'nin kurduğu her biçimi (L1-L5, program, özetler, sezon listeleri,
-     değişiklik günlüğü, izleyici dosyaları) tanır ve bölüm 2.3 / 5.1 / 5.2'deki kuralları uygular.
+     değişiklik günlüğü, izleyici dosyaları) tanır ve eski düzen kurallarını uygular.
   2. Bugünkü okuyucularla ilişkisi: maç kümesi kataloğun detayı kayıtlı maçlarıyla aynıdır (2.x'te
-     `MatchDataFetcher._build_match_index`; RD-1'den beri o da depodan okuyordu), beklenen dilimler eski yazıcının
+     `MatchDataFetcher._build_match_index`; o da sonradan depodan okuyordu), beklenen dilimler eski yazıcının
      `_expected_slices`i ile aynıdır, ve bugünkü ağaç
      gezginlerinin hangisinin daha az ya da daha çok maç bulduğu `WALKER_DIFFERENCES` tablosunda durur.
   3. Modül yalnızca okur ve katman kuralına uyar.
@@ -128,7 +128,7 @@ def test_names_equal_the_writers_constants() -> None:
     assert legacy.OBSERVATION_KEY == status.OBSERVATION_KEY
     assert legacy.OBSERVATION_FILE == f"{status.OBSERVATION_KEY}.json"
     assert legacy.CHANGES_FILE == refresh.SCORE_CHANGES_FILE
-    assert legacy.WATCH_EVENTS_FILE == "watch_events.jsonl"  # 2.x izleyicisinin dosyası (P30'da kalktı)
+    assert legacy.WATCH_EVENTS_FILE == "watch_events.jsonl"  # 2.x izleyicisinin dosyası (3.1'de kalktı)
     assert legacy._WATCH_STATE_RE.fullmatch("watch_state_table-tennis.json").group(1) == \
         "table-tennis"
     assert LegacyReader("x").known_slices == tuple(s.key for s in sports.DETAIL_SLICES)
@@ -139,7 +139,7 @@ def test_names_equal_the_writers_constants() -> None:
 # --- keşif: her biçim ---------------------------------------------------------------------------
 
 # Okuyucunun bulup dizin ağacını gezen hiçbir gezginin bulamadığı tek kayıt: yalnızca birleşik dosyası (L4)
-# olan düz dizin. Tasarım (5.1) onu maç dizini sayar. Depodan okuyanlar (RD-1'den beri kaydın yeri ve dizini,
+# olan düz dizin. Okuyucu onu maç dizini sayar. Depodan okuyanlar (kaydın yeri ve dizini,
 # maçın detayı) onu bulur; gezginler için `basic.json`'ı olmayan dizin görünmez.
 COMBINED_ONLY = {"legacy": {17018554}}
 # Dizini olduğu halde maç sayılmayanlar (olay yükü yok): fixture adı → maç id'leri
@@ -150,7 +150,7 @@ def test_event_ids_equal_build_match_index(fx: sf.LegacyFixture) -> None:
     events, _ = scan(fx.data_dir)
     index = match_index(fetcher_for(fx.data_dir))
     assert all(mid.isdigit() for mid in index)
-    assert set(events) == {int(mid) for mid in index}  # RD-1: dizin de depodan okunur (birleşik dosyalı dizin dahil)
+    assert set(events) == {int(mid) for mid in index}  # dizin de depodan okunur (birleşik dosyalı dizin dahil)
     assert COMBINED_ONLY.get(fx.name, set()) <= set(events)
     assert set(events) == set(fx.detail_ids) - NO_EVENT_PAYLOAD.get(fx.name, set())
 
@@ -261,7 +261,7 @@ def test_event_directory_needs_a_payload_whose_id_is_the_directory_name(tmp_path
 
 def test_first_level_directory_with_basic_json_is_a_flat_event_as_today(tmp_path: Path) -> None:
     """
-    Birinci düzeyde basic.json varsa dizin düz kayıttır, altına bakılmaz (RD-1 öncesinin `_build_match_index`'i
+    Birinci düzeyde basic.json varsa dizin düz kayıttır, altına bakılmaz (eski `_build_match_index`
     gibi). O dizin, kimliği adına uymadığı için maç sayılmaz; katalog da onu vermez
     (eskiden dizin adıyla, "17_PL" olarak veriyordu).
     """
@@ -320,7 +320,7 @@ def test_combined_only_copy_uses_the_combined_file_mtime(tmp_path: Path) -> None
     assert events[42].event["copy"] == "combined" and events[42].dir.mtime_ns == sf.BASE_MTIME * 10**9
 
 
-# --- dilim durumu ve işaret sayaçları (bölüm 2.3) -------------------------------------------------
+# --- dilim durumu ve işaret sayaçları -------------------------------------------------------------
 
 
 def counters(event: LegacyEvent) -> Dict[str, Tuple[str, bool, int, int, Optional[Tuple[str, Optional[int], int]]]]:
@@ -398,7 +398,7 @@ def test_event_slice_and_file_facts(canonical: sf.LegacyFixture) -> None:
 
 
 def expected_today(fetcher: Details, event: LegacyEvent) -> List[str]:
-    """Eski yazıcının dosya tabanlı kuralı (ST-21'e kadar `MatchDataFetcher._expected_slices`; tests/legacy_writer.py)."""
+    """Eski yazıcının dosya tabanlı kuralı (eski `MatchDataFetcher._expected_slices`; tests/legacy_writer.py)."""
     match_dir = str(Path(fetcher.data_dir).joinpath(*event.path.split("/")))
     return legacy_writer.expected_slices(match_dir, sports.event_sport_slug(event.event) or "",
                                          UNAVAILABLE_AFTER_ATTEMPTS)
@@ -653,8 +653,8 @@ def test_known_slices_can_be_given(tmp_path: Path) -> None:
 @pytest.mark.usefixtures("frozen_clock")
 def test_missing_slices_equal_today_s_refill_need(fx: sf.LegacyFixture, monkeypatch: pytest.MonkeyPatch) -> None:
     """
-    Kayıttan hesaplanan "eksik dilim var" kararı, `_needs_detail_fetch` == "refill" ile aynıdır. P13'ten beri
-    canlı kayıt (`none`: maç bitince indirilir) ve daha yeni bir listenin bayatlamış saydığı kayıt (`refresh`) bu kuralın
+    Kayıttan hesaplanan "eksik dilim var" kararı, `_needs_detail_fetch` == "refill" ile aynıdır.
+    Canlı kayıt (`none`: maç bitince indirilir) ve daha yeni bir listenin bayatlamış saydığı kayıt (`refresh`) bu kuralın
     dışındadır; onların kararı ayrıca sabitlenir.
     """
     from sofascore_scraper.store import open_store
@@ -675,12 +675,12 @@ def test_missing_slices_equal_today_s_refill_need(fx: sf.LegacyFixture, monkeypa
             assert need == "none", (event.path, need)
             continue
         if row is not None and row.status_class not in ("completed", "decided_without_play"):
-            # ST-27: açık kayıt (başlamamış, bilinmiyor) bir şey beklemez; void kayıt dilim beklemez
+            # Açık kayıt (başlamamış, bilinmiyor) bir şey beklemez; void kayıt dilim beklemez
             assert need in ("none", "refresh") and (need == "none" or row.status_class == "void"), (event.path, need)
             continue
         assert (need == "refill") is bool(missing), (event.path, need, missing)
         if eid in COMBINED_ONLY.get(fx.name, set()):
-            assert need == "none" and not missing  # RD-1'den önce bulunamıyordu ("full"); kayıt tam
+            assert need == "none" and not missing  # eskiden bulunamıyordu ("full"); kayıt tam
 
 
 # --- gözlem -------------------------------------------------------------------------------------
@@ -720,7 +720,7 @@ def test_observation_time_parsing(tmp_path: Path, value: Any, expected: Optional
 
 
 def test_combined_file_next_to_basic_json(old_forms: sf.LegacyFixture) -> None:
-    """Olay yükü basic.json'dan, dilimler birleşik dosyadan; gözlem dosyası da okunur (RD-1'den beri yükleyici de okur)."""
+    """Olay yükü basic.json'dan, dilimler birleşik dosyadan; gözlem dosyası da okunur (yükleyici de okur)."""
     events, _ = scan(old_forms.data_dir)
     event = events[17099711]
     base = f"{PL_DIR}/17099711"
@@ -730,7 +730,7 @@ def test_combined_file_next_to_basic_json(old_forms: sf.LegacyFixture) -> None:
     assert {(s.path, s.in_combined, s.size) for s in event.slices[1:]} == {(f"{base}/17099711.json", True, None)}
     assert event.observation.observed_at == dt.datetime(2026, 9, 15, 13, 10, tzinfo=UTC)
     today = fetcher_for(old_forms.data_dir).stored("17099711")
-    observation = today.pop("observation")  # RD-1: depodan okunur; eskiden gözlem okunmaz, kayıt hiç yenilenmezdi
+    observation = today.pop("observation")  # depodan okunur; eskiden gözlem okunmaz, kayıt hiç yenilenmezdi
     assert {("event" if k == "basic" else k): v for k, v in today.items()} == event.payloads
     assert observation["observed_at_utc"] == "2026-09-15T13:10:00+00:00"
 
@@ -741,7 +741,7 @@ def test_combined_file_alone_is_an_event_directory(old_forms: sf.LegacyFixture) 
     assert (event.path, event.dir.has_basic, event.dir.combined) == ("match_details/17018554", False, True)
     assert {(s.path, s.in_combined) for s in event.slices} == {("match_details/17018554/17018554.json", True)}
     assert counters(event) == ALL_OK and event.event["id"] == 17018554
-    # RD-1: yer katalogdan sorulur; dizini gezen eski arama bu kaydı bulamıyordu
+    # Yer katalogdan sorulur; dizini gezen eski arama bu kaydı bulamıyordu
     assert fetcher_for(old_forms.data_dir).location("17018554") == (
         None, None, os.path.join(str(old_forms.data_dir), "match_details", "17018554"))
 
@@ -837,7 +837,7 @@ def test_schedule_sub(name: str, expected: Optional[Tuple[str, str]]) -> None:
 
 def test_round_file_with_an_upper_case_slug_is_a_schedule_page(tmp_path: Path) -> None:
     """
-    FX-4'ten beri v3 alt anahtarları küçük harftir; `round_29_Final.json` o günden beri program sayfası
+    v3 alt anahtarları küçük harftir; `round_29_Final.json` eskiden program sayfası
     sayılmıyor, `unknown_name` olarak bildiriliyordu. Alt anahtar katlanır, dosyanın adı ve yolu aynı kalır.
     """
     season = "matches/19_FA_Cup/97110_FA_Cup_26_27"
@@ -904,7 +904,7 @@ def test_catalog_picks_up_the_folded_round_page_and_the_new_slice_rule(tmp_path:
     try:
         assert read(store) == expected
         assert [s.sub for s in store.entities.slices(final)] == ["round_29_final"]
-        assert store.info(sizes=False).derive_version == derive.DERIVE_VERSION >= 2  # FX-5: 2, SP-1: 3
+        assert store.info(sizes=False).derive_version == derive.DERIVE_VERSION >= 2
     finally:
         store.close()
 
@@ -1078,7 +1078,7 @@ def test_season_lists_of_the_canonical_fixture(canonical: sf.LegacyFixture) -> N
 
 def test_season_list_rule_newest_file_of_any_name(old_forms: sf.LegacyFixture) -> None:
     """
-    Premier League'in iki dosyası var; adı ne olursa olsun yenisi geçerli. RD-5'ten beri okuyucular da
+    Premier League'in iki dosyası var; adı ne olursa olsun yenisi geçerli. Okuyucular da
     (web uç noktası, SeasonFetcher) aynı dosyayı seçer; eskiden web okuyucusu yalın `17_seasons.json`'ı
     seçiyordu (30 gün eski, iki sezon).
     """
@@ -1227,8 +1227,8 @@ def walker_results(data_dir: Path, candidates: Set[int]) -> Dict[str, Set[int]]:
     """
     Bugünkü her ağaç gezgininin bulduğu maç id'leri (hepsi sayı; sayı olmayan ad gelirse test düşer).
 
-    `refresh_due_ids` ve web'in eksik detayları RD-3'ten beri ağacı gezmez, katalogdan okur; tabloda değiller.
-    `reset_unavailable_markers` da ST-21'den beri Store'a sorar (`Store.events.reset_empty_markers`).
+    `refresh_due_ids` ve web'in eksik detayları ağacı gezmez, katalogdan okur; tabloda değiller.
+    `reset_unavailable_markers` da Store'a sorar (`Store.events.reset_empty_markers`).
     """
     fetcher = fetcher_for(data_dir)
 
@@ -1248,7 +1248,7 @@ WALKERS = ("build_match_index", "find_match_path", "csv_export")
 # okuyucunun maç saymadığı) id'ler. Tabloda olmayan çift için fark yoktur: `canonical`, `processed_only` ve
 # `empty` dizinlerinde bütün gezginler okuyucuyla aynı kümeyi bulur.
 WALKER_DIFFERENCES: Dict[Tuple[str, str], Tuple[Set[int], Set[int]]] = {
-    # Boş: `build_match_index` ve `find_match_path` RD-1'den, CSV dışa aktarma EX-1'den beri depodan okur ve
+    # Boş: `build_match_index`, `find_match_path` ve CSV dışa aktarma depodan okur ve
     # okuyucuyla aynı kümeyi bulur (yalnızca birleşik dosyası olan dizin de dahil)
 }
 
@@ -1273,7 +1273,7 @@ def test_walker_characterization_table(fx: sf.LegacyFixture) -> None:
 
 
 def test_csv_export_lists_every_event_once(old_forms: sf.LegacyFixture) -> None:
-    """Altın dosyalardaki 9. tuhaflık EX-1'de gitti: dışa aktarma düz dizinleri artık iki kez yazmaz."""
+    """Eski dışa aktarma düz dizinleri iki kez yazıyordu; yeni dışa aktarma artık iki kez yazmaz."""
     exported = _csv_export_ids(fetcher_for(old_forms.data_dir))
     assert len(exported) == len(set(exported))
     assert exported.count("16837335") == 1 and exported.count("16867839") == 1
@@ -1281,7 +1281,7 @@ def test_csv_export_lists_every_event_once(old_forms: sf.LegacyFixture) -> None:
 
 def test_counting_walkers(fx: sf.LegacyFixture, capsys: pytest.CaptureFixture[str]) -> None:
     """
-    Yalnızca sayı veren iki okuyucu. İstatistikler (RD-4) ve kapsam raporu (P15, StatusService.coverage)
+    Yalnızca sayı veren iki okuyucu. İstatistikler ve kapsam raporu (StatusService.coverage)
     katalogdan gelir: okuyucunun bulduğu her maç bir kez sayılır. Eski dosya raporu ağacı geziyor, yalnızca
     `season_*` dizinlerine bakıyor ve olay yükü olmayan dizini de sayıyordu.
     """

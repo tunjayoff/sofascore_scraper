@@ -1,10 +1,10 @@
 """
-Yazarken öneri (plan maddesi FX-20): katalogdan ad önerisi ve SofaScore aramasının sunucu tarafı.
+Yazarken öneri: katalogdan ad önerisi ve SofaScore aramasının sunucu tarafı.
 
   * `GET /api/v1/catalog/suggest`: adında metin geçen kayıtlı turnuvalar ve takımlar, arama sonucunun biçiminde;
     SofaScore'a istek gitmez; adı metinle başlayanlar önce, sonra bir sözcüğü metinle başlayanlar, sonra öteki;
     her birinde takip edilenler önce; adı ya da bir sözcüğü metinle başlayan varsa metnin yalnızca sözcük
-    ortasında geçtiği adlar gösterilmez (FX-28, M23);
+    ortasında geçtiği adlar gösterilmez;
   * `POST /api/v1/tournaments/search`: yanıt sunucuda 10 dakika saklanır (aynı metin, büyük-küçük harf ve boşluk
     farkı önemsiz, istek atmaz); hatalı yanıt saklanmaz; istek ortak bütçeden sıra alır (sofascore_scraper/throttle.py);
   * istemci bağlantıyı keserse henüz gönderilmemiş istek gönderilmez (bütçede sıra beklerken kesilen istek sırasını
@@ -124,7 +124,7 @@ def test_a_word_start_and_a_follow_come_first(canonical: Store) -> None:
 
 
 def test_mid_word_names_only_when_no_word_starts_with_the_text(canonical: Store) -> None:
-    # FX-28 (M23): "la" yalnızca LaLiga'yı önerir; Atlanta Hawks, Crystal Palace, Dallas… sözcük ortasında geçer
+    # "la" yalnızca LaLiga'yı önerir; Atlanta Hawks, Crystal Palace, Dallas… sözcük ortasında geçer
     assert [(h["kind"], h["name"]) for h in data(client.get("/api/v1/catalog/suggest", params={"q": "la"}))] == [
         ("tournament", "LaLiga")]
     # hiçbir ad ya da sözcük "on" ile başlamıyor: sözcük ortasında geçenler gösterilir, takip edilen önce
@@ -269,7 +269,7 @@ class _Gone:
 @pytest.fixture
 def slow_budget(monkeypatch: pytest.MonkeyPatch) -> Any:
     """Ortak bütçe dolu: sıradaki istek 30 sn bekler. curl çağrısı sayılır ve reddedilir."""
-    lane = throttle.lane("fx20-test", 30.0, shared=False)
+    lane = throttle.RequestThrottle("fx20-test", 1.0 / 30.0, burst=1, shared=False)
     lane.reserve()  # ilk sıra alındı; sonraki 30 sn sonra
     monkeypatch.setattr(throttle, "reserve", lane.reserve)
     sent: List[str] = []

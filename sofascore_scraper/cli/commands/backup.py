@@ -1,5 +1,5 @@
 """
-`backup`: veri klasörünün yedekleri (docs/design/01-storage.md bölüm 9; plan maddesi ST-24).
+`backup`: veri klasörünün yedekleri.
 
     ssc backup create                       her şey: state.db, v3 ağacı, eski ağaçlar, değişiklik günlüğü, ayarlar
     ssc backup create --scope state         yalnızca durum (takipler, iş geçmişi, olay günlüğü) ve ayarlar

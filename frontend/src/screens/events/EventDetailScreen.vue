@@ -34,14 +34,14 @@ import { awayName, eventTitle, fetchSelections, homeName, loadSeasons, loadTourn
 import { aggregateScored, lineScore, scoreDetail, scoreText } from './scoreText'
 
 /**
- * Event detail (6.6): everything stored about one match. The header with the score and the status, the
+ * Event detail: everything stored about one match. The header with the score and the status, the
  * facts panel with the ids and the quality flags; tabs for the overview, the statistics, line-ups and
- * incidents (friendly views for football, basketball and tennis, the raw tree otherwise; decision 6),
+ * incidents (friendly views for football, basketball and tennis, the raw tree otherwise),
  * every slice with its state (Data), the corrections recorded for it and, when an odds slice exists, the
- * odds. Every stored payload opens in the raw view, a side panel (decision 7). "Fetch again" re-reads the
+ * odds. Every stored payload opens in the raw view, a side panel. "Fetch again" re-reads the
  * event as a `fetch` job. The team names lead to Matches filtered by that team; the status is shown in
- * words, SofaScore's own values only under "Details" (FX-14a). The score follows the sport (scoreText.ts,
- * FX-26): cricket's wickets and overs with SofaScore's note, baseball's line score and series, legs, frames or
+ * words, SofaScore's own values only under "Details". The score follows the sport (scoreText.ts):
+ * cricket's wickets and overs with SofaScore's note, baseball's line score and series, legs, frames or
  * maps under a count, a fight's winner and method; venue, referee, note and series come from `/extra`.
  */
 const { t } = useI18n()
@@ -51,7 +51,7 @@ const status = useStatusStore()
 
 const id = computed(() => Number(route.params.id))
 const event = ref<Event | null>(null)
-/** Header facts of the stored payload (note, series, venue, referee; FX-26); null until read or when it failed. */
+/** Header facts of the stored payload (note, series, venue, referee); null until read or when it failed. */
 const extra = ref<EventExtra | null>(null)
 const slices = ref<Slice[]>([])
 const loading = ref(true)
@@ -78,7 +78,7 @@ function setTab(k: Tab) {
 const notFound = computed(() => error.value instanceof V1Error && error.value.code === 'not_found')
 const listingOnly = computed(() => event.value?.quality.source === 'listing')
 const sliceOf = (key: string) => slices.value.find((s) => s.key === key) ?? null
-/** A slice's sub-key in words: the sub-key of an odds slice is a bookmaker, shown by name (B4). */
+/** A slice's sub-key in words: the sub-key of an odds slice is a bookmaker, shown by name. */
 const subLabel = (s: Slice) => (odds.value.some((o) => o.key === s.key) ? oddsProviderName(s.sub) : s.sub)
 const tabs = computed(() => {
   const list: { key: Tab; label: string; badge?: string }[] = [{ key: 'overview', label: t('ui.eventDetail.tab.overview') }]
@@ -125,7 +125,7 @@ function loadChanges() {
 }
 
 /**
- * A provisional result (FX-26, M6): its badge is not in the header any more (next to "Ended" it read as an
+ * A provisional result: its badge is not in the header (next to "Ended" it read as an
  * uncertain result); the facts say why it is provisional and until when. A finished match counts as
  * provisional while it was last read within `refresh.window_hours` of its start (Settings › Requests); the
  * first update after that window reads it once more and it becomes final.
@@ -154,7 +154,7 @@ const finalAfter = computed(() => {
 const innings = computed(() => (event.value ? lineScore(event.value.score) : null))
 /**
  * The aggregate of a two-legged tie: its score, or, when SofaScore gives only who went through (a cup match
- * decided some other way), that side; null without an aggregate (FX-26).
+ * decided some other way), that side; null without an aggregate.
  */
 const aggregate = computed(() => {
   const e = event.value
@@ -237,13 +237,13 @@ async function onMenu(key: string) {
     const ok = await copyText(text)
     toast({ kind: ok ? 'ok' : 'error', text: ok ? t('ui.json.copied') : t('ui.json.copyFailed') })
   } else if (key === 'sofascore' && sofascoreUrl.value) {
-    // The user's own visit, opened only on this click; the app itself sends nothing to SofaScore (5.1)
+    // The user's own visit, opened only on this click; the app itself sends nothing to SofaScore
     window.open(sofascoreUrl.value, '_blank', 'noopener,noreferrer')
   }
 }
 
 /**
- * Fetch again: by the match's league (`selections`), or by its number alone (`event_ids`, G16) when it has
+ * Fetch again: by the match's league (`selections`), or by its number alone (`event_ids`) when it has
  * no league or is not stored at all (the 404 page's "Fetch this match").
  */
 async function fetchAgain() {
@@ -253,7 +253,7 @@ async function fetchAgain() {
   try {
     const job = await startJob(e?.tournament_id ? { kind: 'fetch', spec: { selections: fetchSelections([e]).selections } } : { kind: 'fetch', spec: { event_ids: [id.value] } })
     fetching.value = false
-    // When the job has ended the page reads the event again (6.6, navigation)
+    // When the job has ended the page reads the event again
     watcher?.abort()
     watcher = new AbortController()
     void waitForJob(job.id, { everyMs: 3000, signal: watcher.signal })

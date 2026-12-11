@@ -1,6 +1,5 @@
 """
-API v1: dışa aktarmalar (docs/design/02-services.md bölüm 6; docs/design/05-web-ui.md 6.10 ve 7.3 G13; plan maddeleri
-P21 ve SC-2).
+API v1: dışa aktarmalar.
 
     GET /api/v1/exports                    dışa aktarma işleri, en yeni önce (imleçle sayfalama)
     GET /api/v1/exports/{export_id}/download   dosyanın kendisi
@@ -8,11 +7,11 @@ P21 ve SC-2).
 Dışa aktarma bir iştir (`POST /jobs {"kind": "export", "spec": {...}}`); kaydı iş kaydıdır. Kaynağın kimliği işin
 kimliğidir, alanları işin belirtiminden ve sonucundan gelir: veri kümesi, biçim, şema, profil, süzgeç, satır ve
 bayt sayısı, dosya adı; normalleştirilmiş bir veri kümesinde kayıtların şema sürümü (`schema_version`: kayıt
-sürümü taşımaz, onu taşıyan kap taşır; docs/design/04-schema-v1.md karar 19). Dosya `DATA_DIR/exports/`dadır,
-adı işin sonucundaki `file` alanıdır (FX-19'dan beri okunur bir ad; önceki işlerde `<iş kimliği>.<uzantı>`);
+sürümü taşımaz, onu taşıyan kap taşır; docs/schema-v1.md). Dosya `DATA_DIR/exports/`dadır,
+adı işin sonucundaki `file` alanıdır (okunur bir ad; eski işlerde `<iş kimliği>.<uzantı>`);
 yalnızca başarıyla bitmiş işin dosyası indirilir.
 
-`exports/` dizininde hiçbir işin sahiplenmediği dosyalar (`ssc export`'un yazdıkları; FX-19) da listelenir:
+`exports/` dizininde hiçbir işin sahiplenmediği dosyalar (`ssc export`'un yazdıkları) da listelenir:
 kimliği `file:<ad>`dır, `source` "file", `job_id` null; veri kümesi ve biçim adından ve uzantısından okunur
 (bilinmiyorsa "unknown"). Dosyalar Store'dan okunur (`store.export.files`, `file_path`).
 """
@@ -36,7 +35,7 @@ from sofascore_scraper.web.errors import error_responses
 
 router = APIRouter(tags=["exports"])
 
-FILE_PREFIX = "file:"  # `exports/`taki işsiz dosyanın kimlik öneki (FX-19)
+FILE_PREFIX = "file:"  # `exports/`taki işsiz dosyanın kimlik öneki
 
 DEFAULT_PAGE_LIMIT = 50
 MAX_PAGE_LIMIT = 200
@@ -87,7 +86,7 @@ def _file_record(name: str, size: int, modified_at: float) -> ExportRecord:
     """
     `exports/`taki bir işin olmayan dosyası: veri kümesi adın ilk parçasından (`export_label`: veri kümesi ya da
     turnuva/takım/oyuncu adı, ham dışa aktarmada `-raw` ekiyle), biçim uzantıdan. Ad bir veri kümesiyle
-    başlamıyorsa (FX-34'ten beri `ssc export` dosyaya ligin, takımın ya da oyuncunun adını verir) veri kümesi
+    başlamıyorsa (`ssc export` dosyaya ligin, takımın ya da oyuncunun adını verir) veri kümesi
     "unknown"dır; web arayüzü onu göstermez.
     """
     from sofascore_scraper.services.data_jobs import DATASETS, MEDIA_TYPES
@@ -116,7 +115,7 @@ def _sort_time(text: Optional[str]) -> float:
 
 
 def _claimed(jobs: List[JobSnapshot]) -> Set[str]:
-    """İşlerin dosya adları: sonuçtaki `file`, yoksa FX-19'dan önceki `<iş kimliği>.<uzantı>`."""
+    """İşlerin dosya adları: sonuçtaki `file`, yoksa eski işlerdeki `<iş kimliği>.<uzantı>`."""
     from sofascore_scraper.services.data_jobs import export_extension
 
     names: Set[str] = set()

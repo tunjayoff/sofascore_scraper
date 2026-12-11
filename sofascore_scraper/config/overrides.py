@@ -1,12 +1,11 @@
 """
-overrides.json'ı yazan taraf: arayüzden / API'den yapılan ayar değişiklikleri (docs/design/02-services.md
-bölüm 4.3, karar D4).
+overrides.json'ı yazan taraf: arayüzden / API'den yapılan ayar değişiklikleri.
 
 Yükleyici (sofascore_scraper/config/loader.py) `CONFIG_DIR/overrides.json`'ı `overrides` katmanı olarak okur: `.env`'in
 üstünde, yapılandırma dosyasının, süreç ortamının ve bayrakların altında. Bu modül o dosyanın tek yazarıdır.
 Belge yapılandırma dosyasının biçimindedir (`{"client": {"rate": 3}}`); listeler ([[follow]], [[sink]],
-[[schedule.task]]) burada verilemez (karar D11). Bir sporun dilim seçimi farkı `slices.<spor>` anahtarıyla
-yazılır: `{"slices.football": {"enable": [...], "disable": [...]}}` → `[slices.football]` (plan maddesi P27).
+[[schedule.task]]) burada verilemez. Bir sporun dilim seçimi farkı `slices.<spor>` anahtarıyla
+yazılır: `{"slices.football": {"enable": [...], "disable": [...]}}` → `[slices.football]`.
 
     write_overrides({"client.rate": 3, "display.language": None})
 
@@ -171,7 +170,7 @@ def current_bytes(path: Optional[Path] = None) -> Optional[bytes]:
 
 def reload_or_put_back(before: Optional[bytes], path: Optional[Path] = None) -> Optional[str]:
     """
-    Dosyayı başka biri değiştirdikten sonra (yedekten geri yükleme, FX-22) ayarları yeniden yükler. Yeni
+    Dosyayı başka biri değiştirdikten sonra (yedekten geri yükleme) ayarları yeniden yükler. Yeni
     belgeyle ayarlar kurulamazsa dosya `before`a döner (None: silinir), önceki ayarlar yürürlükte kalır ve
     hatanın türü döner; kurulursa None. Hata iletisi değer taşıyabileceği için döndürülmez.
     """

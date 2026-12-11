@@ -23,7 +23,7 @@ import { toast } from '@/ui/toast'
 import { JOB_STATES, CONNECTION, HEALTH } from '@/ui/status'
 
 /**
- * Every part of the design system in its states (05-web-ui.md 4), at `/dev/kitchen-sink` in development
+ * Every part of the design system in its states, at `/dev/kitchen-sink` in development
  * builds only (the router adds the route when `import.meta.env.DEV`). The texts here are sample data for
  * developers and are not translated.
  */

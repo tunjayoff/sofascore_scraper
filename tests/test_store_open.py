@@ -395,7 +395,7 @@ def test_info_reports_versions_rows_bytes_and_leases(data_dir):
 
 def test_info_follows_the_catalog(data_dir):
     store = open_store(data_dir)
-    # Açılış kataloğu dosyalardan kurar (ST-11): boş bir dizinde de kullanılabilir görünür
+    # Açılış kataloğu dosyalardan kurar: boş bir dizinde de kullanılabilir görünür
     info = store.info(sizes=False)
     assert (info.catalog_rebuild_reason, info.derive_version) == (None, DERIVE_VERSION)
     assert info.last_rebuild is not None and info.rows["catalog"]["events"] == 0
@@ -416,7 +416,7 @@ def test_info_follows_the_catalog(data_dir):
 
 def test_info_copes_with_a_catalog_of_another_schema(data_dir):
     first = open_store(data_dir)
-    writer = first.lease("writer", purpose="job")  # dizin kullanımda: açılış kataloğu yeniden yaratamaz (ST-11)
+    writer = first.lease("writer", purpose="job")  # dizin kullanımda: açılış kataloğu yeniden yaratamaz
     first.close()
     conn = sqlite3.connect(data_dir / ".meta" / "catalog.db")
     conn.execute(f"PRAGMA user_version = {CATALOG_SCHEMA + 1}")
@@ -476,8 +476,8 @@ def test_store_paths_match_the_layout(data_dir):
 ])
 def test_a_state_db_that_cannot_be_written_on_open_raises_a_store_error(data_dir, monkeypatch, message, errno_code):
     """
-    state.db okunabiliyor ama WAL dizini yazılamıyorsa (başka hesaptan kalmış salt okunur `-shm`, FX-11'in
-    bulgusu) `_sync_schema`'nın SQLite hatası çıplak `sqlite3.OperationalError` değil, yolu taşıyan StoreError
+    state.db okunabiliyor ama WAL dizini yazılamıyorsa (başka hesaptan kalmış salt okunur `-shm`)
+    `_sync_schema`'nın SQLite hatası çıplak `sqlite3.OperationalError` değil, yolu taşıyan StoreError
     olarak çıkar; açılış yarım kalan depoyu kapatır ve kayıt defterine koymaz.
     """
     import errno as errno_mod
@@ -500,7 +500,7 @@ def test_a_state_db_that_cannot_be_written_on_open_raises_a_store_error(data_dir
     assert api_mod._registry == {}
 
 
-# --- kapatma: bitmekte olan iş (PR #93'ün kalan yolu, plan maddesi FX-12) ------------------------------
+# --- kapatma: bitmekte olan iş (PR #93'ün kalan yolu) --------------------------------------------------
 
 # Alt süreçte çalışır: düzeltme bozulursa state.db iş thread'inin altından kapanır ve süreç çökebilir
 # (Python 3.14'te sqlite3_last_insert_rowid'de segfault); çöküş test oturumunu öldürmez, testi düşürür.

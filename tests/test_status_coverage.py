@@ -1,5 +1,5 @@
 """
-Kapsam raporu katalogdan (plan maddesi P15): `StatusService.coverage()`.
+Kapsam raporu katalogdan: `StatusService.coverage()`.
 
 Üç küme:
 
@@ -89,7 +89,7 @@ def test_coverage_agrees_with_the_summary(fx: sf.LegacyFixture) -> None:
             assert 0 < count <= tournament.matches - tournament.complete
     for key, count in report.missing.items():
         assert count == sum(t.missing.get(key, 0) for t in report.tournaments)
-    # her eksik bir sporun beklediği bir dilimdir (FX-16: teniste point_by_point ortak kümede değil)
+    # her eksik bir sporun beklediği bir dilimdir (teniste point_by_point ortak kümede değil)
     expected = {key for sport in (None, *sport_slugs()) for key in planning.expected_slice_keys(sport)}
     assert all(key in expected for key in report.missing)
 
@@ -98,7 +98,7 @@ def test_complete_means_the_planner_has_nothing_to_fill_but_a_confirmation(fx: s
     """
     Tam sayılan maç, planlayıcının doldurmayı beklediği dilimi olmayan maçtır (aynı eşik, aynı beklenen dilimler);
     bitmiş maçta son yanıtı "veri yok" olan dilim, planlayıcı onu doğrulamak için bir kez daha istese de çözülmüş
-    sayılır (FX-23: ilk indirmeden sonra tamlık "%0" görünmesin).
+    sayılır (ilk indirmeden sonra tamlık "%0" görünmesin).
     """
     store = open_store(fx.data_dir)
     report = StatusService(store).coverage()
@@ -120,7 +120,7 @@ def _read(path: Path) -> Any:
 def file_missing(directory: Path) -> Tuple[str, ...]:
     """
     Dosyalardan elle: veri dosyası olmayan ve `_unavailable.json` sayacı eşiğe varmamış beklenen dilimler. Bitmiş
-    maçta sayacı olan ("veri yok" denmiş) dilim eksik sayılmaz (FX-23).
+    maçta sayacı olan ("veri yok" denmiş) dilim eksik sayılmaz.
     """
     unavailable = _read(directory / "_unavailable.json")
     counts = {str(k): int(v) for k, v in unavailable.items()} if isinstance(unavailable, dict) else {}
@@ -131,8 +131,8 @@ def file_missing(directory: Path) -> Tuple[str, ...]:
     failed_last = {str(k) for k, v in status.items() if isinstance(v, dict) and "error" in v} \
         if isinstance(status, dict) else set()
     missing: List[str] = []
-    # Maçın sporunun ve evresinin beklediği dilimler (FX-16'dan beri futbolda pregame_form yok, teniste
-    # point_by_point var; FX-31'den beri istatistik maç başlamadan beklenmez)
+    # Maçın sporunun ve evresinin beklediği dilimler (futbolda pregame_form yok, teniste
+    # point_by_point var; istatistik maç başlamadan beklenmez)
     phase = planning.phase_of(classify_status(event).value) if isinstance(event, dict) else None
     for key in planning.expected_slice_keys(event_sport_slug(event) if isinstance(event, dict) else None,
                                             phase=phase):
@@ -215,7 +215,7 @@ def test_written_events(store: Store) -> None:
     # İki kesin "veri yok": kadro artık beklenmez, maç tamdır
     settled = put(store, _payload(pl, sf.PL_2526, 9300003), have=tuple(k for k in REQUIRED if k != "lineups"),
                   empty=("lineups",), empties=2)
-    # Tek "veri yok": bitmiş maçta tamlık için çözülmüş sayılır (FX-23); planlayıcı onu doğrulamak için bir kez
+    # Tek "veri yok": bitmiş maçta tamlık için çözülmüş sayılır; planlayıcı onu doğrulamak için bir kez
     # daha ister
     once = put(store, _payload(pl, sf.PL_2526, 9300004), have=tuple(k for k in REQUIRED if k != "h2h"),
                empty=("h2h",), empties=1)
@@ -286,7 +286,7 @@ def test_threshold(store: Store) -> None:
 
 
 def test_one_no_data_answer_is_resolved_only_for_a_finished_match(store: Store) -> None:
-    """FX-23: bitmemiş maçta tek "veri yok" çözülmüş sayılmaz (maç sürerken veri daha gelebilir)."""
+    """Bitmemiş maçta tek "veri yok" çözülmüş sayılmaz (maç sürerken veri daha gelebilir)."""
     finished = put(store, _payload(sf.PL, sf.PL_2627, 9300041), have=tuple(k for k in REQUIRED if k != "lineups"),
                    empty=("lineups",), empties=1)
     state = _state(store, finished)
@@ -298,7 +298,7 @@ def test_one_no_data_answer_is_resolved_only_for_a_finished_match(store: Store) 
 
 def test_a_no_data_answer_taken_while_the_match_was_on_does_not_resolve_it_after_the_end(store: Store) -> None:
     """
-    FX-27 V5: maç oynanırken alınan "veri yok" sayılmadan kaydedilir (durum `empty`, sayaç 0). Maç bitince o
+    Maç oynanırken alınan "veri yok" sayılmadan kaydedilir (durum `empty`, sayaç 0). Maç bitince o
     kayıt tamlığa girmez: bitişten sonraki ilk istek onu sayana kadar dilim çözülmemiştir ve yeniden istenir.
     """
     event_id = put(store, _payload(sf.PL, sf.PL_2627, 9300051), have=tuple(k for k in REQUIRED if k != "lineups"))

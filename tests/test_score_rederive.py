@@ -1,5 +1,5 @@
 """
-F10 (FX-23): uzatmasız doğrudan penaltıya giden futbol maçının kayıtlı skoru nasıl düzelir.
+Uzatmasız doğrudan penaltıya giden futbol maçının kayıtlı skoru nasıl düzelir.
 
 Skor çizelgesi (`scores_json`) katalogda saklanır ve yükten türetilir (sofascore_scraper/store/derive.py). Kural
 değişince DERIVE_VERSION arttı; eski sürümle yazılmış katalog ilk açılışta dosyalardan yeniden kurulur. Bu test o

@@ -316,7 +316,7 @@ def report_exception(exc: BaseException) -> None:
 
 
 def _connection_answered() -> None:
-    """Sürecin bağlantı durumu (sofascore_scraper/bridge_health.py `ConnectionState`; FX-19): son istek yanıt aldı."""
+    """Sürecin bağlantı durumu (sofascore_scraper/bridge_health.py `ConnectionState`): son istek yanıt aldı."""
     from sofascore_scraper import bridge_health
 
     bridge_health.record_answer()

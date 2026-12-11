@@ -1,5 +1,5 @@
 """
-Takım, oyuncu ve maç takipleri maçlarını indirir (plan maddesi FX-19; sofascore_scraper/services/follow_sync.py ve
+Takım, oyuncu ve maç takipleri maçlarını indirir (sofascore_scraper/services/follow_sync.py ve
 sofascore_scraper/services/sync.py):
 
   * takımın listesi `next/0` ve `last/n` sayfaları, oyuncunun yalnızca `last/n`; pencere takibin `seasons`'ından
@@ -7,13 +7,13 @@ sofascore_scraper/services/sync.py):
     durur;
   * ihtiyaç: bitmiş ve eksik maç `full`; bilinmeyen ve bitmemiş maç yalnızca `/event`; tamam olan maç istenmez;
     maç takibinin başlaması gereken maçı yeniden okunur;
-  * veri seçimi takiplerinkidir: takımın seçimi (P27, maçın takımı), oyuncunun seçimi listesinden gelen maçlarda;
+  * veri seçimi takiplerinkidir: takımın seçimi (maçın takımı), oyuncunun seçimi listesinden gelen maçlarda;
   * eşitleme: adı verilen takipler (`FollowsSyncSpec`), hedefsiz eşitlemede her etkin takip; okunamayan liste
     `failed_listings`'te ve iş `partial`; iptal ve devre kesici;
   * `POST /api/v1/jobs` ile takım takibinin eşitlemesi uçtan uca (gerçek bağlam, sahte SofaScore);
   * `ssc sync --follow` ve `--dry-run`.
 
-Ağ yok: istekler tests/fakes/sofascore.py'nin sahte taşıyıcısına gider (G-01'in dünyası). Liste sayfaları dünyanın
+Ağ yok: istekler tests/fakes/sofascore.py'nin sahte taşıyıcısına gider. Liste sayfaları sahte dünyanın
 maç nesnelerinden kurulur; biçimleri tests/fixtures/fx19 örnekleriyle aynıdır.
 """
 from __future__ import annotations

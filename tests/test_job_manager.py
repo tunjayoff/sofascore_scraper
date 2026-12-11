@@ -487,7 +487,7 @@ def test_breaker_reason_maps_to_an_error_code_of_the_table(reason: str, code: st
 
 def test_job_from_record_normalises_old_rows() -> None:
     base = {"id": "j", "kind": "fetch", "started_at": "2026-10-01T12:00:00+00:00", "payload": {"mode": "full"}}
-    # D15: eski `completed` satırı, başarısız maçı olsa da olduğu gibi okunur; yalnızca devre kesici bayrağına bakılır
+    # Eski `completed` satırı, başarısız maçı olsa da olduğu gibi okunur; yalnızca devre kesici bayrağına bakılır
     assert job_from_record({**base, "status": "completed", "matches_failed": 3}).state is JobState.SUCCEEDED
     assert job_from_record({**base, "status": "completed", "circuit_breaker_triggered": True}).state is JobState.PARTIAL
     assert job_from_record({**base, "status": "partial"}).state is JobState.PARTIAL
@@ -779,7 +779,7 @@ def test_the_ticker_writes_heartbeats(manager: JobManager, store: JobStore) -> N
 
     manager.submit(JobKind.FETCH, {}, body, origin=WEB, background=False)
     assert beats[1] > beats[0]
-    assert (manager_mod.CANCEL_POLL_SECONDS, manager_mod.HEARTBEAT_SECONDS) == (1.0, 5.0)  # tasarımdaki aralıklar
+    assert (manager_mod.CANCEL_POLL_SECONDS, manager_mod.HEARTBEAT_SECONDS) == (1.0, 5.0)  # varsayılan aralıklar
 
 
 def test_progress_events_are_coalesced_and_the_last_one_is_kept(store: JobStore) -> None:
@@ -1112,7 +1112,7 @@ def test_web_job_is_recorded_with_its_kind_origin_and_spec(web: Any) -> None:
     assert job.result["details_done"] == 3 and job.result["schedule_empty_seasons"] == 0
     assert web.jobs.get_job(job.id)["log"][-1] == "[Completed] Finished"
     types = [event.type for event in web.manager.events(job.id)]
-    assert types[0] == "started" and types[-1] == "finished" and types.count("phase") == 1  # details (EX-1: export yok)
+    assert types[0] == "started" and types[-1] == "finished" and types.count("phase") == 1  # yalnızca details (export yok)
 
 
 def test_web_job_stopped_by_the_breaker_is_partial_and_still_renders_completed(web: Any) -> None:
@@ -1265,7 +1265,7 @@ def test_cli_runs_appear_in_the_job_history(cli: Any, data_dir: Path, argv: List
     try:
         (row,) = web_store.list_jobs()
         assert (row["id"], row["status"], row["is_running"]) == (job.id, "completed", False)
-        assert "mode" not in row["payload"]  # 2.x arayüzünün iş kartı başlığı 3.1'de yazılmaz (P30)
+        assert "mode" not in row["payload"]  # 2.x arayüzünün iş kartı başlığı 3.1'de yazılmaz
         assert row["log"][0] == "[Running] Checking which matches need details..."
     finally:
         web_store.close()
@@ -1273,14 +1273,14 @@ def test_cli_runs_appear_in_the_job_history(cli: Any, data_dir: Path, argv: List
 
 def test_cli_job_stopped_by_the_breaker_is_partial_and_exits_with_4(cli: Any) -> None:
     cli.state["breaker"] = "403"
-    assert cli.call("sync") == 4  # P19: devre kesici 4 (önce 2)
+    assert cli.call("sync") == 4  # devre kesici çıkış kodu 4
     (job,) = cli.jobs()
     assert job.state is JobState.PARTIAL and job.error.code == "blocked"
 
 
 def test_cli_job_with_a_storage_error_is_failed_and_exits_with_5(cli: Any, capsys: pytest.CaptureFixture[str]) -> None:
     cli.state["error"] = StorageError.from_exception(OSError(errno.ENOSPC, os.strerror(errno.ENOSPC)), "/data/x")
-    assert cli.call("sync") == 5  # P19: depolama hatası 5 (önce 1)
+    assert cli.call("sync") == 5  # depolama hatası çıkış kodu 5
     (job,) = cli.jobs()
     assert job.state is JobState.FAILED and job.error.code == "storage_error"
     assert "/data/x" in capsys.readouterr().err
@@ -1308,7 +1308,7 @@ def test_cli_job_cancelled_from_another_store_ends_like_ctrl_c(
     cli: Any, capsys: pytest.CaptureFixture[str], argv: List[str]
 ) -> None:
     cli.state["cancel"] = True
-    assert cli.call(*argv) == 130  # P19: iptal edilen iş 130 (önce 0)
+    assert cli.call(*argv) == 130  # iptal edilen iş çıkış kodu 130
     (job,) = cli.jobs()
     assert job.state is JobState.CANCELLED and job.cancel_requested is True
     captured = capsys.readouterr()

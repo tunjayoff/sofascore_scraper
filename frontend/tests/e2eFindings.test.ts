@@ -27,8 +27,8 @@ import { callsTo, flush, mockFetch } from './helpers'
 import { axeViolations, event, FakeES, follow, job, mountScreen, page, setting, settingsDoc, slice, sport, status, useFakeES } from './v1'
 
 /**
- * FX-24: the findings of the end-to-end test of the web UI against the real SofaScore (F5 to F37 of the
- * orchestrator's list), one block per finding. No request leaves the test.
+ * Findings of the end-to-end test of the web UI against the real SofaScore, one block per finding. No
+ * request leaves the test.
  */
 const t = i18n.global.t
 let wrappers: VueWrapper[] = []
@@ -189,7 +189,7 @@ describe('F12, F31, F32: search hits in the reader’s words', () => {
     await w.find('[data-testid="editor-search"]').trigger('submit')
     await flush()
     expect(callsTo(f, 'POST /api/v1/tournaments/search')).toHaveLength(1)
-    // no row is a "Team": the tennis player is a player, with the player icon (FX-26: one list, a kind per row)
+    // no row is a "Team": the tennis player is a player, with the player icon (one list, a kind per row)
     expect(w.find('[data-hit-kind="team"]').exists()).toBe(false)
     expect(w.findAll('[data-hit-kind="player"]').map((o) => o.attributes('data-hit'))).toEqual(['team:412345', 'player:70996', 'player:99001'])
     expect(w.find('[data-hit="team:412345"] [data-testid="hit-kind"]').text()).toBe('Oyuncu')
@@ -413,7 +413,7 @@ describe('F11: the odds of a match as a table', () => {
   }
   const odds = (key: string, markets: unknown[]) => list([{ event_id: 9100003, key, provider_id: 1, fetched_at_utc: '2026-10-07T19:45:45Z', markets }])
   const featured = [fullTime, { ...fullTime, label: 'fullTime' }]
-  // B4: the server's known bookmakers; no betting link is part of the answer
+  // The server's known bookmakers; no betting link is part of the answer
   const providers = list([
     { id: 1, name: 'bet365', country: 'international', configured: true },
     { id: 1528, name: 'bet365 Türkiye', country: 'TR', configured: false },
@@ -443,7 +443,7 @@ describe('F11: the odds of a match as a table', () => {
     // the latest read only, of the featured list first
     expect(String(callsTo(f, 'GET /api/v1/events/9100003/odds/odds_featured')[0][0])).toContain('history=false')
     const view = w.find('[data-testid="odds-view"]')
-    // the bookmaker by name, not "Bookmaker 1" (B4, M20)
+    // the bookmaker by name, not "Bookmaker 1"
     expect(view.find('[data-testid="odds-provider"]').text()).toBe('bet365')
     expect(view.text()).not.toContain(t('ui.odds.provider', { id: 1 }))
     const markets = view.findAll('[data-testid="odds-market"]')

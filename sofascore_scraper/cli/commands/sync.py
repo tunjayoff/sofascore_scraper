@@ -1,5 +1,5 @@
 """
-İndirme komutları (docs/design/02-services.md bölüm 4.1; plan maddesi P19): `sync`, `fetch event|tournament`,
+İndirme komutları: `sync`, `fetch event|tournament`,
 `refresh`. Üçü de eşitleme servisini (sofascore_scraper/services/sync.py) bir iş olarak çalıştırır.
 
     ssc sync                                   takip edilen her turnuva: sezon listeleri, programlar, detaylar
@@ -11,12 +11,12 @@
     ssc fetch tournament 17 --season 61627     bir turnuvanın sezonu (ya da bütün sezonları)
     ssc refresh [--tournament 17] [--include-legacy]   yalnızca geçici kayıtların /event'i
 
-Her iş (P11'in iş yöneticisi, sofascore_scraper/jobs/manager.py) veri dizininin `writer` kilidini alır, iş geçmişine yazılır
+Her iş (iş yöneticisi, sofascore_scraper/jobs/manager.py) veri dizininin `writer` kilidini alır, iş geçmişine yazılır
 (web arayüzünde görünür, `ssc jobs` ile okunur, başka bir süreçten iptal edilebilir) ve bu süreçte çalışır.
 
   * Kilit başka bir süreçteyse iş başlamaz: sahibi `error.details.holder`dadır, çıkış kodu 6. `--wait N`
     kilidi N saniye bekler.
-  * Çıkış kodları (bölüm 4.5): 0 başarı ya da yapılacak iş yok; 3 iş bitti ama bazı maçlar ya da listeler
+  * Çıkış kodları: 0 başarı ya da yapılacak iş yok; 3 iş bitti ama bazı maçlar ya da listeler
     alınamadı (`partial`); 4 devre kesici SofaScore'un engellemesi yüzünden işi durdurdu; 5 depolama hatası;
     6 kilit başkasında; 130 / 143 Ctrl+C / SIGTERM ile iptal (ya da iş başka bir süreçten iptal edildi: 130).
     Sinyalde sonuç yine yazılır (sofascore_scraper/cli/signals.py); ikinci sinyal süreci hemen bitirir.
@@ -27,7 +27,7 @@ Her iş (P11'in iş yöneticisi, sofascore_scraper/jobs/manager.py) veri dizinin
   * Yapılandırılmış sink'ler (`[[sink]]`) işten önce kaydedilir ve işten sonra en çok 10 sn boşaltılır
     (`sinks.drain_at_exit`): işin `job.started` / `job.finished` olayları da onlara gider.
 
-Turnuvalar takip tablosundan gelir (plan maddesi FX-13): leagues.txt'in, yapılandırma dosyasının `[[follow]]`
+Turnuvalar takip tablosundan gelir: leagues.txt'in, yapılandırma dosyasının `[[follow]]`
 girdilerinin, API'nin ve `ssc follows add`in etkin turnuva takipleri, her biri kendi sezon seçimiyle
 (sofascore_scraper/services/sync.py `sync_targets`). `--tournament` takip edilmeyen bir turnuvayı da indirir (bütün sezonları). Ağır içe aktarmalar (servisler, Store, istek katmanı) işlevlerin içindedir.
 """
@@ -156,7 +156,7 @@ def build_service_context(data_dir: str) -> "ServiceContext":
 def results_only_on_stdout() -> Iterator[None]:
     """
     Blok boyunca `print()` satırları stderr'e gider: indiricilerin eski ilerleme satırları ("Fetching match
-    details...", "Done: 4/4 matches") stdout'a, yani komutun sonucuna karışmaz (bölüm 4.4). Sonuç bloktan sonra
+    details...", "Done: 4/4 matches") stdout'a, yani komutun sonucuna karışmaz. Sonuç bloktan sonra
     yazılır.
     """
     with contextlib.redirect_stdout(sys.stderr):
@@ -318,7 +318,7 @@ def run_sync_job(inv: Invocation, ctx: "ServiceContext", spec: "SyncSpec", *, ki
     """
     Eşitleme servisini bir iş olarak bu süreçte çalıştırır (`writer` kilidiyle). `before(ctx)` işin içinde,
     servisten önce çalışır (`--recheck-unavailable`); döndürdüğü `JobRun.recheck` olur. İşin belirtimi API'nin
-    gövdesiyle aynı alanlarla kaydedilir (FX-20, sofascore_scraper/services/job_spec.py), hedeflerin adlarıyla; event_ids:
+    gövdesiyle aynı alanlarla kaydedilir (sofascore_scraper/services/job_spec.py), hedeflerin adlarıyla; event_ids:
     kimliğiyle seçilen maçlar (`ssc fetch event`).
 
     Kilit alınamazsa LeaseHeld (sahibiyle); depolama hatası StorageError olarak çıkar (iş `failed` kaydedilir).
@@ -384,7 +384,7 @@ def run_sync_job(inv: Invocation, ctx: "ServiceContext", spec: "SyncSpec", *, ki
 
 
 def exit_code_of_run(run: JobRun) -> int:
-    """İşin çıkış kodu (bölüm 4.5): sinyal 130/143; başka süreçten iptal 130; devre kesici 4; kısmi 3; yoksa 0."""
+    """İşin çıkış kodu: sinyal 130/143; başka süreçten iptal 130; devre kesici 4; kısmi 3; yoksa 0."""
     if run.signal_number is not None:
         return signals.exit_code_of(run.signal_number)
     result = run.result
@@ -400,7 +400,7 @@ def exit_code_of_run(run: JobRun) -> int:
 
 
 def run_data(run: JobRun) -> Dict[str, Any]:
-    """İşin `--json` verisi (bölüm 4.4): kimlik, durum, sayılar, durdurulma nedeni, süre."""
+    """İşin `--json` verisi: kimlik, durum, sayılar, durdurulma nedeni, süre."""
     result = run.result
     progress: Mapping[str, Any] = result.progress if result is not None else {}
     total = int(progress.get("details_total") or 0)
@@ -594,7 +594,7 @@ def plan_sync(ctx: "ServiceContext", spec: "SyncSpec") -> Dict[str, Any]:
 
 def _plan_follows(ctx: "ServiceContext", spec: "SyncSpec", needs: Dict[str, int]) -> Tuple[Dict[str, int], int]:
     """
-    Takım, oyuncu ve maç takiplerinin payı (FX-19): takip sayıları ve en az istek. Takımın ve oyuncunun listesi
+    Takım, oyuncu ve maç takiplerinin payı: takip sayıları ve en az istek. Takımın ve oyuncunun listesi
     istek atmadan bilinmez: takım en az iki sayfa (`next/0`, `last/0`), oyuncu bir sayfa; maçları listeye bağlıdır.
     Maç takipleri katalogdan planlanır ve `needs`'e eklenir.
     """

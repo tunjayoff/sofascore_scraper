@@ -2,9 +2,9 @@ import type { BridgeHealth, ConnectionStatus, JobState } from '@/api/v1/schema'
 import type { UiIconName } from '@/ui/UiIcon.vue'
 
 /**
- * One meaning, one look (05-web-ui.md 4.6): every status has one tone, one icon and one word, the same on
+ * One meaning, one look: every status has one tone, one icon and one word, the same on
  * every screen. The words are locale keys (`ui.status.<thing>.<value>`), never the server's text. The
- * vocabularies of events, slices, sinks and follows join with the screens that show them (P21).
+ * vocabularies of events, slices, sinks and follows join with the screens that show them.
  */
 export type Tone = 'ok' | 'warn' | 'danger' | 'info' | 'neutral'
 
@@ -21,8 +21,8 @@ export const JOB_STATES: Record<JobState, StatusLook> = {
 }
 
 /**
- * The connection as shown (FX-14a, FX-14b): the bridge's state, and while that is `ok` the server's own
- * view of its requests (`/status.connection`, FX-19): nothing answered yet (`untried`), the last request
+ * The connection as shown: the bridge's state, and while that is `ok` the server's own
+ * view of its requests (`/status.connection`): nothing answered yet (`untried`), the last request
  * failed (`failing`), the last connection check of this server failed and nothing succeeded since
  * (`checkFailed`). So the UI never says "Connected" before a request has been answered, and every browser
  * shows the same state.
@@ -42,7 +42,7 @@ const ms = (iso: string | null | undefined) => (iso ? Date.parse(iso) : NaN)
 
 type ConnectionSource = {
   bridge: Pick<BridgeHealth, 'state' | 'last_success_at' | 'last_failure_at'>
-  /** `/status.connection` (FX-19); a server before it has none, and the bridge's times are read instead. */
+  /** `/status.connection`; an older server has none, and the bridge's times are read instead. */
   connection?: Pick<ConnectionStatus, 'state' | 'last_success_at' | 'last_check'> | null
 }
 
@@ -68,7 +68,7 @@ export function connectionState(s: ConnectionSource | null | undefined): Connect
 }
 
 /**
- * A sink (6.13, 4.6): `delivering` (ok), `retrying` (the last delivery failed), `behind` (the oldest
+ * A sink: `delivering` (ok), `retrying` (the last delivery failed), `behind` (the oldest
  * undelivered event is older than a minute), `pending` (nothing delivered yet), `unserved` (no process holds
  * the `sinks` lease, so nothing is delivered right now). The API has no `disabled` state yet.
  */
@@ -82,7 +82,7 @@ export const SINK: Record<SinkState, StatusLook> = {
   unserved: { tone: 'neutral', icon: 'pause', key: 'ui.status.sink.unserved' },
 }
 
-/** "Behind" starts when the oldest undelivered event is older than this (6.13). */
+/** "Behind" starts when the oldest undelivered event is older than this. */
 export const SINK_BEHIND_S = 60
 
 export function sinkState(s: { state: string; served: boolean; lag_seconds?: number | null }): SinkState {
@@ -93,7 +93,7 @@ export function sinkState(s: { state: string; served: boolean; lag_seconds?: num
   return 'delivering'
 }
 
-/** The platform's class of an event status (`Event.status.class`, 4.6). */
+/** The platform's class of an event status (`Event.status.class`). */
 export const EVENT_CLASS: Record<string, StatusLook> = {
   not_started: { tone: 'neutral', icon: 'clock', key: 'ui.status.event.not_started' },
   live: { tone: 'info', icon: 'jobs', key: 'ui.status.event.live' },
@@ -103,7 +103,7 @@ export const EVENT_CLASS: Record<string, StatusLook> = {
   unknown: { tone: 'neutral', icon: 'circle', key: 'ui.status.event.unknown' },
 }
 
-/** The state of a stored slice (`Slice.state`, 4.6). */
+/** The state of a stored slice (`Slice.state`). */
 export const SLICE_STATE: Record<string, StatusLook> = {
   ok: { tone: 'ok', icon: 'okCircle', key: 'ui.status.slice.ok' },
   empty: { tone: 'neutral', icon: 'circle', key: 'ui.status.slice.empty' },
@@ -111,14 +111,14 @@ export const SLICE_STATE: Record<string, StatusLook> = {
   not_requested: { tone: 'neutral', icon: 'circle', key: 'ui.status.slice.not_requested' },
 }
 
-/** Where a follow comes from (4.6): the config file is locked, leagues.txt is the old league list, the API's is added here. */
+/** Where a follow comes from: the config file is locked, leagues.txt is the old league list, the API's is added here. */
 export const FOLLOW_ORIGIN: Record<string, StatusLook> = {
   config: { tone: 'neutral', icon: 'lock', key: 'ui.status.origin.config' },
   legacy: { tone: 'neutral', icon: 'classic', key: 'ui.status.origin.legacy' },
   api: { tone: 'neutral', icon: 'plus', key: 'ui.status.origin.api' },
 }
 
-/** The health pill: one word and a tone for the whole server (3.3); `untried` before any answer (FX-14a). */
+/** The health pill: one word and a tone for the whole server; `untried` before any answer. */
 export type HealthLevel = 'ok' | 'attention' | 'blocked' | 'unknown' | 'untried'
 
 export const HEALTH: Record<HealthLevel, StatusLook> = {

@@ -10,10 +10,10 @@ import { MIN_CHARS, normalize, useSuggest, type Suggestion } from '@/app/suggest
 import { hitPlace, hitTraits, kindIcon, playerTeam } from './followText'
 
 /**
- * The follow editor's search (6.3 step 1; FX-20): a combobox that suggests while typing, like the site.
+ * The follow editor's search (step 1): a combobox that suggests while typing, like the site.
  * Follows and stored names show at once, SofaScore's leagues, teams and players after a short pause
  * (`useSuggest`), all in one list in SofaScore's relevance order (local names on top), each row with its kind
- * (League, Team, Player), sport, country and "already added" (FX-26, M17). Arrow keys move,
+ * (League, Team, Player), sport, country and "already added". Arrow keys move,
  * Enter picks (or, with nothing chosen, searches at once), Esc closes the list. Picking emits `pick`; the
  * editor fills step 1 with it. `search(q)` runs the search at once (the quick search's `?q=`).
  */
@@ -64,7 +64,7 @@ function pick(item: Suggestion | undefined) {
   emit('pick', { ...item.hit, followed: item.followed })
 }
 
-/** Search at once, without the pause; one hit not added yet is picked (the quick search's FX-14a rule). */
+/** Search at once, without the pause; if there is a single hit not added yet, it is picked automatically. */
 async function search() {
   open.value = true
   active.value = -1
@@ -197,7 +197,7 @@ const sourceText = (item: Suggestion) => (item.source === 'catalog' ? t('ui.sugg
   border-radius: var(--r-control);
   background: var(--surface);
 }
-/* her satırın türü (Lig, Takım, Oyuncu): sonuçlar türe göre gruplanmaz, SofaScore'un sırasıyla gelir (FX-26) */
+/* her satırın türü (Lig, Takım, Oyuncu): sonuçlar türe göre gruplanmaz, SofaScore'un sırasıyla gelir */
 .u-suggest-kind {
   padding: 0 var(--sp-2);
   border: 1px solid var(--border);

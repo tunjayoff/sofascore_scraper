@@ -1,5 +1,5 @@
 """
-Store'un hata iletileri İngilizcedir (FX-25): CLI hatasında, işin `error.message`ında, günlükte ve v1 hata
+Store'un hata iletileri İngilizcedir: CLI hatasında, işin `error.message`ında, günlükte ve v1 hata
 gövdesinin `details.store_message` / `reason` alanlarında kullanıcıya ulaşırlar.
 
 İstisna: kodun kendi yanlış kullanımını bildiren ValueError'lar (sabit argümanlarla çağrılır, kullanıcıya
@@ -77,7 +77,7 @@ def test_schema_too_new_and_an_invalid_manifest_say_it_in_english() -> None:
     assert "invalid kind 'nope'" in str(caught.value)
 
 
-# --- doğrulama ve taramaların sorun metinleri (B2) ---------------------------------------------------------
+# --- doğrulama ve taramaların sorun metinleri --------------------------------------------------------------
 
 # Türkçe harf taşıyabilen, metin olmayan sabitler: 2.x'in CSV sütun adları (veri) ve arama katlamasının tablosu
 NOT_TEXT = {

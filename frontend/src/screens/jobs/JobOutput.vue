@@ -10,7 +10,7 @@ import { ageText, countLabel, countShown, jobNames, leagueName, scopeText } from
 import { seasonName } from '@/screens/events/eventText'
 
 /**
- * What a finished data job produced (6.9 "Output"): the export file and the backup with a download
+ * What a finished data job produced ("Output"): the export file and the backup with a download
  * button, what a clear removed (by scope, or one league's data), what the clean-up of old odds snapshots
  * removed, what a rebuild of the index found, and what a restore check would do or a restore did (the
  * index rebuilt, the check after it). Everything comes from the job's `result`, read defensively: a field

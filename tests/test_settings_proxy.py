@@ -1,7 +1,7 @@
 """
 Proxy ayarları web API'sinde (`/api/v1/settings`): parola asla tam dönmez, log'a yazılmaz; maskeli adres geri
 gönderildiğinde saklanan parola korunur, başka bir uca gönderilecekse yeniden yazılması istenir
-(sofascore_scraper/web/api/proxy.py). 2.x'in `/api/settings` yolu aynı kuralı uyguluyordu; 3.1'de kalktı (P30).
+(sofascore_scraper/web/api/proxy.py). 2.x'in `/api/settings` yolu aynı kuralı uyguluyordu; 3.1'de kalktı.
 """
 from __future__ import annotations
 
@@ -151,7 +151,7 @@ def test_masked_password_is_kept_for_the_same_scheme_host_and_port(stored):
         f"http://scraper:{PROXY_PASSWORD_MASK}@proxy.example:1080",  # başka port
         f"http://scraper:{PROXY_PASSWORD_MASK}@proxy.example",  # port silinmiş
         f"http://scraper:{PROXY_PASSWORD_MASK}@proxy.example:80a",  # okunamayan port
-        f"socks5://scraper:{PROXY_PASSWORD_MASK}@PROXY.example:1080",  # FX-2'den önce parolayı koruyan istek (#23)
+        f"socks5://scraper:{PROXY_PASSWORD_MASK}@PROXY.example:1080",  # eskiden parolayı koruyan istek (#23)
     ],
 )
 def test_stored_password_is_not_sent_to_a_different_proxy(submitted):

@@ -1,11 +1,11 @@
 """
-catalog.db: bağlantılar, şema ve sürüm denetimi (docs/design/01-storage.md, bölüm 3.2, 3.3, 6.2, 6.3, 7.2).
+catalog.db: bağlantılar, şema ve sürüm denetimi.
 
 Katalog, yük dosyalarının türetilmiş SQLite dizinidir: silinebilir ve dosyalardan yeniden kurulur. Bu
 yüzden göç betiği yoktur; dosyanın şema sürümü (PRAGMA user_version) ya da türetme sürümü
 (`meta.derive_version`) koddakinden farklıysa katalog yeniden kurulur (kuran: dizinleyici).
 
-Bağlantı kuralları (bölüm 3.2); state.db ile ortak olan kısım sofascore_scraper/store/sqlite.py'de durur:
+Bağlantı kuralları; state.db ile ortak olan kısım sofascore_scraper/store/sqlite.py'de durur:
   * İş parçacığı başına bir bağlantı (thread-local), `isolation_level=None`, işlemler açıkça başlatılır.
   * Her yeni bağlantıya `configure` PRAGMA'ları uygular: WAL, busy_timeout 5 sn, foreign_keys,
     temp_store MEMORY, journal_size_limit 64 MB, synchronous NORMAL.
@@ -13,8 +13,8 @@ Bağlantı kuralları (bölüm 3.2); state.db ile ortak olan kısım sofascore_s
     aynı anda yalnızca bir süreç kullanabilir.
   * Yazma işlemleri hep `BEGIN IMMEDIATE` ile başlar (`Catalog.write`): yazar kilidi en başta bekler,
     ortada kilit yükseltirken hata almaz. Süre dolarsa StoreBusy. Katalogun yazma kilidi, veri dizinindeki
-    bütün yük yazımlarının süreçler arası kilididir (bölüm 6.2).
-  * Okuyucular kilit almaz; WAL her okuma işlemine tutarlı bir anlık görüntü verir (bölüm 6.3).
+    bütün yük yazımlarının süreçler arası kilididir.
+  * Okuyucular kilit almaz; WAL her okuma işlemine tutarlı bir anlık görüntü verir.
 
 `configure`, `check_sqlite_version`, `is_busy_error` ve `to_store_error` sofascore_scraper/store/sqlite.py'den gelir ve
 eski adlarıyla buradan da içe aktarılabilir. `split_statements` aynı bölücüdür; yarım betikte ValueError
@@ -58,9 +58,9 @@ logger = logging.getLogger(__name__)
 
 PathLike = Union[str, "os.PathLike[str]"]
 
-CATALOG_SCHEMA = 2  # PRAGMA user_version; sofascore_scraper/store/schema/catalog.sql değişince artırılır (2: P30)
+CATALOG_SCHEMA = 2  # PRAGMA user_version; sofascore_scraper/store/schema/catalog.sql değişince artırılır
 APPLICATION_ID = 0x53464331  # "SFC1": dosyanın bir SofaScore kataloğu olduğunu işaretler
-REOPEN_CHECK_SECONDS = 1.0  # dosyanın yerine yenisi konmuş mu: en çok bu sıklıkta bakılır (bölüm 6.3)
+REOPEN_CHECK_SECONDS = 1.0  # dosyanın yerine yenisi konmuş mu: en çok bu sıklıkta bakılır
 
 SCHEMA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "schema", "catalog.sql")
 
@@ -78,7 +78,7 @@ _SCHEMA_NAME_RE = re.compile(r"[a-z][a-z0-9_]{0,30}")
 
 # --- bağlantıdan bağımsız yardımcılar -----------------------------------------------------------------
 
-_set_journal_mode = _sqlite.set_journal_mode  # ST-06'daki adı; WAL'a geçişi yeniden deneyen ortak işlev
+_set_journal_mode = _sqlite.set_journal_mode  # eski adı; WAL'a geçişi yeniden deneyen ortak işlev
 
 
 def split_statements(script: str) -> List[str]:
@@ -418,7 +418,7 @@ class Catalog:
                            çağırmalı. O ana kadar sonraki açılışlar "derive_version" görür, yani yarıda
                            kalan bir kurulum kendini kullanılabilir göstermez.
           "derive_version" şema uyuyor: yerinde yeniden kurulur.
-          diğerleri        dosyaya dokunulmadı: yeni dosya kurulup bunun yerine konmalı (bölüm 3.4).
+          diğerleri        dosyaya dokunulmadı: yeni dosya kurulup bunun yerine konmalı.
         """
         state = self.inspect()
         if state.rebuild_reason == REBUILD_MISSING and create:

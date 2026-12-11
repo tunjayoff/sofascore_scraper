@@ -1,5 +1,5 @@
 """
-Durdurma, maç detayı indirmesini maçların arasında keser (P13'ten beri tek yol: sofascore_scraper/services/pipeline.py).
+Durdurma, maç detayı indirmesini maçların arasında keser (tek yol: sofascore_scraper/services/pipeline.py).
 
 Ağ yok: istekler tests/fakes/sofascore.py'deki sahte taşıyıcıya gider; istek katmanı ve Store gerçektir.
 """
@@ -69,7 +69,7 @@ def test_a_league_plan_honors_cancel_in_one_session(fake: FakeSofaScore, tmp_pat
 def test_a_resume_right_after_a_cancel_does_not_ask_the_stored_matches_again(
         fake: FakeSofaScore, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """
-    Bulgu F29: durdurup hemen sürdürmek, saniyeler önce saklanan maçları yeniden istiyordu. Sebep, "veri yok"
+    Durdurup hemen sürdürmek, saniyeler önce saklanan maçları yeniden istiyordu. Sebep, "veri yok"
     yanıtı alan dilimlerin (9100002: iki dilim) doğrulanmak için hemen yeniden istenmesiydi. Varsayılan bekleme
     (`fetch.confirm_empty_after_seconds`, 60 sn) içinde sürdürülen iş yalnızca kalan maçları ister; bekleme
     geçince (burada 0) doğrulama yapılır ve dilimler artık beklenmez.

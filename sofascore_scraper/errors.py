@@ -1,9 +1,8 @@
 """
-Platform hataları ve hata tablosu: üç yüz (CLI, HTTP API, Python kitaplığı) için tek kaynak
-(docs/design/02-services.md bölüm 2.6).
+Platform hataları ve hata tablosu: üç yüz (CLI, HTTP API, Python kitaplığı) için tek kaynak.
 
 Tablo her hata kodu için sınıfı, CLI çıkış kodunu ve HTTP durumunu verir. `describe errors` bu tabloyu
-yazdırır; CLI çıkış kodunu, API v1 (P20) HTTP durumunu buradan okur. Kodlar sözleşmenin parçasıdır:
+yazdırır; CLI çıkış kodunu, API v1 HTTP durumunu buradan okur. Kodlar sözleşmenin parçasıdır:
 eklenebilir, anlamı değiştirilemez.
 
 İki tür sınıf vardır:
@@ -21,7 +20,7 @@ Bu modül yalnızca standart kütüphaneyi ve sofascore_scraper/exceptions.py'yi
 paketler kurulmadan da çalışır, Store ise bu modülü içe aktaramaz (katman kuralı). Store sınıfları bu
 yüzden içe aktarılmaz; yüklüyse `sys.modules` üzerinden tanınır.
 
-İletiler (`message`) İngilizcedir ve yerelleştirilmez (02-services.md 4.4).
+İletiler (`message`) İngilizcedir ve yerelleştirilmez.
 """
 from __future__ import annotations
 
@@ -71,7 +70,6 @@ class ErrorSpec:
 EXIT_SIGINT = 128 + int(signal.SIGINT)    # 130
 EXIT_SIGTERM = 128 + int(signal.SIGTERM)  # 143
 
-# Sıra tasarım belgesindeki tablonun sırasıdır (02-services.md 2.6).
 ERROR_TABLE: Tuple[ErrorSpec, ...] = (
     ErrorSpec("invalid_request", "UsageError", 2, (400, 422), "bad arguments or body"),
     ErrorSpec("config_invalid", "ConfigError", 2, (500,), "config file or environment value rejected (HTTP: at start-up)"),
@@ -221,7 +219,7 @@ class Cancelled(_CodedError):
 # diğerleri (`sinks`) çalışan bir servistir.
 _LEASE_WRITER = "writer"
 _LEASE_MAINTENANCE = "maintenance"
-_LEASE_EXPORT = "export"  # web'in dışa aktarma işi (FX-23): bir veri işlemi gibi bildirilir
+_LEASE_EXPORT = "export"  # web'in dışa aktarma işi: bir veri işlemi gibi bildirilir
 # Veri işlemleri `writer` kilidini "op:<ad>" amacıyla tutar (sofascore_scraper/store/jobs.py)
 _OPERATION_PREFIX = "op:"
 

@@ -1,5 +1,5 @@
 /**
- * A modal dialog makes the rest of the page inert while it is open (05-web-ui.md 4.7, 4.9): what lies behind
+ * A modal dialog makes the rest of the page inert while it is open: what lies behind
  * the overlay can be neither clicked, focused nor found by assistive technology, and automation tools that
  * look for a text field by its role find the dialog's field only. The dialog itself is moved to the end of
  * `<body>` (a Teleport in UiDialog.vue), so a dialog opened from a table row is no longer inside that row:

@@ -8,8 +8,8 @@ import { NAV, navFor } from '@/app/nav'
 import { useStatusStore } from '@/app/statusStore'
 
 /**
- * The phone's bottom bar (3.3): Home, Leagues & follows, Matches, Jobs and "More", a sheet that starts with
- * "Add league" and Help (FX-14a), then the other screens.
+ * The phone's bottom bar: Home, Leagues & follows, Matches, Jobs and "More", a sheet that starts with
+ * "Add league" and Help, then the other screens.
  */
 const emit = defineEmits<{ help: [] }>()
 const { t } = useI18n()

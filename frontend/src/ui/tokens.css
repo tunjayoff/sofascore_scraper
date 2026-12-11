@@ -1,9 +1,8 @@
 /*
- * Design tokens of the web UI (docs/design/05-web-ui.md section 4). Components use these variables only,
+ * Design tokens of the web UI. Components use these variables only,
  * never colour values. tests/tokens.test.ts reads this file and checks every text pair against WCAG 2.2 AA.
  *
- * style.css carries the base layer and the page's own rules, which use these colours (the classic views'
- * classes and colour names were pruned from it by FX-20).
+ * style.css carries the base layer and the page's own rules, which use these colours.
  */
 :root {
   --bg: #f4f3ee;
@@ -31,7 +30,7 @@
   --overlay: rgba(23, 25, 30, 0.38);
   --shadow-pop: 0 12px 32px rgba(23, 25, 30, 0.18);
 
-  /* 4.4: spacing, radius */
+  /* spacing, radius */
   --sp-1: 2px;
   --sp-2: 4px;
   --sp-3: 8px;
@@ -45,7 +44,7 @@
   --r-card: 10px;
   --r-pill: 999px;
 
-  /* 4.8: row height by density; compact applies on desktop only (below) */
+  /* row height by density; compact applies on desktop only (below) */
   --row-h: 44px;
   --rail-w: 232px;
 }
@@ -99,7 +98,7 @@ html.dark {
   color: var(--accent);
 }
 
-/* 4.3 typography */
+/* typography */
 .u-display {
   font-size: 1.875rem;
   line-height: 2.25rem;
@@ -165,7 +164,7 @@ html.dark {
   border: 0;
 }
 
-/* ---- surfaces: cards are flat with a 1 px border; only floating parts have a shadow (4.4) ---- */
+/* ---- surfaces: cards are flat with a 1 px border; only floating parts have a shadow ---- */
 .u-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -214,7 +213,7 @@ html.dark {
   font-weight: 600;
 }
 
-/* ---- the small inline coverage bar (decision 12: no chart library) ---- */
+/* ---- the small inline coverage bar (no chart library) ---- */
 .u-minibar {
   display: inline-block;
   width: 48px;
@@ -315,7 +314,7 @@ html.dark {
   cursor: not-allowed;
 }
 @media (max-width: 1023px) {
-  /* touch targets: 44 px on phone and tablet (4.4) */
+  /* touch targets: 44 px on phone and tablet */
   .u-btn-sm {
     min-height: 44px;
   }
@@ -355,7 +354,7 @@ html.dark {
   accent-color: var(--accent);
 }
 
-/* ---- spinner; static when motion is reduced (4.9) ---- */
+/* ---- spinner; static when motion is reduced ---- */
 .u-spinner {
   display: inline-block;
   width: 14px;

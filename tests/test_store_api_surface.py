@@ -367,7 +367,7 @@ def test_public_api_matches_the_snapshot_files():
 
 
 def test_error_classes_are_part_of_the_snapshot():
-    """Bugünkü API yalnızca hata sınıflarıdır (ST-03); görüntünün gerçekten onları içerdiğini sabitler."""
+    """Bugünkü API yalnızca hata sınıflarıdır; görüntünün gerçekten onları içerdiğini sabitler."""
     current = _current()
     assert set(current) >= {"StoreError", "LeaseHeld", "SchemaTooNew", "PayloadCorrupt"}
     assert "class LeaseHeld(StoreError):" in current["LeaseHeld"]

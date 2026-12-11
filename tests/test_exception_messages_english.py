@@ -1,6 +1,6 @@
 """
-İstemcinin hata sınıflarının iletileri İngilizcedir (FX-26, V2): API ve CLI hatalarında, işin `error.message`ında
-ve günlükte kullanıcıya ulaşırlar. Canlı doğrulamada "Not found: … (Durum Kodu: 404)" görülmüştü.
+İstemcinin hata sınıflarının iletileri İngilizcedir: API ve CLI hatalarında, işin `error.message`ında
+ve günlükte kullanıcıya ulaşırlar (önceden "Not found: … (Durum Kodu: 404)" görülebiliyordu).
 """
 from __future__ import annotations
 

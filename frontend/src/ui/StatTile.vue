@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 
-/** A number with a label and an optional small bar (4.7); a link when `to` is given. */
+/** A number with a label and an optional small bar; a link when `to` is given. */
 defineProps<{ label: string; value: string; note?: string; bar?: number | null; to?: RouteLocationRaw }>()
 </script>
 

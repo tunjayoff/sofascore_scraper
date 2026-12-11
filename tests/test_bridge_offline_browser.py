@@ -440,7 +440,7 @@ def test_closed_page_relaunches_with_the_solution_kept_in_the_profile(bridge, si
 
 def test_a_second_bridge_on_a_held_profile_opens_a_temporary_profile(bridge, site):
     """
-    F34 / F36 (FX-23): `ssc serve`in tarayıcısı profili tutarken ikinci bir köprü (ör. yan yana bir `ssc sync`)
+    `ssc serve`in tarayıcısı profili tutarken ikinci bir köprü (ör. yan yana bir `ssc sync`)
     aynı profille başlayamıyordu (Chromium'un SingletonLock'u). Şimdi kardeş geçici profille açar, istek yapar
     ve kapanınca geçici profili siler; ilk köprü çalışmayı sürdürür.
     """

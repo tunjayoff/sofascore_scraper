@@ -7,8 +7,8 @@ ve uzlaştırılması, yazıcılardan sonra kataloğun hali ve kataloğu yeniden
 testin sonunda çalışır (tests/conftest.py); buradaki testler yazıcıları ve denetimin kendisini sınar. Tümü
 çevrimdışıdır: ağ istekleri yamalanır.
 
-Yazıcıların hepsi Store'dadır (maçlar ST-21, listeler ST-22): yazma kataloğu kendisi günceller. Eski düzen
-yazıcılarının kancaları (`shadow_*`) FX-15'te kalktı; eski düzende kayıt kuran testler eski yazıcının dondurulmuş
+Yazıcıların hepsi Store'dadır (maçlar ve listeler): yazma kataloğu kendisi günceller. Eski düzen
+yazıcılarının kancaları (`shadow_*`) kalktı; eski düzende kayıt kuran testler eski yazıcının dondurulmuş
 kopyasını kullanır (tests/legacy_writer.py: dosyalar, ardından tests/catalog_index.py ile dizinleme).
 
 İmzalar mtime'a bakar: elle değiştirilen dizinlerin mtime'ı `bump` ile açıkça ileri alınır.
@@ -94,7 +94,7 @@ OPEN_RECONCILE_ENV = "SOFASCORE_STORAGE__OPEN_RECONCILE_SECONDS"
 
 @pytest.fixture
 def every_open_reconciles(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Karar S17'nin sınırı kapalı: her açılış eski düzen maç dizinlerini tarar (uzlaştırmanın kendisini sınayanlar)."""
+    """Açılıştaki uzlaştırma sınırı kapalı: her açılış eski düzen maç dizinlerini tarar (uzlaştırmanın kendisini sınayanlar)."""
     monkeypatch.setenv(OPEN_RECONCILE_ENV, "0")
 
 
@@ -105,7 +105,7 @@ def differences(store: Store) -> List[str]:
 
 @contextlib.contextmanager
 def serving(event: Dict[str, Any]) -> Any:
-    """Sahte SofaScore (tests/fakes/sofascore.py): yalnızca bu maçın /event'i; yenileme boru hattından geçer (P13)."""
+    """Sahte SofaScore (tests/fakes/sofascore.py): yalnızca bu maçın /event'i; yenileme boru hattından geçer."""
     from fakes.sofascore import FakeSofaScore
 
     fake = FakeSofaScore()
@@ -403,7 +403,7 @@ def test_store_has_the_job_store(tmp_path: Path) -> None:
 # --- maç detayları: indiricinin yazması (Store, v3) ve eski düzen yazıcısının kancası --------------------
 
 def test_saving_a_match_indexes_it(canonical: sf.LegacyFixture) -> None:
-    """İndirici Store'a yazar (ST-21): maç v3'e gider ve katalog aynı işlemde güncellenir, kanca gerekmez."""
+    """İndirici Store'a yazar: maç v3'e gider ve katalog aynı işlemde güncellenir, kanca gerekmez."""
     data = canonical.data_dir
     store = open_store(data)
     before = store.events.get(NO_DETAIL)
@@ -637,10 +637,10 @@ def test_fetching_a_season_schedule_indexes_rounds(tmp_path: Path) -> None:
     assert list_schedule(data, PL, PL_SEASON, _rounds_api(rounds), only_finished=True).chunks
 
     store = open_store(data)
-    # ST-22: turlar v3 sezon dizinine yazılır; eski düzen dizini ve sezon özeti dosyaları yazılmaz
+    # Turlar v3 sezon dizinine yazılır; eski düzen dizini ve sezon özeti dosyaları yazılmaz
     season_dir = data / "v3" / "tournaments" / str(PL) / "seasons" / str(PL_SEASON) / "schedule"
     assert sorted(p.name for p in season_dir.iterdir()) == ["round_1.json.gz", "round_2.json.gz"]
-    assert not (data / "matches" / sf.league_dir(sf.PL)).exists()  # özet CSV'si de yazılmaz (karar S4)
+    assert not (data / "matches" / sf.league_dir(sf.PL)).exists()  # özet CSV'si de yazılmaz
     listed = store.events.list(EventQuery(scope=Scope(season_ids=[PL_SEASON])), with_total=True)
     assert listed.total == 4 and {row.listed_in for row in listed.items} == {"round_1", "round_2"}
     assert [info.sub for info in store.entities.slices(Ref.season(PL, PL_SEASON))] == ["round_1", "round_2"]
@@ -734,7 +734,7 @@ def test_clear_rebuilds_the_catalog(canonical: sf.LegacyFixture, monkeypatch: py
                         == fresh.connection().execute(query).fetchone()[0]), table
 
 
-# --- Store.clear (ST-19) ---------------------------------------------------------------------------------
+# --- Store.clear -----------------------------------------------------------------------------------------
 
 def test_store_clear_removes_the_v3_and_the_legacy_form_and_rebuilds_the_catalog(canonical: sf.LegacyFixture) -> None:
     data = canonical.data_dir
@@ -832,7 +832,7 @@ def test_catalog_current_follows_the_sync(canonical: sf.LegacyFixture, monkeypat
     assert not store.catalog_current
 
 
-# --- karar S17: açılıştaki uzlaştırmanın sınırı ----------------------------------------------------------
+# --- açılıştaki uzlaştırmanın sınırı ---------------------------------------------------------------------
 
 def _spy_reconcile(monkeypatch: pytest.MonkeyPatch) -> Dict[str, int]:
     calls = {"reconcile": 0, "sync_listings": 0}
@@ -929,7 +929,7 @@ def test_the_pass_runs_whenever_the_shortcut_is_not_safe(canonical: sf.LegacyFix
 
 
 def test_the_window_comes_from_the_settings(monkeypatch: pytest.MonkeyPatch) -> None:
-    """`storage.open_reconcile_seconds` (ST-19); geçersiz değer ayarları kurdurmaz, Store varsayılanla açılır."""
+    """`storage.open_reconcile_seconds`; geçersiz değer ayarları kurdurmaz, Store varsayılanla açılır."""
     for raw, seconds in (("", 60.0), ("5", 5.0), ("0", 0.0), ("-3", 60.0), ("soon", 60.0)):
         monkeypatch.setenv(OPEN_RECONCILE_ENV, raw)
         assert api_mod._open_reconcile_seconds() == seconds
@@ -960,7 +960,7 @@ def test_an_open_in_another_process_sees_what_a_writer_process_indexed(canonical
                                                                       tmp_path: Path) -> None:
     """
     Bir süreç `writer` kilidini tutup bir maç dizini yazar ve kataloğa alır; aynı dizini başka bir süreç
-    (bu test) açar. Açılış kilitten dolayı düşmez ve, karar S17'nin sınırıyla maç dizinlerini taramasa da,
+    (bu test) açar. Açılış kilitten dolayı düşmez ve, açılıştaki uzlaştırma sınırıyla maç dizinlerini taramasa da,
     yazılanı kataloğun kendisinden görür.
     """
     import subprocess
@@ -1008,7 +1008,7 @@ def test_an_open_in_another_process_sees_what_a_writer_process_indexed(canonical
 def test_a_catalog_that_stays_busy_fails_the_save_of_the_downloader(
         canonical: sf.LegacyFixture, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture) -> None:
     """
-    İndiricinin yazması Store'dadır (ST-21): katalog yazmanın kilididir. Kilit alınamazsa yazma birkaç kez,
+    İndiricinin yazması Store'dadır: katalog yazmanın kilididir. Kilit alınamazsa yazma birkaç kez,
     artan beklemeyle yeniden denenir, sonra maç başarısız olur (kalıcı olmayan StorageError: iş sürer); diske
     yarım bir şey yazılmaz. Kilit açılınca sonraki yazma başarılır.
     """
@@ -1071,8 +1071,8 @@ def test_an_unexpected_indexer_error_fails_the_save_of_the_downloader(
 
 # --- denetim: test paketinin her testin sonunda çalıştırdığı karşılaştırma -------------------------------
 
-# Store'un dışında ağaç kopyalayan ürün kodu (terminal menüsünün geri yüklemesi böyleydi; plan maddesi P26 menüyü,
-# FX-15 kancaları kaldırdı: böyle bir yazmanın ardından katalog eşitlenmez). Kaynak, proje dışında (diskte olmayan) bir dosya adıyla derlenir ve paketin denetim kancası
+# Store'un dışında ağaç kopyalayan ürün kodu (eski terminal menüsünün geri yüklemesi böyleydi; menü ve
+# eski kancalar kaldırıldı: böyle bir yazmanın ardından katalog eşitlenmez). Kaynak, proje dışında (diskte olmayan) bir dosya adıyla derlenir ve paketin denetim kancası
 # (tests/conftest.py, ShadowEdits) o dosya adını ürün kodu sayacak biçimde kaydedilir. sofascore_scraper/ altında bir ad
 # kullanılmaz: kapsam ölçümü (coverage, kaynak sofascore_scraper/) olmayan dosyayı raporlayamaz. Veri dizinleri DATA_DIR'in
 # dışındadır; sınır kaydedicisi proje dışı çerçeveyi atlar.
@@ -1099,8 +1099,8 @@ def _restore_tree(backup: Path, data_dir: Path, name: str, monkeypatch: pytest.M
 def test_the_check_reports_a_write_that_no_hook_follows(canonical: sf.LegacyFixture, tmp_path: Path,
                                                        monkeypatch: pytest.MonkeyPatch) -> None:
     """
-    Ürün kodu eski düzen köklerine Store'un dışından yazmaz. ST-21'den beri böyle yazan bir indirici, P26'dan
-    beri terminal menüsü yok: yazıcı, `match_details/`'i kopyalayan ürün kodu taklididir (`_restore_tree`).
+    Ürün kodu eski düzen köklerine Store'un dışından yazmaz. Artık böyle yazan bir indirici ya da
+    terminal menüsü yok: yazıcı, `match_details/`'i kopyalayan ürün kodu taklididir (`_restore_tree`).
     """
     data = tmp_path / "restored"
     shutil.copytree(canonical.data_dir / "match_details", tmp_path / "backup" / "data" / "match_details")
@@ -1180,7 +1180,7 @@ def test_a_directory_the_test_edits_last_is_not_compared(canonical: sf.LegacyFix
 
 def test_entity_tables_may_hold_more_than_a_rebuild_but_never_less(old_forms: sf.LegacyFixture) -> None:
     """
-    Uzlaştırma varlık satırlarını silmez (bölüm 3.5): dosyaları silinen maçın yarışmacıları katalogda kalır ve
+    Uzlaştırma varlık satırlarını silmez: dosyaları silinen maçın yarışmacıları katalogda kalır ve
     fark sayılmaz. Yeniden kurmanın yazdığı bir varlık satırının eksik olması ise farktır.
     """
     data = old_forms.data_dir

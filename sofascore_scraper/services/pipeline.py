@@ -1,5 +1,5 @@
 """
-Tek maç getirme boru hattı (docs/design/02-services.md 3.3): eski async toplu hattın ve sync tek maç / refill /
+Tek maç getirme boru hattı: eski async toplu hattın ve sync tek maç / refill /
 yenileme yollarının yerini alır.
 
     WorkItem ─→ işçiler (asyncio, `concurrency` tane) ─→ GET /event, dilimler (eşzamanlı) ─→ yazıcı thread'i
@@ -10,7 +10,7 @@ refill ve yalnızca yenileme. Böylece:
 
   * istek politikası tektir: istek katmanının yeniden denemesi (`client.retries`); maç başına ek deneme döngüsü yoktur;
   * her yol aynı dilimleri ister: sporun seçilen bütün dilimleri, isteğe bağlılar dahil (`select_slices`);
-  * her durumdaki maç saklanır (plan maddesi ST-27): bitmemiş maçın olay yükü ve gövdesi gelen dilimleri yazılır,
+  * her durumdaki maç saklanır: bitmemiş maçın olay yükü ve gövdesi gelen dilimleri yazılır,
     "veri yok" yanıtları sayılmaz. Hangi maçın indirileceğine planlayıcı karar verir (sofascore_scraper/services/planning.py:
     yalnızca listeden bilinen bitmemiş maç indirilmez); "yalnızca bitmiş maçlar" ayarı (fetch.only_finished)
     artık yalnızca okurken uygulanır (sofascore_scraper/services/query.py);
@@ -25,7 +25,7 @@ Bekleme yoktur: hızı ortak istek bütçesi (sofascore_scraper/throttle.py) ve 
 yeniden okur. İstek katmanının gördüğü iptal (FetchCancelled) çağırana çıkar; kalıcı depolama hatası
 (StorageError, `fatal`) da: kalan işler yapılmaz.
 
-Liste iş birimleri (`listing`: sezon listesi, sezon programı; plan maddesi P14) de aynı çalıştırmada, aynı
+Liste iş birimleri (`listing`: sezon listesi, sezon programı) de aynı çalıştırmada, aynı
 oturumla ve aynı yazıcı thread'iyle yürür: boru hattı onları kurucuya verilen liste işleyicisine
 (sofascore_scraper/services/listing.py, `ListingHandler`) devreder. Bir birimin sonucu yeni iş birimleri getirebilir
 (`ItemResult.follow_up`, ör. listede yeni biten maçlar): bunlar aynı çalıştırmanın kuyruğunun sonuna eklenir.
@@ -175,7 +175,7 @@ class ItemResult:
 
 def upstream_failure(event: Optional[Outcome], slices: Mapping[str, Outcome]) -> Optional[Outcome]:
     """
-    Çekimi SofaScore tarafı engellediyse o başarısız sonuç, aksi halde None (FX-1'in kuralı):
+    Çekimi SofaScore tarafı engellediyse o başarısız sonuç, aksi halde None:
       - /event isteği başarısız olduysa onun sonucu;
       - dilim istendiyse ve HİÇBİRİ yanıt almadıysa (başarısız ya da açık devre kesici yüzünden gönderilmedi)
         başarısız olanların en sık nedeni (eşitlikte ilk istenen).
@@ -446,7 +446,7 @@ class FetchPipeline:
         else:
             # Bitmemiş maçta sayaç ve hata kaydı tutulmaz: gövdesi olan yanıtlar saklanır; "veri yok" (404, gövdesiz)
             # yanıtı da sayılmadan bir kayıt açar (durum `empty`, sayaç 0). Böylece istenen dilim "istenmedi"
-            # görünmez (canlı doğrulama, FX-27 V5); sayaç 0 kaldığı için eksik sayılır ve yeniden istenir
+            # görünmez; sayaç 0 kaldığı için eksik sayılır ve yeniden istenir
             # (planning.slice_missing), tamlığa da girmez (planning.unresolved_slice_keys). Başarısız istek yazılmaz.
             outcomes.update((targets[name], o) for name, o in slices.items()
                             if o.status == SLICE_EMPTY or (o.status == SLICE_OK and o.data is not None))
@@ -509,7 +509,7 @@ class FetchPipeline:
     async def _owner(self, client: Client, item: WorkItem, writer: concurrent.futures.Executor,
                      slots: asyncio.Semaphore) -> ItemResult:
         """
-        `owner` (plan maddesi P28): maç dışı bir sahibin (sezon, takım, oyuncu, spor) planlanan dilimleri
+        `owner`: maç dışı bir sahibin (sezon, takım, oyuncu, spor) planlanan dilimleri
         eşzamanlı istenir ve tek bir `store.entities.put` ile yazılır. "Veri yok" yanıtları sayılır; geçmişi
         tutulan dilimin (sezonun oranları) değişen yükü geçmişine eklenir.
         """
@@ -630,7 +630,7 @@ def with_provenance(key: str, sub: str, outcome: Outcome, country: str = "") -> 
     Sağlayıcı alt anahtarlı dilimin (bahis oranları) sonucuna yükün kaynağı yazılır: sağlayıcı kimliği her zaman
     (`meta.provider_id`), ülke yalnızca kullanıcı `[client] odds_country` verdiyse (`meta.country`). Hangi
     sağlayıcının döndüğü SofaScore'da ülkeye bağlıdır; ülke makineden (IP, konum) türetilmez ve istemcinin IP'si
-    saklanmaz (sahibin kararı, 2026-10-06). Öteki dilimlerin sonucu değişmez.
+    saklanmaz. Öteki dilimlerin sonucu değişmez.
     """
     spec = get_slice(key)
     if spec is None or spec.subs != PROVIDER_SUBS or not sub or outcome.status == SLICE_SKIPPED:
@@ -641,7 +641,7 @@ def with_provenance(key: str, sub: str, outcome: Outcome, country: str = "") -> 
     return dataclasses.replace(outcome, meta=meta)
 
 
-# Gövdesi iki taraflı olan dilimler: {"home": nesne | null, "away": nesne | null} (winning_odds, FX-27)
+# Gövdesi iki taraflı olan dilimler: {"home": nesne | null, "away": nesne | null} (winning_odds)
 SIDED_BODY_KEYS = frozenset({"winning_odds"})
 
 
@@ -662,7 +662,7 @@ def sided_body_state(body: Any) -> str:
 
 def body_state(key: str, body: Any) -> str:
     """
-    Yanıt gövdesinin üç yanıtından biri: kayıt defterinde `body_key`'i olan dilimde (P28) gövde bir nesne ve o
+    Yanıt gövdesinin üç yanıtından biri: kayıt defterinde `body_key`'i olan dilimde gövde bir nesne ve o
     anahtarın değeri doluysa veri var, None ya da boş gövde "veri yok", nesne olmayan gövde okunamaz; iki taraflı
     gövdede (`SIDED_BODY_KEYS`) `sided_body_state`; öteki dilimlerde sofascore_scraper.slices.slice_body_state.
     """
@@ -696,7 +696,7 @@ def answered_outcome(key: str, outcome: Outcome) -> Outcome:
     if state == BODY_MALFORMED:
         logger.warning("Slice %s: the answer has an unexpected shape (%s); treated as a failed request, it will be "
                        "requested again on the next run", key, type(data).__name__)
-        # FX-5'in eşlemesi: okunamayan gövdenin hata kaydında HTTP kodu yoktur (istek katmanının "parse"ı gibi)
+        # Okunamayan gövdenin hata kaydında HTTP kodu yoktur (istek katmanının "parse"ı gibi)
         return Outcome(SLICE_FAILED, reason=request_breaker.PARSE, fetched_at=outcome.fetched_at, via=outcome.via)
     return Outcome(SLICE_EMPTY, data=data, reason="empty", **common)
 
@@ -706,7 +706,7 @@ def run_extras(store: "Store", *, seasons: Iterable[Tuple[int, int]] = (), tourn
                selection: Any = CONFIGURED, now: Optional[float] = None,
                on_result: Optional[ResultCallback] = None) -> Optional[PipelineSummary]:
     """
-    Eşitlemenin P28 aşaması: başlamamış maçların bahis oranları (`planning.prematch_items`) ve maç dışı sahiplerin
+    Eşitlemenin ek veriler aşaması: başlamamış maçların bahis oranları (`planning.prematch_items`) ve maç dışı sahiplerin
     dilimleri (`planning.owner_items`), tek bir çalıştırmada. Seçim ne zamanlı bir maç dilimini ne de maç dışı
     bir dilimi seçiyorsa hiçbir şey okunmaz, istenmez ve None döner (varsayılan yapılandırma). config_manager
     verilirse işin devre kesicisi onunla kurulur (bağlamda biri yoksa).

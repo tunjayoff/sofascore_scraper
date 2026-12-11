@@ -53,7 +53,7 @@ if [ "${status}" != "healthy" ]; then
 fi
 test "$(docker exec "${NAME}" id -u)" != "0"
 echo "healthy; uid=$(docker exec "${NAME}" id -u)"
-# Konteyner 0.0.0.0'da dinler ve belirteç yoktur: uyarı her başlangıçta yazılır (karar D17); izin listesi
+# Konteyner 0.0.0.0'da dinler ve belirteç yoktur: uyarı her başlangıçta yazılır; izin listesi
 # verilmediği için giriş noktası yalnızca yerel adları verdi
 logs="$(docker logs "${NAME}" 2>&1)"
 grep -q "without an access token" <<<"${logs}"

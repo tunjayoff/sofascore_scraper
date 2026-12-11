@@ -8,8 +8,8 @@ bunu kullanır; kurulum betikleri (scripts/install.sh, install.ps1) ve web aray�
   açık ayar     `display.language`: SOFASCORE_DISPLAY__LANGUAGE (ortam ya da .env), sofascore.toml'daki
                 ya da Ayarlar sayfasındaki dil (overrides.json). Uygulama onu ayar yükleyicisinden okur
                 (sofascore_scraper/i18n.py); yükleyiciyi yüklemeyen başlatıcı ve başlatma betikleri aynı
-                sırayı sofascore_scraper/doctor.py'nin Context'inden alır (FX-22). 2.x'in APP_LANGUAGE ve
-                LANGUAGE adları 3.1'de okunmaz (plan maddesi P30).
+                sırayı sofascore_scraper/doctor.py'nin Context'inden alır. 2.x'in APP_LANGUAGE ve
+                LANGUAGE adları 3.1'de okunmaz.
   sistem dili   POSIX önceliğiyle LC_ALL, LC_MESSAGES, LANG: ilk dolu olan belirler. Hiçbiri
                 yoksa Windows'ta kullanıcının arayüz dili.
   İngilizce     desteklenmeyen her dil (de_DE, C, POSIX, ...) için de geçerli.

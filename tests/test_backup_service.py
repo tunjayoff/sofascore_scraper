@@ -1,7 +1,7 @@
 """
 Veri yedeği.
 
-Yedek biçim 2'dedir (ST-24): `backups/backup_<kapsam>[_with_env]_<zaman>.zip`; `backup.json`, ayar dosyaları
+Yedek biçim 2'dedir: `backups/backup_<kapsam>[_with_env]_<zaman>.zip`; `backup.json`, ayar dosyaları
 `config/<ad>`, `.env` yalnızca istenirse `config/.env`, veri ağaçları veri dizinine göre (`seasons/...`).
 Altın dosya (tests/golden/backup/members.json) sabit veri dizinlerinde (`store_fixtures`) her kapsamın üye
 listesini tutar: ad, boyut, CRC ve sıkıştırma türü (zaman damgası ve dosya tarihleri hariç; `backup.json`,

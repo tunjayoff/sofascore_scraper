@@ -1,5 +1,5 @@
 """
-Okuma yüzleri planlayıcının seçimini kullanır (plan maddeleri P27 ve P28; P30'da kapandı).
+Okuma yüzleri planlayıcının seçimini kullanır.
 
   * `GET /events` dilim özetinin `selected`'ı ve `GET /events/{id}/slices`'ın `not_requested` yer tutucuları
     yapılandırmanın ve takip tablosunun seçimine bakar (`planning.configured_policy(store)`), kayıt defterinin
@@ -77,7 +77,7 @@ def test_a_slice_the_configuration_disables_is_neither_a_placeholder_nor_missing
 
 
 def test_odds_placeholders_carry_the_configured_provider(store: Store, monkeypatch: pytest.MonkeyPatch) -> None:
-    """P28: alt anahtarlı dilimin yer tutucusu sağlayıcının alt anahtarıyla; boş alt anahtarlı yer tutucu yok."""
+    """Alt anahtarlı dilimin yer tutucusu sağlayıcının alt anahtarıyla; boş alt anahtarlı yer tutucu yok."""
     monkeypatch.setenv("SOFASCORE_DEFAULTS__SLICES", json.dumps(["core", "odds"]))
     monkeypatch.setenv("SOFASCORE_CLIENT__ODDS_PROVIDER", "5")
 

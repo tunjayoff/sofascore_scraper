@@ -1,5 +1,5 @@
 """
-Eski (2.x) düzenden v3 düzenine taşıma: `Store.migrate` (docs/design/01-storage.md, bölüm 5.4).
+Eski (2.x) düzenden v3 düzenine taşıma: `Store.migrate`.
 
 Taşıma açık bir komuttur (`ssc migrate`); açılışta kendiliğinden çalışmaz. Varsayılan davranış: **dönüştür ve
 doğrula, eski kopyayı bırak**. `delete_legacy=True` her eski kopyayı v3 kopyası yeniden doğrulandıktan sonra
@@ -12,7 +12,7 @@ maçların eski kopyalarını siler.
     diskte duran, dönüştürülmüş ya da yükseltilmiş maçlar; yalnızca `delete_legacy` ile);
   * program sayfaları: v3 kopyası olmayan eski düzen sayfaları (`entity_slices`, `layout = 'legacy'`), sezon
     başına tek `EntityStore.put` ile; sayfa katalog satırının yolundan okunur, yeniden kurulmuş bir addan değil
-    (iki eski dosya aynı alt anahtara katlanabilir; geçersiz olan geçerlinin üzerine yazılmaz, bölüm 5.1);
+    (iki eski dosya aynı alt anahtara katlanabilir; geçersiz olan geçerlinin üzerine yazılmaz);
   * sezon listeleri: v3 listesi olmayan turnuvanın geçerli (en yeni) eski listesi;
   * değişiklik günlüğü: `score_changes.jsonl` baytı baytına `changes/0000-legacy.jsonl`e kopyalanır
     (sofascore_scraper/store/changes.py, `copy_legacy`); satır, dolayısıyla sıra numaraları değişmez.
@@ -23,7 +23,7 @@ Bir maçın adımları (her adım, bir sonraki çalışmanın sürebileceği bir
      `_slice_status.json` olmayan dosyalar (ve okunamayan dilim dosyaları, birleşik dosyanın tanınmayan
      anahtarları varsa birleşik dosya) yeni dizinin `_extra/` alt dizinine olduğu gibi kopyalanır ve raporda
      listelenir. Yarıda kalmış geçici dosyalar (`.<ad>.<rastgele>.tmp`) kopyalanmaz.
-  2. v3 dizini `.meta/tmp/writer.<rastgele>` altında kurulur (karar S16: hazırlık girdisi sahibinin adını
+  2. v3 dizini `.meta/tmp/writer.<rastgele>` altında kurulur (hazırlık girdisi sahibinin adını
      taşır; taşıma `writer` kilidini tutar): dilim başına bir `.json.gz` ve `migrated_from` taşıyan manifest.
   3. Hazırlanan dizin doğrulanır: her dosya diskten geri okunur, açılır, ayrıştırılır ve eski nesneyle
      karşılaştırılır; sha256 yeniden hesaplanıp manifesttekiyle karşılaştırılır; `_extra/` dosyaları bayt
@@ -40,7 +40,7 @@ Bir maçın adımları (her adım, bir sonraki çalışmanın sürebileceği bir
      ağaçta yarım silinmiş bir dizin bırakmaz. Eski düzen ağaçlarındaki boş sezon ve lig dizinleri çalışmanın
      sonunda silinir (köklerin kendisi ve `match_details/processed/` kalır).
 
-Bir maçın 1-6 adımları maça yazmanın çerçevesinde çalışır (`EventStore._entity_write`, bölüm 6.2): yarım yazma
+Bir maçın 1-6 adımları maça yazmanın çerçevesinde çalışır (`EventStore._entity_write`): yarım yazma
 işareti, kataloğun yazma kilidi, iş, işaretin silinmesi, commit. Arada ölen süreçten sonra bir sonraki açılış
 (ya da bir sonraki taşıma) maçı dosyalarından toparlar; hazırlık girdileri `writer` kilidi alınınca, çöp
 `writer` kilidi alınınca boşaltılır (sofascore_scraper/store/lease.py).
@@ -49,13 +49,13 @@ Türetilmiş dosyalar (sezon özetleri `*_summary.{json,csv}`, `*_matches.csv`, 
 taşınmaz; kuru çalıştırmada "türetilmiş" olarak listelenir ve yalnızca `purge_derived=True` ile silinir. Tur
 ya da sayfa dosyası olmayan, yalnızca özeti olan sezon dönüştürülemez: yerinde kalır, okunmaya devam eder ve
 bildirilir; onun özet dosyaları `purge_derived` ile de silinmez. İzleyici dosyaları (`watch_events.jsonl`,
-`watch_state_*.json`) taşınmaz (bölüm 5.4).
+`watch_state_*.json`) taşınmaz.
 
 `plan()` diske hiçbir şey yazmaz (kuru çalıştırma): sayımlar, önceki bayt, sonraki baytın tahmini (200 maçlık
 bir örnek bellekte sıkıştırılıp genellenir; `exact=True` hepsini sıkıştırır), tanınmayan dosyalar, çakışmalar,
 dönüştürülemeyen sezonlar. Aynı ağaçta `plan()` ile ardından gelen `run()` aynı sayıları verir.
 
-`run()` `writer` kilidini alır (bölüm 6.1): bir indirme ya da başka bir yazıcı çalışırken taşıma başlamaz.
+`run()` `writer` kilidini alır: bir indirme ya da başka bir yazıcı çalışırken taşıma başlamaz.
 çalışırken LeaseHeld ile reddedilir. Önce katalog dosyalarla uzlaştırılır (yarım yazmalar ve değişiklik
 satırı niyetleri kapanır). Her çalışma `state.db`'nin `migration_runs` tablosunda bir satır bırakır.
 `limit` ve `should_stop` çalışmayı iki maç arasında durdurur; yeniden çalıştırmak kaldığı yerden sürer, çünkü
@@ -377,7 +377,7 @@ class _Work:
 
 
 class Migrator:
-    """Eski düzenden v3'e taşıma (`Store.migrate`; bölüm 5.4). Bkz. modül açıklaması."""
+    """Eski düzenden v3'e taşıma (`Store.migrate`). Bkz. modül açıklaması."""
 
     def __init__(self, store: "Store") -> None:
         self._store = store

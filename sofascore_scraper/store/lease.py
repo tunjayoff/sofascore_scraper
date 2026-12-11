@@ -1,6 +1,5 @@
 """
-Kilitler (lease): veri dizinini aynı anda kimin yazabileceğini süreçler arasında belirler
-(docs/design/01-storage.md, bölüm 6.1).
+Kilitler (lease): veri dizinini aynı anda kimin yazabileceğini süreçler arasında belirler.
 
 Bir kilit, `DATA_DIR/.meta/locks/<ad>.lock` dosyası üzerindeki işletim sistemi kilididir ve `Lease`
 nesnesi yaşadıkça tutulur. Süreç ölünce çekirdek kilidi bırakır; temizlenecek bayat kilit kalmaz.
@@ -14,7 +13,7 @@ Kilit tablosu:
     export           export.lock     maintenance.lock              başka export; maintenance
     maintenance      maintenance     -                             sinks dışında her şey
 
-`export`: web'in dışa aktarma işi (FX-23, bulgu F14). Dışa aktarma veriyi yalnızca okur ve `exports/` ile kendi
+`export`: web'in dışa aktarma işi. Dışa aktarma veriyi yalnızca okur ve `exports/` ile kendi
 hazırlık girdilerine yazar; `writer` ile aynı anda çalışabilir (indirme sürerken), ama silme, geri yükleme ve
 katalog yeniden kurma (`maintenance`) okuduğu veriyi değiştireceği için onları dışlar. `ssc export` kilit almaz.
 
@@ -27,19 +26,19 @@ bilgidir; kararı işletim sistemi kilidi verir. Bilgi kilit dosyasına yazılma
 başka süreçlerce okunamaz. Tablo yazılamazsa kilit yine alınır (uyarı loglanır).
 
 Kilit dosyaları Store'un öteki dosyaları gibi `files.STORE_FILE_MODE` ile oluşturulur; izni çekirdek
-sürecin umask'ine göre belirler (022 → 0644, 002 → 0664; karar S15). Böylece veri dizinini paylaşan aynı
+sürecin umask'ine göre belirler (022 → 0644, 002 → 0664). Böylece veri dizinini paylaşan aynı
 gruptan ikinci bir hesap, ilk hesabın oluşturduğu kilit dosyasını açıp kilit alabilir. Var olan bir kilit
 dosyasının izni değiştirilmez; açılamayan dosya, yolunu taşıyan bir StoreError'dur.
 
 Dosya sistemi kilit desteklemiyorsa (ağ paylaşımı: ENOLCK, ENOTSUP) kilit yine "alınır" ve bir kez
-uyarı yazılır: veri dizinini o zaman yalnızca bir süreç kullanmalıdır (bölüm 6.4, WAL açılamadığındaki
+uyarı yazılır: veri dizinini o zaman yalnızca bir süreç kullanmalıdır (WAL açılamadığındaki
 tek süreç kipiyle aynı kural). 2.x'te çalışan bir kurulum bu yüzden iş başlatamaz hale gelmez.
 
 `writer` alınırken `.meta/locks/unclean` işareti konur ve temiz bırakılışta silinir. Kilit alınırken
 işaret duruyorsa önceki yazar temiz kapanmamıştır (`Lease.unclean`); v3 dosyalarının katalogla
-karşılaştırılması çağıranın işidir (bölüm 3.5).
+karşılaştırılması çağıranın işidir.
 
-Hazırlık alanı (karar S16): `.meta/tmp` altındaki girdiler sahibinin adını taşır (`writer.<rastgele>`,
+Hazırlık alanı: `.meta/tmp` altındaki girdiler sahibinin adını taşır (`writer.<rastgele>`,
 `export.<rastgele>`). Bir kilit alındığında yalnızca o sahibin yarıda kalmış girdileri
 silinir: `writer` kendi girdilerini ve çöpü (`.meta/trash`). Kilide bağlı olmayan
 girdiler (dışa aktarma, kilitsiz yazma) `writer` alınırken, bir günden eskiyse silinir. Temizlik kilidi
@@ -103,7 +102,7 @@ _UNSUPPORTED_ERRNOS = frozenset(
 _unsupported_warned: Set[str] = set()
 _unsupported_warned_lock = threading.Lock()
 
-# Kilide bağlı hazırlık girdilerinin etiketleri (karar S16) ve kilitsiz girdilerin bekletilme süresi
+# Kilide bağlı hazırlık girdilerinin etiketleri ve kilitsiz girdilerin bekletilme süresi
 STAGING_HOLDERS: Tuple[str, ...] = (WRITER,)
 STAGING_KEEP_SECONDS = 86400.0
 
@@ -345,8 +344,8 @@ class LeaseManager:
 
     def _purge_staging(self, name: str) -> None:
         """
-        Karar S16: alınan kilidin sahibinden kalan hazırlık girdileri silinir; başkasınınkine dokunulmaz.
-        `writer` ayrıca çöpü ve hiçbir kilide bağlı olmayan, bir günden eski girdileri siler (bölüm 9.3).
+        Alınan kilidin sahibinden kalan hazırlık girdileri silinir; başkasınınkine dokunulmaz.
+        `writer` ayrıca çöpü ve hiçbir kilide bağlı olmayan, bir günden eski girdileri siler.
         """
         data_dir = self.data_dir
         if data_dir is None or name not in STAGING_HOLDERS:
@@ -360,7 +359,7 @@ class LeaseManager:
             logger.warning("Leftover staging entries could not be removed (%s): %s", name, e)
 
     def migration_guard(self) -> Lease:
-        """state.db geçişleri `maintenance` kilidi altında çalışır (bölüm 7.3); StateDb'ye verilir."""
+        """state.db geçişleri `maintenance` kilidi altında çalışır; StateDb'ye verilir."""
         return self.acquire(MAINTENANCE, purpose=MIGRATION_PURPOSE, wait=MIGRATION_WAIT)
 
     def _open(self, lock_name: str) -> int:

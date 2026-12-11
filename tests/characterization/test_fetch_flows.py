@@ -4,7 +4,7 @@
 Sabitlenen akışlar:
   - web işi (`POST /api/v1/jobs`un gövdesi, sofascore_scraper/web/api/v1/jobs.py `_run_sync`): tam güncelleme (lig,
     tüm ligler, sezon seçimi), yalnızca detay, kimliğiyle seçilen maçlar; ayrıca tam güncellemenin ikinci ve
-    üçüncü çalıştırması. 3.0'a kadar aynı servisi 2.x'in `/api/fetch` işi çalıştırıyordu; yol 3.1'de kalktı (P30),
+    üçüncü çalıştırması. 3.0'a kadar aynı servisi 2.x'in `/api/fetch` işi çalıştırıyordu; yol 3.1'de kalktı,
     goldenlar v1'in işiyle yeniden üretildi (iş günlüğünün ilk satırı ve sonucun `failed_listings` alanı)
   - yalnızca yenileme (main.py --refresh-only'nin çağırdığı sıra)
   - "yok" işaretlerinin yeniden denetimi (main.py --recheck-unavailable'ın çağırdığı fonksiyon)
@@ -14,7 +14,7 @@ Beklenen çıktılar fixtures/fetch/*.golden.json'dadır (yeniden üretmek: UPDA
 bugünkü davranışı olduğu gibi kaydeder; doğru olduğunu söylemez. Bilinen tutarsızlıklar
 test_pipeline_divergence.py'de satır satır sabitlenir.
 
-Maç detayları ST-21'den beri Store'a, v3 düzenine yazılır (`v3/events/.../<id>/`: manifest ve `.json.gz` yükler);
+Maç detayları Store'a, v3 düzenine yazılır (`v3/events/.../<id>/`: manifest ve `.json.gz` yükler);
 kayıtların durumunu kuran adımlar (dilim silmek, gözlemi geriye almak) tests/detail_records.py ile yapılır.
 """
 from __future__ import annotations
@@ -336,7 +336,7 @@ def test_web_job_full_update(
 
 def test_web_job_full_update_run_again(fake: FakeSofaScore, run_job: RunJob, data_dir: Path) -> None:
     """
-    İkinci çalıştırma (P14, tazelik kuralı): sezon listesi ve program tazedir (listing.SEASON_LIST_TTL_SECONDS,
+    İkinci çalıştırma (tazelik kuralı): sezon listesi ve program tazedir (listing.SEASON_LIST_TTL_SECONDS,
     SCHEDULE_TTL_SECONDS), hiçbiri yeniden istenmez; boş gelen dilimler bir kez daha denenir. Üçüncüde hiç istek
     kalmaz. Süreler dolduktan sonraki çalıştırma: test_web_job_full_update_past_the_listing_ttl.
     """
@@ -360,8 +360,7 @@ def test_web_job_full_update_past_the_listing_ttl(
 ) -> None:
     """
     Tazelik süreleri dolduysa: sezon listesi, tur listesi ve sayfalı program yeniden istenir; diskteki turlardan
-    tamamlanmış olan hiç, tamamlanmamış olan ROUND_CACHE_TTL_SECONDS içinde istenmez (P14'ten önceki her
-    çalıştırma böyleydi).
+    tamamlanmış olan hiç, tamamlanmamış olan ROUND_CACHE_TTL_SECONDS içinde istenmez.
     """
     from sofascore_scraper.services import listing
 
@@ -385,7 +384,7 @@ def test_web_job_full_update_past_the_listing_ttl(
 
 def test_web_job_with_a_refused_season_list_is_partial(fake: FakeSofaScore, run_job: RunJob, data_dir: Path) -> None:
     """
-    P14: çekilemeyen sezon listesi "sezon yok" değildir: başarısız bir iş birimidir, iş günlüğüne yazılır ve iş
+    Çekilemeyen sezon listesi "sezon yok" değildir: başarısız bir iş birimidir, iş günlüğüne yazılır ve iş
     `partial` biter. Bir programın başarısız turu da öyle.
     """
 
@@ -543,7 +542,7 @@ def test_recheck_unavailable(fake: FakeSofaScore, run_job: RunJob, data_dir: Pat
 def test_a_league_download_plans_its_matches_by_need(
         fake: FakeSofaScore, run_job: RunJob, data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """
-    B2 (bulgu F17): lig indirmesinin detay aşaması da maçlarını ihtiyaçlarına göre planlar ve biten her maçın
+    Lig indirmesinin detay aşaması da maçlarını ihtiyaçlarına göre planlar ve biten her maçın
     gönderdiği isteği bildirir; tahmini süre ilk maçlar ucuz dilim tamamlamalarıysa iyimser kalmaz. Sayaçlar
     işin sonucunda da durur.
     """

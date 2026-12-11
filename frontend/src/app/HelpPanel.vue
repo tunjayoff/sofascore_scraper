@@ -8,7 +8,7 @@ import { HELP_TERMS, readmeUrl } from '@/app/help'
 import { startCardHidden } from '@/ui/prefs'
 
 /**
- * Help (FX-14a): what the app does, the words it uses, the three getting-started steps (and the way back
+ * Help: what the app does, the words it uses, the three getting-started steps (and the way back
  * to the Overview card), where the Health page is (the address /health is the server's JSON check), the
  * keyboard shortcuts and the project's README on GitHub (a link the user
  * opens; the app itself sends nothing there).

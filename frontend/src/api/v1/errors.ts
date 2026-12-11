@@ -3,7 +3,7 @@ import { toast } from '@/ui/toast'
 import { NETWORK, V1Error } from './client'
 
 /**
- * What the UI says for an error, by its code (05-web-ui.md 5.2). The server's `message` is English and for
+ * What the UI says for an error, by its code. The server's `message` is English and for
  * logs; it is shown only for a code the UI does not know, in small text under a general sentence.
  */
 
@@ -44,7 +44,7 @@ export type ErrorView = {
   requestId: string | null
   /** A job to link to (409 conflicts), when the error names one. */
   jobId: string | null
-  /** Upstream refusals point to Health, where the connection is checked (5.2). */
+  /** Upstream refusals point to Health, where the connection is checked. */
   toHealth: boolean
 }
 

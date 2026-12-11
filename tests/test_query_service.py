@@ -1,5 +1,5 @@
 """
-Depodan okunan maç kayıtları (plan maddeleri RD-1 ve RD-2): eski düzenin her biçimi katalogdan bulunur ve okunur.
+Depodan okunan maç kayıtları: eski düzenin her biçimi katalogdan bulunur ve okunur.
 
 İki şey denetlenir:
 
@@ -9,7 +9,7 @@ Depodan okunan maç kayıtları (plan maddeleri RD-1 ve RD-2): eski düzenin her
   2. Kaydın yeri, ihtiyacı ve gözlemi katalogdan okunur (tests/detail_fetch.py `Details`; 3.1'e kadar
      MatchDataFetcher); detay aşaması (sofascore_scraper/services/detail_phase.py) yalnızca ihtiyaçları önbellekte tutar.
 
-2.x'in `/api/matches` yolları, liste biçimleri ve MatchDataFetcher 3.1'de kalktı (P30).
+2.x'in `/api/matches` yolları, liste biçimleri ve MatchDataFetcher 3.1'de kalktı.
 """
 from __future__ import annotations
 
@@ -418,7 +418,7 @@ def test_observation_from_the_catalog_row(row: _Row, expected: Optional[Dict[str
 
 @contextlib.contextmanager
 def _serving(event: Dict[str, Any]) -> Iterator[Any]:
-    """Sahte SofaScore (tests/fakes/sofascore.py): yalnızca bu maçın /event'i; yenileme boru hattından geçer (P13)."""
+    """Sahte SofaScore (tests/fakes/sofascore.py): yalnızca bu maçın /event'i; yenileme boru hattından geçer."""
     import copy
 
     from fakes.sofascore import FakeSofaScore

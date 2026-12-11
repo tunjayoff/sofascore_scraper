@@ -1,5 +1,5 @@
 """
-Köprü tarayıcısının profil kilidi (FX-23, bulgular F34 ve F36).
+Köprü tarayıcısının profil kilidi.
 
 Chromium bir profil dizinini aynı anda tek bir süreçle açar: POSIX'te dizindeki `SingletonLock` sembolik
 bağı `<makine adı>-<pid>`'e işaret eder, Windows'ta `lockfile` açık tutulur. `ssc serve` köprüsünün tarayıcısı

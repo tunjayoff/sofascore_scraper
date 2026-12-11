@@ -1,7 +1,7 @@
 """
 Yenileme politikası (sofascore_scraper/refresh.py): geçici kayıtlar /event ile yeniden okunur, değişim loglanır.
 
-Kayıtlar Store'dadır (plan maddesi ST-21): yenileme `Store.events.observe` ile yazar, değişiklik satırı
+Kayıtlar Store'dadır: yenileme `Store.events.observe` ile yazar, değişiklik satırı
 `changes/<yyyy>-<mm>.jsonl` parçasına gider. Gözlemi olmayan kayıt yalnızca eski düzende olabilir (önceki
 sürümlerin yazdığı); o yüzden o kayıtlar tests/legacy_writer.py ile eski düzende kurulur.
 """
@@ -251,7 +251,7 @@ def test_failed_fetch_leaves_record_untouched(tmp_path):
 
 def test_a_record_of_the_old_layout_is_promoted_by_its_refresh_and_its_folder_is_kept(tmp_path, monkeypatch):
     """
-    Eski düzendeki kayıt yenilenirken önce v3'e yükseltilir (karar S3); eski dizine dokunulmaz (karar 4): mantıksal
+    Eski düzendeki kayıt yenilenirken önce v3'e yükseltilir; eski dizine dokunulmaz: mantıksal
     döküm yükseltmeden önceki kaydın aynısıdır, yalnızca gözlem ve olay yükü yenidir.
     """
     monkeypatch.setenv("SOFASCORE_REFRESH__INCLUDE_LEGACY", "true")
@@ -329,7 +329,7 @@ def test_batch_refreshes_after_new_matches_and_counts_separately(tmp_path):
 def test_no_fixed_pauses_between_matches(tmp_path):
     """
     Maçlar arasındaki sabit beklemeler kalktı (tek tek indirmede 0,2 sn, --refresh-only'de 1 sn,
-    100'lük gruplar arasında 1 sn; gruplar da P13'te kalktı): hızı ortak istek bütçesi (sofascore_scraper/throttle.py) belirler.
+    100'lük gruplar arasında 1 sn; gruplar da kalktı): hızı ortak istek bütçesi (sofascore_scraper/throttle.py) belirler.
     """
     f = _fetcher(tmp_path)
     old = _fixture("football/F2_penalties__16950622")

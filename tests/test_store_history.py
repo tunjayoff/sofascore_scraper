@@ -439,7 +439,7 @@ def test_reads_validate_their_arguments_and_know_other_owners(store: Store) -> N
 
 
 def test_entity_rows_are_read_from_the_entity_directory(store: Store) -> None:
-    """Maç olmayan varlıkların geçmişi ST-22 ile yazılır; okuma yolu bugün de dizinden ve katalogdan geçer."""
+    """Maç olmayan varlıkların geçmişi `EntityStore.put` ile yazılır; okuma yolu bugün de dizinden ve katalogdan geçer."""
     directory = layout.season_dir(17, 52186)
     path = Path(layout.resolve(store.data_dir, layout.history_path(directory, "standings", "total")))
     path.parent.mkdir(parents=True)

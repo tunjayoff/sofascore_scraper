@@ -3,7 +3,7 @@ import { onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 /**
- * Grey blocks in the shape of the content while it loads (4.7). They appear after 300 ms, so a fast
+ * Grey blocks in the shape of the content while it loads. They appear after 300 ms, so a fast
  * answer does not flicker; until then nothing is drawn. `lines` blocks of the given heights.
  */
 const SKELETON_DELAY_MS = 300

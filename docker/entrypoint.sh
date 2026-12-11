@@ -7,7 +7,7 @@
 #                                         (--headless --update-all, --web, ...) 3.1'de kalktı: kullanım hatası
 #                                         (çıkış kodu 2), ileti yerine geçen komutu söyler.
 #
-# Web sunucusu `ssc serve` ile başlar (karar D17; docs/deploy/docker.md). Konteynerde 0.0.0.0 yalnızca
+# Web sunucusu `ssc serve` ile başlar (docs/deploy/docker.md). Konteynerde 0.0.0.0 yalnızca
 # konteynerin kendi ağ arayüzüdür; dışarıya ne açılacağına `-p` karar verir. `serve` 0.0.0.0'ı "her arayüz"
 # sayar ve izin verilen Host adları olmadan başlamaz. İzin listesi hiçbir yerde verilmemişse (ortam, config
 # volume'undaki .env, yapılandırma dosyası) giriş noktası yalnızca yerel adları verir

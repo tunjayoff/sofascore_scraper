@@ -1,5 +1,5 @@
 """
-2.x'in `python main.py` bayrakları: 3.0.0'da kullanımdan kalktılar, 3.1'de silindiler (plan maddesi P30).
+2.x'in `python main.py` bayrakları: 3.0.0'da kullanımdan kalktılar, 3.1'de silindiler.
 
 Kaldırılan bir bayrakla çalıştırma hiçbir şey yapmaz: kullanım hatasıdır (çıkış kodu 2) ve hata iletisi bayrağın
 yerine geçen komutu söyler (`--headless --update-all` → `ssc sync`). Denetim yalnızca komuttan önceki

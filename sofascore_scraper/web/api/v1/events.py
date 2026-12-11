@@ -1,30 +1,27 @@
 """
-API v1: maçlar, dilimleri, ham yükler ve değişiklik günlüğü (docs/design/02-services.md bölüm 6;
-docs/design/04-schema-v1.md bölüm 7; docs/design/05-web-ui.md 7.2 ve 7.3: G6, G7, G8; plan maddesi P21).
+API v1: maçlar, dilimleri, ham yükler ve değişiklik günlüğü (docs/schema-v1.md bölüm 7).
 
     GET /api/v1/events                                  süzgeçli, sıralı, imleçle sayfalanan maç listesi
     GET /api/v1/events/{event_id}                       tek maç
     GET /api/v1/events/{event_id}/extra                 yükün başlık bilgileri: sonuç notu, seri skoru, saha, hakem
-                                                        (FX-26)
     GET /api/v1/events/{event_id}/slices                maçın dilimleri (yük olmadan)
     GET /api/v1/events/{event_id}/slices/{key}          tek dilim, saklanan yüküyle
     GET /api/v1/events/{event_id}/raw                   olay yükü, olduğu gibi
     GET /api/v1/events/{event_id}/slices/{key}/raw      dilimin yükü, olduğu gibi
-    GET /api/v1/events/{event_id}/odds                  bahis oranı dilimleri (yük olmadan; P28)
+    GET /api/v1/events/{event_id}/odds                  bahis oranı dilimleri (yük olmadan)
     GET /api/v1/events/{event_id}/odds/{key}            bir oran diliminin anlık görüntüleri, şema v1 Odds
     GET /api/v1/changes                                 değişiklik günlüğü, kendi sıra numarasıyla; spor ve "geri
-                                                        düştü" süzgeçleri, `include=names` ile maçın yarışmacı adları (FX-13,
-                                                        G19)
+                                                        düştü" süzgeçleri, `include=names` ile maçın yarışmacı adları
 
 Kayıtlar şema v1'indir (Event, Slice, Change). Liste satırı istenirse `slices_summary` alanını da taşır
 (`include=slices_summary`): seçilen dilimler ve onlardan kaçının `ok`, `empty`, `error` olduğu.
 
-Ham yük (bölüm 7): saklanan SofaScore yükü, zarfsız ve değiştirilmeden; `ETag` yükün sha256'sı,
+Ham yük (docs/schema-v1.md bölüm 7): saklanan SofaScore yükü, zarfsız ve değiştirilmeden; `ETag` yükün sha256'sı,
 `X-Sofascore-Fetched-At` alındığı an. Yük saklanmıyorsa 404 `not_found`; boş bir yük uydurulmaz. Yük her zaman
 sıkıştırması açılmış döner (depo gzip baytlarını dışarı vermez; `Content-Encoding` ile geçirmek yok).
 
 Okumalar katalogdandır (QueryService; oranlar OwnerDataService); hiçbiri SofaScore'a istek atmaz. Oranlar
-varsayılan olarak indirilmez: `odds` grubu bir seçimde adlandırılınca (plan maddesi P28). Bir okuma bir anlık
+varsayılan olarak indirilmez: `odds` grubu bir seçimde adlandırılınca indirilir. Bir okuma bir anlık
 görüntüdür; oranın zaman içindeki seyri ancak yeniden okunduysa (dilimin geçmişi) vardır.
 """
 from __future__ import annotations
@@ -92,7 +89,7 @@ class EventResponse(BaseModel):
 class EventExtra(BaseModel):
     """
     What SofaScore says about an event beyond the schema v1 Event, read from its stored event payload: the match
-    page's header and overview show it (FX-26). Every field is null when the payload does not give it.
+    page's header and overview show it. Every field is null when the payload does not give it.
     """
 
     note: Optional[str] = Field(
@@ -131,7 +128,7 @@ class OddsListResponse(BaseModel):
 class Change(records.Change):  # type: ignore[misc,valid-type]
     """
     A change (schema v1 Change); with `include=names` also the participant names the catalog has for its event
-    now (FX-13). The model keeps the name of the schema record: it is the `Change` of the generated client types.
+    now. The model keeps the name of the schema record: it is the `Change` of the generated client types.
     """
 
     home_name: Optional[str] = Field(
@@ -343,7 +340,7 @@ def get_event(event_id: Annotated[int, Path(ge=1)]) -> EventResponse:
 def get_event_extra(event_id: Annotated[int, Path(ge=1)]) -> EventExtraResponse:
     """
     What the stored event payload says beyond the Event record: SofaScore's result note, the series score, the
-    venue and the referee (FX-26). Every field is null when no event payload is stored (a match known from a
+    venue and the referee. Every field is null when no event payload is stored (a match known from a
     schedule only). 404 for an unknown event.
     """
     query = _query()

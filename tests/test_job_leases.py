@@ -78,7 +78,7 @@ def test_the_job_manager_passes_the_lease(data_dir: Path) -> None:
         jobs.close()
 
 
-# --- dışa aktarma: `export` kilidi (FX-23, bulgu F14) -------------------------------------------------------
+# --- dışa aktarma: `export` kilidi -------------------------------------------------------------------------
 
 
 def test_an_export_job_runs_next_to_a_download_and_neither_reaps_the_other(data_dir: Path) -> None:

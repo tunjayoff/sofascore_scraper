@@ -2,7 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import UiDialog from '@/ui/UiDialog.vue'
 
-/** The keyboard shortcuts (4.9), under `⋯ → Keyboard shortcuts` and on `?`. */
+/** The keyboard shortcuts, under `⋯ → Keyboard shortcuts` and on `?`. */
 const emit = defineEmits<{ close: [] }>()
 const { t } = useI18n()
 

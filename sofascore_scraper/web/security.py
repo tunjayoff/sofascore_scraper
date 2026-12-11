@@ -184,7 +184,7 @@ def requires_token(path: str) -> bool:
 
 # Uygulamanın politikası katıdır: eval yok (vue-i18n 10'dan beri iletiler eval'siz derlenir; frontend/tests/csp.test.ts
 # derlemeyi sınar). 3.0'a kadar `sofascore-csp` etiketini taşımayan eski bir derleme için 'unsafe-eval' ile gevşeyen
-# uyum yolu 3.1'de kalktı (plan maddesi P30, #43): eski derleme yeniden derlenmelidir (npm run build).
+# uyum yolu 3.1'de kalktı (#43): eski derleme yeniden derlenmelidir (npm run build).
 _CSP = (
     ("default-src", "'self'"),
     ("script-src", "'self'"),
