@@ -48,7 +48,15 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install pip-audit
       # Audits exactly the pins that apply to this Python version, without installing them
-      - run: pip-audit --requirement constraints.txt --no-deps --disable-pip
+      # The four orjson advisories have no fixed release yet (3.13.0 is the latest), and scrapling requires orjson.
+      # The app does not import it; scrapling and browserforge only read the data files they ship with it, never
+      # data from the network (checked by tracing the browser tests). Remove these lines when a fixed orjson is out.
+      - run: >-
+          pip-audit --requirement constraints.txt --no-deps --disable-pip
+          --ignore-vuln PYSEC-2026-4403
+          --ignore-vuln PYSEC-2026-4404
+          --ignore-vuln PYSEC-2026-4405
+          --ignore-vuln PYSEC-2026-4406
 
   npm-audit:
     name: npm audit
