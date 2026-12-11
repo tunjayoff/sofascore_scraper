@@ -1,5 +1,5 @@
 """
-API v1: işler (plan maddesi P20; docs/design/02-services.md bölüm 6 ve 2.8). Tümü çevrimdışı.
+API v1: işler. Tümü çevrimdışı.
 
   * liste (süzgeç, imleçle sayfalama), tek iş, iptal: iş yöneticisinden okunur; başka bir sürecin işi de görünür
     ve iptal edilebilir;

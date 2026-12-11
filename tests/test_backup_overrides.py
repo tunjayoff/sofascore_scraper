@@ -1,6 +1,5 @@
 """
-Web arayüzünde kaydedilen ayarlar (`CONFIG_DIR/overrides.json`) yedeğe girer ve geri yüklenir (plan maddesi
-FX-22; docs/design/01-storage.md bölüm 9).
+Web arayüzünde kaydedilen ayarlar (`CONFIG_DIR/overrides.json`) yedeğe girer ve geri yüklenir.
 
   * Ayar taşıyan kapsamlar (`all`, `state`) dosyayı `config/overrides.json` olarak alır, `data` almaz (2.x'in
     `config` kapsamı 3.1'de kalktı).

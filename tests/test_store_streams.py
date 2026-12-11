@@ -1,6 +1,5 @@
 """
-sofascore_scraper/store/streams.py: sıra numaralı olay akışları ve sink konumları
-(docs/design/01-storage.md bölüm 2.3 ve 9.3; plan maddesi ST-18).
+sofascore_scraper/store/streams.py: sıra numaralı olay akışları ve sink konumları.
 
 Süreçler arası testler gerçek ikinci süreçler başlatır (aynı state.db'ye ekleyen iki süreç, başka sürecin
 eklemesiyle uyanan `wait`). Tümü çevrimdışı.

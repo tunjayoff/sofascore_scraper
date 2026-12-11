@@ -1,7 +1,7 @@
 """
 classify_status: tests/fixtures/status altındaki gerçek SofaScore yanıtları.
 
-Beklenen sınıf dosya adından değil, docs/status-matrix/README.md "Durum evreni" tablosundaki
+Beklenen sınıf dosya adından değil, aşağıdaki durum tablosundaki
 (type, code) → sınıf eşlemesinden gelir.
 """
 import copy
@@ -24,14 +24,14 @@ EXPECTED = {
     ("inprogress", 8): StatusClass.LIVE,  # 1st set
     ("inprogress", 9): StatusClass.LIVE,  # 2nd set
     ("inprogress", 10): StatusClass.LIVE,  # 3rd set
-    ("inprogress", 11): StatusClass.LIVE,  # 4th set (masa tenisi; docs/all-sports/README.md, SP-2)
+    ("inprogress", 11): StatusClass.LIVE,  # 4th set (masa tenisi)
     ("inprogress", 12): StatusClass.LIVE,  # 5th set
     ("inprogress", 13): StatusClass.LIVE,  # 1st quarter
     ("inprogress", 14): StatusClass.LIVE,
     ("inprogress", 15): StatusClass.LIVE,
     ("inprogress", 16): StatusClass.LIVE,  # 4th quarter
     ("inprogress", 20): StatusClass.LIVE,  # Started
-    ("inprogress", 21): StatusClass.LIVE,  # 1st Inning (kriket; docs/all-sports/README.md, SP-3)
+    ("inprogress", 21): StatusClass.LIVE,  # 1st Inning (kriket)
     ("inprogress", 28): StatusClass.LIVE,  # 8th Inning (beyzbol)
     ("inprogress", 29): StatusClass.LIVE,  # 9th Inning (beyzbol)
     ("inprogress", 30): StatusClass.LIVE,  # Pause

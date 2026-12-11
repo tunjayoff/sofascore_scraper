@@ -1,5 +1,5 @@
 """
-Detay yazıcısı Store'a yazar (plan maddesi ST-21; docs/design/01-storage.md 2.3, 5.3, 6.2 ve karar 4).
+Detay yazıcısı Store'a yazar.
 
 Sabitlenen kurallar:
   * Yeni maç v3 düzenine yazılır (`v3/events/.../<id>/`); eski düzende duran maç ilk yazmasında önce v3'e

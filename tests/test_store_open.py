@@ -1,6 +1,5 @@
 """
-sofascore_scraper/store/api.py: `open_store`, süreç içi kayıt defteri, `.meta/schema.json` ve `Store.info`
-(docs/design/01-storage.md bölüm 2.3 ve 7.1; plan maddesi ST-10).
+sofascore_scraper/store/api.py: `open_store`, süreç içi kayıt defteri, `.meta/schema.json` ve `Store.info`.
 
 Açılış bir 2.x dizinine yalnızca `.meta/` altındaki üç şeyi ekler (schema.json, state.db, catalog.db) ve
 başka hiçbir dosyaya dokunmaz; daha yeni bir düzenle yazılmış dizin yazmak için açılmaz. Tümü çevrimdışı.

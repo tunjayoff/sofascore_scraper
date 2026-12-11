@@ -1,5 +1,5 @@
 """
-API v1'in hata modeli, istek kimliği ve erişim belirteci (plan maddesi P20; docs/design/02-services.md 2.6 ve 6).
+API v1'in hata modeli, istek kimliği ve erişim belirteci.
 
   * hata tablosundaki her kod, tablodaki HTTP durumuyla ve `{"error": {...}}` gövdesiyle döner;
   * devralınan istisnalar (StorageError, LeaseHeld, iş deposunun çakışmaları, ConfigError) kodlarına çevrilir;

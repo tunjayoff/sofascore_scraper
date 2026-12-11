@@ -1,5 +1,5 @@
 """
-Yeni CLI'nin veri komutları (plan maddesi P19; docs/design/02-services.md bölüm 4.1, 4.4-4.6):
+CLI'nin veri komutları:
 
   sync / fetch / refresh   SyncService bir iş olarak: belirtim, kilit, iş satırı, çıkış kodları, --dry-run,
                            --wait, --progress, sink'ler

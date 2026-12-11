@@ -1,6 +1,5 @@
 """
-Her durumdaki maç saklanır; bayatlamış kayıt yenilenir (plan maddesi ST-27; docs/design/01-storage.md 8.2 kural 3
-ve 8.3, docs/design/02-services.md 3.2).
+Her durumdaki maç saklanır; bayatlamış kayıt yenilenir.
 
 Ağ yok: istekler tests/fakes/sofascore.py'deki sahte taşıyıcıya gider (G-01'in dünyası); istek katmanı, liste
 servisi, planlayıcı, boru hattı ve Store gerçektir. Sınananlar:
@@ -244,7 +243,7 @@ def test_a_newer_listing_with_another_score_makes_the_record_stale_and_a_refresh
 
 
 def test_the_refresh_policy_looks_at_settled_records_only(fake: FakeSofaScore, store: Store) -> None:
-    """01-storage.md 8.3: bitmemiş bir duruma dönen kayıt açıktır; yenileme politikası ona bakmaz."""
+    """Bitmemiş bir duruma dönen kayıt açıktır; yenileme politikası ona bakmaz."""
     _list(store, ROUND_SEASON)
     _download(store)
     start = fake.event(9100001)["startTimestamp"]

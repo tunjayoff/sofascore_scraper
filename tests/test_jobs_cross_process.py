@@ -1,5 +1,5 @@
 """
-İşler iki süreç arasında (plan maddesi P11; docs/design/02-services.md 2.8). Tümü çevrimdışı.
+İşler iki süreç arasında. Tümü çevrimdışı.
 
 Yardımcı süreç aynı veri dizininde iş yöneticisiyle bir iş çalıştırır (komut satırından başlatılmış bir indirme
 gibi) ve iptal edilene ya da kendisine bir satır yazılana kadar sürdürür. Sınananlar:

@@ -1,6 +1,5 @@
 """
-`ssc status`ın FX-13 eklemeleri (plan maddesi FX-13; docs/design/05-web-ui.md G20, G21, G22; ST-23 ve ST-24'ün
-notları). Tümü çevrimdışı; veri dizini `tests/store_fixtures.py`'nin `canonical` dizinidir.
+`ssc status` çıktısının ek alanları (dizin boyutu, son taşıma, sink özeti). Tümü çevrimdışı; veri dizini `tests/store_fixtures.py`'nin `canonical` dizinidir.
 
   * son taşıma (`migration_runs`), hiç taşıma yoksa null;
   * sink konumlarının gecikmesi (`lag_events`: günlüğün son sıra numarası eksi konum) ve metindeki satırı;

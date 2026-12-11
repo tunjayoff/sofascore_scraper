@@ -1,6 +1,5 @@
 """
-CatalogAdmin.reconcile: kataloğun, arkasından değişen dosyalarla yeniden eşitlenmesi (plan maddesi ST-08;
-docs/design/01-storage.md bölüm 3.5).
+CatalogAdmin.reconcile: kataloğun, arkasından değişen dosyalarla yeniden eşitlenmesi.
 
 Ölçüt hep aynıdır: uzlaştırmadan sonra katalog, aynı ağacın sıfırdan kurulmuş kataloğuna eşittir. Varlık
 tablolarında (turnuva, sezon, yarışmacı, spor, kategori) uzlaştırma satır silmez ve var olan satırı

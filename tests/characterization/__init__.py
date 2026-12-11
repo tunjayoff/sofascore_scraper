@@ -1,6 +1,6 @@
 """
 Karakterizasyon testleri: bugünkü davranışı (istek sırası, yazılan dosyalar) sabitler; yeniden yazımlar
-bu testler yeşilken yapılır (docs/design/03-implementation-plan.md, kural 1).
+bu testler yeşilken yapılır.
 
 Bu modül testlerin ortak araçlarını tutar: sahte dünyanın yolu, golden karşılaştırması ve veri
 dizininin karşılaştırılabilir özeti.

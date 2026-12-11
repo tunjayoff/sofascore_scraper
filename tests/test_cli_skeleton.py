@@ -1,5 +1,5 @@
 """
-Yeni CLI'nin iskeleti (sofascore_scraper/cli; plan maddesi P18, docs/design/02-services.md bölüm 4).
+CLI'nin iskeleti (sofascore_scraper/cli).
 
 Gruplar:
 
@@ -53,7 +53,7 @@ from sofascore_scraper.version import __version__
 REPO = Path(__file__).resolve().parents[1]
 CLI_SOURCES = sorted((REPO / "sofascore_scraper" / "cli").rglob("*.py"))
 
-# docs/design/02-services.md bölüm 2.6: kod -> (sınıf, çıkış kodu, HTTP durumları)
+# Hata tablosu: kod -> (sınıf, çıkış kodu, HTTP durumları)
 DESIGN_ERROR_TABLE: Dict[str, Any] = {
     "invalid_request": ("UsageError", 2, (400, 422)),
     "config_invalid": ("ConfigError", 2, (500,)),

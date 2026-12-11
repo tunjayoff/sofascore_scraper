@@ -149,7 +149,7 @@ def _seed() -> None:
 _seed()
 
 
-# --- Store sınırı: çalışma zamanı denetimi (docs/design/01-storage.md, bölüm 2.4) ------------------
+# --- Store sınırı: çalışma zamanı denetimi ---------------------------------------------------------
 #
 # Kural: DATA_DIR altındaki her şeye yalnızca sofascore_scraper/store/ dokunur. Statik denetim
 # (tests/test_store_boundary.py) çağrıları kaynak koddan bulur; burası onun göremediğini, yani yolu

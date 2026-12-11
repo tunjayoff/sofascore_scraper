@@ -22,35 +22,19 @@ below (see "Releasing" in the README).
 
 ### Removed
 
-- **Live match watching.** SofaScore Scraper is now a history-download platform only; watching matches
-  while they are played has been removed across every layer:
-  - **What was removed:** the `ssc watch` command, `sofascore_scraper.services.live` (`page`, `direct`
-    and `poll` sources, arbiter, reducer, supervisor), the `[live]` configuration section (`LiveSettings`,
-    `SOFASCORE_LIVE__*`), the `live` option on follows (`--live` in `ssc follows add`, `live` in
-    `[[follow]]` and API v1 follows), the `live` event stream (`live.*` and `system.live_source_changed`),
-    `Store.watch` (`watch_state` API), `endpoints.live_events`, the `live` and `watcher:*` leases,
-    `LiveStatus` / `Status.live` / `StatusCheck.events_count` in API v1 and `ssc status`, `WatcherParams`
-    in the sport registry, the live service card / live switches / live settings / live glossary term in
-    the web UI, the `sofascore-watch` Docker Compose service, `browser-profile-live`,
-    `docs/deploy/watch.md` and `docs/deploy/sofascore-watch.service`. The web connection check
-    (`POST /api/v1/status/check`) now sends one request to `/unique-tournament/17/seasons` (matching
-    `ssc doctor --live`) instead of `/sport/football/events/live`.
-  - **What stays:** the match status class `live` and in-progress status values (used when a download
-    reads an in-progress match, by refresh planning and the catalog), odds `is_live` and slice phase
-    `"live"`, `ssc doctor --live` (connectivity check), and the event log (`ssc events`), sinks and
-    webhooks for the `change`, `job` and `system` streams. The event log envelope (`sofascore.event/1`)
-    is kept and renamed from `LiveEvent` to `LogEvent` (`log_event_from_record`). Hourly pruning of
-    `stream_events` continues to run in `ssc serve` even when no sinks are configured.
-  - **What an upgrading user sees:** no action is required and no data is lost. Existing
-    `sofascore.toml`, `overrides.json`, `SOFASCORE_LIVE__*` environment variables, `WATCH_MAX_EVENT_POLLS`,
-    and `live = true` in `[[follow]]` load with a `retired_setting` (or `legacy_name`) warning instead of
-    failing; existing `[[sink]]` entries filtering `live.*` continue to load. Existing `state.db` files
-    keep the `follows.live` column (default `0`) and `watch_state` table untouched (no destructive
-    migration), and historical `live` rows in `stream_events` are ignored by `ssc events` and sinks while
-    still pruning, backing up and restoring normally. The removed 2.x `--watch` / `--watch-hours` flags
-    now report that live watching was removed (instead of pointing to `ssc watch`), and `ssc watch` is an
-    ordinary unknown command. API v1 `POST /api/v1/follows` and `PATCH /api/v1/follows/{id}` reject the
-    unknown `live` field with HTTP `422` (`invalid_request`, per `extra="forbid"`).
+- **Live match watching.** SofaScore Scraper is now a history-download program only. Gone are the `ssc watch`
+  command and its three sources, the `[live]` settings, the `live` option of a follow (`--live`,
+  `[[follow]] live`, the API field), the `live.*` events, the live service in `ssc status`, API v1 and the
+  web app, and its Docker Compose service and systemd unit.
+  - Upgrading needs no action and loses no data: an old `[live]` section, `SOFASCORE_LIVE__*` variable or
+    `live = true` follow gives a warning, and a sink that listens to `live.*` still loads. API v1 answers
+    `422` to a follow that still sends `live`; `--watch` and `ssc watch` are usage errors.
+  - Not affected: matches that are in progress when a download reads them, `ssc doctor --live` (a connection
+    check), and the event log, sinks and webhooks for score changes and jobs. The schema record of an event
+    is now called `LogEvent` (it was `LiveEvent`); its format, `sofascore.event/1`, is unchanged.
+  - The connection check of the Health page requests a season list instead of the live list, so
+    `events_count` is gone from its answer.
+- Internal design documents, research recordings, and research scripts; the data schema reference now lives at `docs/schema-v1.md`.
 
 ## [3.2.0] - 2026-11-20
 

@@ -1,6 +1,5 @@
 """
-Yedek biçim 2, doğrulama, geri yükleme ve saklama süreleri (plan maddesi ST-24; docs/design/01-storage.md
-bölüm 9).
+Yedek biçim 2, doğrulama, geri yükleme ve saklama süreleri.
 
   * Yedekle, boş bir dizine geri yükle: mantıksal döküm (tests/store_dump.py), dosyaların içeriği, takipler,
     iş geçmişi, değişiklik günlüğü ve olay günlüğü aynıdır; katalog dosyalardan kurulur ve denetimden geçer.

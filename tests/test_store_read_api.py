@@ -1,6 +1,6 @@
 """
 Kataloğun okuma API'si: `Store.events` (EventStore), `Store.entities` (EntityStore) ve `Store.changes`
-(ChangeLog) (plan maddesi ST-30; docs/design/01-storage.md bölüm 2.3, 3.7, 6.3, 8.2-8.5).
+(ChangeLog).
 
 Testler `tests/store_fixtures.py`'nin kurduğu veri dizinlerinde çalışır; katalog dizinleyiciyle
 (`CatalogAdmin.rebuild`) kurulur, çünkü `open_store` onu kurmaz. Beklenen değerler fixture tanımlarından elle
@@ -1122,7 +1122,7 @@ def test_refresh_candidates_equal_refresh_due_ids(built: Dict[str, sf.LegacyFixt
               if row.has_event_payload}
 
     def catalog(**kwargs: Any) -> List[str]:
-        # ST-27: kapanmış durumdaki adaylar ve bayat kayıtlar (01-storage.md 8.2 kural 3, 8.3)
+        # Kapanmış durumdaki adaylar ve bayat kayıtlar
         stale = set(store.events.stale(kwargs.get("scope")))
         due = set(_candidates(store, status_classes=SETTLED, **kwargs)) - refill
         return [str(event_id) for event_id in sorted(due | stale)]

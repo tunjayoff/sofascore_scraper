@@ -18,7 +18,7 @@ CLASS_B_SPORTS = ("baseball", "cricket", "esports", "darts", "mma")
 REGISTERED = ORIGINAL + PERIOD_SPORTS + SET_SPORTS + CLASS_B_SPORTS
 COMMON_KEYS = ("statistics", "team_streaks", "pregame_form", "h2h", "lineups", "incidents")
 
-# SofaScore'un spor menüsündeki 26 slug (docs/all-sports/README.md) ve arama sonuçlarında gelen adlar
+# SofaScore'un spor menüsündeki 26 slug ve arama sonuçlarında gelen adlar
 SOFASCORE_SLUGS = (
     "football", "basketball", "tennis", "american-football", "aussie-rules", "ice-hockey", "handball", "rugby",
     "futsal", "minifootball", "floorball", "volleyball", "badminton", "table-tennis", "padel", "snooker", "darts",
@@ -50,7 +50,7 @@ def test_registered_sports_in_order():
     assert tuple(s.slug for s in sports.SPORTS) == REGISTERED
 
 
-# SofaScore'un tournament.category.sport.name değerleri (research/all_sports/samples)
+# SofaScore'un tournament.category.sport.name değerleri
 SOFASCORE_NAME = {
     "football": "Football", "basketball": "Basketball", "tennis": "Tennis",
     "american-football": "American football", "aussie-rules": "Aussie rules", "ice-hockey": "Hockey",
@@ -305,7 +305,7 @@ def test_frontend_locales_have_every_sport_label(locale):
         assert section == "sport" and key in keys
 
 
-# --- SliceSpec ve seçim (plan maddesi P12; docs/design/02-services.md 3.1) -------------------------------
+# --- SliceSpec ve seçim -----------------------------------------------------------------------------------
 
 def test_detail_slice_is_the_slice_spec_with_todays_defaults():
     assert sports.DetailSlice is sports.SliceSpec

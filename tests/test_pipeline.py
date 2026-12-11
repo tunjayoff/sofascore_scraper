@@ -1,5 +1,5 @@
 """
-Tek getirme boru hattı (sofascore_scraper/services/pipeline.py, plan maddesi P13; docs/design/02-services.md 3.3).
+Tek getirme boru hattı (sofascore_scraper/services/pipeline.py).
 
 Ağ yok: istekler tests/fakes/sofascore.py'deki sahte taşıyıcıya gider; istek katmanı ve Store gerçektir. Akışların
 goldenları tests/characterization/test_fetch_flows.py'de, eski iki hattın farkları test_pipeline_divergence.py'dedir;

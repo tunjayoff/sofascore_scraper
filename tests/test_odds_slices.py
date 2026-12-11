@@ -1,11 +1,10 @@
 """
-Bahis oranı dilimleri (plan maddesi P28; docs/design/02-services.md 3.1): varsayılan olarak kapalı, seçilince
+Bahis oranı dilimleri: varsayılan olarak kapalı, seçilince
 sağlayıcı alt anahtarıyla istenir, her değişen okuma dilimin geçmişine bir anlık görüntü ekler; başlamamış maçta
 `max_age`'den eskiyse maç başlayana kadar yeniden, bitmiş maçta bir kez daha okunur.
 
 Ağ yok: istekler tests/fakes/sofascore.py'nin sahte taşıyıcısına gider (G-01'in dünyası); istek katmanı,
-planlayıcı, boru hattı ve Store gerçektir. Yanıt gövdeleri tests/fixtures/p28/ altında, research/all_sports
-örneklerinden (kaynakları dosyalarında).
+planlayıcı, boru hattı ve Store gerçektir. Yanıt gövdeleri tests/fixtures/p28/ altındadır.
 """
 from __future__ import annotations
 

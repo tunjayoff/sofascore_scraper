@@ -447,7 +447,7 @@ def test_web_job_explicit_match_ids(fake: FakeSofaScore, run_job: RunJob, data_d
 
 def test_web_job_runs_are_idempotent(fake: FakeSofaScore, run_job: RunJob, data_dir: Path) -> None:
     """
-    Yeniden çalıştırma (docs/design/02-services.md 3.5): aynı işi arka arkaya çalıştırmak ikinci kez hiçbir detay
+    Yeniden çalıştırma: aynı işi arka arkaya çalıştırmak ikinci kez hiçbir detay
     isteği yapmaz; oturum da açılmaz. Kimliğiyle seçilen tam maçlarda bu ilk tekrardadır. Lig planında boş gelen
     dilimler (9100002) "yok" sayılmak için bir kez daha istenir, ardından o da durur.
     """

@@ -1,5 +1,5 @@
 """
-sofascore_scraper/store/layout.py: v3 düzeninin yol kuralları (docs/design/01-storage.md, bölüm 4.2).
+sofascore_scraper/store/layout.py: v3 düzeninin yol kuralları.
 
 İşlevler saftır: diske dokunmaz, yalnızca DATA_DIR'e göre göreli ("/" ayırıcılı) yol üretir.
 """

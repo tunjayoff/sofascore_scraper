@@ -1,5 +1,5 @@
 """
-FX-13'ün Store okumaları (docs/design/03-implementation-plan.md FX-13; ST-22 ve ST-23'ün notları):
+Store okuma yardımcıları:
 
   * `EntityStore.tournaments_with_slice`: sezon listesi saklanan turnuvalar, maçları, takipleri ya da satırları
     olmasa da; `layout_name` ile yalnızca v3'tekiler.

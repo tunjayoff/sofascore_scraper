@@ -1,5 +1,5 @@
 """
-Normalleştirilmiş şema v1 (plan maddesi SC-1; docs/design/04-schema-v1.md): modeller, eşleyiciler, JSON Schema.
+Normalleştirilmiş şema v1 (docs/schema-v1.md): modeller, eşleyiciler, JSON Schema.
 
 Altın dosyalar tests/golden/schema altındadır:
 
@@ -7,8 +7,7 @@ Altın dosyalar tests/golden/schema altındadır:
   payloads.json      inputs/ altındaki tam olay yüklerinin Event kaydı ve içlerindeki varlıklar
   store.json         kanonik fixture dizininin Store satırlarından kayıtlar (dilim, değişiklik, akış olayı, ...)
   json_schema.json   üretilen JSON Schema belgesi
-  inputs/*.json      research/status_samples'tan (SP-3'ün beş sporu: research/all_sports/samples'tan) alınmış
-                     tam olay yükleri (çeviri alanları atılmış)
+  inputs/*.json      kayıtlı örneklerden alınmış tam olay yükleri (çeviri alanları atılmış)
 
 Çıktı bilerek değiştirildiyse altın dosyalar şöyle yeniden üretilir ve fark gözden geçirilir:
 
@@ -73,7 +72,7 @@ FIXTURES = Path(__file__).parent / "fixtures" / "status"
 GOLDEN_DIR = Path(__file__).parent / "golden" / "schema"
 INPUTS = sorted((GOLDEN_DIR / "inputs").glob("*.json"))
 PATHS = sorted(FIXTURES.glob("*/*.json"))
-DOC = ROOT / "docs" / "design" / "04-schema-v1.md"
+DOC = ROOT / "docs" / "schema-v1.md"
 PACKAGE = ROOT / "sofascore_scraper" / "schema"
 
 REGEN = os.getenv("REGEN_SCHEMA_GOLDEN") == "1"
@@ -282,7 +281,7 @@ def _imports(path: Path) -> List[Tuple[int, str, bool]]:
 
 
 def test_package_imports_only_domain_modules():
-    """Alan modülleri kendilerinden yukarıdaki hiçbir şeyi içe aktarmaz (02-services.md 2.1, madde 4)."""
+    """Alan modülleri kendilerinden yukarıdaki hiçbir şeyi içe aktarmaz."""
     allowed = ("sofascore_scraper.schema", "sofascore_scraper.sports", "sofascore_scraper.status", "sofascore_scraper.refresh")
     runtime = [(path.name, line, module) for path in sorted(PACKAGE.glob("*.py"))
                for line, module, typing_only in _imports(path) if not typing_only]
@@ -586,7 +585,7 @@ def test_inputs_are_the_reviewed_set(golden_payloads):
     for path in INPUTS:
         document = json.loads(path.read_text(encoding="utf-8"))
         assert sorted(document) == ["event", "fetched_at_utc", "source_file"]
-        assert document["source_file"].startswith(("research/status_samples/", "research/all_sports/samples/"))
+        assert isinstance(document["source_file"], str) and document["source_file"].endswith(".json")
 
 
 @pytest.mark.parametrize("path", INPUTS, ids=lambda path: path.stem)
@@ -695,7 +694,7 @@ def _row(**columns: Any) -> Dict[str, Any]:
     ({"has_event_payload": 0, "row_source": "listing", "observed_at": None}, WINDOW_S, "open"),
 ])
 def test_settlement_follows_the_storage_design(columns, window, expected):
-    """docs/design/01-storage.md 8.3: open / provisional / final; `provisional` yalnızca ortadakinde doğrudur."""
+    """open / provisional / final; `provisional` yalnızca ortadakinde doğrudur."""
     quality = schema.event_from_row(_row(**columns), refresh_window_s=window).quality
 
     assert quality.settlement == expected
@@ -1103,7 +1102,7 @@ def test_record_schema_and_describe():
         schema_doc.type_schema(bytes, {})
 
 
-# --- belge: docs/design/04-schema-v1.md -----------------------------------------------------------------
+# --- belge: docs/schema-v1.md ------------------------------------------------------------------------
 
 def _type_text(annotation: Any, meta: Mapping[str, Any]) -> Tuple[str, bool]:
     """Belgedeki "Type" hücresi ve alanın null olup olamayacağı."""
@@ -1172,8 +1171,6 @@ def test_document_states_the_version_and_its_examples_are_valid():
 
     assert f"`schema_version` is **{schema.SCHEMA_VERSION}**" in text
     assert f"`{schema.SCHEMA_ID}`" in text and f"`{schema.EVENT_ENVELOPE_ID}`" in text
-    # Belgenin "section 9, point N" atıfları bu bölümün kararlarınadır; açık soru kalmadı (FX-21 başlığı değiştirdi)
-    assert "\n## 9. Decisions\n" in text and "\n## 9. Open questions\n" not in text
     # Belgedeki her örnek kayıt (```json example:Model) kendi modelinin şemasına uyar
     examples = re.findall(r"```json example:(\w+)\n(.*?)\n```", text, flags=re.S)
     named = {name for name, _body in examples}

@@ -1,6 +1,5 @@
 """
-Maç dışı varlıkların yazıcısı `EntityStore.put` ve onu kullanan program / sezon listesi yazıcıları (plan maddesi
-ST-22; docs/design/01-storage.md bölüm 2.3, 3.4, 4.2 ve 8.2).
+Maç dışı varlıkların yazıcısı `EntityStore.put` ve onu kullanan program / sezon listesi yazıcıları.
 
 Ölçütler:
   * Sezon listeleri ve program sayfaları `v3/tournaments/` altına yazılır; eski düzen dosyalarına dokunulmaz.

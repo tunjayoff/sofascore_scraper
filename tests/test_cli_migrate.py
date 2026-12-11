@@ -1,6 +1,6 @@
 """
 `ssc migrate`, `ssc catalog rebuild|verify|reconcile` ve `MaintenanceService.migrate` / `rebuild_catalog` /
-`verify_catalog` / `reconcile_catalog` (plan maddesi ST-23; docs/design/02-services.md bölüm 2.7 ve 4.1).
+`verify_catalog` / `reconcile_catalog`.
 
 Taşımanın kendisi tests/test_store_migrate.py'de sınanır; burada servisin kuralları (onay, kilitler) ve komutların
 zarfları, metinleri ve çıkış kodları. `catalog` komutları eski `scripts/catalog_tool.py`'nin yerini alır; o

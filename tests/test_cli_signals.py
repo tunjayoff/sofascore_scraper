@@ -1,5 +1,5 @@
 """
-CLI'nin sinyalleri (plan maddesi P19; docs/design/02-services.md bölüm 4.6, karar D6).
+CLI'nin sinyalleri.
 
   * Bir iş komutu (sync, fetch, refresh) SIGINT ya da SIGTERM alınca işi iptal eder: servis bir sonraki iptal
     denetiminde durur, iş satırı `cancelled` olur, kilit bırakılır, sonuç yine yazılır; çıkış kodu 130 / 143.

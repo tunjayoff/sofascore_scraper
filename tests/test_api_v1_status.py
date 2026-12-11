@@ -1,6 +1,5 @@
 """
-API v1: oturum, durum, bağlantı denetimi ve sink'ler (plan maddesi P21; docs/design/02-services.md bölüm 6,
-docs/design/05-web-ui.md 7.2 ve 7.3: G1, G3, G10, G11). Tümü çevrimdışı: SofaScore'a giden istek sahtedir.
+API v1: oturum, durum, bağlantı denetimi ve sink'ler. Tümü çevrimdışı: SofaScore'a giden istek sahtedir.
 
   * `/api/v1/auth*`: eski oturum yollarının halefleri; belirteçsiz yanıt verir, aynı cookie'yi kurar, başarısız
     giriş sınırını eski girişle paylaşır;
@@ -168,7 +167,7 @@ def test_status_has_the_data_summary_of_the_catalog(canonical: sf.LegacyFixture)
 
 def test_status_has_the_path_a_disk_total_with_the_v3_tree_and_the_last_migration(
         canonical: sf.LegacyFixture) -> None:
-    """05-web-ui.md G20 ve G21, ST-23'ün notu (FX-13): dizinin yolu, v3'ü sayan disk toplamı, son taşıma."""
+    """Dizinin yolu, v3'ü sayan disk toplamı, son taşıma."""
     from sofascore_scraper.services.status import forget_sizes
 
     summary = data(client.get("/api/v1/status"))["summary"]
@@ -350,7 +349,7 @@ def test_sinks_show_their_position_lag_and_errors(canonical: sf.LegacyFixture, m
 
 
 def test_status_has_the_sinks_at_a_glance(canonical: sf.LegacyFixture, monkeypatch: pytest.MonkeyPatch) -> None:
-    """05-web-ui.md G22 (FX-13): sink'lerin özeti `/status`ta (raydaki nokta ve sağlık hapı için)."""
+    """Sink'lerin özeti `/status`ta (raydaki nokta ve sağlık hapı için)."""
     assert data(client.get("/api/v1/status"))["sinks"] == {
         "configured": 0, "ok": 0, "error": 0, "pending": 0, "served": False, "max_lag_events": 0,
         "max_lag_seconds": None}

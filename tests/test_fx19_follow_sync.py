@@ -14,7 +14,7 @@ sofascore_scraper/services/sync.py):
   * `ssc sync --follow` ve `--dry-run`.
 
 Ağ yok: istekler tests/fakes/sofascore.py'nin sahte taşıyıcısına gider (G-01'in dünyası). Liste sayfaları dünyanın
-maç nesnelerinden kurulur; biçimleri tests/fixtures/fx19 (research/all_sports örnekleri) ile aynıdır.
+maç nesnelerinden kurulur; biçimleri tests/fixtures/fx19 örnekleriyle aynıdır.
 """
 from __future__ import annotations
 

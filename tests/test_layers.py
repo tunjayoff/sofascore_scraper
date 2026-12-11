@@ -1,5 +1,5 @@
 """
-Katman kuralları (plan maddesi ST-04; docs/design/01-storage.md bölüm 2.1 ve bölüm 2.4, madde 3).
+Katman kuralları.
 
 Store en alt katmandır: ağ kodu ve politika içermez, hangi dilimin gerektiğini ya da bir işin ne zaman
 bittiğini bilmez. Bu yüzden `sofascore_scraper/store/` kendi dışından yalnızca şu modülleri içe aktarabilir:
@@ -13,7 +13,7 @@ Kural mandalsızdır: bugün ihlal yok, bundan sonra da olamaz. Üç denetim:
     katmanı dolaylı olarak getirmemelidir (ör. `sofascore_scraper.status` bir gün `sofascore_scraper.utils`'i içe aktarırsa);
   * ağ: Store ne bir HTTP istemcisini ne de web çatısını içe aktarır.
 
-Yüzler (docs/design/02-services.md 2.1, kural 1; plan maddesi P21): web yüzü (`sofascore_scraper/web`) yalnızca servisleri, iş
+Yüzler: web yüzü (`sofascore_scraper/web`) yalnızca servisleri, iş
 modelini, ayarları ve hata tablosunu içe aktarır (`sofascore_scraper.services`, `sofascore_scraper.jobs`, `sofascore_scraper.config`, `sofascore_scraper.errors`) ve
 kendi paketini. Bugün servisi olmayan şeyler için başka modüller de içe aktarılır; her biri `WEB_ALSO_IMPORTS`
 listesindedir, nedeniyle. Liste bir mandaldır: listede olmayan bir modül testi düşürür, artık içe aktarılmayan
@@ -125,20 +125,20 @@ def test_store_imports_only_the_allowed_src_modules():
     problems = store_layer_violations(STORE_DIR, ROOT)
     assert not problems, (
         "sofascore_scraper/store/ yalnızca şunları içe aktarabilir: " + ", ".join(sorted(STORE_MAY_IMPORT))
-        + " (docs/design/01-storage.md bölüm 2.1). Politika ve ağ kodu çağıranın işidir; değer olarak verin.\n  "
+        + ". Politika ve ağ kodu çağıranın işidir; değer olarak verin.\n  "
         + "\n  ".join(problems)
     )
 
 
 def test_store_has_no_network_code():
     problems = network_imports(STORE_DIR, ROOT)
-    assert not problems, "sofascore_scraper/store/ ağ kodu içermez (docs/design/01-storage.md bölüm 2.1):\n  " + "\n  ".join(problems)
+    assert not problems, "sofascore_scraper/store/ ağ kodu içermez:\n  " + "\n  ".join(problems)
 
 
 def test_the_store_does_not_look_up_other_layers_in_sys_modules():
     """
     İçe aktarma yasağının arka kapısı da kapalı: Store başka bir katmanın modülünü `sys.modules`'tan almaz. Ayarlarını
-    (`[storage]`) ona çağıranı verir (`sofascore_scraper.store.use_settings`; 03-implementation-plan.md bölüm 20).
+    (`[storage]`) ona çağıranı verir (`sofascore_scraper.store.use_settings`).
     """
     found = [
         f"{path.relative_to(ROOT).as_posix()}:{number}"
@@ -235,7 +235,7 @@ def test_the_web_face_imports_only_services_and_the_listed_modules():
     found = face_imports(WEB_DIR, ROOT)
     unlisted = {layer: sorted(set(places)) for layer, places in found.items() if layer not in WEB_ALSO_IMPORTS}
     assert not unlisted, (
-        "sofascore_scraper/web yalnızca sofascore_scraper.services, sofascore_scraper.jobs, sofascore_scraper.config ve sofascore_scraper.errors'u içe aktarır (02-services.md 2.1, kural 1); "
+        "sofascore_scraper/web yalnızca sofascore_scraper.services, sofascore_scraper.jobs, sofascore_scraper.config ve sofascore_scraper.errors'u içe aktarır; "
         "başka bir modül gerekiyorsa servisinden alın ya da WEB_ALSO_IMPORTS'a nedeniyle yazın:\n  "
         + "\n  ".join(f"{layer}: {', '.join(places)}" for layer, places in sorted(unlisted.items()))
     )

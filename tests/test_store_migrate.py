@@ -1,6 +1,5 @@
 """
-Eski düzenden v3'e taşıma: `Store.migrate` (plan maddesi ST-23;
-docs/design/01-storage.md bölüm 5.4).
+Eski düzenden v3'e taşıma: `Store.migrate`.
 
 Ölçütler (planın ST-23 maddesi):
 

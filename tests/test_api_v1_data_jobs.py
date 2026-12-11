@@ -1,6 +1,5 @@
 """
-API v1: veri işleri, dışa aktarmalar, yedekler, log ve tanılama (plan maddesi P21; docs/design/02-services.md 2.8
-ve 6; docs/design/05-web-ui.md 6.10, 6.11, 6.14 ve 7.3: G2, G13). Tümü çevrimdışı.
+API v1: veri işleri, dışa aktarmalar, yedekler, log ve tanılama. Tümü çevrimdışı.
 
   * `POST /jobs` türleri: export (2.x'in geniş CSV'si, ham JSONL), backup, clear (`confirm` ister), rebuild ve
     restore (deneme; FX-13'ten beri gerçek geri yükleme de, `maintenance` kilidiyle); reddedilen istek iş kaydı

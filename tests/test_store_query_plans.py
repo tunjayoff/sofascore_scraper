@@ -1,5 +1,5 @@
 """
-Katalogun sıcak sorguları adı verilen dizinleri kullanır (docs/design/01-storage.md, bölüm 3.7).
+Katalogun sıcak sorguları adı verilen dizinleri kullanır.
 
 Her sorgu için `EXPLAIN QUERY PLAN` çıktısında beklenen dizinin adı aranır. Sorgu metinleri bölüm 3.7'deki
 tablonun biçimleridir; okuma API'si (EventStore, plan maddesi ST-30) aynı biçimleri kurar ve kendi

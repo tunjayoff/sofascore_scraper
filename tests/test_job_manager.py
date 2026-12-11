@@ -1,5 +1,5 @@
 """
-İş yöneticisi (plan maddesi P11; docs/design/02-services.md 2.8, 01-storage.md 3.3 ve 9.3). Tümü çevrimdışı.
+İş yöneticisi. Tümü çevrimdışı.
 
   * state geçişi 0002 ve iş deposunun yeni yöntemleri: sahip, kaynak, belirtim, kalp atışı, kimlikle iptal,
     olay günlüğü, saklama, `reap_stale`, yarım biten işin `partial` yazılması;

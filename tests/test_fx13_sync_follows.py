@@ -1,12 +1,12 @@
 """
-Eşitleme takip tablosunu okur (plan maddesi FX-13; docs/design/02-services.md 4.1 ve 4.3):
+Eşitleme takip tablosunu okur:
 
   * `sync_targets`: her kaynağın etkin turnuva takipleri (leagues.txt'in aynası, `[[follow]]`, API, `ssc follows`);
     kapalı takip ve takım / oyuncu / maç takipleri indirilmez; deposu olmayan bağlam yapılandırmanın liglerini okur.
   * takibin sezon seçimi: all, current, last:N, kimlikler (`pick_seasons`);
   * `FollowsSyncSpec`: yalnızca adı verilen takipler; takip edilmeyen kimlik atlanır ve günlüğe yazılır;
   * `mode="seasons"`: yalnızca sezon listeleri, tazelik süresine bakılmadan; program ve detay istenmez;
-  * iş günlüğü satırları kodlarıyla (05-web-ui.md G24) — kod alamayan eski tutamaca yalnızca metin;
+  * iş günlüğü satırları kodlarıyla — kod alamayan eski tutamaca yalnızca metin;
   * `ssc follows add` ile eklenen turnuva bir sonraki `ssc sync`in planındadır; `ssc follows remove` leagues.txt'ten
     gelen takibi dosyadan çıkarır (bir sonraki yansıtmada geri gelmez).
 
@@ -291,7 +291,7 @@ class FakeRefresh(FakeDetails):
 
 
 def test_a_refresh_of_named_events_ignores_what_is_due(store: Store) -> None:
-    """05-web-ui.md G23: `refresh` + seçimler yalnızca o maçların /event'ini okur (Fetch again)."""
+    """`refresh` + seçimler yalnızca o maçların /event'ini okur (Fetch again)."""
     ctx = context(store)
     ctx.details = FakeRefresh()
     spec = SyncSpec(mode="refresh", selections=(SyncSelection(0, match_ids=(7, 9, 7)),
@@ -321,7 +321,7 @@ def test_log_lines_carry_codes_and_an_old_handle_gets_the_text_only(store: Store
 
 def test_log_lines_name_the_league_and_the_season(store: Store) -> None:
     """
-    05-web-ui.md G37 (bulgu F8): sezonu kimliğiyle anan satır adını da taşır (saklanan sezon listesinden: ad ve
+    Sezonu kimliğiyle anan satır adını da taşır (saklanan sezon listesinden: ad ve
     yıl); takip edilmeyen ligin adı katalogdaki turnuva adıdır. İstemci "#76138" yerine "25/26" yazar.
     """
     from sofascore_scraper.slices import SLICE_OK, Outcome

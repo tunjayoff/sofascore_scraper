@@ -1,5 +1,5 @@
 """
-sofascore_scraper/store/manifest.py: varlık başına manifest.json (docs/design/01-storage.md, bölüm 4.2), biçim 1.
+sofascore_scraper/store/manifest.py: varlık başına manifest.json, biçim 1.
 
 Veri sınıfları, okuma, yazma ve doğrulama. Manifest kaynaktır (katalog onu yansıtır), bu yüzden bozuk
 bir manifest sessizce kabul edilmemeli ve bu sürümün tanımadığı alanlar yeniden yazarken kaybolmamalıdır.

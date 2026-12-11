@@ -41,7 +41,7 @@ def test_job_progress_lives_in_the_jobs_package():
     assert jobs_pkg.MAX_FAILED_LISTED == new_progress.MAX_FAILED_LISTED
 
 
-# --- katman kuralı (docs/design/02-services.md 2.1, madde 5) -------------------------
+# --- katman kuralı -------------------------------------------------------------------
 
 
 def _imported_modules(path: Path) -> List[str]:
