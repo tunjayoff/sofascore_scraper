@@ -39,11 +39,11 @@
 
 Tek çekirdek, üç yüz: bir **Python kütüphanesi**, sunucular ve otomasyon için **`ssc` komut satırı** ve üzerinde bir **web arayüzü** bulunan sürümlü bir **HTTP API**. Kendi bilgisayarınızda ya da sunucunuzda çalışır.
 
-> **3.2.0 kaynaktan kurulan bir sürüm olarak yayımlandı.** Bir checkout'tan kurun (aşağıdaki Docker ya da pip adımları); GitHub'daki her sürümde derlenmiş web arayüzünü içeren bir kaynak arşivi de vardır, Docker imajı ise `ghcr.io/tunjayoff/sofascore_scraper`'dır. PyPI'de paket yoktur. 3.1'den geçiyorsanız: [3.1'den yükseltme](#31den-yükseltme); 3.0'dan geçiyorsanız: [3.0'dan yükseltme](#30dan-yükseltme); 2.x'ten geçiyorsanız: [2.x'ten yükseltme](#2xten-yükseltme).
+> **4.0.0 kaynaktan kurulan bir sürüm olarak yayımlandı.** Bir checkout'tan kurun (aşağıdaki Docker ya da pip adımları); GitHub'daki her sürümde derlenmiş web arayüzünü içeren bir kaynak arşivi de vardır, Docker imajı ise `ghcr.io/tunjayoff/sofascore_scraper`'dır. PyPI'de paket yoktur. 3.2'den geçiyorsanız: [3.2'den yükseltme](#32den-yükseltme); 3.1'den geçiyorsanız: [3.1'den yükseltme](#31den-yükseltme); 3.0'dan geçiyorsanız: [3.0'dan yükseltme](#30dan-yükseltme); 2.x'ten geçiyorsanız: [2.x'ten yükseltme](#2xten-yükseltme).
 
 Resmî değildir, SofaScore ile bir bağı yoktur; bkz. [sorumluluk reddi](#sorumluluk-reddi).
 
-**İçindekiler:** [Özellikler](#özellikler) · [Ekran görüntüleri](#ekran-görüntüleri) · [Hızlı başlangıç](#hızlı-başlangıç) · [Komut satırı](#komut-satırı-ssc) · [HTTP API](#http-api) · [Python kütüphanesi](#python-kütüphanesi) · [Yapılandırma](#yapılandırma) · [Veri ve dışa aktarma](#veri-ve-dışa-aktarma) · [Güvenlik modeli](#güvenlik-modeli) · [3.1'den yükseltme](#31den-yükseltme) · [3.0'dan yükseltme](#30dan-yükseltme) · [2.x'ten yükseltme](#2xten-yükseltme) · [SSS](#sss) · [Belgeler](#belgeler) · [Katkı](#katkı-ve-geliştirme) · [İletişim](#iletisim) · [Lisans](#lisans)
+**İçindekiler:** [Özellikler](#özellikler) · [Ekran görüntüleri](#ekran-görüntüleri) · [Hızlı başlangıç](#hızlı-başlangıç) · [Komut satırı](#komut-satırı-ssc) · [HTTP API](#http-api) · [Python kütüphanesi](#python-kütüphanesi) · [Yapılandırma](#yapılandırma) · [Veri ve dışa aktarma](#veri-ve-dışa-aktarma) · [Güvenlik modeli](#güvenlik-modeli) · [3.2'den yükseltme](#32den-yükseltme) · [3.1'den yükseltme](#31den-yükseltme) · [3.0'dan yükseltme](#30dan-yükseltme) · [2.x'ten yükseltme](#2xten-yükseltme) · [SSS](#sss) · [Belgeler](#belgeler) · [Katkı](#katkı-ve-geliştirme) · [İletişim](#iletisim) · [Lisans](#lisans)
 
 ## Özellikler
 
@@ -241,6 +241,22 @@ Web arayüzünde **kullanıcı hesabı yoktur** ve varsayılan olarak `127.0.0.1
 
 Uygulama yalnızca izin verilen sunucu adlarına yanıt verir, başka sitelerin gönderdiği durum değiştiren istekleri reddeder, sıkı bir Content-Security-Policy gönderir, anahtarsız açıldığında uyarır ve `.env`'i, ayar dosyasını ve tarayıcı profilini yalnızca sahibinin okuyabileceği biçimde tutar. Ayrıntılar: [docs/deploy](docs/deploy/README.md#access-token) (İngilizce).
 
+## 3.2'den yükseltme
+
+```bash
+git pull
+pip install -r requirements.txt -c constraints.txt
+pip install -e .
+python -m patchright install chromium --no-shell
+cd frontend && npm install && npm run build && cd ..
+ssc doctor
+```
+
+Docker Compose ile: `git pull`, ardından `docker compose pull` (ya da `docker compose build`) ve `docker compose up -d --remove-orphans`. Bu sürümün imajı `ghcr.io/tunjayoff/sofascore_scraper:4.0.0`'dır.
+
+- **Canlı izleme kalktı.** Canlı servisi çalıştırıyorsanız durdurun: yukarıdaki `--remove-orphans` konteynerini kaldırır, `sudo systemctl disable --now sofascore-watch` systemd birimini durdurur. `[live]` bölümü, `SOFASCORE_LIVE__*` değişkeni ya da `live = true` olan bir takip yalnızca uyarı verir; istediğinizde silin. `/api/v1/follows`'a `live` gönderen bir program `422` alır.
+- Verileriniz, takipleriniz, ayarlarınız ve yedekleriniz değişiklik istemez.
+
 ## 3.1'den yükseltme
 
 ```bash
@@ -251,7 +267,7 @@ cd frontend && npm install && npm run build && cd ..
 ssc doctor                # aşağıdaki eski adlardan biri hâlâ duruyorsa başarısız olur ve verilecek adı söyler
 ```
 
-Docker Compose ile: `git pull`, ardından `docker compose pull` (ya da `docker compose build`) ve `docker compose up -d`. Bu sürümün imajı `ghcr.io/tunjayoff/sofascore_scraper:3.2.0`'dır.
+Docker Compose ile: `git pull`, ardından `docker compose pull` (ya da `docker compose build`) ve `docker compose up -d`.
 
 - **Yükseltmeden önce dört ortam adını değiştirin.** `SOFASCORE_API_TOKEN`, `SOFASCORE_ALLOWED_HOSTS`, `USE_PROXY` ve `PROXY_URL` (3.1'de bir uyarıyla kullanımdan kalkmıştı) artık okunmaz. Biri hâlâ bir yerde (`.env`, kabuk, bir servis dosyası, konteyner ayarları) duruyor ve yeni adı verilmemişse hiçbir şey başlamaz: komutlar `2` ile çıkar, web uygulaması ve konteyner başlamaz, `ssc doctor` başarısız olur ve her eski adı, nerede verildiğini ve verilecek adı gösterir (değeri asla). Adları şöyle değiştirin:
 
