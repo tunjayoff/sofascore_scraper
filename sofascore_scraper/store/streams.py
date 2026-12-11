@@ -46,7 +46,7 @@ logger = logging.getLogger("Store")
 
 CHANGE_STREAM = "change"  # değişiklik günlüğünün her satırı için bir bildirim: change.recorded
 JOB_STREAM = "job"  # job.started, job.finished
-SYSTEM_STREAM = "system"  # system.blocked, system.recovered, system.sink_dropped
+SYSTEM_STREAM = "system"  # system.sink_dropped
 STREAMS: Tuple[str, ...] = (CHANGE_STREAM, JOB_STREAM, SYSTEM_STREAM)
 
 DEFAULT_READ_LIMIT = 500

@@ -1908,8 +1908,6 @@
       "change.recorded",
       "job.started",
       "job.finished",
-      "system.blocked",
-      "system.recovered",
       "system.sink_dropped"
      ],
      "description": "Type of the event, prefixed with its stream.",

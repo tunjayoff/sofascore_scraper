@@ -725,8 +725,7 @@ class LogEvent(Model):
     seq: int = spec("Sequence number, one sequence for all streams of a data directory. Strictly increasing, "
                     "not consecutive. De-duplicate on it.", source="the platform's stream log")
     type: str = spec("Type of the event, prefixed with its stream.", source="the producer", open_enum=True,
-                     known=("change.recorded", "job.started", "job.finished", "system.blocked",
-                            "system.recovered", "system.sink_dropped"))
+                     known=("change.recorded", "job.started", "job.finished", "system.sink_dropped"))
     ts: str = spec("When the platform recorded the event, with milliseconds.", unit="ISO 8601 UTC",
                    fmt="date-time", source="the platform's clock")
     event_id: Optional[int] = spec("Id of the Event it is about. Null for events about no match.",

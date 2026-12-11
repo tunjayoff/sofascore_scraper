@@ -54,7 +54,7 @@ Unofficial and not affiliated with SofaScore; see the [disclaimer](#disclaimer).
 - **Storage**: compressed raw payloads plus a rebuildable catalog (SQLite); every match status is stored, results that SofaScore corrects later are re-read and logged.
 - **Exports**: normalized datasets (matches, data types, score changes, odds, standings) as CSV, JSONL, Parquet or SQLite, the raw payloads as they are, and the 2.x wide CSV. Files are named after the league, the team or player, or the dataset, and the date.
 - **Backups and restore** of the data folder, from the web app or the command line.
-- **Event log and sinks**: score changes, job notifications and system alerts go to an event log (`ssc events`) and to configured sinks (stdout JSON lines, a file, a webhook with HMAC signatures).
+- **Event log and sinks**: score changes and job notifications go to an event log (`ssc events`) and to configured sinks (stdout JSON lines, a file, a webhook with HMAC signatures).
 - **Automation**: a non-interactive CLI with JSON output and meaningful exit codes, a declarative config file (`sofascore.toml`) with environment overrides, systemd units and a Docker image. An in-app scheduler exists and is off by default.
 - **English by default, Turkish** when the system or browser language is Turkish.
 - **Platforms**: Linux and Docker are supported; Windows and macOS are best effort. The web app needs Safari 16.4, Chrome 111 or Firefox 128 or newer.
