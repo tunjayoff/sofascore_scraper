@@ -18,7 +18,7 @@
 
 | | Bu proje (kendiniz kurarsınız) | [Apify'daki hazır sürüm](https://apify.com/tunjayoff) |
 |---|:---:|:---:|
-| **Ücret** | Ücretsiz | 1.000 maç 1 dolardan başlar, detaylar ayrı |
+| **Ücret** | Ücretsiz | 1.000 maç 0,50 dolar, detaylar ayrı |
 | **Kurulum** | Kendi bilgisayarınızda Docker ya da Python | Yok |
 | **SofaScore engellerse** | Siz çözersiniz | Ben çözerim |
 | **Kendi veritabanınız** | Var | Yok, sonuçları indirirsiniz |

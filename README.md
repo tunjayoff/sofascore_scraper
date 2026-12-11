@@ -18,7 +18,7 @@
 
 | | This project (self-hosted) | [Hosted on Apify](https://apify.com/tunjayoff) |
 |---|:---:|:---:|
-| **Price** | Free | From $1 per 1,000 matches, details extra |
+| **Price** | Free | From $0.50 per 1,000 matches, details extra |
 | **Setup** | Docker or Python on your machine | None |
 | **When SofaScore blocks you** | You sort it out | I sort it out |
 | **Your own database** | Yes | No, you download the results |
