@@ -8,8 +8,19 @@ below (see "Releasing" in the README).
 
 ## [Unreleased]
 
-- License: PolyForm Noncommercial → AGPL-3.0-only, with alternative commercial licensing by agreement. Previously released versions retain their original licenses.
+## [4.0.0] - 2026-12-11
 
+4.0.0 removes live match watching: SofaScore Scraper downloads and keeps match history, and nothing else. It
+also moves to the AGPL-3.0 license and updates the pinned packages. It is installed from source: a checkout of
+the `v4.0.0` tag with `pip install -e .`, the release archive (the source with the built web app), or the Docker
+image `ghcr.io/tunjayoff/sofascore_scraper:4.0.0`. It is not published on PyPI.
+
+**Upgrading from 3.2** (also in the README, "Upgrading from 3.2"): your data and your settings file keep working.
+Stop and remove the live service if you run it (`ssc watch`, the `sofascore-watch` unit or container).
+
+### Changed
+
+- License: PolyForm Noncommercial → AGPL-3.0-only, with alternative commercial licensing by agreement. Previously released versions retain their original licenses.
 
 ### Added
 
@@ -35,6 +46,12 @@ below (see "Releasing" in the README).
   - The connection check of the Health page requests a season list instead of the live list, so
     `events_count` is gone from its answer.
 - Internal design documents, research recordings, and research scripts; the data schema reference now lives at `docs/schema-v1.md`.
+
+### Security
+
+- The pinned Python and web packages are up to date; the known advisories in vue-i18n (used by the web app) and
+  in the build tools' cross-spawn are gone. orjson, which scrapling requires, has advisories without a fixed release;
+  the app does not use it on data from the network.
 
 ## [3.2.0] - 2026-11-20
 
