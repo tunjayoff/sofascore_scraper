@@ -1,16 +1,15 @@
 """
-API v1: sağlık, durum, sporlar, bahis sağlayıcılarının adları ve sink'ler (docs/design/02-services.md bölüm 6;
-docs/design/05-web-ui.md 7).
+API v1: sağlık, durum, sporlar, bahis sağlayıcılarının adları ve sink'ler.
 
     GET  /api/v1/health          sunucu ayakta mı, sürümü, SofaScore'a erişimin durumu, istek bütçesi
     GET  /api/v1/status          yukarıdakiler + çalışan iş + belirteç gerekiyor mu +
-                                 veri özeti (FX-13: dizinin yolu, v3'ü sayan disk toplamı, son taşıma) +
-                                 tutulan kilitler + sink'lerin özeti (FX-13) + zamanlayıcının sonraki
-                                 çalışmaları (P29) + isteğe bağlı yetenekler
+                                 veri özeti (dizinin yolu, v3'ü sayan disk toplamı, son taşıma) +
+                                 tutulan kilitler + sink'lerin özeti + zamanlayıcının sonraki
+                                 çalışmaları + isteğe bağlı yetenekler
     POST /api/v1/status/check    SofaScore'a tek bir istekle bağlantı denemesi (yalnızca kullanıcı istediğinde)
     GET  /api/v1/sports          kayıtlı sporlar ve maç detay dilimleri (sofascore_scraper/sports.py)
     GET  /api/v1/sports/{slug}   tek spor
-    GET  /api/v1/odds/providers  bilinen bahis sağlayıcılarının adları (B4; sports.ODDS_PROVIDERS)
+    GET  /api/v1/odds/providers  bilinen bahis sağlayıcılarının adları (sports.ODDS_PROVIDERS)
     GET  /api/v1/sinks           yapılandırılmış sink'ler: konumları, gecikmeleri, son hataları (salt okunur)
 
 Sürümsüz `/health` yerinde durur (yük dengeleyiciler ve başlatıcı ona bakar; belirteçsiz çağırana yalnızca
@@ -165,14 +164,14 @@ class TournamentSummary(BaseModel):
     last_update_utc: Optional[str] = Field(default=None, description="Newest change of a stored payload.")
     finished_details: int = Field(
         default=0, description="Finished events with a stored event payload. A follow's coverage is "
-                               "finished_details / finished: an event not played yet is not missing (FX-26).",
+                               "finished_details / finished: an event not played yet is not missing.",
     )
 
 
 class FollowSummary(BaseModel):
     """
-    Counts of one follow (F23): its stored events, the finished ones and the finished ones with a stored event
-    payload. One rule for every kind (FX-26): coverage is `finished_details / finished`; an event not played yet
+    Counts of one follow: its stored events, the finished ones and the finished ones with a stored event
+    payload. One rule for every kind: coverage is `finished_details / finished`; an event not played yet
     is not missing.
     """
 
@@ -236,7 +235,7 @@ class DataSummary(BaseModel):
     )
     tournaments: List[TournamentSummary]
     follows: List[FollowSummary] = Field(
-        default_factory=list, description="Every follow, in the order of the follows list, with its counts (F23).",
+        default_factory=list, description="Every follow, in the order of the follows list, with its counts.",
     )
     disk: Optional[DiskSummary] = None
     last_migration: Optional[MigrationRun] = Field(default=None, description="Null when `ssc migrate` never ran.")
@@ -479,7 +478,7 @@ def _throttle() -> ThrottleStatus:
 def _sport(spec: sports.SportSpec) -> Sport:
     from sofascore_scraper.services import planning
 
-    # P28: maç dışı dilimler ve oranlar da listelenir (sahibi `owner`'da); `selected` sahibine bakılmadan
+    # Maç dışı dilimler ve oranlar da listelenir (sahibi `owner`'da); `selected` sahibine bakılmadan
     chosen = {s.key for s in sports.chosen_slices(planning.configured_policy().for_sport(spec.slug))}
     return Sport(
         slug=spec.slug,
@@ -516,7 +515,7 @@ def _installed(module: str) -> bool:
 
 
 def capabilities() -> Capabilities:
-    """İsteğe bağlı paketler ve zamanlayıcının bu sunucuda çalışıp çalışmadığı (P29)."""
+    """İsteğe bağlı paketler ve zamanlayıcının bu sunucuda çalışıp çalışmadığı."""
     from sofascore_scraper.jobs import scheduler
 
     return Capabilities(parquet=_installed("pyarrow"), sse=_installed("sse_starlette"),
@@ -568,8 +567,8 @@ def _tournament_names(store: "Store", ids: List[Optional[int]], followed: Mappin
 
 def followed_tournaments(follows: Optional[Sequence[Any]] = None) -> Dict[int, str]:
     """
-    Takip edilen turnuvalar (kimlik → ad): takip tablosunun her kaynaktan turnuva takipleri, kapalılar da (FX-19;
-    önceden yalnızca yapılandırmanın ligleri, bu yüzden API'den eklenen takip `followed` görünmüyordu).
+    Takip edilen turnuvalar (kimlik → ad): takip tablosunun her kaynaktan turnuva takipleri, kapalılar da (önceden
+    yalnızca yapılandırmanın ligleri okunuyordu, bu yüzden API'den eklenen takip `followed` görünmüyordu).
     follows: okunmuş takip listesi (verilmezse okunur).
     """
     rows = deps.follows_service().list(kind="tournament") if follows is None else follows
@@ -579,7 +578,7 @@ def followed_tournaments(follows: Optional[Sequence[Any]] = None) -> Dict[int, s
 def data_summary(store: "Store", followed: Mapping[int, str], follows: Sequence[Any] = ()) -> DataSummary:
     """
     Veri dizininin özeti (StatusService.summary) v1 modeliyle; takip edilen ligler maçları olmasa da dökümdedir.
-    follows: bütün takipler (takip başına sayılar, B2; StatusService.follow_counts).
+    follows: bütün takipler (takip başına sayılar; StatusService.follow_counts).
     """
     from sofascore_scraper.services.status import StatusService
 
@@ -638,7 +637,7 @@ def last_migration(store: "Store") -> Optional[MigrationRun]:
 
 
 def sinks_summary(store: "Store") -> SinksSummary:
-    """Yapılandırılmış sink'lerin özeti (sink_status.sink_states; G22): durum sayıları ve en büyük gecikme."""
+    """Yapılandırılmış sink'lerin özeti (sink_status.sink_states): durum sayıları ve en büyük gecikme."""
     from sofascore_scraper.services.sink_status import STATE_ERROR, STATE_OK, STATE_PENDING, sink_states
 
     specs = list(deps.loaded_settings().settings.sinks)
@@ -739,7 +738,7 @@ def check_sofascore() -> StatusCheck:
         if not (isinstance(data, dict) and isinstance(data.get("seasons"), list)):
             reason = upstream.UPSTREAM
     message = "SofaScore answered." if reason is None else upstream.detail(reason)["message"]
-    # Tek saat okuması: yanıttaki an, `/status`un `last_check.at`ıyla aynıdır (FX-30)
+    # Tek saat okuması: yanıttaki an, `/status`un `last_check.at`ıyla aynıdır
     checked_at = bridge_health.record_check(reason is None, reason)
     return StatusCheck(
         ok=reason is None, reason=reason, cause=cause, message=message,  # type: ignore[arg-type]

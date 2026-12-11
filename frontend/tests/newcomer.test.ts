@@ -35,9 +35,9 @@ import { clearSuggestCache } from '@/app/suggest'
 import { axeViolations, event, follow, job, mountScreen, page, slice, sport, status, useFakeES } from './v1'
 
 /**
- * FX-14a, the newcomer pass: where "add a league" is, the quick search's actions and its SofaScore search,
- * the plain words, help, what is said when a download ends, an honest connection state and the small
- * fixes. No test reaches a server or SofaScore (helpers.ts: mockFetch).
+ * The newcomer pass: where "add a league" is, the quick search's actions and its SofaScore search, the
+ * plain words, help, what is said when a download ends, an honest connection state and the small fixes. No
+ * test reaches a server or SofaScore (helpers.ts: mockFetch).
  */
 const t = i18n.global.t
 let w: VueWrapper
@@ -370,7 +370,7 @@ describe('plain words', () => {
 
   it('counts carry their unit while match details are fetched', () => {
     expect(countsText({ phase: 'details', done: 0, total: 1 })).toBe(t('ui.job.countsMatches', { done: '0', total: '1' }))
-    // FX-24 F25: every phase has its unit (was bare "1 of 2" while the season lists were read)
+    // Every phase has its unit (was bare "1 of 2" while the season lists were read)
     expect(countsText({ phase: 'seasons', done: 1, total: 2 })).toBe(t('ui.job.countsSeasons', { done: '1', total: '2' }))
     setLocale('tr')
     expect(countsText({ phase: 'details', done: 0, total: 1 })).toBe('0 / 1 maç')
@@ -585,7 +585,7 @@ describe('when a download ends', () => {
     watchJob({ id: 'D1' })
     await vi.advanceTimersByTimeAsync(JOB_WATCH_MS + 50)
     await flush()
-    // its jobs by target and the downloads of every follow (FX-14b)
+    // its jobs by target and the downloads of every follow
     expect(callsTo(f, 'GET /api/v1/jobs').length).toBe(jobsBefore + 2)
     expect(callsTo(f, 'GET /api/v1/status').length).toBe(statusBefore + 1)
     stop()

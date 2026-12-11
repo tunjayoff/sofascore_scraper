@@ -3,7 +3,7 @@ Web işinin gövdesini (`POST /api/v1/jobs`un `sync` / `fetch` işi, sofascore_s
 thread açmadan çalıştıran test yardımcısı.
 
 3.0'a kadar testler aynı servisi 2.x'in `/api/fetch` işiyle (`web/api/legacy.py` `run_fetch_job`) çalıştırıyordu; o
-yol 3.1'de kalktı (P30). İşin gövdesi o işin biçimindedir (`mode`, `league_id`, `selections`): testlerin
+yol 3.1'de kalktı. İşin gövdesi o işin biçimindedir (`mode`, `league_id`, `selections`): testlerin
 senaryoları değişmeden kalır.
 """
 from __future__ import annotations

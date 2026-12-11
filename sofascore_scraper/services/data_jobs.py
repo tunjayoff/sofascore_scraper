@@ -1,5 +1,5 @@
 """
-Dışa aktarma işi (docs/design/02-services.md 2.7 ve 2.8; docs/design/05-web-ui.md 6.10; plan maddesi P21): API'nin
+Dışa aktarma işi: API'nin
 `export` işinin gövdesi. Yedek, temizleme ve katalog işleri doğrudan BackupService ve MaintenanceService'i
 çağırır; bu modül yalnızca dışa aktarmanın isteğini, denetimini ve dosyasını tanımlar.
 
@@ -9,19 +9,19 @@ sözlük olarak döndürür (`JobOutcome.result`).
 Dışa aktarma üç biçim üretir:
 
   normalized       veri kümeleri `events`, `slices`, `changes`, şema v1 kayıtları olarak JSONL, CSV, Parquet ya da
-                   SQLite (`ExportService.export_dataset`; plan maddesi SC-2). Parquet için `pyarrow` gerekir;
+                   SQLite (`ExportService.export_dataset`). Parquet için `pyarrow` gerekir;
                    yoksa istek iş başlamadan `not_supported` ile reddedilir.
   legacy-wide-csv  2.x'in geniş CSV'si (`ExportService.legacy_table`; maç başına bir satır), Store'un satır
                    yazıcısıyla (UTF-8, `\\n` satır sonu, boş hücre null)
   raw              saklanan SofaScore yükleri, sıkıştırmasız JSONL (`Store.export.raw`; dilim başına bir satır:
                    `{"event_id", "key", "sub", "fetched_at", "payload"}`)
 
-Dışa aktarma dosyası `DATA_DIR/exports/`a okunur bir adla yazılır (plan maddesi FX-19; `export_name`):
+Dışa aktarma dosyası `DATA_DIR/exports/`a okunur bir adla yazılır (`export_name`):
 `<lig ya da veri kümesi>_<UTC tarih>_<iş kimliğinin son 8 harfi>.<uzantı>`, ör.
-`premier-league_2026-10-06_x7k2m9qa.csv`; adı işin sonucundaki `file` alanı taşır. FX-19'dan önceki işlerin
+`premier-league_2026-10-06_x7k2m9qa.csv`; adı işin sonucundaki `file` alanı taşır. Eski işlerin
 dosyası `<iş kimliği>.<uzantı>`dır. Aynı işin dosyası yeniden yazılabilir (`overwrite`). `ssc export`'un
-`--out` verilmeyen dosyası da aynı etiketi ve UTC tarihi taşır, iş kimliği yerine UTC saatle (FX-34;
-`local_export_name`): `premier-league_2026-10-06_142530.jsonl`.
+`--out` verilmeyen dosyası da aynı etiketi ve UTC tarihi taşır, iş kimliği yerine UTC saatle
+(`local_export_name`): `premier-league_2026-10-06_142530.jsonl`.
 """
 from __future__ import annotations
 
@@ -63,7 +63,7 @@ class ExportRequest:
 
     status_classes: durum sınıfları. start_from / start_to: ISO 8601 tarih ya da tarih-saat (UTC; yalnızca
     tarih: günün başı / sonu); `changes` için kaydın zamanı, ötekiler için maçın başlangıcı.
-    team_ids / player_ids: katılımcı süzgeci (B1; sofascore_scraper/services/export.py): bu takımlardan ya da
+    team_ids / player_ids: katılımcı süzgeci (sofascore_scraper/services/export.py): bu takımlardan ya da
     oyunculardan birinin maçları. Geniş CSV de bilir.
     """
 
@@ -133,7 +133,7 @@ def export_extension(req: ExportRequest) -> str:
 
 def export_path(data_dir: str, job_id: str, req: ExportRequest, name: Optional[str] = None) -> str:
     """
-    İşin dışa aktarma dosyası: `DATA_DIR/exports/<name>`; name verilmezse FX-19'dan önceki ad
+    İşin dışa aktarma dosyası: `DATA_DIR/exports/<name>`; name verilmezse eski ad
     `<iş kimliği>.<uzantı>` (eski işlerin dosyası).
     """
     return os.path.join(os.path.abspath(data_dir), EXPORTS_DIR, name or f"{job_id}.{export_extension(req)}")
@@ -164,7 +164,7 @@ def export_label(req: ExportRequest, tournament_name: Optional[str] = None) -> s
 def export_subject(store: "Store", req: ExportRequest) -> Optional[str]:
     """
     Dosya adının konusu (`export_label`'a verilen ad): tek bir turnuva süzülmüşse onun adı, takip tablosundan,
-    yoksa katalogdan. Turnuva süzülmemiş, tek bir takım ya da tek bir oyuncu süzülmüşse (B1) onun takibinin adı,
+    yoksa katalogdan. Turnuva süzülmemiş, tek bir takım ya da tek bir oyuncu süzülmüşse onun takibinin adı,
     takımın takibi yoksa katalogdaki adı. Bilinmiyorsa None (etiket veri kümesidir).
     """
     name: Optional[str] = None
@@ -194,7 +194,7 @@ def _utc_moment(now: Optional[float]) -> dt.datetime:
 
 def export_name(store: "Store", job_id: str, req: ExportRequest, *, now: Optional[float] = None) -> str:
     """
-    Okunur dosya adı (FX-19): `<etiket>_<UTC tarih>_<iş kimliğinin son 8 harfi>.<uzantı>`; etiketin adı
+    Okunur dosya adı: `<etiket>_<UTC tarih>_<iş kimliğinin son 8 harfi>.<uzantı>`; etiketin adı
     `export_subject`'tendir.
     """
     short = "".join(ch for ch in job_id.lower() if ch.isalnum())[-8:] or "export"
@@ -204,7 +204,7 @@ def export_name(store: "Store", job_id: str, req: ExportRequest, *, now: Optiona
 
 def local_export_name(store: "Store", req: ExportRequest, *, now: Optional[float] = None) -> str:
     """
-    `ssc export`'un `--out` verilmeyen dosyasının adı (FX-34): işinkiyle aynı etiket ve UTC tarih, iş kimliği
+    `ssc export`'un `--out` verilmeyen dosyasının adı: işinkiyle aynı etiket ve UTC tarih, iş kimliği
     yerine UTC saat: `<etiket>_<UTC tarih>_<UTC saat, %H%M%S>.<uzantı>`, ör. `premier-league_2026-10-06_142530.jsonl`.
     """
     label = export_label(req, export_subject(store, req))

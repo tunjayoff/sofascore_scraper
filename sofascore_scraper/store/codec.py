@@ -1,5 +1,5 @@
 """
-Yük dosyalarının biçimi (docs/design/01-storage.md, bölüm 4.1).
+Yük dosyalarının biçimi.
 
   * Saklanan baytlar: json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + UTF-8.
     Anahtar sırası yanıttaki sıradır. Platformda "ham" (raw) denen şey bu baytlardır: ayrıştırılmış

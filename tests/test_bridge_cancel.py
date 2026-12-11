@@ -1,5 +1,5 @@
 """
-Köprünün sync yolunda iptal (plan bölüm 15, satır 61; P24): ortak challenge çözümünü ya da sayfanın fetch()'ini
+Köprünün sync yolunda iptal: ortak challenge çözümünü ya da sayfanın fetch()'ini
 bekleyen çağıran, işi durdurulunca beklemeyi bırakır; ortak çözüm öteki bekleyenler için sürer.
 
 Gerçek tarayıcı yok: köprü nesnesi `__new__` ile kurulur, sayfa ve çözüm sahte coroutine'lerdir.
@@ -105,7 +105,7 @@ def test_the_sync_bridge_call_raises_the_cancel_instead_of_returning_none(monkey
 
 
 def test_relative_paths_use_the_configured_api_base(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Köprü kendi API kökünü tutmaz (plan bölüm 15, satır 57): göreli yol transport'un köküne eklenir."""
+    """Köprü kendi API kökünü tutmaz: göreli yol transport'un köküne eklenir."""
     from sofascore_scraper.client import transport
 
     seen = []
@@ -121,8 +121,8 @@ def test_relative_paths_use_the_configured_api_base(monkeypatch: pytest.MonkeyPa
     assert seen == ["https://api.example.invalid/api/v1/event/1"]
 
 
-# --- async yol (FX-18, plan bölüm 15 satır 61, 91 ve 92) -----------------------------------------------
-# P13'ten beri her indirme köprüye async yoldan (_run_on_background_loop) gider. Eskiden bu yolda çağıranın
+# --- async yol --------------------------------------------------------------------------------------
+# Her indirme köprüye async yoldan (_run_on_background_loop) gider. Eskiden bu yolda çağıranın
 # iptal kontrolüne bakan yoktu: durdurulan iş ortak çözümü (90 sn'ye kadar) ya da sayfanın fetch()'ini (20 sn'ye
 # kadar) beklerdi. Köprünün içinde zamanı gelmiş sırası olan istek de durdurmadan sonra gönderilirdi.
 
@@ -247,7 +247,7 @@ def test_a_cancelled_async_caller_leaves_the_shared_solve_running_for_the_others
 def test_no_bridge_request_is_sent_after_a_stop_even_when_its_slot_is_due(
         monkeypatch: pytest.MonkeyPatch, sync: bool) -> None:
     """
-    Satır 92: köprü bütçeden sıra ayırmadan önce iptale bakar. Bütçe sınır değilken (sıra hemen gelir) durdurulmuş
+    Köprü bütçeden sıra ayırmadan önce iptale bakar. Bütçe sınır değilken (sıra hemen gelir) durdurulmuş
     işin köprüdeki isteği sıra ayırmaz ve gönderilmez. Eskiden bu istek giderdi.
     """
     reservations = _count_reservations(monkeypatch)
@@ -282,7 +282,7 @@ def test_the_shared_solve_still_takes_its_slot_after_the_starter_stopped(monkeyp
 def test_a_browser_first_answer_that_arrives_during_a_stop_is_returned(
         monkeypatch: pytest.MonkeyPatch, sync: bool) -> None:
     """
-    Satır 91: köprünün yanıtından sonraki bekleme iptalle kesilirse veri atılmaz, curl yolundaki gibi döndürülür;
+    Köprünün yanıtından sonraki bekleme iptalle kesilirse veri atılmaz, curl yolundaki gibi döndürülür;
     iptal bir sonraki istekte işlenir. Eskiden bu bekleme FetchCancelled fırlatıyor, yanıt kayboluyordu.
     """
     answered: list = []

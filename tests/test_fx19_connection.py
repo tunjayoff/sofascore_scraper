@@ -1,10 +1,10 @@
 """
-Bağlantı durumu (plan maddesi FX-19; sofascore_scraper/bridge_health.py `ConnectionState`): `/api/v1/status`, `/health` ve
+Bağlantı durumu (sofascore_scraper/bridge_health.py `ConnectionState`): `/api/v1/status`, `/health` ve
 `/status/check` "hiç denenmedi", "yanıt aldı" ve "yanıt alamadı"yı ayırır; son başarı ve son hatanın zamanı ve nedeni
 istek katmanından gelir (sofascore_scraper/breaker.py `report_ok` / `report_exception`). İlk kullanıcı incelemesinde arayüz hiçbir
 istek başarmadan "Bağlı" diyordu.
 
-Ağ yok: istekler tests/fakes/sofascore.py'nin sahte taşıyıcısına gider. Saat dondurulur (FX-30): zamanlar saniye
+Ağ yok: istekler tests/fakes/sofascore.py'nin sahte taşıyıcısına gider. Saat dondurulur: zamanlar saniye
 çözünürlüğünde gösterilir; gerçek saatle iki ayrı anın karşılaştırılması bir saniye sınırına denk gelince kırılıyordu.
 """
 from __future__ import annotations
@@ -124,7 +124,7 @@ def test_the_connection_check_reports_it(fake: FakeSofaScore, now: List[float]) 
     assert checked["ok"] is True and checked["connection"]["state"] == "ok"
     last = connection()["last_check"]
     assert (last["ok"], last["reason"], last["at"]) == (True, None, "2026-10-08T22:53:20+00:00")
-    # Yanıttaki an, `/status`taki son denetimin anıdır: tek saat okuması (FX-30)
+    # Yanıttaki an, `/status`taki son denetimin anıdır: tek saat okuması
     assert checked["checked_at_utc"] == "2026-10-08T22:53:20Z"
     now[0] = START + 1
     fake.disconnect("/unique-tournament/17/seasons")
@@ -159,7 +159,7 @@ def test_the_kind_of_a_network_failure_is_read_from_the_curl_code(text: str, cau
     assert upstream.network_cause(APIError("HTTP 403", status_code=403)) is None
 
 
-# --- eşitlik kuralı: aynı andaki yanıt ve başarısızlık (FX-30'un açık bıraktığı) -------------------------------
+# --- eşitlik kuralı: aynı andaki yanıt ve başarısızlık ---------------------------------------------------------
 
 
 def test_a_tie_on_a_coarse_clock_is_the_last_recorded_outcome() -> None:

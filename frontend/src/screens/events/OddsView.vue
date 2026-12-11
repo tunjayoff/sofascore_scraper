@@ -13,12 +13,12 @@ import { choiceName, decimalText, groupName, marketName, periodName } from './od
 import { sliceLabel } from './eventText'
 
 /**
- * The odds of a match in a table (6.6; FX-24 F11): the normalized odds of P28 (`GET /events/{id}/odds/{key}`,
+ * The odds of a match in a table: the normalized odds (`GET /events/{id}/odds/{key}`,
  * the latest read of each provider), one block per market with its outcomes, the price as a decimal and as
  * SofaScore's fraction, the opening price and the direction of the last change. The featured markets and
  * all markets are SofaScore's two odds lists; the one that is stored is shown, the featured one first. A
  * market's group is a line under its name when it says whether a draw is an outcome; a period "Extra time" is
- * left out for a sport without extra time (FX-26, M20). A provider is named (B4, M20: "Bookmaker 1" before),
+ * left out for a sport without extra time. A provider is named
  * from the server's list of known bookmakers; an id without a known name stays numbered.
  */
 const props = defineProps<{ eventId: number; slices: Slice[]; sport?: string | null }>()

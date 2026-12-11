@@ -2,7 +2,7 @@
 2.x düzeninin ad kuralı (sofascore_scraper/store/legacy.py `safe_name`, `league_dir_name`; kökten `sofascore_scraper.store.league_dir_name`).
 
 Okuyucu eski dizinleri bu kuralla tanır, eski yanıtlar (dosya raporu, maç listelerinin lig sütunu) ligleri
-bu adla anar. Kural 2.x yazıcılarının kuralıdır (eskiden sofascore_scraper/paths.py'deydi; ST-28 Store'a taşıdı):
+bu adla anar. Kural 2.x yazıcılarının kuralıdır (eskiden sofascore_scraper/paths.py'deydi, Store'a taşındı):
 değişirse eski veri dizinleri bulunamaz.
 """
 from __future__ import annotations

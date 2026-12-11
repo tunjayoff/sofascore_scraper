@@ -1,7 +1,7 @@
 """
-Kullanıcıya giden metinler bugünkü uygulamayı anlatır (plan maddesi FX-22; kullanıcı belgeleri denetimi #163).
+Kullanıcıya giden metinler bugünkü uygulamayı anlatır (kullanıcı belgeleri denetimi #163).
 
-Terminal menüsü 3.0'da kalktı (P26), uygulama 21 spor indirir (SP-1..SP-3), Ayarlar sayfası `overrides.json`'a
+Terminal menüsü 3.0'da kalktı, uygulama 21 spor indirir, Ayarlar sayfası `overrides.json`'a
 yazar. Bu testler o eski iddiaların (terminal modları, üç spor, "config'de kayıtlı olmalı") geri gelmesini önler.
 """
 from __future__ import annotations

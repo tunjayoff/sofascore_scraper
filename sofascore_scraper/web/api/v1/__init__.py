@@ -1,5 +1,5 @@
 """
-API v1: `/api/v1` altındaki rotalar (docs/design/02-services.md bölüm 6).
+API v1: `/api/v1` altındaki rotalar.
 
 Kurallar (her rota için):
 

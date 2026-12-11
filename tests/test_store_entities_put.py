@@ -68,7 +68,7 @@ def tree(root: Path) -> Dict[str, bytes]:
 
 
 def legacy_tree(root: Path) -> Dict[str, bytes]:
-    """Eski düzen ağaçları (`seasons/`, `matches/`, `match_details/`): ST-22 bunlara dokunmaz."""
+    """Eski düzen ağaçları (`seasons/`, `matches/`, `match_details/`): yazıcı bunlara dokunmaz."""
     return {name: data for name, data in tree(root).items() if name.split("/", 1)[0] in
             ("seasons", "matches", "match_details")}
 
@@ -185,7 +185,7 @@ def test_put_rejects_what_it_cannot_write(tmp_path: Path) -> None:
         store.entities.put(Ref.event(1), {"event": ok})
     with pytest.raises(ValueError, match="Ref.season"):
         store.entities.put(Ref("season", PL_SEASON), {("schedule", "round_1"): ok})
-    with pytest.raises(StoreError):  # büyük harfli alt anahtar (FX-4): katlanmaz, reddedilir
+    with pytest.raises(StoreError):  # büyük harfli alt anahtar: katlanmaz, reddedilir
         store.entities.put(Ref.season(PL, PL_SEASON), {("schedule", "round_1_Final"): ok})
     store.entities.put(Ref.season(PL, PL_SEASON), {("schedule", "round_1"): ok})
     with pytest.raises(ValueError, match=f"tournament {PL}"):  # bir sezon kimliği tek bir turnuvanın altında
@@ -244,7 +244,7 @@ def test_a_v3_page_replaces_the_legacy_page_of_the_same_sub(canonical: sf.Legacy
 
     store.entities.put(ref, {("schedule", "round_1"): Outcome(SLICE_OK, page(sf.PL_ARS), meta={"complete": True})})
 
-    assert legacy_tree(data) == before  # eski düzen dosyası silinmez ve değişmez (karar 4)
+    assert legacy_tree(data) == before  # eski düzen dosyası silinmez ve değişmez
     infos = {info.sub: info for info in store.entities.slices(ref)}
     assert sorted(infos) == ["round_1", "round_2", "round_3"]  # öteki eski sayfalar okunmaya devam eder
     assert store.entities.payload(ref, "schedule", "round_1") == page(sf.PL_ARS)
@@ -281,7 +281,7 @@ def test_a_v3_season_list_replaces_the_legacy_file(canonical: sf.LegacyFixture) 
 
 
 def test_an_event_with_a_payload_is_attached_to_a_v3_page_and_stays_equal_to_a_rebuild(tmp_path: Path) -> None:
-    """Olay yükü olan maç v3 sayfasına bağlanır (`listed_in`, `stale`); yük yeniden yazılınca da (bölüm 8.2)."""
+    """Olay yükü olan maç v3 sayfasına bağlanır (`listed_in`, `stale`); yük yeniden yazılınca da."""
     store = open_store(tmp_path / "data")
     event = sf.basic_payload(sf.PL_ARS)
     event_id = sf.event_id(sf.PL_ARS)
@@ -397,7 +397,7 @@ def test_the_schedule_writer_stores_what_the_legacy_writer_wrote(league: sf.Leag
 
     written = store_dump.dump(data)
     assert written["schedules"] == {key: expected}
-    # Eski düzende hiçbir dosya yazılmaz: tur / sayfa dosyaları, özet JSON'u ve özet CSV'si (karar S4)
+    # Eski düzende hiçbir dosya yazılmaz: tur / sayfa dosyaları, özet JSON'u ve özet CSV'si
     assert [name for name in tree(data) if name.startswith("matches/")] == []
 
     store = open_store(data)

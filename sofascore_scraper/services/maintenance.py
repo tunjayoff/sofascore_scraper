@@ -1,17 +1,17 @@
 """
-Bakım servisi: veri dizininde ağ isteği gerektirmeyen düzeltmeler (docs/design/02-services.md 2.7).
+Bakım servisi: veri dizininde ağ isteği gerektirmeyen düzeltmeler.
 
 İşler:
   * "bu dilim bu maçta yok" işaretlerinin yeniden denetime açılması (`ssc data recheck-unavailable`).
     İşaretleri Store geri alır; servis onu detay aşamasıyla (sofascore_scraper/services/detail_phase.py
     `reset_markers`) çağırır ve türü belli bir sonuçla sunar. Bağlam (`ServiceContext`) ister.
-  * verinin temizlenmesi (`clear`, plan maddesi ST-19): işi Store yapar (`Store.clear`,
-    docs/design/01-storage.md 9.3); servis bugünkü kapsam adlarını (`match_details`, `matches`, `seasons`,
-    `all`) Store'un adlarına çevirir. Yalnızca depo ister: `MaintenanceService(store=...)`. Bir turnuvanın (ya da
-    sezonunun) verisi `clear_tournament` ile silinir (`store.purge`, plan maddesi FX-19).
-  * eski düzenden v3'e taşıma (`migrate`, plan maddesi ST-23): işi Store yapar (`Store.migrate`,
-    docs/design/01-storage.md 5.4); kuru çalıştırma (`dry_run=True`) planı, gerçek çalıştırma raporu döndürür.
-  * kataloğun yönetimi (`rebuild_catalog`, `verify_catalog`, `reconcile_catalog`; ST-23): `Store.catalog`
+  * verinin temizlenmesi (`clear`): işi Store yapar (`Store.clear`); servis bugünkü kapsam adlarını
+    (`match_details`, `matches`, `seasons`, `all`) Store'un adlarına çevirir. Yalnızca depo ister:
+    `MaintenanceService(store=...)`. Bir turnuvanın (ya da sezonunun) verisi `clear_tournament` ile silinir
+    (`store.purge`).
+  * eski düzenden v3'e taşıma (`migrate`): işi Store yapar (`Store.migrate`); kuru çalıştırma
+    (`dry_run=True`) planı, gerçek çalıştırma raporu döndürür.
+  * kataloğun yönetimi (`rebuild_catalog`, `verify_catalog`, `reconcile_catalog`): `Store.catalog`
     (CatalogAdmin) çağrıları, kilitleriyle.
 
 Servis yazdırmaz. Yeniden denetim kilit almaz: veri dizininin yazar kilidini çağıran tutar (bugün main.py).
@@ -37,7 +37,7 @@ if TYPE_CHECKING:
 
 logger = get_logger("MaintenanceService")
 
-# Bugünkü kapsam adları (web API'si) ve Store'un adları (docs/design/01-storage.md 9.3)
+# Bugünkü kapsam adları (web API'si) ve Store'un adları
 DataScope = Literal["all", "seasons", "matches", "match_details", "events", "schedules"]
 STORE_SCOPES: Dict[str, str] = {
     "all": "all",
@@ -106,8 +106,8 @@ class MaintenanceService:
     def clear_tournament(self, tournament_id: int, *, season_id: Optional[int] = None,
                          confirm: bool) -> "TournamentClearReport":
         """
-        Bir turnuvanın (season_id verildiyse yalnızca o sezonun) saklanan verisini siler (`store.purge.tournament`,
-        plan maddesi FX-19): maçları, programları ve turnuvanın tamamında sezon listesini; takipler, değişiklik
+        Bir turnuvanın (season_id verildiyse yalnızca o sezonun) saklanan verisini siler (`store.purge.tournament`):
+        maçları, programları ve turnuvanın tamamında sezon listesini; takipler, değişiklik
         günlüğü, iş geçmişi, yedekler ve dışa aktarmalar kalır. `maintenance` kilidi `clear` gibidir; katalog aynı
         kilit altında yeniden kurulur.
 
@@ -132,7 +132,7 @@ class MaintenanceService:
         progress: Optional[Callable[["MigrationProgress"], None]] = None,
     ) -> Union["MigrationPlan", "MigrationReport"]:
         """
-        Eski düzeni v3'e taşır (`Store.migrate`, docs/design/01-storage.md 5.4): dönüştürür, doğrular, eski
+        Eski düzeni v3'e taşır (`Store.migrate`): dönüştürür, doğrular, eski
         kopyayı bırakır. dry_run=True diske dokunmadan planı (`MigrationPlan`) döndürür; `exact` yalnızca kuru
         çalıştırmada anlamlıdır (boyut tahmini bütün maçları sıkıştırır). Gerçek çalıştırma raporu
         (`MigrationReport`) döndürür.
@@ -167,7 +167,7 @@ class MaintenanceService:
 
     def verify_catalog(self, *, deep: bool = False, repair: bool = False) -> "VerifyReport":
         """
-        Kataloğu dosyalarla karşılaştırır (`CatalogAdmin.verify`, bölüm 3.6). deep=True her maçı ve v3
+        Kataloğu dosyalarla karşılaştırır (`CatalogAdmin.verify`). deep=True her maçı ve v3
         yüklerinin hepsini okur. repair=True tutmayanları dosyalardan yeniden dizinler: `maintenance` kilidi
         altında (LeaseHeld).
         """
@@ -176,8 +176,8 @@ class MaintenanceService:
 
     def reconcile_catalog(self, *, deep: bool = False) -> "ReconcileReport":
         """
-        Kataloğu arkasından değişen dosyalarla eşitler (`CatalogAdmin.reconcile`, bölüm 3.5). Açılışın
-        sınırına (karar S17) bakmaz: maç dizinlerinin hepsi imzalarıyla karşılaştırılır. deep=True her şeyi yeniden
+        Kataloğu arkasından değişen dosyalarla eşitler (`CatalogAdmin.reconcile`). Açılışın
+        sınırına bakmaz: maç dizinlerinin hepsi imzalarıyla karşılaştırılır. deep=True her şeyi yeniden
         okur, sonra onararak doğrular: `maintenance` kilidi altında (LeaseHeld). v3 maç dizinleri de taranır.
         """
         with self._maintenance(RECONCILE_PURPOSE) if deep else contextlib.nullcontext():

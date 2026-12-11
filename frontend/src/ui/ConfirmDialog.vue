@@ -6,7 +6,7 @@ import UiDialog from '@/ui/UiDialog.vue'
 import { describeError } from '@/api/v1/errors'
 
 /**
- * For destructive or costly actions (4.7): the body states what will happen. With `typedWord` (an
+ * For destructive or costly actions: the body states what will happen. With `typedWord` (an
  * irreversible action) the button enables only after the user typed that word, in either case of the
  * user's language ("sil" for "SİL"). A refusal is shown in the dialog, so the user can read it and try
  * again.

@@ -1,5 +1,5 @@
 """
-Arama sonucunun sporu (FX-26, canlı doğrulama M16): "Benoit Sinner · Fransa" sporsuz göründü. Takım ve oyuncu
+Arama sonucunun sporu ("Benoit Sinner · Fransa" gibi sonuçlar sporsuz görünüyordu). Takım ve oyuncu
 sonucunun sporu varlığın ya da oyuncunun takımının `sport`'undan okunuyordu; artık SofaScore'un başka alanlarından
 da (kategori, ana turnuva, sonucun kendisi). Hiçbirinde yoksa spor boş kalır; sonuç yine gösterilir.
 """

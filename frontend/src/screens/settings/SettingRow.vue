@@ -8,10 +8,10 @@ import { metaOf, SAFE_RATE } from './settingsMeta'
 import { loadOddsProviders, oddsProvider, oddsProviders } from '@/app/oddsProviders'
 
 /**
- * One setting (6.16): its control, the source chip (where the value comes from), and when it cannot be
- * changed here the lock with the reason (`LockedField`, decision 21: shown in place, greyed, with the
+ * One setting: its control, the source chip (where the value comes from), and when it cannot be
+ * changed here the lock with the reason (`LockedField`: shown in place, greyed, with the
  * source). A secret is never shown: the row offers "Replace". `staged` is the unsaved value (`null` =
- * reset to the weaker layer); `undefined` means unchanged. An id the server can name (`names`, B4: the odds
+ * reset to the weaker layer); `undefined` means unchanged. An id the server can name (`names`: the odds
  * provider) shows its name, and a list of the known ones sets it; any other id can still be typed.
  */
 const props = defineProps<{ setting: Setting; staged?: unknown; configFile?: string | null; problem?: string | null }>()
@@ -146,7 +146,7 @@ function stopReplacing() {
         :aria-describedby="problem ? `${id}-problem` : undefined"
         @change="onInput"
       />
-      <!-- the known names beside the free entry: picking one sets the id (B4) -->
+      <!-- the known names beside the free entry: picking one sets the id -->
       <select
         v-if="hasControl && providers.length"
         class="u-field max-w-[280px]"

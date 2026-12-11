@@ -9,7 +9,7 @@ bildirilmemiş her değişiklikte düşer. Sözleşme bilerek değiştirildiyse 
 Karşılaştırma ayrıştırılmış JSON üzerindedir (nesnelerde anahtar sırası sayılmaz, listelerde sayılır). Belgeyi
 FastAPI ve pydantic üretir; kayıt `constraints.txt`'deki sürümlerle alınmıştır.
 
-2.x'in `/api` yolları 3.0'da kullanımdan kalktı ve 3.1'de silindi (P30): uygulamanın `/api` altındaki her yolu
+2.x'in `/api` yolları 3.0'da kullanımdan kalktı ve 3.1'de silindi: uygulamanın `/api` altındaki her yolu
 v1'dedir ve hiçbir yanıt `Deprecation` başlığı taşımaz.
 """
 from __future__ import annotations
@@ -101,7 +101,7 @@ def test_the_document_is_the_v1_view(document: Dict[str, Any], full_document: Di
         "POST /api/v1/status/check",
         "GET /api/v1/sports",
         "GET /api/v1/sports/{slug}",
-        "GET /api/v1/odds/providers",  # B4
+        "GET /api/v1/odds/providers",
         "GET /api/v1/sinks",
         "GET /api/v1/auth",
         "POST /api/v1/auth/login",
@@ -113,13 +113,13 @@ def test_the_document_is_the_v1_view(document: Dict[str, Any], full_document: Di
         "DELETE /api/v1/follows/{follow_id}",
         "GET /api/v1/tournaments",
         "POST /api/v1/tournaments/search",
-        "GET /api/v1/catalog/suggest",  # FX-20
+        "GET /api/v1/catalog/suggest",
         "GET /api/v1/tournaments/{tournament_id}",
-        "GET /api/v1/teams/{team_id}",  # B1
+        "GET /api/v1/teams/{team_id}",
         "GET /api/v1/tournaments/{tournament_id}/seasons",
         "GET /api/v1/seasons/{season_id}",
-        "GET /api/v1/seasons/{season_id}/slices",  # P28
-        "GET /api/v1/seasons/{season_id}/standings",  # P28
+        "GET /api/v1/seasons/{season_id}/slices",
+        "GET /api/v1/seasons/{season_id}/standings",
         "GET /api/v1/seasons/{season_id}/slices/{key}",
         "GET /api/v1/events",
         "GET /api/v1/events/{event_id}",
@@ -129,7 +129,7 @@ def test_the_document_is_the_v1_view(document: Dict[str, Any], full_document: Di
         "GET /api/v1/events/{event_id}/raw",
         "GET /api/v1/events/{event_id}/slices/{key}/raw",
         "GET /api/v1/events/{event_id}/odds",
-        "GET /api/v1/events/{event_id}/odds/{key}",  # P28
+        "GET /api/v1/events/{event_id}/odds/{key}",
         "GET /api/v1/changes",
         "GET /api/v1/jobs",
         "POST /api/v1/jobs",
@@ -192,10 +192,10 @@ def test_every_v1_operation_has_a_stable_id_and_a_summary(document: Dict[str, An
         assert not op.get("deprecated"), (method, path)
 
 
-# Gövdesi zarf olmayan işlemler: işin olay akışı (SSE) ve saklanan SofaScore yükünün kendisi (ham yük, P21)
+# Gövdesi zarf olmayan işlemler: işin olay akışı (SSE) ve saklanan SofaScore yükünün kendisi (ham yük)
 STREAM_OPERATIONS = {"/api/v1/jobs/{job_id}/events"}
 RAW_OPERATIONS = {"/api/v1/events/{event_id}/raw", "/api/v1/events/{event_id}/slices/{key}/raw"}
-# Dosya indirmeleri (P21): dışa aktarma, yedek ve tanılama paketi
+# Dosya indirmeleri: dışa aktarma, yedek ve tanılama paketi
 DOWNLOAD_OPERATIONS = {
     "/api/v1/exports/{export_id}/download": "application/octet-stream",
     "/api/v1/backups/{name}": "application/zip",

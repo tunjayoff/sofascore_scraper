@@ -14,7 +14,7 @@ import '@fontsource/geist-mono/400.css'
 import '@fontsource/geist-mono/500.css'
 import '@fontsource/geist-mono/600.css'
 import './style.css'
-// The design tokens of the new app (05-web-ui.md 4); after style.css, so they win for the shared names
+// The design tokens of the app; after style.css, so they win for the shared names
 import './ui/tokens.css'
 
 initTheme()

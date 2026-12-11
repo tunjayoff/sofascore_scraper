@@ -1,5 +1,5 @@
 """
-Köprünün profil kilidi (FX-23, bulgular F34 ve F36): `ssc serve` profili tutarken ikinci bir süreç kardeş geçici
+Köprünün profil kilidi: `ssc serve` profili tutarken ikinci bir süreç kardeş geçici
 profille tarayıcı açar. Gerçek tarayıcı başlatılmaz (`_launch` yamalanır); SofaScore'a istek gitmez.
 """
 from __future__ import annotations

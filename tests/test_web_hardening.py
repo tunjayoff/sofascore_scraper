@@ -184,7 +184,7 @@ READ_ONLY_GETS = {
     "/api/v1/diagnostics/bundle",
     "/api/v1/events",
     "/api/v1/events/1",
-    "/api/v1/events/1/extra",  # FX-26: saklanan olay yükünden başlık bilgileri
+    "/api/v1/events/1/extra",  # saklanan olay yükünden başlık bilgileri
     "/api/v1/events/1/odds",
     "/api/v1/events/1/odds/statistics",
     "/api/v1/events/1/raw",
@@ -200,7 +200,7 @@ READ_ONLY_GETS = {
     "/api/v1/jobs/1",
     "/api/v1/jobs/1/events",
     "/api/v1/logs",
-    "/api/v1/odds/providers",  # B4: yerleşik tablo, istek atmaz
+    "/api/v1/odds/providers",  # yerleşik tablo, istek atmaz
     "/api/v1/seasons/1",
     "/api/v1/seasons/1/slices",
     "/api/v1/seasons/1/slices/statistics",
@@ -214,7 +214,7 @@ READ_ONLY_GETS = {
     "/api/v1/tournaments/1",
     "/api/v1/tournaments/1/seasons",
     "/api/v1/trust",  # güvenilen ek sertifikaların listesi: dosyaları okur, ağa bakmaz (#225)
-    "/api/v1/teams/1",  # B1: yarışmacının katalog kaydı
+    "/api/v1/teams/1",  # yarışmacının katalog kaydı
 }
 
 
@@ -235,19 +235,19 @@ GETS_THAT_MAY_WRITE_A_CACHE = {
         "belirlemez ve işlem idempotenttir. Veri ve ayar dosyaları değişmez: aşağıdaki özet sınaması depo "
         "açıldıktan sonrasını ölçer, ondan sonra bu iki dosyanın içeriği de değişmez."
     ),
-    # API v1'in okuma kaynakları (P21): maçlar, dilimler, ham yükler, turnuvalar, sezonlar ve değişiklikler
+    # API v1'in okuma kaynakları: maçlar, dilimler, ham yükler, turnuvalar, sezonlar ve değişiklikler
     # katalogdan okunur; ilk okuma veri dizininin deposunu açar
     **{
         path: _CATALOG_ON_FIRST_READ
         for path in (
             "/api/v1/changes", "/api/v1/events", "/api/v1/events/1", "/api/v1/events/1/odds", "/api/v1/events/1/raw",
-            "/api/v1/events/1/extra",  # FX-26
+            "/api/v1/events/1/extra",
             "/api/v1/events/1/slices", "/api/v1/events/1/slices/statistics",
             "/api/v1/events/1/slices/statistics/raw", "/api/v1/seasons/1", "/api/v1/seasons/1/slices/statistics",
-            "/api/v1/events/1/odds/statistics", "/api/v1/seasons/1/slices", "/api/v1/seasons/1/standings",  # P28
+            "/api/v1/events/1/odds/statistics", "/api/v1/seasons/1/slices", "/api/v1/seasons/1/standings",
             "/api/v1/tournaments", "/api/v1/tournaments/1", "/api/v1/tournaments/1/seasons", "/api/v1/follows",
-            "/api/v1/catalog/suggest",  # FX-20: kayıtlı adlardan öneri
-            "/api/v1/teams/1",  # B1
+            "/api/v1/catalog/suggest",  # kayıtlı adlardan öneri
+            "/api/v1/teams/1",
             "/api/v1/follows/tournament:1", "/api/v1/backups", "/api/v1/backups/backup_all_20260101_000000.zip",
         )
     },
@@ -672,7 +672,7 @@ def test_token_is_read_at_startup_and_a_settings_save_cannot_switch_it_off(monke
     saved = c.patch("/api/v1/settings", json={"values": {"display.date_format": "%d.%m.%Y"}}, headers=auth)
     try:
         assert saved.status_code == 200, saved.text
-        # P09'dan önce yeniden yükleme ortamdaki değeri .env'deki boş satırla siliyordu; artık süreç ortamı .env'in önünde
+        # Eskiden yeniden yükleme ortamdaki değeri .env'deki boş satırla siliyordu; artık süreç ortamı .env'in önünde
         assert os.environ[security.TOKEN_ENV] == TOKEN
         assert security.api_token() == TOKEN
         assert c.get(READ).status_code == 401
@@ -953,7 +953,7 @@ def test_built_spa_runs_under_the_policy_it_is_served_with():
 
 
 def test_an_old_build_gets_the_strict_policy_too():
-    """3.1 (P30, #43): eski derlemenin 'unsafe-eval' uyum yolu kalktı; politika derlemeye bakmaz."""
+    """3.1 (#43): eski derlemenin 'unsafe-eval' uyum yolu kalktı; politika derlemeye bakmaz."""
     assert not hasattr(security, "spa_needs_eval") and not hasattr(security, "CSP_MARKER")
     for path in ("/", "/settings", "/api/v1/health", "/assets/index.js"):
         assert "'unsafe-eval'" not in security.content_security_policy(path)
@@ -1062,7 +1062,7 @@ def test_browser_profile_directory_is_created_private(tmp_path):
 
 @posix_only
 def test_the_app_and_the_cli_tighten_permissions_at_startup():
-    # main.py bunu terminal menüsü dalında yapardı (P26 kaldırdı); CLI, komutların bağlamını kurarken yapar
+    # Eskiden main.py bunu terminal menüsü dalında yapardı; CLI, komutların bağlamını kurarken yapar
     for name in ("sofascore_scraper/web/app.py", "sofascore_scraper/cli/commands/sync.py"):
         text = (REPO / name).read_text(encoding="utf-8")
         assert re.search(r"^\s*harden_secret_paths\(\)$", text, flags=re.M), name

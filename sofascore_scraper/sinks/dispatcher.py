@@ -1,5 +1,5 @@
 """
-Sink dağıtıcısı (docs/design/02-services.md bölüm 5.2): olay günlüğünü okur ve her sink'e sırayla teslim eder.
+Sink dağıtıcısı: olay günlüğünü okur ve her sink'e sırayla teslim eder.
 
   * Sink başına bir konum (`store.streams.cursor(sink)`): konumdan sonrası okunur, sırayla teslim edilir ve
     konum yalnızca başarıdan sonra ilerler. Teslim en az bir kezdir, sıralıdır ve yeniden başlamada kalınan
@@ -14,7 +14,7 @@ Sink dağıtıcısı (docs/design/02-services.md bölüm 5.2): olay günlüğün
     almaz. Sink'in bilindiği state.db'ye yazılır (`store.runtime`, anahtar "sink:<ad>"); bilinen sink
     konumundan sürer. state.db yeniden yaratılırsa kayıt da konum da gider ve sink yeni günlüğün başından sürer.
   * Okunmadan budanmış olaylar (`StreamBatch.gap`) kayıp sayılır: `system.sink_dropped` (reason "pruned").
-  * Dağıtıcı `sinks` kilidini tutarken günlüğü saatte bir budar (01-storage.md 9.3: 7 gün, 1.000.000 satır).
+  * Dağıtıcı `sinks` kilidini tutarken günlüğü saatte bir budar (varsayılan: 7 gün, 1.000.000 satır).
   * Konum tutmayan sink'ler (stdout) kilitsiz de izlenebilir (`follow`).
   * Durdurma ve süre sınırı her teslimden sonra sorulur: durdurulan `run` ya da süresi dolan `drain` en çok
     süren tek bir teslimi (webhook: isteğin zaman aşımı) bekler, sıradaki toplu gönderimlere başlamaz.
@@ -82,7 +82,7 @@ LEASE_RETRY_SECONDS = 5.0
 ERROR_RETRY_SECONDS = 5.0  # `run`: beklenmeyen bir hatadan sonra döngü bu kadar bekler ve sürer
 DRAIN_TIMEOUT_SECONDS = 10.0
 
-# Günlük saatte bir budanır; saklama süresi `StreamLog.prune`'un varsayılanlarıdır (01-storage.md 9.3: 7 gün,
+# Günlük saatte bir budanır; saklama süresi `StreamLog.prune`'un varsayılanlarıdır (7 gün,
 # 1.000.000 satır; sofascore_scraper/store/streams.py)
 PRUNE_INTERVAL_SECONDS = 3600.0
 

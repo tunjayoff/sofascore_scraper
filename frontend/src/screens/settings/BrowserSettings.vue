@@ -8,7 +8,7 @@ import { density, timeDisplay, type Density, type TimeDisplay } from '@/ui/prefs
 import { tokenInUse } from '@/app/session'
 import { signOut } from '@/app/auth'
 
-/** "This browser" (6.16): choices kept in this browser only, and Sign out when the server has a token. */
+/** "This browser": choices kept in this browser only, and Sign out when the server has a token. */
 const { t, locale } = useI18n()
 
 const groups = computed(() => [

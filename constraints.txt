@@ -70,7 +70,7 @@ patchright==1.64.4
 playwright==1.65.1
 
 # --- Python sürümüne bağlı sabitler ------------------------------------------------------------
-# numpy yalnızca isteğe bağlı `parquet` ekinin (pyarrow) bağımlılığıdır; pandas 3.0'da kalktı (FX-15). CI'ın
+# numpy yalnızca isteğe bağlı `parquet` ekinin (pyarrow) bağımlılığıdır; pandas 3.0'da kalktı. CI'ın
 # Parquet işi (Python 3.10, pyarrow 16.0.0) bu sabitle kurar. numpy 2.5.3 Python >=3.12 ister; daha eski
 # Python'lar için o Python sürümünü destekleyen son sürüm sabitlendi.
 numpy==2.5.3 ; python_version >= "3.12"

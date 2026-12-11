@@ -1,7 +1,7 @@
 """
 Eski düzenden v3'e taşıma: `Store.migrate`.
 
-Ölçütler (planın ST-23 maddesi):
+Ölçütler:
 
   * Kuru çalıştırma ağacın özetini değiştirmez ve sayıları, ardından gelen gerçek çalıştırmanın yaptığına eşittir.
   * Tam bir çalıştırmadan sonra mantıksal döküm (tests/store_dump.py) aynıdır, katalog yeniden kurulmuş haline

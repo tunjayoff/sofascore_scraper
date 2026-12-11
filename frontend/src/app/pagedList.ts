@@ -3,8 +3,8 @@ import { useRoute, useRouter, type LocationQuery, type LocationQueryRaw } from '
 import type { PageInfo } from '@/api/v1/schema'
 
 /**
- * A list screen's page of rows (05-web-ui.md 4.8): Previous / Next by cursor with the page size and no page
- * count (decision 14). Filters, the page size and the cursor live in the query string, so a view can be
+ * A list screen's page of rows: Previous / Next by cursor with the page size and no page
+ * count. Filters, the page size and the cursor live in the query string, so a view can be
  * bookmarked; "Previous" walks back through the cursors seen in this visit. The screen names the query keys
  * the server filters by (`serverKeys`): a change of one of them reloads the list, other keys (filters
  * within the page) do not.

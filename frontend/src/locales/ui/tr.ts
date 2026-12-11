@@ -1,6 +1,6 @@
 import type en from './en'
 
-// Yeni web arayüzünün metinleri (docs/design/05-web-ui.md), locales/tr.ts'in `ui` anahtarı altında.
+// Web arayüzünün metinleri, locales/tr.ts'in `ui` anahtarı altında.
 // İngilizce dosyayla (ui/en.ts) aynı anahtarlar; tests/i18n.test.ts ve tests/uiLocale.test.ts denetler.
 const tr: typeof en = {
   common: {

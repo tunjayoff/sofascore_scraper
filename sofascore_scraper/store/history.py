@@ -1,6 +1,5 @@
 """
-Dilim geçmişi: sürümlenen dilimlerin (oranlar ve her türlü sürümlenen dilim) anlık görüntüleri
-(docs/design/01-storage.md, bölüm 2.3, 3.3, 3.4 adım 7, 3.6 I8, 4.2 ve 9.3).
+Dilim geçmişi: sürümlenen dilimlerin (oranlar ve her türlü sürümlenen dilim) anlık görüntüleri.
 
 Geçmiş dosyası varlık dizinindedir: `_history/<key>/<sub ya da "_">.jsonl.gz`. Her anlık görüntü bir gzip
 üyesidir ve tek bir satır taşır:
@@ -20,8 +19,8 @@ Yarım üye (yazma sırasında ölen süreç): üye üye okuyan okuyucu, açıla
 üyede durur ve gerisini yok sayar. Bir sonraki ekleme önce dosyayı son sağlam üyenin sonuna kısaltır.
 
 Yazma `EventStore.put(keep_history=...)` (sofascore_scraper/store/events.py) ve `HistoryStore.prune` ile olur; ikisi de
-bölüm 6.2'deki yazma protokolünün içindedir (katalogun yazma kilidi altında). Maç olmayan varlıkların geçmişi
-onların yazıcısıyla gelir (plan maddesi ST-22); okuma yöntemleri her `Ref` türünü kabul eder.
+katalogun yazma kilidi altında çalışır. Maç olmayan varlıkların geçmişi
+onların yazıcısıyla yazılır; okuma yöntemleri her `Ref` türünü kabul eder.
 """
 from __future__ import annotations
 
@@ -49,7 +48,7 @@ logger = logging.getLogger(__name__)
 PathLike = Union[str, "os.PathLike[str]"]
 Row = Dict[str, Any]
 
-LEASE_WRITER = "writer"  # `prune` bu kilidi gerektirir (bölüm 6.1)
+LEASE_WRITER = "writer"  # `prune` bu kilidi gerektirir
 _CHUNK = 64 * 1024  # üye sınırı aranırken açıcıya bir seferde verilen bayt
 _NO_SUB = "_"  # alt anahtarı olmayan dilimin geçmiş dosyasının adı (sofascore_scraper/store/layout.py)
 
@@ -187,7 +186,7 @@ def append(path: PathLike, member: bytes, *, known: Optional[Tuple[int, int]] = 
 
     Dosya önce taranır; son sağlam üyeden sonra bayt varsa (yarım kalmış bir ekleme) dosya o noktaya
     kısaltılır. known=(üye sayısı, bittiği bayt): katalogun bildiği son hal. Dosyanın boyutu tam olarak
-    oradaysa tarama atlanır. Dosya `open(..., "ab")` ile açılır: izni umask'e uyar (karar S12).
+    oradaysa tarama atlanır. Dosya `open(..., "ab")` ile açılır: izni umask'e uyar.
     """
     target = os.fspath(path)
     size = _size(target)
@@ -254,7 +253,7 @@ def history_files(data_dir: PathLike, directory: str) -> List[Tuple[str, str, st
 
 def history_rows(data_dir: PathLike, kind: str, entity_id: int, directory: str) -> List[Row]:
     """
-    Varlığın geçmiş dosyalarından `slice_history` satırları (bölüm 3.4, adım 7): sağlam her üye için bir satır.
+    Varlığın geçmiş dosyalarından `slice_history` satırları: sağlam her üye için bir satır.
     Okunamayan dosya atlanır (satırı olmaz); yarım kuyruk yok sayılır.
     """
     rows: List[Row] = []
@@ -466,9 +465,9 @@ class HistoryStore:
         `older_than`dan (epoch saniye) önce alınmış anlık görüntüleri siler ve silinen sayısını döndürür. Her
         dilimin en yeni anlık görüntüsü, ne kadar eski olursa olsun kalır. Dosyalar yeniden yazılır (üyeler
         olduğu gibi kopyalanır); kalanların `n`'i yeniden 1'den başlar. Manifest ve katalog aynı kritik bölümde
-        güncellenir (bölüm 6.2). ref=None: bütün maçlar.
+        güncellenir. ref=None: bütün maçlar.
 
-        Bu süreç `writer` kilidini tutmalıdır (bölüm 6.1); tutmuyorsa StoreError. Maç olmayan varlıkların
+        Bu süreç `writer` kilidini tutmalıdır; tutmuyorsa StoreError. Maç olmayan varlıkların
         geçmişi henüz yazılmadığından yalnızca maçlar budanır.
         """
         if ref is not None:

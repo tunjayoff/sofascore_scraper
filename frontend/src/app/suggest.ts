@@ -4,7 +4,7 @@ import type { FollowRecord, TournamentHit } from '@/api/v1/schema'
 import { isIndividual } from '@/app/sports'
 
 /**
- * Suggestions while typing (FX-20), for the follow editor's search and the quick search (Ctrl K):
+ * Suggestions while typing, for the follow editor's search and the quick search (Ctrl K):
  *
  *  1. Local, at once and without a request to SofaScore: the follows (leagues, teams, players) whose name
  *     holds the text, then the stored tournaments and teams of the catalog (`GET /catalog/suggest`, a request
@@ -16,11 +16,11 @@ import { isIndividual } from '@/app/sports'
  *     a text typed again costs nothing. The server counts each request in the shared budget.
  *
  * The result is one list: the local names first, then SofaScore's hits in its own
- * order, which is its relevance across kinds (FX-26, M17: grouped by kind, "sinner" showed six e-sports and
+ * order, which is its relevance across kinds (when grouped by kind, "sinner" showed six e-sports and
  * football teams before Jannik Sinner); each row names its kind. A name found twice is shown once. "Already
  * added" is read from the follows, so a kept answer is never stale about it.
  *
- * The local names (FX-28, M23) are ranked by where the text is: names that start with it, then names with a word
+ * The local names are ranked by where the text is: names that start with it, then names with a word
  * that starts with it, follows before stored names within each; a name that holds the text only inside a word
  * ("la" in Atalanta) is left out when some name or word starts with it, and at most `MAX_LOCAL` are shown, so
  * SofaScore's hits stay in view ("la" showed four stored teams and never LaLiga).
@@ -36,7 +36,7 @@ export const REMOTE_DELAY = 350
 export const LOCAL_DELAY = 120
 /** At most this many suggestions are shown. */
 export const MAX_SHOWN = 15
-/** SofaScore'un sonuçlarından önce en çok bu kadar yerel öneri (takipler ve kayıtlı adlar) gösterilir (FX-28). */
+/** SofaScore'un sonuçlarından önce en çok bu kadar yerel öneri (takipler ve kayıtlı adlar) gösterilir. */
 export const MAX_LOCAL = 5
 const CACHE_SIZE = 100
 
@@ -45,14 +45,14 @@ export type Suggestion = {
   /** `<kind>:<id>`, the follow id it would get. */
   key: string
   kind: SuggestKind
-  /** The kind it is shown as: a "team" of a sport of one against one is a player (FX-24 F31). */
+  /** The kind it is shown as: a "team" of a sport of one against one is a player. */
   group: SuggestKind
   hit: TournamentHit
   followed: boolean
   source: SuggestSource
   /**
-   * Another suggestion of the same group has the same name and sport (a men's and a women's team, FX-24 F26)
-   * and their gender or national-team flag does not tell them apart (FX-25): the number does.
+   * Another suggestion of the same group has the same name and sport (e.g. a men's and a women's team)
+   * and their gender or national-team flag does not tell them apart: the number does.
    */
   twin: boolean
 }
@@ -79,7 +79,7 @@ const knownGender = (g: string | null | undefined) => (g === 'M' || g === 'F' ? 
 
 /**
  * İki aynı adlı sonucu cinsiyet ya da milli takım bilgisi zaten ayırıyor mu (ikisinde de biliniyor ve
- * farklı; FX-25 F26): o zaman numara ("No. 36456") gerekmez. Birinde bilinmiyorsa ayırmaz.
+ * farklı): o zaman numara ("No. 36456") gerekmez. Birinde bilinmiyorsa ayırmaz.
  */
 export function traitsApart(a: Pick<TournamentHit, 'gender' | 'national'>, b: Pick<TournamentHit, 'gender' | 'national'>): boolean {
   const ga = knownGender(a.gender)
@@ -108,7 +108,7 @@ export function fold(s: string): string {
 const isWordChar = (c: string) => /[\p{L}\p{N}]/u.test(c)
 
 /**
- * Metnin adda geçtiği yer, ikisi de katlanmış (FX-28): 0 ad metinle başlıyor, 1 bir sözcüğü metinle başlıyor (harf
+ * Metnin adda geçtiği yer, ikisi de katlanmış: 0 ad metinle başlıyor, 1 bir sözcüğü metinle başlıyor (harf
  * ya da rakam olmayan bir işaretten sonra: "bodo/glimt"te "glimt"), 2 yalnızca bir sözcüğün ortasında, -1 hiç.
  */
 export function matchPlace(name: string, wanted: string): number {
@@ -124,7 +124,7 @@ export function matchPlace(name: string, wanted: string): number {
 }
 
 /**
- * Metin için yerel adlar, gösterilecekleri sırayla (FX-28): metinle başlayanlar, sonra bir sözcüğü metinle
+ * Metin için yerel adlar, gösterilecekleri sırayla: metinle başlayanlar, sonra bir sözcüğü metinle
  * başlayanlar, her biri verilen sırasıyla; metnin yalnızca sözcük ortasında geçtiği adlar ancak hiçbir ad ya da
  * sözcük metinle başlamıyorsa; en çok `max` tane.
  */
@@ -157,7 +157,7 @@ function remember(key: string, hits: TournamentHit[]) {
 
 /**
  * Bu sayfada görülen takım sonuçları (`team:<id>` → sonuç), cinsiyeti, milli takım bilgisi ya da ülkesi
- * olanlar (FX-25 F26): takip kaydında bunlar yok (API'de takım kaydı yok), takip sayfasının başlığı ve
+ * olanlar: takip kaydında bunlar yok (API'de takım kaydı yok), takip sayfasının başlığı ve
  * Ctrl K'dan açılan düzenleyici onları buradan okur. Yalnızca bu sekme için; yeni bir istek göndermez.
  */
 const seenTeams = new Map<string, TournamentHit>()

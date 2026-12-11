@@ -1,5 +1,5 @@
 """
-Kütüphane logger'ları (FX-23, bulgu F3): Scrapling içe aktarılırken kendi "[zaman] INFO: ..." handler'ını kurar ve
+Kütüphane logger'ları: Scrapling içe aktarılırken kendi "[zaman] INFO: ..." handler'ını kurar ve
 satırları kök logger'a da iletir; her satır iki kez görünüyordu. Köprü onu uygulamanın handler'larına bağlar.
 """
 from __future__ import annotations

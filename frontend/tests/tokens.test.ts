@@ -6,9 +6,9 @@ import { describe, expect, it } from 'vitest'
 const css = readFileSync(resolve(process.cwd(), 'src/ui/tokens.css'), 'utf8')
 
 /**
- * The colour tokens of 05-web-ui.md 4.5, read from src/ui/tokens.css: the values are the design's, and
- * every pair of text on its ground meets WCAG 2.2 AA (4.5:1 for text, 3:1 for the focus ring and large
- * text), in the light and the dark theme. jsdom has no layout, so axe cannot check contrast; this does.
+ * The colour tokens read from src/ui/tokens.css: the values are the design's, and every pair of text on its
+ * ground meets WCAG 2.2 AA (4.5:1 for text, 3:1 for the focus ring and large text), in the light and the dark
+ * theme. jsdom has no layout, so axe cannot check contrast; this does.
  */
 function block(selector: string): Record<string, string> {
   const start = css.indexOf(`${selector} {`)

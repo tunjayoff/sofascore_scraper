@@ -11,7 +11,7 @@ import type { Slice } from '@/api/v1/schema'
 import { bytesText } from '@/ui/time'
 
 /**
- * The raw view of one stored payload (6.6, decision 7): exactly as stored, with when it was read, its size
+ * The raw view of one stored payload: exactly as stored, with when it was read, its size
  * and its sha256 (the ETag); a tree with search, copy and a full-size download from the server. A slice
  * without a payload is "No payload stored" (a 404, never an empty JSON). A slice whose last attempt failed
  * but that holds an older payload says so.

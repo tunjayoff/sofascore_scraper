@@ -30,13 +30,13 @@ import { seenTeam } from '@/app/suggest'
 import { followCoverage, leagueCoverage, serverCoverage, type FollowCoverage } from './followCoverage'
 
 /**
- * Follow detail (6.4): one follow with its seasons, its matches, its data selection and its downloads.
- * A league has a Seasons tab with each stored season's counts (`include=counts`, FX-13: matches, finished,
+ * Follow detail: one follow with its seasons, its matches, its data selection and its downloads.
+ * A league has a Seasons tab with each stored season's counts (`include=counts`: matches, finished,
  * with details, complete) and the age of its schedule; a league whose season list was never read gets it
  * on a click. A team's Matches tab lists the stored matches it played; a single match links to it. The
- * Jobs tab lists the jobs that name this follow (`GET /jobs?target=<kind>:<id>`, FX-13/FX-19) and the
+ * Jobs tab lists the jobs that name this follow (`GET /jobs?target=<kind>:<id>`) and the
  * downloads of every follow. A follow of the old league list can be moved here. When a job of this follow
- * ends, its last download, the counts and the seasons are read again (FX-14a).
+ * ends, its last download, the counts and the seasons are read again.
  */
 const { t } = useI18n()
 const route = useRoute()
@@ -49,7 +49,7 @@ const followId = computed(() => `${kind.value}:${entityId.value}`)
 
 const follow = ref<FollowRecord | null>(null)
 const tournament = ref<TournamentRecord | null>(null)
-/** A team follow's competitor as the catalog knows it (B1): gender, national team, country; null before a download. */
+/** A team follow's competitor as the catalog knows it: gender, national team, country; null before a download. */
 const team = ref<TeamRecord | null>(null)
 const seasons = ref<SeasonEntry[] | null>(null)
 const seasonsError = ref<unknown>(null)
@@ -76,9 +76,9 @@ function setTab(k: Tab) {
 
 const notFound = computed(() => error.value instanceof V1Error && error.value.code === 'not_found')
 const leagueRow = computed(() => status.status?.summary?.tournaments.find((x) => x.tournament_id === entityId.value) ?? null)
-/** The server's count of this follow (B2, G40: `summary.follows`, a player's too); an older server has none. */
+/** The server's count of this follow (`summary.follows`, a player's too); an older server has none. */
 const followRow = computed(() => status.status?.summary?.follows?.find((x) => x.follow_id === followId.value) ?? null)
-/** A team's or a match's finished matches with details, counted from its stored matches on an older server (FX-24 F23, FX-26). */
+/** A team's or a match's finished matches with details, counted from its stored matches on an older server. */
 const counted = ref<FollowCoverage | null>(null)
 const coverage = computed(() => {
   if (followRow.value) return serverCoverage(followRow.value)
@@ -121,14 +121,14 @@ async function load() {
   }
 }
 
-/** The league's record: its category (country or region) is stored by its first download (FX-24 F5). */
+/** The league's record: its category (country or region) is stored by its first download. */
 function loadTournament() {
   v1.tournament(entityId.value)
     .then((x) => (tournament.value = x))
     .catch(() => (tournament.value = null))
 }
 
-/** The team's record (B1): stored once a match of it is; 404 before, then the header reads a search hit. */
+/** The team's record: stored once a match of it is; 404 before, then the header reads a search hit. */
 function loadTeam() {
   v1.team(entityId.value)
     .then((x) => (team.value = x))
@@ -136,14 +136,14 @@ function loadTeam() {
 }
 
 /**
- * The line under the title (FX-24 F5): the sport, the league's country or region in the reader's language
+ * The line under the title: the sport, the league's country or region in the reader's language
  * and what is followed in one word ("Football · Europe · League"); the number is in the facts.
  */
 const headerLine = computed(() => {
   const f = follow.value
   if (!f) return ''
-  // takımın ülkesi, cinsiyeti ve milli takım olduğu takip kaydında yok: katalogdaki takım kaydından (B1), o yoksa
-  // bu sayfada görülen arama sonucundan okunur, bilinmiyorsa yazılmaz (FX-25 F26): "Voleybol · Türkiye · Takım · Kadın"
+  // takımın ülkesi, cinsiyeti ve milli takım olduğu takip kaydında yok: katalogdaki takım kaydından, o yoksa
+  // bu sayfada görülen arama sonucundan okunur, bilinmiyorsa yazılmaz: "Voleybol · Türkiye · Takım · Kadın"
   const seen = f.kind === 'team' ? seenTeam(f.id) : null
   const stored = f.kind === 'team' && team.value?.id === f.entity_id ? team.value : null
   const traits = { gender: stored?.gender ?? seen?.gender ?? null, national: stored?.national ?? seen?.national ?? null }
@@ -206,7 +206,7 @@ function loadSeasons() {
 }
 
 /**
- * What keeps a season's detailed matches from "with all data" (FX-24 F6): each data type with the number of
+ * What keeps a season's detailed matches from "with all data": each data type with the number of
  * matches that miss it ("Pre-game form (1)"). The share counts a data type SofaScore answered "no data" for
  * once as missing until a second answer confirms it, so a download that just ran can show 0 % with every
  * match detailed; the next download asks again.
@@ -224,7 +224,7 @@ const runningHere = computed(() => {
   return !!j && !!f && (syncIncludes(f, j) || jobLeague(j) === f.entity_id || targets(j))
 })
 // While it runs the seasons follow the counts the status shows beside them; when it is gone the page reads
-// everything again, also when its end was not seen by the job watch (a job of another process, FX-24 F6)
+// everything again, also when its end was not seen by the job watch (a job of another process)
 watch(
   () => status.fetchedAt,
   () => {
@@ -240,7 +240,7 @@ function followed(s: SeasonEntry): boolean | null {
   const rule = follow.value?.seasons
   if (Array.isArray(rule)) return rule.includes(s.id)
   if (rule === 'all') return true
-  // "current" and "last N" are the newest seasons of the stored list, as a download picks them (FX-24 F28)
+  // "current" and "last N" are the newest seasons of the stored list, as a download picks them
   const n = rule === 'current' ? 1 : typeof rule === 'string' ? Number(/^last:(\d+)$/.exec(rule)?.[1] ?? NaN) : NaN
   if (!Number.isFinite(n)) return null
   const at = (seasons.value ?? []).findIndex((x) => x.id === s.id)
@@ -248,7 +248,7 @@ function followed(s: SeasonEntry): boolean | null {
 }
 
 /**
- * Matches of the league's seasons that this follow does not download (FX-24 F28): another follow (a team, a
+ * Matches of the league's seasons that this follow does not download: another follow (a team, a
  * player, a match) or a download of one season brought them; the league's counts include them.
  */
 const otherMatches = computed(() => (seasons.value ?? []).filter((s) => followed(s) === false).reduce((n, s) => n + (s.counts?.events ?? 0), 0))
@@ -276,7 +276,7 @@ const facts = computed(() => {
 watch(followId, () => void load())
 onMounted(() => {
   void load()
-  // bireysel sporun "takımı" oyuncudur (B1): kayıt defteri söyler
+  // bireysel sporun "takımı" oyuncudur: kayıt defteri söyler
   void loadSports().catch(() => {})
 })
 </script>

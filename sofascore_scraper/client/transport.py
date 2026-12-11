@@ -1,9 +1,8 @@
 """
 İstek katmanı: SofaScore'a giden her HTTP isteğinin gövdesi (curl_cffi taşıyıcısı ve tarayıcı köprüsüne düşüş).
 
-Buradaki her şey 2.x'in sofascore_scraper/utils.py'sinden taşındı (plan maddesi P05; docs/design/02-services.md 2.2 ve
-2.4): yeniden deneme, geri çekilme, tipli hatalar, ortak istek bütçesi, "önce tarayıcı" modu, oturum ısınması. Adları
-yeniden dışa aktaran utils 3.1'de kalktı (plan maddesi P30).
+Buradaki her şey 2.x'in sofascore_scraper/utils.py'sinden taşındı: yeniden deneme, geri çekilme, tipli hatalar, ortak istek bütçesi, "önce tarayıcı" modu, oturum ısınması. Adları
+yeniden dışa aktaran utils 3.1'de kalktı.
 
 İptal kontrolü ve bekleme bildirimi sofascore_scraper/client/context.py'dedir. Bu modül DATA_DIR altına hiçbir şey yazmaz.
 """
@@ -123,7 +122,7 @@ async def _asleep(seconds: float) -> None:
 # SofaScore'a giden her curl isteğinin hemen öncesinde çağrılır; tarayıcı köprüsü kendi
 # isteklerinde aynı bütçeyi kullanır (BrowserBridge._api_fetch). Bekleme iptal edilebilir; iptal
 # edilen istek gönderilmediği için sırası bütçeye geri verilir (sonraki istek onun arkasında beklemez).
-# Sırası gelen istek işin bağlamına bildirilir, beklediği süreyle (`notify_request`; işin istek sayacı, B2).
+# Sırası gelen istek işin bağlamına bildirilir, beklediği süreyle (`notify_request`; işin istek sayacı).
 
 def _throttle() -> None:
     delay = throttle.reserve()
@@ -131,7 +130,7 @@ def _throttle() -> None:
     if delay > 0:
         with throttle.give_back_if_interrupted(delay):
             _sleep(delay)
-            # etkileşimli bir istek önüne geçtiyse (FX-23, F16)
+            # etkileşimli bir istek önüne geçtiyse
             waited = float(delay) + (throttle.settle(delay, _sleep) or 0.0)
     notify_request(waited)
 
@@ -375,7 +374,7 @@ def _request_sync(
             try:
                 _sleep(wait_time_min + random.uniform(0, wait_time_max))
             except FetchCancelled:
-                # Yanıt elimizde: curl yolundaki gibi döndür, iptal bir sonraki istekte işlensin (FX-18)
+                # Yanıt elimizde: curl yolundaki gibi döndür, iptal bir sonraki istekte işlensin
                 pass
             return _browser_result(data, url)
         # Köprü başarısız: aşağıda curl ile normal yoldan dene
@@ -600,7 +599,6 @@ async def _request_async(
                 await _asleep(wait_time_min + random.uniform(0, wait_time_max))
             except FetchCancelled:
                 # Yanıt elimizde: curl yolundaki gibi döndür, iptal bir sonraki istekte işlensin
-                # (FX-18, plan bölüm 15 satır 91)
                 pass
             return cast(JsonResponse, browser_data)
         # Köprü başarısız: aşağıda curl ile normal yoldan dene

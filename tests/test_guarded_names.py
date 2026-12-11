@@ -1,7 +1,7 @@
 """
 3.2'de kalkan korumalı 2.x adları: SOFASCORE_API_TOKEN, SOFASCORE_ALLOWED_HOSTS, USE_PROXY, PROXY_URL
-(`loader.GUARDED_NAMES`). 3.1 onları bir uyarıyla hâlâ okuyordu (plan maddesi FX-35); 3.2'de hiç okunmazlar ve
-kapalı kalarak düşerler (sahibin kararı): ikisi sunucuyu korur (erişim belirteci, Host izin listesi), ikisi istekleri
+(`loader.GUARDED_NAMES`). 3.1 onları bir uyarıyla hâlâ okuyordu; 3.2'de hiç okunmazlar ve
+kapalı kalarak düşerler: ikisi sunucuyu korur (erişim belirteci, Host izin listesi), ikisi istekleri
 proxy'den geçirir. Sessizce okunmamaları yükseltmede sunucuyu açık bırakır ya da istekleri kullanıcının kendi
 adresinden gönderirdi (3.1.0'ın sürüm denetiminde yakalanan açık kalma). Burada denetlenenler, her ad için:
 
@@ -13,7 +13,7 @@ adresinden gönderirdi (3.1.0'ın sürüm denetiminde yakalanan açık kalma). B
   * eski addan hiçbir değer okunmaz; dosyadaki değer yeni adın yerini tutmaz (eski ad onu ezerdi);
   * Docker giriş noktası eski izin listesi adını liste saymaz ve yerel adları da yazmaz: konteyner başlamaz.
 
-Diğer 2.x adlarının okunmadığını söyleyen P30 testleri yerindedir (test_config_loader, test_doctor...).
+Diğer 2.x adlarının okunmadığını söyleyen testler yerindedir (test_config_loader, test_doctor...).
 Ağ yok: istekler uygulamaya doğrudan (TestClient) gider; sunucu sahtedir.
 """
 from __future__ import annotations
@@ -183,7 +183,7 @@ def test_token_env_and_proxy_env_stand_in_for_the_new_names(tmp_path: Path) -> N
            "MY_PROXY": NEW_PROXY}
     loaded = _load(env, toml=toml, tmp_path=tmp_path)
     assert (loaded.settings.server.token, loaded.settings.client.proxy) == (NEW_TOKEN, NEW_PROXY)
-    # Adı verilen değişkenden gelen proxy kendiliğinden açılır (karar D19): eski USE_PROXY=false onu kapatmaz
+    # Adı verilen değişkenden gelen proxy kendiliğinden açılır: eski USE_PROXY=false onu kapatmaz
     assert loaded.settings.client.use_proxy is True
     messages = _messages(loaded)
     assert any(m.startswith("SOFASCORE_API_TOKEN (set in the environment) is ignored because MY_TOKEN") for m in messages)
@@ -197,7 +197,7 @@ def test_token_env_and_proxy_env_stand_in_for_the_new_names(tmp_path: Path) -> N
 
 
 def test_a_new_proxy_switches_the_proxy_on_and_the_old_use_proxy_is_ignored() -> None:
-    """Yeni adla verilen proxy kendiliğinden açılır (D19); eski USE_PROXY artık onu açıp kapatmaz."""
+    """Yeni adla verilen proxy kendiliğinden açılır; eski USE_PROXY artık onu açıp kapatmaz."""
     for raw in ("true", "false"):
         loaded = _load({"SOFASCORE_CLIENT__PROXY": NEW_PROXY, "USE_PROXY": raw})
         assert (loaded.settings.client.proxy, loaded.settings.client.use_proxy) == (NEW_PROXY, True)
@@ -219,7 +219,7 @@ def test_no_value_is_ever_taken_from_an_old_name() -> None:
 
 
 def test_other_legacy_names_are_still_only_warnings() -> None:
-    """P30 değişmedi: korumalı dördü dışındaki 2.x adları okunmaz ve yalnızca uyarıdır."""
+    """Korumalı dördü dışındaki 2.x adları okunmaz ve yalnızca uyarıdır."""
     loaded = _load({"DATA_DIR": "/elsewhere", "SOFA_CAPTCHA_TOKEN": "abcdef", "API_BASE_URL": "https://x.example/api",
                     "SOFASCORE_THROTTLE_DIR": "/tmp/t", "REQUEST_RATE_LIMIT": "9", "MAX_CONCURRENT": "40"})
     assert loaded.settings == _load({}).settings

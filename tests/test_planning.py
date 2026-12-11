@@ -1,17 +1,17 @@
 """
-Planlama (plan maddesi P12; sofascore_scraper/services/planning.py): bir maçın ihtiyacı `compute_need` ile, katalogdaki
+Planlama (sofascore_scraper/services/planning.py): bir maçın ihtiyacı `compute_need` ile, katalogdaki
 durumundan (`EventState`).
 
 İki küme:
   * tablo testleri: elle kurulan durumlarla her kural ve sınırı (dilim durumu, eşik, düzen, yenileme politikası,
     seçim, evre);
-  * G-01 dünyası (tests/characterization/fixtures/fetch/world.json): sahte API'den indirilen maçların ihtiyacı,
+  * sahte dünya (tests/characterization/fixtures/fetch/world.json): sahte API'den indirilen maçların ihtiyacı,
     maç maç ve bir tablo halinde.
 
 Rastgele dilim, işaret ve gözlem durumlarında planlamanın dosyalardan kurulan kehanete eşitliği
-tests/test_need_from_catalog.py'dedir. RD-3'ün katalog sorgularıyla (`QueryService.detail_needs`, `refresh_due`)
+tests/test_need_from_catalog.py'dedir. Eski katalog sorgularıyla (`QueryService.detail_needs`, `refresh_due`)
 eşitlik testi, o yüzler planlamaya devrettiğinden beri planlamayı kendisiyle karşılaştırıyordu; yüzlerle birlikte
-FX-15'te kalktı.
+kalktı.
 Ağ yok.
 """
 from __future__ import annotations
@@ -113,7 +113,7 @@ def test_the_threshold_is_the_callers() -> None:
 
 
 def test_an_optional_slice_is_not_awaited() -> None:
-    # FX-16: futbolda pregame_form isteğe bağlı; teniste point_by_point artık tamlığa girer
+    # Futbolda pregame_form isteğe bağlı; teniste point_by_point artık tamlığa girer
     assert compute_need(without_slice(complete(), "pregame_form"), None, POLICY) == NEED_NONE
     tennis = complete(sport="tennis")
     assert "point_by_point" not in {s.key for s in tennis.slices}
@@ -171,7 +171,7 @@ def test_the_selection_decides_which_slices_are_awaited() -> None:
     assert compute_need(state, SliceSelection(disable=("lineups",)), POLICY) == NEED_NONE
     assert compute_need(state, ["statistics", "h2h"], POLICY) == NEED_NONE
     assert compute_need(state, ["core"], POLICY) == NEED_REFILL
-    # futbolun isteğe bağlı dilimi seçilse de tamlık hesabına girmez (FX-16)
+    # futbolun isteğe bağlı dilimi seçilse de tamlık hesabına girmez
     assert compute_need(without_slice(complete(), "pregame_form"), ["core", "pregame_form"], POLICY) == NEED_NONE
     # tenisin point_by_point'i seçilince beklenir, seçilmeyince beklenmez
     assert compute_need(complete(sport="tennis"), ["core", "point_by_point"], POLICY) == NEED_REFILL
@@ -197,7 +197,7 @@ def test_finished_records_follow_the_refill_and_refresh_rules(status_class: str)
 def test_an_open_record_needs_nothing(status_class: str) -> None:
     """
     Başlamamış ya da durumu bilinmeyen kayıt açıktır: ne dilimi beklenir ne de
-    yenilenir; liste maçı bitmiş gösterince kayıt bayatlar ve yenilenir (P13'te bu kayıtlar refill alıyordu).
+    yenilenir; liste maçı bitmiş gösterince kayıt bayatlar ve yenilenir (eskiden bu kayıtlar refill alıyordu).
     """
     due = complete(status_class=status_class, observed_at=START + 2 * HOUR, observed_gap=2 * HOUR)
     assert compute_need(without_slice(due, "incidents"), None, POLICY) == NEED_NONE
@@ -206,7 +206,7 @@ def test_an_open_record_needs_nothing(status_class: str) -> None:
 
 
 def test_a_void_record_awaits_no_slice_and_is_refreshed_when_due() -> None:
-    """ST-27: ertelenen ya da iptal edilen maç kapanmış bir durumdur: yenileme politikası ona bakar, dilim beklenmez."""
+    """Ertelenen ya da iptal edilen maç kapanmış bir durumdur: yenileme politikası ona bakar, dilim beklenmez."""
     due = complete(status_class="void", observed_at=START + 2 * HOUR, observed_gap=2 * HOUR)
     assert compute_need(without_slice(due, "incidents"), None, POLICY) == NEED_REFRESH
     settled = complete(status_class="void")
@@ -219,7 +219,7 @@ def test_a_void_record_awaits_no_slice_and_is_refreshed_when_due() -> None:
 ])
 def test_a_listing_row_is_downloaded_once_it_has_finished(status_class: Optional[str], need: str) -> None:
     """
-    ST-27: her durumdaki maç listeden saklanır; detayı maç bitince indirilir. Durumu bilinmeyen satır (durum
+    Her durumdaki maç listeden saklanır; detayı maç bitince indirilir. Durumu bilinmeyen satır (durum
     sütunu olmayan özet CSV'si) bugünkü gibi indirilir.
     """
     listed = EventState(row(has_event_payload=False, status_class=status_class, layout=None, path=None), ())
@@ -227,7 +227,7 @@ def test_a_listing_row_is_downloaded_once_it_has_finished(status_class: Optional
 
 
 def test_a_live_record_needs_nothing_it_belongs_to_the_live_service() -> None:
-    """Tasarım tablosunun canlı satırı (P13): eksik dilim ya da yenileme zamanı onu indirmeye sokmaz."""
+    """Canlı kayıt: eksik dilim ya da yenileme zamanı onu indirmeye sokmaz."""
     live = complete(status_class="live")
     assert compute_need(without_slice(live, "incidents"), None, POLICY) == NEED_NONE
     due = complete(status_class="live", observed_at=START + 2 * HOUR, observed_gap=2 * HOUR)
@@ -235,7 +235,7 @@ def test_a_live_record_needs_nothing_it_belongs_to_the_live_service() -> None:
 
 
 def test_a_not_started_record_without_a_pre_match_slice_needs_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Tasarım tablosunun "başlamamış" satırı (P13): seçimde ön maç evresinde var olabilen dilim yoksa liste yeter."""
+    """Başlamamış kayıt: seçimde ön maç evresinde var olabilen dilim yoksa liste yeter."""
     import sofascore_scraper.sports as sports
 
     post_only = tuple(dataclasses.replace(spec, phases=frozenset({"post"})) for spec in sports.DETAIL_SLICES)
@@ -247,7 +247,7 @@ def test_a_not_started_record_without_a_pre_match_slice_needs_nothing(monkeypatc
 
 @pytest.mark.parametrize("status_class", ["not_started", "void", "live", "unknown", "completed"])
 def test_a_stale_record_is_refreshed_first(status_class: str) -> None:
-    """Tasarım tablosunun "bayat" satırı (P13): daha yeni bir liste kaydı farklı gösteriyorsa önce /event okunur."""
+    """Bayat kayıt: daha yeni bir liste kaydı farklı gösteriyorsa önce /event okunur."""
     stale = complete(status_class=status_class, stale=True)
     assert compute_need(stale, None, POLICY) == NEED_REFRESH
     assert compute_need(without_slice(stale, "incidents"), None, POLICY) == NEED_REFRESH
@@ -282,7 +282,7 @@ def test_compute_need_is_pure() -> None:
     assert compute_need(state, None, dataclasses.replace(POLICY, now=START + 5 * HOUR)) == NEED_NONE
 
 
-# --- G-01 dünyası -------------------------------------------------------------------------------------
+# --- sahte dünya --------------------------------------------------------------------------------------
 
 @pytest.fixture
 def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Tuple[Any, Path]]:
@@ -329,7 +329,7 @@ def test_needs_of_the_g01_world(world: Tuple[Any, Path]) -> None:
         9200001: NEED_REFILL,  # tenis: yalnızca h2h, statistics ve point-by-point var; dört dilim bir kez 404
         9300001: after_one_run[9300001],  # oynanıyor: aşağıda
     }
-    # Başlamamış ve oynanan maç (ST-27): olduğu haliyle saklanır; açık kayıt bir şey beklemez (liste ve canlı
+    # Başlamamış ve oynanan maç: olduğu haliyle saklanır; açık kayıt bir şey beklemez (liste ve canlı
     # servis güncel tutar)
     assert after_one_run[9100004] == NEED_NONE and after_one_run[9300001] == NEED_NONE
 
@@ -360,7 +360,7 @@ def test_identifiers_that_are_not_event_ids_are_left_out(tmp_path: Path) -> None
     assert list(needs) == [stored]
 
 
-# --- doğrulama beklemesi (bulgu F29; fetch.confirm_empty_after_seconds) -----------------------------------
+# --- doğrulama beklemesi (fetch.confirm_empty_after_seconds) ----------------------------------------------
 
 WAIT = 60.0
 
@@ -377,7 +377,7 @@ def _policy(wait: float) -> RefreshPolicy:
 
 def test_a_fresh_no_data_answer_is_not_confirmed_at_once() -> None:
     """
-    F29: durdurulup hemen sürdürülen iş, saniyeler önce "veri yok" yanıtı alan dilimi yeniden istiyordu
+    Durdurulup hemen sürdürülen iş, saniyeler önce "veri yok" yanıtı alan dilimi yeniden istiyordu
     (doğrulayan ikinci istek hemen gidiyordu). Yanıt beklemeden genç olduğu sürece maç `refill` olmaz.
     """
     fresh = with_slice(without_slice(complete(), "lineups"), _answered(10))
@@ -395,7 +395,7 @@ def test_the_wait_leaves_settled_uncounted_and_failed_slices_alone() -> None:
     base = without_slice(complete(), "lineups")
     # iki kesin yanıt: zaten beklenmez
     assert compute_need(with_slice(base, _answered(1, empty=2)), None, _policy(WAIT)) == NEED_NONE
-    # sayılmamış "veri yok" (maç oynanırken alınan, FX-27): maç bitince ilk sayılan yanıtı alır, beklemez
+    # sayılmamış "veri yok" (maç oynanırken alınan): maç bitince ilk sayılan yanıtı alır, beklemez
     assert compute_need(with_slice(base, _answered(1, empty=0)), None, _policy(WAIT)) == NEED_REFILL
     # başarısız istek ("veri yok" değil) beklemez
     assert compute_need(with_slice(base, _answered(1, state="error")), None, _policy(WAIT)) == NEED_REFILL

@@ -304,7 +304,7 @@ def test_goldens_cover_every_fixture_directory() -> None:
     assert sorted(p.stem for p in GOLDEN_DIR.glob("*.json")) == sorted(sf.FIXTURE_NAMES)
 
 
-# --- liste satırları (bölüm 8.2, kural 1 ve 2) ----------------------------------------------------------
+# --- liste satırları ------------------------------------------------------------------------------------
 
 def test_listing_rows_are_the_derived_rows_of_the_newest_page(fx: sf.LegacyFixture, make_admin) -> None:
     """Olay yükü olmayan her listelenmiş maç: derive.event_row(liste öğesi, "listing") + dizinleyicinin sütunları."""
@@ -427,7 +427,7 @@ def test_listed_event_gets_its_row_from_the_event_payload_once_it_has_one(tmp_pa
     assert [(r["start_ts"], r["side"]) for r in links] == [(payload["startTimestamp"], 1), (payload["startTimestamp"], 2)]
 
 
-# --- stale (bölüm 8.2, kural 3) -------------------------------------------------------------------------
+# --- stale ----------------------------------------------------------------------------------------------
 
 def _score(side: str, **changes: Any) -> Callable[[Dict[str, Any]], None]:
     def edit(event: Dict[str, Any]) -> None:
@@ -593,7 +593,7 @@ def test_catalog_rows_equal_the_season_summary_csv(fx: sf.LegacyFixture, make_ad
                 continue
             assert (row["home_name"], row["away_name"], row["status_description"]) == (
                 line["home_team"], line["away_team"], line["status"])
-            # Özetin skor sütunu (`current`) 3.1'de katalogda yok (P30): satırda normalleştirilmiş skor durur
+            # Özetin skor sütunu (`current`) 3.1'de katalogda yok: satırda normalleştirilmiş skor durur
             assert dt.datetime.fromtimestamp(row["start_ts"]).isoformat() == line["match_date"]
             compared += 1
     if fx.name == "canonical":
@@ -1097,7 +1097,7 @@ def test_index_event_keeps_listed_in_and_recomputes_stale(tmp_path: Path, make_a
 # --- katmanlama ------------------------------------------------------------------------------------------
 
 def test_new_modules_import_only_what_the_store_may_import() -> None:
-    """Bölüm 2.1: Store yalnızca sofascore_scraper.sports, sofascore_scraper.status, sofascore_scraper.slices, sofascore_scraper.exceptions ve sofascore_scraper.version'ı içe aktarabilir."""
+    """Store yalnızca sofascore_scraper.sports, sofascore_scraper.status, sofascore_scraper.slices, sofascore_scraper.exceptions ve sofascore_scraper.version'ı içe aktarabilir."""
     code = (
         "import sys, json; import sofascore_scraper.store.entities, sofascore_scraper.store.changes; "
         "print(json.dumps(sorted(m for m in sys.modules if m == 'sofascore_scraper' or m.startswith('sofascore_scraper.'))))"

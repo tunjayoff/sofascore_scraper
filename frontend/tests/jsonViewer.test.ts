@@ -7,7 +7,7 @@ import { clearToasts } from '@/ui/toast'
 import { flush } from './helpers'
 import { axeViolations } from './v1'
 
-/** The raw view's JSON tree (4.7 JsonViewer, decision 7): paths, search, copy, text, lazy children. */
+/** The raw view's JSON tree (JsonViewer): paths, search, copy, text, lazy children. */
 const t = i18n.global.t
 let w: VueWrapper
 

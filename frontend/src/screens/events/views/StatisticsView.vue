@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { parseStatistics, type StatItem } from '@/lib/matchDetail'
 
 /**
- * Statistics of football, basketball and tennis as SofaScore stores them (decision 6): one block per
+ * Statistics of football, basketball and tennis as SofaScore stores them: one block per
  * period, groups of items with the two values and a bar. The item names are SofaScore's (English data),
  * marked `lang="en"` so a caption is upper-cased as English ("MATCH OVERVIEW", not "MATCH OVERVİEW").
  */

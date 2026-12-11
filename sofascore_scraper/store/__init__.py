@@ -1,12 +1,12 @@
 """
-Store: DATA_DIR altındaki her şeye dokunan tek paket (docs/design/01-storage.md, bölüm 2).
+Store: DATA_DIR altındaki her şeye dokunan tek paket.
 
 Paketin dışındaki kod yalnızca bu kökten içe aktarır (`from sofascore_scraper.store import ...`), alt modüllerden
 değil. Dışa açık olanlar: hata sınıfları, cephe (`open_store`, `Store`, `StoreInfo`), takipler (`FollowStore`,
 `apply_follows`), kilitler (`Lease`, `LeaseInfo`), iş deposu, olay akışları ve kataloğun okuma API'leri
 (`EventStore`, `EntityStore`, `ChangeLog` ile sorgu ve sonuç türleri: `Ref`, `Scope`, `EventQuery`, `Page`,
 `EventRow`, `SliceInfo`, ...) ve kataloğun yönetimi (`CatalogAdmin` ve raporları). Eski düzen yazıcılarının gölge
-kip kancaları (`shadow_*`) plan maddesi FX-15'te kalktı. Maçların yazma API'si `EventStore.put` / `observe` / `reset_empty_markers` /
+kip kancaları (`shadow_*`) kaldırıldı. Maçların yazma API'si `EventStore.put` / `observe` / `reset_empty_markers` /
 `delete` (sonucu `PutResult`) ve `ChangeLog.append`'tir; maç dışı varlıklarınki `EntityStore.put`. Store'un `[storage]`
 ayarlarını (dayanıklılık, varsayılan veri dizini, açılış taraması) çağıran `use_settings` ile verir.
 

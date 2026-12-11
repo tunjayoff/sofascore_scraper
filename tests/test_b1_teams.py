@@ -1,5 +1,5 @@
 """
-Takımın kaydı (B1, e2e F5 / F26 / F32): aynı adlı erkek ve kadın takımları ya da kulüp ve milli takım ayırt
+Takımın kaydı: aynı adlı erkek ve kadın takımları ya da kulüp ve milli takım ayırt
 edilebilsin diye
 
   * `GET /api/v1/teams/{team_id}` yarışmacının katalog kaydını (şema v1 Participant: cinsiyet, milli takım,

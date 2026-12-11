@@ -1,13 +1,13 @@
 """
-HTTP API'nin yol adları (docs/design/02-services.md bölüm 6).
+HTTP API'nin yol adları.
 
   /api/v1/...   sürümlü API: zarf (`{"data": ...}`), hata modeli (`{"error": ...}`), kodla çevrilen iletiler.
                 Rotaları `sofascore_scraper/web/api/v1/` altındadır.
 
-2.x'in `/api/...` yolları (v1 dışındakiler) 3.0'da kullanımdan kalktı ve 3.1'de silindi (plan maddesi P30); öyle
+2.x'in `/api/...` yolları (v1 dışındakiler) 3.0'da kullanımdan kalktı ve 3.1'de silindi; öyle
 bir yol artık 404 döner. Bu modül yalnızca önekleri bilir.
 
-Kök yol (B2, ters vekil denetimi). Uygulama bir kök yolla çalıştırıldığında (uvicorn `--root-path /sofa`; ASGI
+Kök yol (ters vekil denetimi). Uygulama bir kök yolla çalıştırıldığında (uvicorn `--root-path /sofa`; ASGI
 `root_path`) isteğin `path`'i kökü de içerir ("/sofa/api/v1/jobs") ve yönlendirici kökü atıp eşleştirir. Güvenlik
 katmanı ve hata işleyicileri yolu `path`ten okuyordu: kök yolla "/sofa/api/v1/..." `/api` ile başlamadığı için
 erişim belirteci istenmiyor, rota yine de çalışıyordu. Hepsi artık yönlendiricinin eşleştirdiği yolu okur

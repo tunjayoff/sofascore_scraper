@@ -1,5 +1,5 @@
 """
-Sunucunun tahmini süresi (`progress.detail.eta_seconds`) işin ölçülen hızına dayanır (FX-26, canlı doğrulama M14).
+Sunucunun tahmini süresi (`progress.detail.eta_seconds`) işin ölçülen hızına dayanır.
 
 Celtics indirmesi 128 maçın 31'indeyken "69 sn kaldı" demişti; 2 istek/sn'de maç başına ~9 istekle kalan 97 maç ~7
 dakika sürdü. İlk maçlar çoğunlukla yalnızca olayı okunan gelecek fikstürlerdi (1 istek): aşamanın ortalama hızı
@@ -26,7 +26,7 @@ from sofascore_scraper.store import Store
 
 import test_fx19_follow_sync as fx19
 
-# FX-19'un sahte dünyası ve eşitleme düzeneği (takım 42'nin dört maçı)
+# Sahte dünya ve eşitleme düzeneği (takım 42'nin dört maçı)
 TEAM, follow, run = fx19.TEAM, fx19.follow, fx19.run
 _settings, fake, store = fx19._settings, fx19.fake, fx19.store
 

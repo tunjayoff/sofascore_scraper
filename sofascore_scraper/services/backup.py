@@ -1,19 +1,18 @@
 """
-Yedek servisi (docs/design/02-services.md 2.7; plan maddeleri ST-19 ve ST-24).
+Yedek servisi.
 
-Yedeği Store yazar, doğrular ve geri yükler (`Store.backup`, docs/design/01-storage.md bölüm 9); servis
+Yedeği Store yazar, doğrular ve geri yükler (`Store.backup`); servis
 yüzlerden (CLI, web) bağımsız giriş noktasıdır: hangi ayar dosyalarının pakete gireceğini çağıran söyler,
 `.env` yalnızca `include_secrets=True` ile girer (proxy parolası, captcha ve erişim belirteci taşıyabilir).
 Web arayüzünde kaydedilen ayarlar (`CONFIG_DIR/overrides.json`) ayar taşıyan her kapsamda pakete girer ve
-geri yüklemede yerine konur (FX-22): yoksa geri yüklemeden sonra kaybolurlardı. Proxy adresi parola
+geri yüklemede yerine konur: yoksa geri yüklemeden sonra kaybolurlardı. Proxy adresi parola
 taşıyabildiği için bu dosyayı taşıyan yedek de geri yüklenen dosya da 0600'dür. Güvenilen sertifikalar
 (`CONFIG_DIR/ca/*.pem`, sofascore_scraper/client/trust.py) da aynı kapsamlarda pakete girer ve geri yüklemede
 yerine konur (yedek kazanır, yedekte olmayan sertifika silinmez); ardından bu sürecin köprü tarayıcısı yeni
 depoyla yeniden başlatılmak üzere kapatılır (`POST /api/v1/trust` ile aynı yol).
 
 Yedekler biçim 2'dedir (`backup.json`, `state.db`, v3 ağacı, değişiklik günlüğü); geri yükleme bugünkü
-(biçim 1) zip'leri de okur. Geri yükleme yalnızca `backups/` dizinindeki bir yedeği adıyla alır (web arayüzü
-kararı 15).
+(biçim 1) zip'leri de okur. Geri yükleme yalnızca `backups/` dizinindeki bir yedeği adıyla alır.
 
 Servis yazdırmaz. `create` kilit almaz: veri içeren bir yedek için veri dizininin `writer` kilidini (amaç
 `op:backup`) çağıran tutar (web'in iş deposu, `ssc backup create`). `restore` `maintenance` kilidini kendisi
@@ -48,7 +47,7 @@ OVERRIDES_MEMBER = "config/overrides.json"
 # `config/ca.<dosya adı>`
 CA_MEMBER_PREFIX = "config/ca."
 
-# 2.x'in dört kapsamı (`config`, `seasons`, `matches`, `match_details`) 3.1'de kalktı (plan maddesi P30)
+# 2.x'in dört kapsamı (`config`, `seasons`, `matches`, `match_details`) 3.1'de kalktı
 BackupScope = Literal["all", "state", "data"]
 
 
@@ -68,7 +67,7 @@ class BackupService:
         include_secrets  `.env` de pakete girer (aynı kapsamlarda ve dosya varsa); dosyanın adı bunu söyler
                          (`_with_env`) ve yalnızca sahibince okunur
         job_id           yedeği alan iş; yedekteki iş geçmişinde bitmiş görünür (geri yüklemeden sonra
-                         "yarıda kaldı" uyarısı vermesin, FX-23)
+                         "yarıda kaldı" uyarısı vermesin)
 
         `overrides.json` (web arayüzünde kaydedilen ayarlar) ve güvenilen sertifikalar (`CONFIG_DIR/ca/*.pem`)
         aynı kapsamlarda, varsa her zaman girer.
@@ -101,7 +100,7 @@ class BackupService:
         `backups/` altındaki yedeği veri dizinine geri yükler (`BackupManager.restore`). force=True: hedefteki
         veri önce çöpe taşınır. dry_run=True: hiçbir şey yazılmaz, rapor olacak olanı söyler.
 
-        Yedekte `config/overrides.json` varsa (FX-22'den sonra alınan yedekler) bu kurulumun overrides.json'ı
+        Yedekte `config/overrides.json` varsa bu kurulumun overrides.json'ı
         onunla değiştirilir ve ayarlar yeniden yüklenir; ayarlar arayüzünün yazdığı dosyayla aynı kilit altında.
         Geri yüklenen belgeyle ayarlar kurulamıyorsa (ör. başka bir sürümün bilmediği anahtar) önceki dosya geri
         konur, önceki ayarlar yürürlükte kalır ve rapor dosyayı `skipped` olarak adlandırır.

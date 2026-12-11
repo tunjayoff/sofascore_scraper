@@ -19,7 +19,7 @@ from sofascore_scraper.store.manifest import EmptyMark, ErrorMark, HistoryMark, 
 SHA_A = "a" * 64
 SHA_B = "0123456789abcdef" * 4
 
-# Tasarım belgesindeki örnek ("..." yerlerine gerçek değerler konmuş hali)
+# Örnek manifest ("..." yerlerine gerçek değerler konmuş hali)
 EXAMPLE = {
     "format": 1,
     "kind": "event",

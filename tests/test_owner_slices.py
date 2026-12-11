@@ -4,7 +4,7 @@ spor olan dilimler varsayılan olarak kapalıdır; seçilince planlayıcı maç 
 üretir, boru hattı sahibin dilimlerini tek bir `store.entities.put` ile yazar, `max_age`'den eski dilim yeniden
 okunur (bitmiş sezonda okunmaz).
 
-Ağ yok: istekler tests/fakes/sofascore.py'nin sahte taşıyıcısına gider (G-01'in dünyası). Yanıt gövdeleri
+Ağ yok: istekler tests/fakes/sofascore.py'nin sahte taşıyıcısına gider. Yanıt gövdeleri
 tests/fixtures/p28/ altındadır.
 """
 from __future__ import annotations
@@ -118,7 +118,7 @@ def test_owner_paths() -> None:
     assert endpoints.owner_slice("player_statistics", player_id=7) == "/player/7/statistics/seasons"
     assert endpoints.owner_slice("rankings", "5") == "/rankings/5"
     assert endpoints.owner_slice("rankings", "6") == "/rankings/6"
-    assert sports.get_slice("rankings").sub_keys("1") == ("5", "6")  # ATP ve WTA (FX-27 V8)
+    assert sports.get_slice("rankings").sub_keys("1") == ("5", "6")  # ATP ve WTA
     with pytest.raises(KeyError):
         endpoints.owner_slice("standings", "total", tournament_id=17)  # sezon eksik
     with pytest.raises(KeyError):
@@ -307,7 +307,7 @@ def test_a_sync_runs_the_selected_extras_after_the_details(fake: FakeSofaScore, 
                           schedule=None, details=FakeDetails())
     spec = SyncSpec(mode="details", league_id=LEAGUE)
 
-    # Varsayılan yapılandırma: P28 aşaması hiçbir şey istemez
+    # Varsayılan yapılandırma: maç dışı dilim aşaması hiçbir şey istemez
     fake.reset_log()
     SyncService(ctx).run(spec, handle=RecordingHandle(spec))
     assert api_paths(fake) == []
@@ -322,13 +322,13 @@ def test_a_sync_runs_the_selected_extras_after_the_details(fake: FakeSofaScore, 
     assert sorted(api_paths(fake)) == ["/unique-tournament/17/season/61627/standings/home",
                                       "/unique-tournament/17/season/61627/standings/total"]
     assert "Odds and non-match data: 1 stored, 0 failed." in handle.lines
-    # FX-23 (F18): hangi veri türlerinin kaydedildiği ve hangilerinin SofaScore'da olmadığı da yazılır
+    # Hangi veri türlerinin kaydedildiği ve hangilerinin SofaScore'da olmadığı da yazılır
     assert "Saved: standings; not available on SofaScore: none." in handle.lines
     assert result.state == "succeeded"
 
 
 def test_the_extras_kinds_name_what_was_saved_and_what_was_not_available() -> None:
-    """F18 (FX-23): tek maçlık kupanın puan durumu yok; "1 kaydedildi" bunu söylemiyordu."""
+    """Tek maçlık kupanın puan durumu yok; "1 kaydedildi" bunu söylemiyordu."""
     from types import SimpleNamespace
 
     from sofascore_scraper.services.sync import extras_kinds

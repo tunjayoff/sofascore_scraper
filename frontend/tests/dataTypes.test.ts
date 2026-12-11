@@ -12,9 +12,9 @@ import { callsTo, flush, mockFetch } from './helpers'
 import { axeViolations, follow, job, mountScreen, setting, settingsDoc, sportWithOdds, status } from './v1'
 
 /**
- * FX-14b, the data types as real checklists: the follow editor's "Use the defaults / Choose for this
- * follow" (`slices` null or `{include}`, P27), the edit page, and Settings › Data with the global
- * `defaults.slices` and the per-sport `slices.<sport>` changes, locks respected. No request leaves the test.
+ * The data types as real checklists: the follow editor's "Use the defaults / Choose for this follow"
+ * (`slices` null or `{include}`), the edit page, and Settings › Data with the global `defaults.slices` and
+ * the per-sport `slices.<sport>` changes, locks respected. No request leaves the test.
  */
 const t = i18n.global.t
 let w: VueWrapper

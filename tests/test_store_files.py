@@ -3,7 +3,7 @@ sofascore_scraper/store/errors.py ve sofascore_scraper/store/files.py: Store hat
 
 Config dosyalarının yazımı (2.x'in sofascore_scraper/fsutil.py'si) sofascore_scraper/config_files.py'dedir; testleri
 tests/test_config_files.py'de. Buradaki testler Store katmanını dener: StoreError çevirisi, Windows'taki yeniden
-deneme (her platformda, sahte os.replace ile), isteğe bağlı fsync, dosya izinleri (karar S12),
+deneme (her platformda, sahte os.replace ile), isteğe bağlı fsync, dosya izinleri,
 hazırlık ve çöp dizinleri.
 """
 from __future__ import annotations
@@ -51,7 +51,7 @@ def _leftovers(directory) -> list[str]:
 # --- hata sınıfları -------------------------------------------------------------------------------
 
 def test_package_root_exports_every_error_class():
-    """Tasarımdaki on alt sınıf (bölüm 2.3) ve taban, paket kökünden alınır; alt modülden değil."""
+    """On hata alt sınıfı ve taban, paket kökünden alınır; alt modülden değil."""
     assert len(SUBCLASSES) == len(set(SUBCLASSES)) == 10
     for cls in [StoreError, *SUBCLASSES]:
         assert cls.__name__ in store_package.__all__
@@ -348,7 +348,7 @@ def test_without_a_source_or_with_a_failing_one_the_defaults_apply(tmp_path, mon
     assert fsyncs == []
 
 
-# --- dosya izinleri (karar S12) ----------------------------------------------------------------------
+# --- dosya izinleri ----------------------------------------------------------------------------------
 
 posix_modes = pytest.mark.skipif(WINDOWS, reason="POSIX dosya izinleri Windows'ta yok")
 UMASKS = [0o022, 0o077, 0o002, 0o027]

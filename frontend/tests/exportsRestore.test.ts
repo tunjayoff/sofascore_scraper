@@ -11,9 +11,9 @@ import { callsTo, flush, mockFetch } from './helpers'
 import { axeViolations, job, mountScreen, page, status, v1Error } from './v1'
 
 /**
- * FX-14b: normalized exports as CSV, JSONL, Parquet and SQLite (SC-2, P28), the files `ssc export` wrote
- * (FX-19), the real restore with its confirmation (FX-13), and deleting one league's or one season's data
- * in Data cleanup (FX-19). No request leaves the test.
+ * Normalized exports as CSV, JSONL, Parquet and SQLite, the files `ssc export` wrote, the real restore with
+ * its confirmation, and deleting one league's or one season's data in Data cleanup. No request leaves the
+ * test.
  */
 const t = i18n.global.t
 let w: VueWrapper

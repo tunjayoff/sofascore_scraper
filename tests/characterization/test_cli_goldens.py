@@ -2,12 +2,12 @@
 CLI goldenları: `python main.py <komut>` (= `ssc <komut>`) ne yapıyor? Her senaryo için stdout, stderr, çıkış kodu,
 SofaScore'a giden istekler ve yazılan dosyalar.
 
-`main.py` gerçek bir alt süreçte çalışır. Senaryolar 2.x'in bayraklarının (P19'dan P30'a kadar çevrildikleri)
-komutlarıdır: `--headless --update-all` → `sync`, `--refresh-only` → `refresh`, `--csv-export` → `export`, `--watch` →
-`watch --source poll --stdout`, ... Bayraklar 3.1'de kalktı (P30): onlarla çalıştırma kullanım hatasıdır
+`main.py` gerçek bir alt süreçte çalışır. Senaryolar 2.x'in bayraklarının yerini alan
+komutlardır: `--headless --update-all` → `sync`, `--refresh-only` → `refresh`, `--csv-export` → `export`, `--watch` →
+`watch --source poll --stdout`, ... Bayraklar 3.1'de kalktı: onlarla çalıştırma kullanım hatasıdır
 (usage_errors.golden.json). Loglar stderr'e gider ve çıkış kodları yeni tablonundur (sofascore_scraper/cli/exit_codes.py:
 3 kısmi, 4 devre kesici, 5 depolama, 6 kilit, 130/143 iptal). Ağ yoktur: alt sürecin PYTHONPATH'ine yalnızca burada eklenen
-`cli_env/sitecustomize.py`, istek katmanı yüklendiği anda G-01'in sahte taşıyıcısını (tests/fakes/sofascore.py)
+`cli_env/sitecustomize.py`, istek katmanı yüklendiği anda sahte taşıyıcıyı (tests/fakes/sofascore.py)
 kurar ve süreç kapanırken kaydını dosyaya yazar. Üretim kodu değişmez.
 
 Alt süreç kendi kum havuzunda çalışır (veri, config, .env, log, istek bütçesi, tarayıcı profili ve HOME geçici
@@ -15,7 +15,7 @@ dizinde) ve ortamı sıfırdan kurulur: testi çalıştıranın kabuğundaki aya
 
 Beklenen çıktılar fixtures/cli/*.golden.json'dadır (yeniden üretmek: `UPDATE_GOLDENS=1 python -m pytest
 tests/characterization/test_cli_goldens.py`). Bu dosya bugünkü davranışı olduğu gibi kaydeder; doğru olduğunu
-söylemez. CLI'nin davranışını değiştiren iş (plan: P10, P19, P30) goldenları yeniden üretir ve her farkı
+söylemez. CLI'nin davranışını değiştiren iş goldenları yeniden üretir ve her farkı
 PR metninde sayar.
 
 Komutlar (sync, refresh, data recheck-unavailable) terminal arayüzünü kurmaz: servis bağlamını kurar, SyncService
@@ -91,8 +91,8 @@ _DEAD_PROXY = "http://127.0.0.1:9"
 _LOG_LINE = re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2},\d{3} (?P<level>[A-Z]+)\s+\[\d+\] (?P<rest>.*)$")
 # tqdm: "etiket:  50%|█████     | 2/4 [00:00<00:00, 9.1it/s]" ya da, toplam bilinmiyorsa, "etiket: 0it [00:00, ?it/s]"
 _TQDM = re.compile(r"^(?P<label>.*?):\s+(?:\d+%\|.*\|\s*(?P<done>\d+/\d+)|(?P<count>\d+)it) \[.*\]$")
-# Dosya adındaki çalıştırma zamanı: 2.x'in epoch'u (processed/all_matches_<epoch>.csv) ve FX-34'ten beri `ssc
-# export`'un UTC tarih ve saati (processed/events-wide_<date-time>.csv)
+# Dosya adındaki çalıştırma zamanı: 2.x'in epoch'u (processed/all_matches_<epoch>.csv) ve `ssc export`'un
+# UTC tarih ve saati (processed/events-wide_<date-time>.csv)
 _EPOCH_IN_NAME = re.compile(r"_\d{9,}(?=\.\w)")
 _DATE_TIME_IN_NAME = re.compile(r"_\d{4}-\d{2}-\d{2}_\d{6}(?=\.\w)")
 _CONCURRENT_MARK = re.compile(f"({re.escape(cli_env.CONCURRENT_BEGIN)}|{re.escape(cli_env.CONCURRENT_END)})")
@@ -179,7 +179,7 @@ class Sandbox:
             "SOFASCORE_LOG__DIR": str(self.root / "logs"),
             # Ortak istek bütçesi kapalı ve yalıtılmış (tests/conftest.py ile aynı): fetch goldenları da böyle
             "SOFASCORE_CLIENT__RATE": "0",
-            # "Veri yok" yanıtının doğrulaması beklemeden (F29; tests/conftest.py ile aynı sebep)
+            # "Veri yok" yanıtının doğrulaması beklemeden (tests/conftest.py ile aynı sebep)
             "SOFASCORE_FETCH__CONFIRM_EMPTY_AFTER_SECONDS": "0",
             "SOFASCORE_CLIENT__THROTTLE_DIR": str(self.root / "throttle"),
             "SOFASCORE_CLIENT__BROWSER_PROFILE": str(self.root / "browser-profile"),
@@ -553,7 +553,7 @@ def test_doctor_json(box: Sandbox) -> None:
 
 def test_doctor_reports_env_problems_with_exit_code_1(new_box: NewBox) -> None:
     """
-    Okunamayan .env satırı bir hatadır (fail); okunmayan 2.x adı (3.1, P30) ve SofaScore'unki olmayan API adresi
+    Okunamayan .env satırı bir hatadır (fail); okunmayan 2.x adı ve SofaScore'unki olmayan API adresi
     uyarıdır: rapor (metin ya da JSON) stdout'ta, çıkış kodu 1.
     """
     box = new_box(env_lines=["REQUEST_TIMEOUT=soon", "this is not a setting",
@@ -607,7 +607,7 @@ def _new_cli_usage_error(run: CliRun) -> Dict[str, Any]:
 
 def test_usage_errors(new_box: NewBox) -> None:
     cases: Dict[str, Dict[str, Any]] = {}
-    # 2.x'in bayrakları 3.1'de kalktı (P30): hiçbir şey çalışmaz, ileti yerine geçen komutu söyler
+    # 2.x'in bayrakları 3.1'de kalktı: hiçbir şey çalışmaz, ileti yerine geçen komutu söyler
     cases["removed_headless"] = _new_cli_usage_error(run_cli(new_box("headless"), "--headless"))
     cases["removed_headless_update_all_tr"] = _new_cli_usage_error(run_cli(
         new_box("headless-tr", env_lines=["SOFASCORE_DISPLAY__LANGUAGE=tr"]), "--headless", "--update-all", "--league-id", "17"))
@@ -627,7 +627,7 @@ def test_usage_errors(new_box: NewBox) -> None:
     for name, case in cases.items():
         assert case["exit_code"] == 2, name
         assert case["requests"] == [], name
-        # Kullanım hatası hiçbir şey çalıştırmadan gelir: veri dizini oluşmaz (bölüm 15, satır 46)
+        # Kullanım hatası hiçbir şey çalıştırmadan gelir: veri dizini oluşmaz
         assert not any(path.startswith("data/") for kind in case["files"].values() for path in kind), name
     assert_cli_golden("usage_errors", cases)
 
@@ -720,7 +720,7 @@ def test_headless_details_only(new_box: NewBox, world: FakeSofaScore) -> None:
 
 def test_headless_update_stopped_by_the_breaker(new_box: NewBox, world: FakeSofaScore) -> None:
     """
-    SofaScore maç isteklerini 403 ile reddediyor: devre kesilir, neden stderr'e yazılır, çıkış kodu 4 (P19'dan önce 2).
+    SofaScore maç isteklerini 403 ile reddediyor: devre kesilir, neden stderr'e yazılır, çıkış kodu 4.
     Eşik, başarısız olacak istek sayısına (4 maç) eşittir: devre son istekte kesilir ve sonuç, eşzamanlı
     görevlerin sırasına bağlı kalmaz (devre kesilince kalan isteklerin gönderilmediğini fetch testleri sabitler).
     """
@@ -741,8 +741,7 @@ def test_headless_update_blocked_from_the_first_request(new_box: NewBox, world: 
     """
     SofaScore her isteği 403 ile reddediyor, eşikler varsayılan: sezon listesi alınamaz, yapılacak iş kalmaz.
     Devre kesilmez (bir ligde tek istek başarısız olur; eşik 20). Alınamayan sezon listesi başarısız bir liste
-    birimidir (P14): iş `partial` biter ve çıkış kodu 3'tür (P19'dan önce 0: bölüm 15'teki "başarısızlık 0 ile
-    çıkıyor" kusuru).
+    birimidir: iş `partial` biter ve çıkış kodu 3'tür.
     """
     world.fail("*", 403)
     runs = {
@@ -757,7 +756,7 @@ def test_headless_update_blocked_from_the_first_request(new_box: NewBox, world: 
 @pytest.mark.skipif(os.name != "posix", reason="POSIX izin bitleri gerekir (Windows'ta dizin salt okunur yapılamaz)")
 def test_headless_storage_error_exits_with_5(new_box: NewBox) -> None:
     """
-    Detaylar diske yazılamıyor (izin yok): iş durur, neden stderr'e yazılır, çıkış kodu 5 (P19'dan önce 1). İki
+    Detaylar diske yazılamıyor (izin yok): iş durur, neden stderr'e yazılır, çıkış kodu 5. İki
     yolda da servis StorageError'ı olduğu gibi yükseltir.
     """
     if os.geteuid() == 0:
@@ -780,9 +779,8 @@ def test_headless_storage_error_exits_with_5(new_box: NewBox) -> None:
 
 def test_a_data_dir_that_is_a_file_is_a_storage_error(box: Sandbox) -> None:
     """
-    Veri dizininin yerinde bir dosya var. P19'dan önce bu beklenmeyen bir hataydı (ileti stdout'ta, iz dökümü,
-    çıkış kodu 1); şimdi depolama hatasıdır: stdout boş, okunur ileti stderr'de, iz dökümü yok, çıkış kodu 5.
-    İşletim sisteminin hata metni goldena girmez.
+    Veri dizininin yerinde bir dosya var: depolama hatasıdır; stdout boş, okunur ileti stderr'de, iz dökümü yok,
+    çıkış kodu 5. İşletim sisteminin hata metni goldena girmez.
     """
     box.data.write_text("not a directory", encoding="utf-8")
 
@@ -800,7 +798,7 @@ def test_a_data_dir_that_is_a_file_is_a_storage_error(box: Sandbox) -> None:
 def test_headless_csv_export(new_box: NewBox) -> None:
     """
     Dosya eskisi gibi match_details/processed/ altına yazılır. Dışa aktarılacak maç
-    yoksa dosya yazılmaz ve çıkış kodu 1'dir (`not_found`; P19'dan önce hata satırıyla 0).
+    yoksa dosya yazılmaz ve çıkış kodu 1'dir (`not_found`).
     """
     with_data = run_cli(new_box("with-data", data="seed"), "export")
     empty = run_cli(new_box("empty"), "export")
@@ -818,8 +816,8 @@ def test_headless_csv_export(new_box: NewBox) -> None:
 
 def test_config_flag_names_the_config_file(new_box: NewBox) -> None:
     """
-    --config yapılandırma dosyasıdır (P19): bozuk bir dosya `config_invalid`, çıkış kodu 2, iz dökümü yok,
-    istek yok, veri dizini oluşmaz (bölüm 15: yok sayılan --config ve bozuk dosyanın iz dökümü).
+    --config yapılandırma dosyasıdır: bozuk bir dosya `config_invalid`, çıkış kodu 2, iz dökümü yok,
+    istek yok, veri dizini oluşmaz.
     """
     box = new_box()
     broken = box.root / "sofascore.toml"
@@ -850,7 +848,7 @@ def test_data_dir_flag_overrides_the_environment(box: Sandbox, seed: Seed) -> No
 def test_refresh_only(seeded: Sandbox, world: FakeSofaScore) -> None:
     """
     Geçici kayıtlar için yalnızca /event: biri aynı, birinin skoru düzeltilmiş, biri artık 404. Biri alınamadığı
-    için iş `partial` biter: çıkış kodu 3 (P19'dan önce 0).
+    için iş `partial` biter: çıkış kodu 3.
     """
     for event_id in (9100001, 9100003, 9100010):
         _make_provisional(seeded.data, world, event_id)
@@ -866,8 +864,7 @@ def test_refresh_only(seeded: Sandbox, world: FakeSofaScore) -> None:
 
 def test_refresh_only_exit_codes(new_box: NewBox, world: FakeSofaScore) -> None:
     """
-    0: yenilenecek kayıt yok ya da hepsi yenilendi; 3: en az biri alınamadı (P19'dan önce: hepsi başarısızsa 1,
-    biri yenilendiyse 0); 4: devre kesildi, kalanlar denenmedi (P19'dan önce 2).
+    0: yenilenecek kayıt yok ya da hepsi yenilendi; 3: en az biri alınamadı; 4: devre kesildi, kalanlar denenmedi.
     """
     nothing_due = run_cli(new_box("nothing-due", data="seed"), "refresh")
 
@@ -877,7 +874,7 @@ def test_refresh_only_exit_codes(new_box: NewBox, world: FakeSofaScore) -> None:
     gone.remove("/event/9100001")
     all_failed = run_cli(all_failed_box, "refresh", world=gone)
 
-    # Maçlar sırayla (P13'ten beri yenileme eşzamanlıdır): devreyi hangi isteğin keseceği belirli kalsın
+    # Maçlar sırayla (yenileme eşzamanlıdır): devreyi hangi isteğin keseceği belirli kalsın
     blocked_box = new_box("blocked", data="seed",
                           env_lines=["SOFASCORE_BREAKER__RATE_LIMIT_CONSECUTIVE=2", "SOFASCORE_CLIENT__MAX_CONCURRENT=1"])
     for event_id in (9100001, 9100003, 9100010):

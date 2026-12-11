@@ -1,5 +1,5 @@
 """
-`export`: saklanan veriyi açık bir biçimde yazar (docs/design/02-services.md bölüm 4.1; plan maddeleri P19 ve SC-2).
+`export`: saklanan veriyi açık bir biçimde yazar.
 Üç tür dışa aktarma vardır:
 
     ssc export --dataset events --out maclar.jsonl           normalleştirilmiş şemanın kayıtları (şema v1),
@@ -23,14 +23,14 @@
     uygulanır ve API v1'in `GET /events` süzgeçleriyle aynı anlamdadır. Geniş CSV yalnızca `--tournament`,
     `--event`, `--team` ve `--player`'ı bilir; `changes` sezon ve durum süzgeci almaz, `--from`/`--to` onda kaydın
     zamanıdır.
-  * `--team ID` ve `--player ID` (tekrarlanabilir; B1) katılımcı süzgecidir: bu takımlardan ya da oyunculardan
+  * `--team ID` ve `--player ID` (tekrarlanabilir) katılımcı süzgecidir: bu takımlardan ya da oyunculardan
     birinin maçları (ikisi tek süzgeç). Takım, maçın iki tarafından biridir (takım takibinin kimliği; bireysel
     sporlarda oyuncu); oyuncunun maçları, oyuncu takibinin saklanan maç listesindekiler ve saklanan kadrosunda
     adı geçenlerdir (oyuncu takibinin kimliği; sofascore_scraper/services/export.py).
   * Yazılacak kayıt yoksa hiçbir dosya yazılmaz ve komut `not_found` ile biter (çıkış kodu 1). Ham dışa aktarma
     ve geniş CSV yalnızca detayı (olay yükü) saklanan maçları yazar.
   * Dışa aktarma kilit almaz: bir indirme sürerken de çalışır, o anki katalogdan okur.
-  * `--out` verilmezse dosyanın adı web'in dışa aktarma işininkiyle aynı biçimdedir (FX-34; data_jobs
+  * `--out` verilmezse dosyanın adı web'in dışa aktarma işininkiyle aynı biçimdedir (data_jobs
     `local_export_name`): tek bir turnuvanın (ya da turnuvasız tek bir takımın veya oyuncunun) adı, yoksa veri
     kümesi (geniş CSV'de `-wide` ekiyle), sonra UTC tarih ve iş kimliği yerine UTC saat.
   * Veri kümesinin ya da ham dışa aktarmanın hedefi zaten varsa `--force` olmadan depolama hatasıdır (çıkış

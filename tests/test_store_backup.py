@@ -5,9 +5,9 @@ Yedek biçim 2, doğrulama, geri yükleme ve saklama süreleri.
     iş geçmişi, değişiklik günlüğü ve olay günlüğü aynıdır; katalog dosyalardan kurulur ve denetimden geçer.
   * `..` ya da mutlak yollu üyesi olan yedek, hiçbir şey yazılmadan reddedilir.
   * Boş olmayan dizine `force` olmadan geri yükleme reddedilir; `force` eski veriyi çöpe taşır ve sonra siler.
-  * Biçim 1 (2.x ve ST-19 zip'i) okunabilir bir eski düzen ağacı olarak geri yüklenir.
+  * Biçim 1 (2.x ve eski zip) okunabilir bir eski düzen ağacı olarak geri yüklenir.
   * Bir izleyici yazarken alınan yedek, uzlaştırmadan sonra denetimden geçen bir dizine geri yüklenir.
-  * `StreamLog.prune` bölüm 9.3'ün varsayılanlarını taşır; `StreamLog.cursors` sink konumlarını listeler.
+  * `StreamLog.prune` varsayılan saklama sürelerini taşır; `StreamLog.cursors` sink konumlarını listeler.
   * Servis ve `ssc backup` komutları Store'un hatalarını kodlu hatalara çevirir.
 """
 from __future__ import annotations
@@ -61,7 +61,7 @@ def file_hashes(data_dir: Path) -> Dict[str, str]:
     """
     Veri dizininin yedeğe giren veri dosyaları (v3, eski düzen ağaçları, iki değişiklik günlüğü) → içeriğin
     sha256'sı. `.gz` dosyaları açılmış içerikleriyle karşılaştırılır: aynı yük, sıkıştırılmış baytları farklı
-    da olsa eşittir (ST-03). 2.x izleyicisinin kökteki dosyaları (`watch_*.json*`) yedeğe girmez.
+    da olsa eşittir. 2.x izleyicisinin kökteki dosyaları (`watch_*.json*`) yedeğe girmez.
     """
     found: Dict[str, str] = {}
     for path in sorted(data_dir.rglob("*")):
@@ -399,7 +399,7 @@ def test_only_names_in_the_backups_folder_are_accepted(tmp_path: Path) -> None:
 # --- biçim 1 (2.x) --------------------------------------------------------------------------------------
 
 def format1_zip(fixture: sf.LegacyFixture, target_dir: Path, name: str = "backup_all_20260920_090000.zip") -> str:
-    """2.x / ST-19 zip'i: ayar dosyaları ve `.env` kökte, veri ağaçları `<veri dizininin adı>/<ağaç>/...`."""
+    """Biçim 1 (2.x) zip'i: ayar dosyaları ve `.env` kökte, veri ağaçları `<veri dizininin adı>/<ağaç>/...`."""
     data_dir = fixture.data_dir
     (target_dir / "backups").mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(target_dir / "backups" / name, "w", zipfile.ZIP_DEFLATED) as zf:

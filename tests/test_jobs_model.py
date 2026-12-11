@@ -29,7 +29,7 @@ JOBS_DIR = Path(jobs_pkg.__file__).parent
 
 
 def test_the_old_import_paths_are_gone():
-    """`sofascore_scraper.web.progress` ve `sofascore_scraper.web.jobs` 3.1'de kalktı (P30)."""
+    """`sofascore_scraper.web.progress` ve `sofascore_scraper.web.jobs` 3.1'de kalktı."""
     web = Path(jobs_pkg.__file__).parent.parent / "web"
     assert not (web / "progress.py").exists() and not (web / "jobs.py").exists()
 

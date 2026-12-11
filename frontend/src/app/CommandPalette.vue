@@ -14,12 +14,12 @@ import { loadSports, sportName } from '@/app/sports'
 import { hitPlace, hitTraits, kindIcon, playerTeam } from '@/screens/follows/followText'
 
 /**
- * Quick search, `Ctrl K` / `⌘ K` (3.3, decision 20). It searches stored data: the actions (Add league,
- * Back up, Export, Settings, Help; FX-14a), the screens, the follows and the stored tournaments by name, an
+ * Quick search, `Ctrl K` / `⌘ K`. It searches stored data: the actions (Add league,
+ * Back up, Export, Settings, Help), the screens, the follows and the stored tournaments by name, an
  * event or job id, and the recent jobs. The follows and stored tournaments are ranked as the follow editor's
- * suggestions are (FX-28, `rankLocal`: names or words that start with the text first, at most five). From 2
- * characters on a "On SofaScore" section suggests SofaScore's
- * leagues, teams and players while typing (FX-20, `useSuggest`: one search after a 350 ms pause, a newer
+ * suggestions are (`rankLocal`: names or words that start with the text first, at most five). From 2
+ * characters on an "On SofaScore" section suggests SofaScore's
+ * leagues, teams and players while typing (`useSuggest`: one search after a 350 ms pause, a newer
  * keystroke cancels the older one, answers kept for the page and 10 minutes on the server). Enter on one
  * opens the follow editor with it filled in (its follow page when it is added already); the last entry,
  * "Search SofaScore: '<text>'", opens the editor with the text.
@@ -39,7 +39,7 @@ const tournaments = ref<TournamentHit[]>([])
 let returnTo: HTMLElement | null = null
 
 // Tournaments of the stored catalog by name, asked for while typing (debounced); never SofaScore
-// (FX-28: katalog önerileri, sunucu sıralar: adı ya da bir sözcüğü metinle başlayanlar önce; yalnızca turnuvalar)
+// (katalog önerileri, sunucu sıralar: adı ya da bir sözcüğü metinle başlayanlar önce; yalnızca turnuvalar)
 let timer: ReturnType<typeof setTimeout> | null = null
 let controller: AbortController | null = null
 watch(query, (value) => {
@@ -76,7 +76,7 @@ const actions = computed<Action[]>(() => [
     run: () => emit('help'),
     words: ['yardım', 'help', 'nasıl', 'how', 'sözlük', 'glossary', '?'],
   },
-  // the address /health is the server's own check (JSON); this screen is /system/health (FX-14b)
+  // the address /health is the server's own check (JSON); this screen is /system/health
   {
     id: 'act-health',
     label: t('ui.nav.health'),
@@ -103,7 +103,7 @@ const hits = computed<Hit[]>(() => {
   if (/^\d{1,12}$/.test(q)) out.unshift({ id: `event-${q}`, label: t('ui.palette.openEvent', { id: q }), hint: t('ui.nav.events'), icon: 'events', to: `/events/${q}` })
   if (/^[0-9a-hjkmnp-tv-z]{26}$/i.test(q)) out.unshift({ id: `job-${q}`, label: t('ui.palette.openJob', { id: q.toUpperCase() }), hint: t('ui.nav.jobs'), icon: 'jobs', to: `/jobs/${q.toUpperCase()}` })
   if (q) {
-    // takipler ve kayıtlı turnuvalar, takip düzenleyicisinin önerileri gibi sıralanır (FX-28): adı ya da bir
+    // takipler ve kayıtlı turnuvalar, takip düzenleyicisinin önerileri gibi sıralanır: adı ya da bir
     // sözcüğü metinle başlayanlar önce, sözcük ortasında geçenler yalnızca başka yoksa, en çok beş
     const followed = new Set(follows.value.filter((f) => f.kind === 'tournament').map((f) => f.entity_id))
     const names: Hit[] = [
@@ -123,7 +123,7 @@ const hits = computed<Hit[]>(() => {
   return out.slice(0, 12)
 })
 
-// ---- SofaScore, while typing (FX-20) ----
+// ---- SofaScore, while typing ----
 const remote = useSuggest(query, { local: false, follows })
 const asksSofascore = computed(() => {
   const text = normalize(query.value)
@@ -207,7 +207,7 @@ onMounted(() => {
     .catch(() => {})
   // names for the leagues of the recent jobs
   void loadTournaments()
-  // the registry says which sports list their players as teams (B1): such a hit is shown as a player
+  // the registry says which sports list their players as teams: such a hit is shown as a player
   void loadSports().catch(() => {})
 })
 onUnmounted(() => {

@@ -1,5 +1,5 @@
 """
-API v1: log ve tanılama (docs/design/02-services.md bölüm 6; docs/design/05-web-ui.md 6.14; plan maddesi P21).
+API v1: log ve tanılama.
 
     GET /api/v1/logs                 log dosyasının son kayıtları (eskiden yeniye), seviye süzgeciyle
     GET /api/v1/diagnostics          tanılama özeti (paketteki diagnostics.json ile aynı içerik)

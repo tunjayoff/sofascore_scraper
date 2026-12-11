@@ -1,11 +1,11 @@
 """
-Eski (2.x) disk düzeninin salt okunur okuyucusu (docs/design/01-storage.md, bölüm 5.1 ve 5.2).
+Eski (2.x) disk düzeninin salt okunur okuyucusu.
 
 Eski yol kurallarını bilen tek modül burasıdır. Yalnızca okur: hiçbir işlevi dosya yazmaz, silmez,
 taşımaz ya da dizin oluşturmaz. Dönen kayıtlar düzenden bağımsızdır; katalog (indexer), v3'e yükseltme
 ve `migrate` aynı kayıtlardan beslenir.
 
-Tanınan biçimler (bölüm 5.1):
+Tanınan biçimler:
 
   L1        match_details/<lig id>_<ad>/season_<ad>/<maç id>/
   L2        match_details/<ad>/season_<ad>/<maç id>/                (ID'siz lig dizini)
@@ -24,10 +24,10 @@ Kurallar:
     dizin adına eşit olan dizin. `match_details/processed/` atlanır.
   * Aynı maç birden çok yerde duruyorsa olay yükü (basic.json, yoksa birleşik dosya) en yeni olan dizin
     geçerlidir; ötekiler `LegacyEvent.duplicates` ve `LegacyReport.superseded` içinde bildirilir.
-  * Bir dilim önce kendi dosyasından (`<anahtar>.json`), dosya yoksa birleşik dosyadan okunur
-    (bölüm 5.2). Kendi dosyası olan dilim hiçbir zaman birleşik dosyadaki kopyadan eski değildir: bugünkü
+  * Bir dilim önce kendi dosyasından (`<anahtar>.json`), dosya yoksa birleşik dosyadan okunur.
+    Kendi dosyası olan dilim hiçbir zaman birleşik dosyadaki kopyadan eski değildir: bugünkü
     yazıcıların hepsi ayrı dosyayı yazar, birleşik dosyayı yalnızca yenileme günceller.
-  * Dilim durumu ve sayaçlar bölüm 2.3'teki eşlemeyle çıkar: dosya var ve dilimin kuralı
+  * Dilim durumu ve sayaçlar şu eşlemeyle çıkar: dosya var ve dilimin kuralı
     (sofascore_scraper.slices.slice_body_state) "veri var" diyorsa `ok`, "veri yok" diyorsa yüküyle birlikte `empty`;
     `_unavailable.json[k] = c` ve `_slice_status.json[k].empty.count = n` için `empty_count = min(c, n)`,
     `unverified_empty_count = c - min(c, n)`; `_slice_status.json[k].error` hata alanlarına kopyalanır.
@@ -152,7 +152,7 @@ class LegacyEventDir:
     has_basic: bool  # basic.json var
     combined: bool  # L4: <ad>.json var
     mtime_ns: int  # olay yükünü taşıyan dosyanın mtime'ı (basic.json, yoksa birleşik dosya)
-    sig: str  # dizin imzası: "<mtime_ns>:<girdi sayısı>" (bölüm 3.5)
+    sig: str  # dizin imzası: "<mtime_ns>:<girdi sayısı>"
     entries: Tuple[str, ...]  # dizindeki adlar, sıralı; alt dizinlerin sonunda "/"
 
     @property
@@ -495,7 +495,7 @@ class LegacyReader:
 
     def signature(self, rel: str) -> Optional[str]:
         """
-        Değişiklik imzası (bölüm 3.5): dizin için "<mtime_ns>:<girdi sayısı>", dosya için "<mtime_ns>:<boyut>".
+        Değişiklik imzası: dizin için "<mtime_ns>:<girdi sayısı>", dosya için "<mtime_ns>:<boyut>".
         Yol yoksa None. Bir dizindeki dosya os.replace ile değişince dizinin mtime'ı da değişir.
         """
         st = self._stat(rel)
@@ -548,7 +548,7 @@ class LegacyReader:
     def _walk_details(self) -> Tuple[List[LegacyEventDir], List[LegacyProblem]]:
         """
         `match_details` ağacı. Kural 2.x yazıcısının ağaç gezintisinin kuralıdır: birinci düzeyde olay yükü olan
-        dizin düz kayıttır (L3); öteki birinci düzey dizinler lig dizinidir ve maçlar üçüncü düzeydedir. Fark: yalnızca birleşik dosyası olan dizin de adaydır (bölüm 5.1).
+        dizin düz kayıttır (L3); öteki birinci düzey dizinler lig dizinidir ve maçlar üçüncü düzeydedir. Fark: yalnızca birleşik dosyası olan dizin de adaydır.
         """
         found: List[LegacyEventDir] = []
         problems: List[LegacyProblem] = []
@@ -724,7 +724,7 @@ class LegacyReader:
         loaded: Dict[str, Any],
         problems: List[LegacyProblem],
     ) -> Optional[LegacySlice]:
-        """Bir dilimin durumu (bölüm 2.3'teki eşleme). Dosyası, birleşik kopyası ve işareti yoksa None."""
+        """Bir dilimin durumu. Dosyası, birleşik kopyası ve işareti yoksa None."""
         payload: Any = _MISSING
         path: Optional[str] = None
         in_combined = False
@@ -809,7 +809,7 @@ class LegacyReader:
     def read_payload(self, event_dir: Union[str, LegacyEventDir], key: str = EVENT_KEY, *,
                      raw: bool = False) -> Any:
         """
-        Eski düzendeki bir maçın tek bir yükü (bölüm 5.2): `<dizin>/<anahtar>.json` (`event` → basic.json),
+        Eski düzendeki bir maçın tek bir yükü: `<dizin>/<anahtar>.json` (`event` → basic.json),
         dosya yoksa birleşik dosyadaki anahtar. Yük yoksa None. raw=True ayrıştırmadan bayt döndürür:
         dosyadaki baytlar, birleşik dosyadan gelen dilimde kurallı (sıkıştırılmamış) JSON baytları.
         """
@@ -855,7 +855,7 @@ class LegacyReader:
     def schedule_pages(self, report: Optional[LegacyReport] = None) -> List[LegacySchedulePage]:
         """
         Bütün tur dosyaları ve olay sayfaları, mtime sırasıyla (eşitlikte yola göre): katalog liste
-        satırlarını bu sırayla işler (bölüm 3.4). İçerik okunmaz. Bir sezonun aynı sayfası iki dizinde
+        satırlarını bu sırayla işler. İçerik okunmaz. Bir sezonun aynı sayfası iki dizinde
         duruyorsa (ya da aynı dizinde adları yalnızca büyük/küçük harfle ayrılan iki tur dosyası varsa) en
         yenisi geçerlidir (eşitlikte yolu küçük olan); ötekilerin `superseded_by` alanı doludur.
         """
@@ -896,8 +896,8 @@ class LegacyReader:
     def read_schedule(self, page: LegacySchedulePage) -> LegacySchedule:
         """
         Program sayfasını okur. `_complete` anahtarı yükten çıkar ve `meta`ya taşınır: {"complete": bool}.
-        Süzülerek yazılmış sayfa (`_complete`'siz tur dosyası ya da olay sayfası) {"filtered": True} alır
-        (bölüm 5.2). Dosya yoksa PayloadMissing, okunamıyorsa ya da nesne değilse PayloadCorrupt.
+        Süzülerek yazılmış sayfa (`_complete`'siz tur dosyası ya da olay sayfası) {"filtered": True} alır.
+        Dosya yoksa PayloadMissing, okunamıyorsa ya da nesne değilse PayloadCorrupt.
         """
         data = self._load_object(page.path)
         if page.kind == "round" and "_complete" in data:
@@ -912,8 +912,7 @@ class LegacyReader:
         """
         Sezon özetleri, yola göre sıralı: lig dizinindeki `<sezon id>_..._summary.json|csv` ve eski
         `_matches.csv`, sezon dizinindeki `*_summary.csv|_matches.csv` (ilk sürümün tur başına dosyaları).
-        Kural, 2.x'te özetleri arayan kodun kuralıdır (sonuncusu `MatchDataFetcher._season_summary_files`; P15 ile
-        kalktı).
+        Kural, 2.x'te özetleri arayan kodun kuralıdır (sonuncusu kaldırılan `MatchDataFetcher._season_summary_files`).
         """
         problems: List[LegacyProblem] = []
         out: List[LegacySummaryFile] = []
@@ -1058,7 +1057,7 @@ class LegacyReader:
         """
         JSON Lines dosyası; dosya yoksa boş liste. Sıra numarası satır numarasıdır, okunamayan ya da boş
         satırların numarası da harcanır (numaralar sonradan kaymasın). Satır sonu olmayan son satır yarım
-        kalmış bir yazmadır: atlanır ve bildirilir (bölüm 8.5).
+        kalmış bir yazmadır: atlanır ve bildirilir.
         """
         try:
             data = files.read_bytes(self.resolve(rel))
@@ -1088,7 +1087,7 @@ class LegacyReader:
         return out
 
     def change_log(self, report: Optional[LegacyReport] = None) -> List[LegacyLine]:
-        """score_changes.jsonl satırları; `seq` satır numarasıdır (bölüm 5.2, 8.5)."""
+        """score_changes.jsonl satırları; `seq` satır numarasıdır."""
         return self._read_lines(CHANGES_FILE, report)
 
     def watch_events(self, report: Optional[LegacyReport] = None) -> List[LegacyLine]:

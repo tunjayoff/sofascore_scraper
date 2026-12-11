@@ -6,9 +6,9 @@ import HelpTip from '@/ui/HelpTip.vue'
 import type { HelpTerm } from '@/app/help'
 
 /**
- * Title, one-line description and the page's actions (4.7). The primary action is the only filled button
+ * Title, one-line description and the page's actions. The primary action is the only filled button
  * of a page; the screen puts it in the `actions` slot with `u-btn-primary`. Detail pages pass a breadcrumb.
- * `help` puts the glossary's (i) next to the title (FX-14a). On a phone the actions go below the title
+ * `help` puts the glossary's (i) next to the title. On a phone the actions go below the title
  * rather than squeezing it, so a title never breaks inside a word.
  */
 defineProps<{ title: string; description?: string; crumbs?: { label: string; to: RouteLocationRaw }[]; help?: HelpTerm }>()

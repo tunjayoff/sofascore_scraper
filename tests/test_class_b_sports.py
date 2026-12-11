@@ -1,5 +1,5 @@
 """
-B sınıfı sporlar (plan maddesi SP-3): beyzbol, kriket, e-spor, dart ve MMA uçtan uca, Store'dan şemaya.
+B sınıfı sporlar: beyzbol, kriket, e-spor, dart ve MMA uçtan uca, Store'dan şemaya.
 
   * E-sporun `/event/{id}/esports-games` yanıtı maçın bir dilimidir: içindeki oyun nesneleri (kendi `id`,
     `status`, `winnerCode` ve skorlarıyla) maç olarak dizinlenmez.
@@ -60,7 +60,7 @@ def test_esports_games_are_a_slice_of_the_match_not_events(tmp_path: Path) -> No
     assert (info.state, info.has_payload) == ("ok", True)
     record = schema.event_from_row(store.events.get(17223320)).to_dict()
     assert record["sport"] == "esports" and record["status"]["class"] == "live"
-    # canlı yükte periodN oyunu kimin aldığıdır (1 / 0); süren 2. oyun 0-0 gelir ve listede yoktur (B3)
+    # canlı yükte periodN oyunu kimin aldığıdır (1 / 0); süren 2. oyun 0-0 gelir ve listede yoktur
     assert record["score"] == {"family": "sets", "home": 1, "away": 0, "format": "games_won",
                                "sets_won": {"home": 1, "away": 0},
                                "sets": [{"number": 1, "home": 1, "away": 0, "tiebreak": None}],
@@ -76,7 +76,7 @@ def test_esports_games_slice_is_requested_only_for_esports_once_the_match_starte
     assert "esports_games" not in keys("esports", "pre")
     assert keys("esports", "live")[-1] == keys("esports", "post")[-1] == "esports_games"
     assert all("esports_games" not in keys(sport, "post") for sport in sports.sport_slugs() if sport != "esports")
-    # FX-31: bitmiş ve canlı maçta veriyle geldi, tamlık hesabına girer (tests/test_sport_slices.py); spora özel
+    # Bitmiş ve canlı maçta veriyle geldi, tamlık hesabına girer (tests/test_sport_slices.py); spora özel
     # olduğu için eski maç detayı yanıtında yoktur
     assert "esports_games" in {s.key for s in sports.slices_for("esports", required_only=True)}
     assert sports.get_slice("esports_games").sports == frozenset({"esports"})

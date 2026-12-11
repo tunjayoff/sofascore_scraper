@@ -1,7 +1,7 @@
--- state.db, geçiş 0002: iş yöneticisi (docs/design/01-storage.md bölüm 3.3; iş modeli 02-services.md 2.8).
+-- state.db, geçiş 0002: iş yöneticisi.
 -- `jobs` tablosuna işi başlatan yüz, servis belirtimi, bitiş hatası, kalp atışı ve yaratılış anı eklenir;
 -- `job_events` işin olay günlüğüdür (aşama, ilerleme, günlük satırı, başarısız öğe, devre kesici).
--- Geçiş yeniden çalıştırılabilir: çalıştırıcı var olan bir sütunu ekleyen ALTER deyimini atlar (bölüm 7.3).
+-- Geçiş yeniden çalıştırılabilir: çalıştırıcı var olan bir sütunu ekleyen ALTER deyimini atlar.
 
 ALTER TABLE jobs ADD COLUMN origin_json TEXT;       -- yüz (cli|api|scheduler|library), pid, makine
 ALTER TABLE jobs ADD COLUMN spec_json TEXT;         -- servis belirtimi

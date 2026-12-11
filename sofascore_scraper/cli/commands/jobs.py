@@ -1,5 +1,5 @@
 """
-`jobs`: iş geçmişi ve denetimi, süreçler arasında (docs/design/02-services.md bölüm 2.8 ve 4.1; plan maddesi P19).
+`jobs`: iş geçmişi ve denetimi, süreçler arasında.
 
     ssc jobs list [--limit 20] [--kind sync] [--state running]
     ssc jobs show ID

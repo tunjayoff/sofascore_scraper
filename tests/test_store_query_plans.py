@@ -1,12 +1,12 @@
 """
 Katalogun sıcak sorguları adı verilen dizinleri kullanır.
 
-Her sorgu için `EXPLAIN QUERY PLAN` çıktısında beklenen dizinin adı aranır. Sorgu metinleri bölüm 3.7'deki
-tablonun biçimleridir; okuma API'si (EventStore, plan maddesi ST-30) aynı biçimleri kurar ve kendi
-sorgularını bu dosyadaki `plan` yardımcısıyla denetleyebilir.
+Her sorgu için `EXPLAIN QUERY PLAN` çıktısında beklenen dizinin adı aranır. Okuma API'si
+(`EventStore`) aynı sorgu biçimlerini kurar ve kendi sorgularını bu dosyadaki `plan`
+yardımcısıyla denetleyebilir.
 
 Katalog sentetik satırlarla doldurulur (4 spor, 40 turnuva, 7.200 olay, 30.240 dilim satırı) ve `ANALYZE`
-çalıştırılır; belgedeki ölçüm 301.000 olayla yapıldı. Zaman ölçülmez: yalnızca planlayıcının seçtiği
+çalıştırılır. Zaman ölçülmez: yalnızca planlayıcının seçtiği
 dizin sabitlenir.
 
 Kısmi dizinler yalnızca sorgu, dizinin koşulunu planlayıcının tanıyacağı biçimde yazarsa kullanılır.
@@ -16,7 +16,7 @@ kırılırsa kural gevşetilebilir ve o satır silinir.
 
 ATTACH edilen sorgu ve akış okuma sorgusu `state.db` tablolarına (follows, stream_events) dokunur. O dosya
 burada da `StateDb` ile, yani gerçek göç betiğiyle (sofascore_scraper/store/migrations/state/0001_initial.sql) kurulur;
-DDL'in testte ayrı bir kopyası yoktur. state.db'de `ANALYZE` çalıştırılmaz (tasarım da çalıştırmıyor):
+DDL'in testte ayrı bir kopyası yoktur. state.db'de `ANALYZE` çalıştırılmaz:
 istatistik varken ve akışlar eşit doluyken planlayıcı akış okuma sorgusunda `stream_events_stream` yerine
 rowid aralığını seçer.
 """
@@ -178,8 +178,8 @@ WHERE {scope}
 GROUP BY e.id
 """
 
-# (ad, sorgu, parametreler, [(tablo, beklenen dizin)]): bölüm 3.7'deki tablonun adlı dizin kullanan satırları,
-# aynı sırayla. "Primary key" ve "table scan" denen satırlar aşağıda ayrı testlerdedir.
+# (ad, sorgu, parametreler, [(tablo, beklenen dizin)]): adlı dizin kullanan sıcak sorgular.
+# Birincil anahtar ve tablo taraması sorguları aşağıda ayrı testlerdedir.
 HOT = [
     ("season-newest-first",
      "SELECT * FROM events WHERE tournament_id = ? AND season_id = ? ORDER BY start_ts DESC, id DESC LIMIT 25",
@@ -253,12 +253,12 @@ HOT = [
      ("live", 100), [("state.stream_events", "stream_events_stream")]),
 ]
 
-# Bölüm 3.7'nin dışında kalan ama şemadaki bir dizinin var olma nedeni olan sorgular
+# Şemadaki öteki dizinlerin var olma nedeni olan sorgular
 OTHER = [
-    ("refresh-legacy-unobserved",  # bölüm 8.4: include_unobserved
+    ("refresh-legacy-unobserved",  # include_unobserved
      "SELECT id FROM events WHERE has_event_payload = 1 AND observed_at IS NULL AND tournament_id = ?",
      (17,), [("events", "events_unobserved")]),
-    ("stale-rows",  # bölüm 8.2: EventStore.stale()
+    ("stale-rows",  # EventStore.stale()
      "SELECT id FROM events WHERE stale = 1",
      (), [("events", "events_stale")]),
     ("superseded-legacy-directories",
@@ -324,7 +324,7 @@ def test_sorted_listings_need_no_sort_step(conn):
 
 
 def test_primary_key_lookups(conn):
-    """Bölüm 3.7'de "primary key" denen satırlar: adlı dizin yok, birincil anahtar araması var."""
+    """Birincil anahtar sorguları: adlı dizin yok, birincil anahtar araması var."""
     one_participant = plan(conn, "SELECT event_id FROM event_participants WHERE participant_id = ? "
                                  "ORDER BY start_ts DESC LIMIT 50", (17005,))
     assert by_primary_key(one_participant, "event_participants")
@@ -356,7 +356,7 @@ def test_missing_query_reads_slices_by_primary_key(conn):
 
 def test_spelling_event_slices_not_ok_needs_the_literal_condition(conn):
     """
-    Bölüm 3.7: `event_slices_not_ok` dizinini isteyen sorgu `state != 'ok'` koşulunu açıkça yazmalı;
+    `event_slices_not_ok` dizinini isteyen sorgu `state != 'ok'` koşulunu açıkça yazmalı;
     planlayıcı bunu `state = 'error'`dan çıkaramaz.
     """
     key = ("statistics",)
@@ -374,7 +374,7 @@ def test_spelling_event_slices_not_ok_needs_the_literal_condition(conn):
 
 
 def test_spelling_refresh_query_repeats_both_conditions_of_events_unsettled(conn):
-    """Bölüm 3.7: yenileme sorgusu `events_unsettled` dizininin iki koşulunu da yinelemeli."""
+    """Yenileme sorgusu `events_unsettled` dizininin iki koşulunu da yinelemeli."""
     window = (72 * 3600,)
     full = "SELECT id FROM events WHERE has_event_payload = 1 AND observed_at IS NOT NULL AND observed_gap < ?"
 

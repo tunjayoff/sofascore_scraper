@@ -153,7 +153,7 @@ class TestFetchStrategyMocked(unittest.IsolatedAsyncioTestCase):
             for chunk in results:
                 ids.extend(e["id"] for e in chunk["events"])
             self.assertEqual(sorted(ids), [1, 2, 3])
-            # Sayfalar Store'a yazılır (ST-22): sezonun schedule/last_0 ve last_1 dilimleri
+            # Sayfalar Store'a yazılır: sezonun schedule/last_0 ve last_1 dilimleri
             store = open_store(tmp)
             try:
                 ref = Ref.season(242, 1)

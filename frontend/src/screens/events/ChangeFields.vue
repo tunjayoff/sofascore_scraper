@@ -5,9 +5,9 @@ import UiBadge from '@/ui/UiBadge.vue'
 import type { Change } from '@/api/v1/schema'
 
 /**
- * What a correction changed (6.7): the score fields in pairs ("2-1 → 2-2" for `homeScore.current` and
+ * What a correction changed: the score fields in pairs ("2-1 → 2-2" for `homeScore.current` and
  * `awayScore.current`), the status class in words, every other field as path: old → new. A score with neither
- * side known reads "no score" ("no score → 4-3", FX-28 M22; it was "– – – → 4-3").
+ * side known reads "no score" ("no score → 4-3", rather than "– – – → 4-3").
  */
 const props = defineProps<{ change: Change; compact?: boolean }>()
 const { t } = useI18n()

@@ -1,6 +1,6 @@
 """
-`catalog rebuild|verify|reconcile`: veri dizininin kataloğunu (`.meta/catalog.db`) yönetir (docs/design/01-storage.md
-bölüm 3.4-3.6, docs/design/02-services.md bölüm 4.1). Katalog, yük dosyalarının türetilmiş dizinidir: silinebilir
+`catalog rebuild|verify|reconcile`: veri dizininin kataloğunu (`.meta/catalog.db`) yönetir.
+Katalog, yük dosyalarının türetilmiş dizinidir: silinebilir
 ve dosyalardan yeniden kurulur. Bu komutlar `scripts/catalog_tool.py`'nin yerini alır.
 
     ssc catalog verify                  kataloğu dosyalarla karşılaştırır (imzalarla, hızlı)
@@ -11,7 +11,7 @@ ve dosyalardan yeniden kurulur. Bu komutlar `scripts/catalog_tool.py`'nin yerini
     ssc catalog rebuild [--mode M]      kataloğu dosyalardan baştan kurar
 
   * Depo açılırken katalog kendiliğinden güncellenmez: komut kataloğu bulunduğu haliyle görür ve işi kendisi
-    yapar. `reconcile` her zaman bütün maç dizinlerine bakar (açılıştaki bir dakikalık sınır, karar S17, burada
+    yapar. `reconcile` her zaman bütün maç dizinlerine bakar (açılıştaki bir dakikalık sınır burada
     uygulanmaz).
   * `rebuild`, `verify --repair` ve `reconcile --deep` `maintenance` kilidini alır: aynı veri dizininde bir
     indirme ya da başka bir bakım işi çalışıyorsa reddedilir (çıkış kodu 6). Hızlı `verify` ve

@@ -1,5 +1,5 @@
 """
-Durum servisi ve istatistik aktarıcısı (plan maddesi RD-4): sayımlar katalogdan, disk kullanımı Store'dan.
+Durum servisi ve istatistik aktarıcısı: sayımlar katalogdan, disk kullanımı Store'dan.
 
 Üç şey sınanır:
 
@@ -10,9 +10,9 @@ Durum servisi ve istatistik aktarıcısı (plan maddesi RD-4): sayımlar katalog
     olmayan hiçbir sayı değişmemiştir;
   * disk kullanımının saklanması ve 2.x yanıt anahtarları.
 
-2.x'in `GET /api/dashboard` ve `/api/stats/system` yolları 3.1'de kalktı (P30); aşağıdaki `dashboard` ve
+2.x'in `GET /api/dashboard` ve `/api/stats/system` yolları 3.1'de kalktı; aşağıdaki `dashboard` ve
 `system_stats` onların özetten nasıl kurulduğunu yeniden üretir. Kurdukları aktarıcı (`league_counts`,
-`disk_usage`, `system_counts`) son çağıranı gidince FX-34'te `sofascore_scraper/services/stats.py`'den bu dosyaya
+`disk_usage`, `system_counts`) son çağıranı gidince `sofascore_scraper/services/stats.py`'den bu dosyaya
 taşındı ve modül silindi; ondan yalnızca `format_size` kullanılıyordu, o da `ssc status`'a geçti
 (sofascore_scraper/cli/commands/status.py).
 """
@@ -73,7 +73,7 @@ def old_forms(tmp_path: Path) -> sf.LegacyFixture:
     return build("legacy", tmp_path)
 
 
-# --- 2.x'in gösterge paneli yanıtları (yolları 3.1'de kalktı; aktarıcı FX-34'te buraya taşındı) ----------
+# --- 2.x'in gösterge paneli yanıtları (yolları 3.1'de kalktı; aktarıcı buraya taşındı) -----------------
 
 
 def _data_summary(data_dir: str, leagues: Iterable[int] = ()) -> DataSummary:
@@ -174,7 +174,7 @@ def write_orphan_detail(data_dir: Path, event_id: int, case: str = NOT_STARTED_C
     (target / "basic.json").write_bytes(sf.dump_json(sf.basic_payload(ev)))
 
 
-# --- eski sayımlar: dosya ağacını gezen sofascore_scraper/services/stats.py (RD-4'ten önce) --------------------------
+# --- eski sayımlar: dosya ağacını gezen sofascore_scraper/services/stats.py ----------------------------------------
 
 
 def _csv_rows(path: str) -> int:
@@ -498,7 +498,7 @@ def test_disk_usage_is_the_size_of_the_top_level_entries(fx: sf.LegacyFixture) -
     assert disk.details == tree_bytes(data_dir / "match_details")
     assert disk.datasets == tree_bytes(data_dir / "datasets")
     assert disk.v3 == tree_bytes(data_dir / "v3") and disk.changes == tree_bytes(data_dir / "changes")
-    # FX-13: toplam iki düzenin verisini ve değişiklik günlüğünü de sayar (3.0'ın dizininde önceden 0'dı)
+    # Toplam iki düzenin verisini ve değişiklik günlüğünü de sayar (3.0'ın dizininde önceden 0'dı)
     assert disk.total == disk.seasons + disk.matches + disk.details + disk.datasets + disk.v3 + disk.changes
     # Store her üst düzey girdiyi verir; toplam yalnızca veri alanlarıdır
     assert ".meta" in disk.entries and disk.entries[".meta"] > 0
@@ -639,8 +639,8 @@ def test_system_counts_keeps_its_keys(canonical: sf.LegacyFixture) -> None:
 
 def test_the_routes_do_not_walk_the_tree(canonical: sf.LegacyFixture, monkeypatch: pytest.MonkeyPatch) -> None:
     """
-    Yanıtlar yalnızca özetten kurulur: lig dizinlerini gezen işlevler yok (ST-28 sildi), onları tutan aktarıcı
-    modülü de (FX-34).
+    Yanıtlar yalnızca özetten kurulur: lig dizinlerini gezen işlevler ve onları tutan aktarıcı
+    modülü artık yoktur.
     """
     assert importlib.util.find_spec("sofascore_scraper.services.stats") is None
     data_dir, leagues = str(canonical.data_dir), canonical.leagues

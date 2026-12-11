@@ -2,8 +2,8 @@ import { createRouter, createWebHistory, type LocationQuery, type LocationQueryR
 import AppShell from '@/app/AppShell.vue'
 
 /**
- * The URL map of the app (05-web-ui.md 3.2). Every screen of the map exists. The classic views were
- * removed by FX-14b once each of their functions had a home here; their addresses (today's 2.x addresses
+ * The URL map of the app. Every screen of the map exists. The classic views were
+ * removed once each of their functions had a home here; their addresses (the 2.x addresses
  * and `/classic/…`) lead to the nearest new screen, for one release.
  */
 const shell: RouteRecordRaw[] = [
@@ -43,14 +43,14 @@ function eventsQuery(r: { query: LocationQuery }): LocationQueryRaw {
 
 export const routes: RouteRecordRaw[] = [
   { path: '/', component: AppShell, children: shell },
-  // the addresses of the removed classic views (FX-14b): their new screens
+  // the addresses of the removed classic views: their new screens
   { path: '/classic', redirect: '/follows' },
   { path: '/classic/download', redirect: '/follows' },
   { path: '/classic/matches', redirect: (r) => ({ path: '/events', query: eventsQuery(r) }) },
   { path: '/classic/match/:id', redirect: (r) => ({ path: `/events/${String(r.params.id)}` }) },
   { path: '/classic/activity', redirect: '/jobs' },
   { path: '/classic/settings', redirect: '/settings' },
-  // today's addresses (3.2): their nearest new screen, for one release
+  // legacy 2.x addresses: their nearest new screen, for one release
   { path: '/download', redirect: '/follows' },
   { path: '/matches', redirect: (r) => ({ path: '/events', query: eventsQuery(r) }) },
   { path: '/match/:id', redirect: (r) => ({ path: `/events/${String(r.params.id)}` }) },

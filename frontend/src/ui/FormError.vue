@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { describeError } from '@/api/v1/errors'
 
 /**
- * A refusal shown where the user acted (5.2), in a dialog or a form that keeps its input: the sentence of
+ * A refusal shown where the user acted, in a dialog or a form that keeps its input: the sentence of
  * the error code, the holder of the data folder for a 409, a link to that job (or to the running job) or to
  * Health for an upstream refusal, and the request id.
  */

@@ -1,5 +1,5 @@
 """
-Varlık başına `manifest.json` (docs/design/01-storage.md, bölüm 4.2): veri sınıfları, okuma, yazma, doğrulama.
+Varlık başına `manifest.json`: veri sınıfları, okuma, yazma, doğrulama.
 
 Manifest, bir varlığın (maç, turnuva, sezon, takım, oyuncu, spor) dilimlerinin durumunu taşır ve
 kaynaktır; katalog satırları onu yansıtır. Sıkıştırılmaz, girintili yazılır, atomik değiştirilir.

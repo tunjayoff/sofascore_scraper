@@ -1,5 +1,5 @@
 /**
- * Polling only while the browser tab is visible (05-web-ui.md 5.1). `task` runs at once, then again
+ * Polling only while the browser tab is visible. `task` runs at once, then again
  * `delay()` ms after the previous run ended (so a slow answer never stacks requests), and at once when
  * the tab becomes visible again. `delay` can depend on the last outcome (back-off after a failure).
  */

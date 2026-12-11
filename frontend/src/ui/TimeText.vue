@@ -4,7 +4,7 @@ import { formatTime, now, parseTime, relative as relativeText, useClock, utcText
 
 /**
  * A time in the browser's local zone; the exact UTC value is the hover text and is read by screen
- * readers (decision 13). `relative` shows "3 min ago" instead, with the local time on hover.
+ * readers. `relative` shows "3 min ago" instead, with the local time on hover.
  */
 const props = defineProps<{ value: string | number | null | undefined; format?: TimeStyle; relative?: boolean }>()
 

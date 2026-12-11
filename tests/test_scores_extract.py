@@ -53,7 +53,7 @@ def test_football_penalties_never_use_current():
     assert (event["homeScore"]["current"], event["awayScore"]["current"]) == (10, 9)
     s = extract_scores(event, "football")
     assert s.ft90 == Pair(3, 3)
-    # Uzatma anahtarı yok (overtime / extra1 / extra2): doğrudan penaltılara gidilmiş, uzatma skoru yok (FX-23)
+    # Uzatma anahtarı yok (overtime / extra1 / extra2): doğrudan penaltılara gidilmiş, uzatma skoru yok
     assert s.aet is None
     assert s.penalties == Pair(7, 6)
     assert s.winner_code == 1
@@ -61,7 +61,7 @@ def test_football_penalties_never_use_current():
 
 
 def test_football_penalties_without_extra_time_have_no_after_extra_time():
-    """F10 (FX-23): kod 120 "AP" tek başına uzatma demek değil; UEFA Süper Kupası 2025 doğrudan penaltıya gitti."""
+    """Kod 120 "AP" tek başına uzatma demek değil; UEFA Süper Kupası 2025 doğrudan penaltıya gitti."""
     event = json.loads((FIXTURES.parent / "fx23" / "football_ap_without_extra_time__13960989.json")
                        .read_text(encoding="utf-8"))
     s = extract_scores(event)
@@ -443,7 +443,7 @@ def test_cricket_end_of_day_keeps_the_score_and_is_live():
     # setsiz maç: `current` kazanılan leg; canlı yükte period1 `current`'ı tekrarlar ve bir set değildir
     ("darts/D2_legs_only__17180772", "legs_won", Pair(4, 2), {}),
     ("darts/A_inprogress-20-started__17225298", "legs_won", Pair(1, 3), {}),
-    # tek setlik maç (bestOfSets 1, bestOfLegs 7): `current` kazanılan leg'dir, kazanılan set değil (B3)
+    # tek setlik maç (bestOfSets 1, bestOfLegs 7): `current` kazanılan leg'dir, kazanılan set değil
     ("darts/D3_single_set__17278936", "legs_won", Pair(1, 4), {}),
 ])
 def test_darts_sets_or_legs_by_best_of_sets(rel, unit, sets_won, sets):

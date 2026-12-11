@@ -18,9 +18,9 @@ import { flush, mockFetch } from './helpers'
 import { axeViolations, follow, job, mountScreen, page, sport, status, useFakeES } from './v1'
 
 /**
- * FX-25 (F26 gösterimi): arama sonuçları takımın cinsiyetini (`gender`) ve milli takım olduğunu (`national`,
- * FX-23) taşır; öneriler, Ctrl K ve takip başlığı bunları yazar, aynı adlı iki sonucu cinsiyet zaten
- * ayırıyorsa numara gösterilmez. Hiçbir istek testten çıkmaz.
+ * Arama sonuçları takımın cinsiyetini (`gender`) ve milli takım olduğunu (`national`) taşır; öneriler,
+ * Ctrl K ve takip başlığı bunları yazar, aynı adlı iki sonucu cinsiyet zaten ayırıyorsa numara gösterilmez.
+ * Hiçbir istek testten çıkmaz.
  */
 const t = i18n.global.t
 let wrappers: VueWrapper[] = []

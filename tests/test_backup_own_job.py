@@ -1,5 +1,5 @@
 """
-Yedeği alan iş, geri yüklenen geçmişte yarıda kalmış görünmez (FX-23, bulgu F30).
+Yedeği alan iş, geri yüklenen geçmişte yarıda kalmış görünmez.
 
 Web'in ve zamanlayıcının `backup` işi yedeği kendisi çalışırken alır: state.db'nin kopyasında satırı "running"
 durur. Geri yüklemeden sonra o satırın sahibi yoktur ve süpürme onu `interrupted` yapıyordu; Genel bakış her geri

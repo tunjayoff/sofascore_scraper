@@ -1,5 +1,5 @@
 """
-API v1'in OpenAPI belgesi: `docs/api/openapi-v1.json` (docs/design/02-services.md bölüm 6).
+API v1'in OpenAPI belgesi: `docs/api/openapi-v1.json`.
 
 Dosya depoya işlenir ve sözleşmenin kaydıdır: `tests/test_openapi_snapshot.py` onu uygulamanın ürettiği
 belgeyle karşılaştırır ve bildirilmemiş her değişiklikte düşer; ön yüzün türleri bu dosyadan üretilir.

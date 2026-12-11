@@ -1,5 +1,5 @@
 """
-Dosya sink'i: zarfları bir dosyaya NDJSON olarak ekler (docs/design/02-services.md bölüm 5.2).
+Dosya sink'i: zarfları bir dosyaya NDJSON olarak ekler.
 
     [[sink]]
     name = "feed"
@@ -21,7 +21,7 @@ Dosya sink'i: zarfları bir dosyaya NDJSON olarak ekler (docs/design/02-services
     satırına (`last_delivered`) bakar ve o olayı günlükte aynen bulursa oradan sürer; böylece yeniden
     başlama satırları ikinci kez yazmaz.
 
-Bu modül Store sınırının bilinen ayrığıdır (01-storage.md 2.4): kendi çıktı yoluna doğrudan dokunur. Yol
+Bu modül Store sınırının bilinen ayrığıdır: kendi çıktı yoluna doğrudan dokunur. Yol
 veri dizininin içinde olamaz; bunu sink'i kuran denetler (sofascore_scraper/sinks/__init__.py).
 """
 from __future__ import annotations

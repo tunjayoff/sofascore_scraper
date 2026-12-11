@@ -2,7 +2,7 @@
 Testlerin sezon programı çekimi: sofascore_scraper/services/listing.py `ScheduleLister`'ı, sahte bir istek işleviyle çalıştırır.
 
 Terminal menüsünün eski yüzü (`MatchFetcher.fetch_all_matches_for_season` ve `fetch_all_rounds_async`; istek
-katmanının async işlevi `make_api_request_async(session, yol, max_retries)`) plan maddesi FX-15'te kalktı. Onu
+katmanının async işlevi `make_api_request_async(session, yol, max_retries)`) kaldırıldı. Onu
 kullanan testlerin sahte istek işlevleri aynı imzayla burada çalışır: yanıt (sözlük) ya da SofaScoreScraperError.
 Sayfalar çekildikçe Store'a yazılır (`EntityStore.put`), kurallar listing'indir.
 """

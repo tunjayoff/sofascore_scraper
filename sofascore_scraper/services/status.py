@@ -1,11 +1,10 @@
 """
-Durum servisi: veri dizininin özeti (docs/design/02-services.md 2.7; plan maddesi RD-4).
+Durum servisi: veri dizininin özeti.
 
 `StatusService.summary()` gösterge panelinin ve istatistik ekranlarının sayılarını **katalogdan** verir; dosya
 ağacını gezmez. Sayımlar `Store.events.summary` ve `Store.entities.seasons`'tan, disk kullanımı
 `Store.info`'dan gelir (ağacı gezen Store'dur). `StatusService.coverage()` detayı saklanan maçların dilim
-tamlığını yine katalogdan hesaplar (plan maddesi P15; eski dosya analizi raporunun yerine). Tasarımdaki diğer işler
-(health, doctor, tanılama paketi) onları getiren plan maddeleriyle eklenir.
+tamlığını yine katalogdan hesaplar (eski dosya analizi raporunun yerine).
 
 Sayım kuralları (katalogdaki her maç ve her sezon listesi bir kez sayılır):
 
@@ -33,30 +32,30 @@ Kapsam (coverage) kuralları:
 
   * Yalnızca `/event/{id}` yükü saklanan maçlar sayılır (`details`); yalnızca bir listeden bilinen maç girmez.
     Takiplerin sayfalarındaki tamlık (`season_counts`, `TournamentCounts.finished_details`) ise yalnızca bitmiş
-    maçları sayar: henüz oynanmamış maçın istatistiği, kadrosu olamaz, gelecek fikstür "eksik" değildir (FX-26,
-    canlı doğrulama M12). Lig, takım, oyuncu ve maç takipleri ön yüzde aynı kuralla sayılır.
-    Terminal menüsünün eski dosya raporu (`generate_file_report`, FX-15'te kalktı) `basic.json`'ı olmayan bir dizini de maç
+    maçları sayar: henüz oynanmamış maçın istatistiği, kadrosu olamaz, gelecek fikstür "eksik" değildir.
+    Lig, takım, oyuncu ve maç takipleri ön yüzde aynı kuralla sayılır.
+    Terminal menüsünün eski dosya raporu (`generate_file_report`, 3.1'de kalktı) `basic.json`'ı olmayan bir dizini de maç
     sayıyordu ve yalnızca `match_details/<lig>/season_*/` altındaki dizinlere bakıyordu; düz, `_no_tournament/`
     ve v3 düzenindeki kayıtlar da artık sayılır.
   * Beklenen dilimler maçın sporuna ve evresine göredir (sofascore_scraper/services/planning.py `expected_slice_keys`,
     tamlık hesabına girenler). Bir dilim eksiktir, planlayıcı onu yeniden isteyecekse
     (`planning.missing_slice_keys`): satırı yok ya da `ok` değil ve yeterince kesin "veri yok" yanıtı almamış.
     Yeterince denenip hep boş gelen dilim (ör. SofaScore'un o maç için hiç vermediği kadro) eksik sayılmaz; bitmiş maçta son yanıtı
-    "veri yok" olan dilim de (`planning.unresolved_slice_keys`, FX-23): planlayıcı onu doğrulamak için bir kez
+    "veri yok" olan dilim de (`planning.unresolved_slice_keys`): planlayıcı onu doğrulamak için bir kez
     daha ister, ama ilk indirmeden sonra tamlık "%0" görünmez.
   * Tam maç: eksik dilimi olmayan maç. Oran yüzdedir, iki ondalık (eski raporla aynı yuvarlama).
 
 Rapor hiçbir yere yazılmaz: istendiğinde hesaplanır (eskiden `match_details/processed/` altına JSON ve CSV
 yazılıyordu).
 
-Takip başına kapsam (`follow_counts`, B2; bulgu F23, 05-web-ui.md G40): her takibin saklanan maçları
+Takip başına kapsam (`follow_counts`): her takibin saklanan maçları
 (`follow_sync.follow_scope`: turnuvanın, takımın, maçın kendisi, oyuncunun son listesinin), bunlardan bitmiş olanlar
-ve bitmiş olup `/event/{id}` yükü saklananlar; kapsam ikincinin birinciye oranıdır (FX-26'nın ortak kuralı).
+ve bitmiş olup `/event/{id}` yükü saklananlar; kapsam ikincinin birinciye oranıdır (takiplerin ortak kuralı).
 Turnuva takibinin sayıları özetin satırındandır (aynı sayı iki yoldan sayılmasın). Oyuncunun listesi henüz
 okunmadıysa (`counted` yanlış) maçları sayılmaz. Önceden ön yüz takımın maçlarını `/events` ile kendisi sayıyor,
 oyuncunun maçlarını hiç sayamıyordu.
 
-Zamanlayıcı (`schedule_status`, plan maddesi P29): bu süreçte çalışan uygulama içi zamanlayıcının
+Zamanlayıcı (`schedule_status`): bu süreçte çalışan uygulama içi zamanlayıcının
 (sofascore_scraper/jobs/scheduler.py, `ssc serve --scheduler`) görevleri ve sonraki çalışmaları. Zamanlayıcı yalnızca onu
 barındıran süreçte görünür: başka bir süreçten (ör. `ssc status`) ya da `serve --dev`in alt sürecinden
 sorulduğunda `enabled` yanlıştır ve liste boştur.
@@ -91,7 +90,7 @@ _NOT_FINISHED: Tuple[str, ...] = tuple(member.value for member in StatusClass if
 def only_finished_setting() -> bool:
     """
     "Yalnızca bitmiş maçlar" ayarının o anki değeri (`fetch.only_finished`, varsayılan açık), ayar yükleyicisinden
-    çağrı anında (plan maddesi RD-4). Anlamı FX-26'nınkidir: bir lig indirmesinde hangi maçların detayının
+    çağrı anında. Bir lig indirmesinde hangi maçların detayının
     indirileceğine (QueryService.detail_candidates) ve genel bakış sayılarına karar verir.
     """
     from sofascore_scraper.config import loader
@@ -109,7 +108,7 @@ class TournamentCounts:
     events: int = 0  # katalogdaki bütün satırlar (henüz bitmemiş program satırları dahil)
     finished: int = 0
     seasons: int = 0
-    finished_details: int = 0  # bitmiş maçlardan `/event/{id}` yükü saklananlar (FX-26: takiplerin ortak kuralı)
+    finished_details: int = 0  # bitmiş maçlardan `/event/{id}` yükü saklananlar (takiplerin ortak kuralı)
     seasons_with_events: int = 0
     last_update: Optional[int] = None
 
@@ -179,7 +178,7 @@ class DiskUsage:
     def total(self) -> int:
         """
         İndirilen veri iki düzende, değişiklik günlüğü ve üretilen veri setleri: seasons + matches + details +
-        datasets + v3 + changes (plan maddesi FX-13: 3.0'ın yazdığı bir dizinde toplam önceden 0'dı). `.meta`,
+        datasets + v3 + changes. `.meta`,
         yedekler ve dışa aktarmalar girmez; hepsi `entries`tedir.
         """
         return self.seasons + self.matches + self.details + self.datasets + self.v3 + self.changes
@@ -285,13 +284,13 @@ class CoverageReport:
 @dataclass(frozen=True)
 class SeasonCounts:
     """
-    Bir turnuvanın bir sezonunun sayıları (plan maddesi FX-13, 05-web-ui.md G17). season_id None: sezonu
+    Bir turnuvanın bir sezonunun sayıları. season_id None: sezonu
     bilinmeyen maçlar.
 
     events       katalogdaki bütün maçlar (bitmemiş program satırları dahil)
     finished     bitmiş olanlar (completed, decided_without_play)
     details      `/event/{id}` yükü saklananlar
-    finished_details  bitmiş olup `/event/{id}` yükü saklananlar; tamlık bunlardan sayılır (FX-26)
+    finished_details  bitmiş olup `/event/{id}` yükü saklananlar; tamlık bunlardan sayılır
     complete     bitmiş, detayı saklanıp eksik dilimi olmayanlar (kapsam kuralları modül belgesinde)
     missing      dilim → o dilimi eksik olan bitmiş maç sayısı (tablo sırasıyla)
     schedule_fetched_at  sezon programının en yeni sayfasının alındığı an (epoch saniye); program yoksa None
@@ -308,7 +307,7 @@ class SeasonCounts:
 
     @property
     def completion_rate(self) -> float:
-        """Detayı saklanan bitmiş maçlardan tam olanların yüzdesi, iki ondalık (FX-26)."""
+        """Detayı saklanan bitmiş maçlardan tam olanların yüzdesi, iki ondalık."""
         return _rate(self.complete, self.finished_details)
 
 
@@ -463,7 +462,7 @@ class StatusService:
         by_tournament: Dict[Optional[int], _Tally] = {}
         by_season: Dict[Optional[int], Dict[Optional[int], _Tally]] = {}
         if info.rows.get("catalog"):
-            # Planlayıcının seçimi: yapılandırma ve takip tablosu (API'den eklenen takiplerin seçimi; P27)
+            # Planlayıcının seçimi: yapılandırma ve takip tablosu (API'den eklenen takiplerin seçimi)
             policy = planning.configured_policy(store)
             for state in store.events.states(scope):
                 row = state.event
@@ -500,7 +499,7 @@ class StatusService:
     def season_counts(self, tournament_id: int, *,
                       threshold: int = planning.DEFAULT_EMPTY_THRESHOLD) -> Tuple[SeasonCounts, ...]:
         """
-        Turnuvanın sezon başına sayıları (05-web-ui.md G17): sezon listesindeki her sezon (maçı olmasa da) ve maçı
+        Turnuvanın sezon başına sayıları: sezon listesindeki her sezon (maçı olmasa da) ve maçı
         bilinen her sezon; sezon kimliği büyükten küçüğe, sezonu bilinmeyen maçlar en sonda. Katalogdan okunur;
         turnuvanın maçları ve dilim satırları bir kez gezilir, her sezonun program dilimleri ayrıca okunur.
         """
@@ -512,7 +511,7 @@ class StatusService:
             int(row.id): {} for row in store.entities.seasons(int(tournament_id)) if row.id is not None}
         tallies: Dict[Optional[int], _Tally] = {}
         events: Dict[Optional[int], List[int]] = {}
-        policy = planning.configured_policy(store)  # yapılandırma ve takip tablosu (P27, FX-13)
+        policy = planning.configured_policy(store)  # yapılandırma ve takip tablosu
         for state in store.events.states(Scope(tournament_ids=(int(tournament_id),))):
             row = state.event
             counts = events.setdefault(row.season_id, [0, 0, 0])

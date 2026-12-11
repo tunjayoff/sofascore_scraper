@@ -2,7 +2,7 @@
 import UiIcon, { type UiIconName } from '@/ui/UiIcon.vue'
 import type { Tone } from '@/ui/status'
 
-/** A pill with an icon, a word and a tone (4.6): the icon keeps the state readable without colour. */
+/** A pill with an icon, a word and a tone: the icon keeps the state readable without colour. */
 withDefaults(defineProps<{ tone?: Tone; icon?: UiIconName; spin?: boolean; outline?: boolean }>(), { tone: 'neutral', icon: undefined })
 </script>
 

@@ -3,10 +3,10 @@ Detay yazıcısı Store'a yazar.
 
 Sabitlenen kurallar:
   * Yeni maç v3 düzenine yazılır (`v3/events/.../<id>/`); eski düzende duran maç ilk yazmasında önce v3'e
-    yükseltilir ve eski dizinine dokunulmaz, silinmez (karar 4, S3).
-  * CSV dışa aktarımı (EX-1, `store.events` üzerinden okur) v3'e yazılmış maçları aynen görür: aynı maçlar eski
+    yükseltilir ve eski dizinine dokunulmaz, silinmez.
+  * CSV dışa aktarımı (`store.events` üzerinden okur) v3'e yazılmış maçları aynen görür: aynı maçlar eski
     düzende de, yalnızca v3'te de, yükseltilmiş halde de aynı CSV'yi verir.
-  * Değişiklik satırı yarıda kesilen bir yazmada kaybolmaz (FX-12'nin niyet dosyası): yenileme `observe` ile yazar.
+  * Değişiklik satırı yarıda kesilen bir yazmada kaybolmaz (niyet dosyası sayesinde): yenileme `observe` ile yazar.
 
 Ağ yok.
 """
@@ -100,7 +100,7 @@ def test_a_record_of_the_old_layout_is_promoted_by_its_next_write_and_its_folder
 
 @contextlib.contextmanager
 def _serving(event: Dict[str, Any]) -> Iterator[Any]:
-    """Sahte SofaScore (tests/fakes/sofascore.py): yalnızca bu maçın /event'i; yenileme boru hattından geçer (P13)."""
+    """Sahte SofaScore (tests/fakes/sofascore.py): yalnızca bu maçın /event'i; yenileme boru hattından geçer."""
     import copy
 
     from fakes.sofascore import FakeSofaScore
@@ -115,7 +115,7 @@ def test_a_change_row_survives_a_refresh_interrupted_before_the_change_log(
         canonical: sf.LegacyFixture, monkeypatch: pytest.MonkeyPatch) -> None:
     """
     Yenileme `observe` ile yazar: olay yükü yerine konduktan sonra, değişiklik günlüğüne satır eklenmeden kesilen
-    yazmanın satırı kaybolmaz (FX-12): maça bir sonraki yazma onu ekler, satır bir kez yazılır.
+    yazmanın satırı kaybolmaz: maça bir sonraki yazma onu ekler, satır bir kez yazılır.
     """
     data = canonical.data_dir
     store = open_store(data)

@@ -1,6 +1,5 @@
 """
-Değişiklik günlüğü: dosyaları, katalogdaki dizini ve `Store.changes` API'si (docs/design/01-storage.md,
-bölüm 3.4 adım 6, 5.2 ve 8.5).
+Değişiklik günlüğü: dosyaları, katalogdaki dizini ve `Store.changes` API'si.
 
 Günlüğün kendisi dosyadır; `changes` tablosu o dosyaların dizinidir ve dosyalardan yeniden kurulur. İki
 kaynak vardır:
@@ -11,7 +10,7 @@ kaynak vardır:
   * v3'ün aylık parçaları `changes/<yyyy>-<aa>.jsonl` (satırın `ts_utc` ayı): satır başına bir JSON nesnesi,
     bayt olarak ve LF satır sonuyla yazılır. `seq` satırın içindedir; yazan onu yazma kilidi altında
     `max(seq) + 1` olarak verir (`append_row`), yeniden kurma satırdakini okur.
-  * Eski dosyanın taşınmış kopyası `changes/0000-legacy.jsonl` (`migrate`, docs/design/01-storage.md 5.4;
+  * Eski dosyanın taşınmış kopyası `changes/0000-legacy.jsonl` (`migrate`,
     `copy_legacy`): eski dosyanın baytlarının aynısıdır, bu yüzden sıra numarası yine satır numarasıdır. Kopya
     varsa eski dosyanın yerini alır: eski dosya artık dizinlenmez (aynı satırlar iki kez sayılmasın) ve
     `migrate --delete-legacy` onu kopyası doğrulandıktan sonra siler.
@@ -28,7 +27,7 @@ yarım kalmış bir yazmadır: atlanır ve bildirilir; bir sonraki ekleme önce 
 başlar. Dosya uzamak dışında bir biçimde değiştiyse (kısaldı, baştan yazıldı, silindi) bütün günlük baştan
 dizinlenir.
 
-`ChangeLog` (`Store.changes`) günlüğün API'sidir (bölüm 2.3): `list` ve `last_seq` dizinden okur, `append`
+`ChangeLog` (`Store.changes`) günlüğün API'sidir: `list` ve `last_seq` dizinden okur, `append`
 bir satır ekler (olağan yol `EventStore.put(on_event_change=...)`'tir).
 
 Dizine giremeyen satır (tarihi ya da maç kimliği olmayan, v3'te `seq`'i olmayan) atlanır ve bildirilir.
@@ -238,7 +237,7 @@ def parse_lines(data: bytes, segment: str, *, first_line: int = 1,
 
     Eski dosyada (ve kopyasında) `seq` satır numarasıdır; v3 parçasında satırın içindeki `seq` alanıdır (pozitif tam sayı
     olmalı). Boş satır atlanır; ayrıştırılamayan, nesne olmayan ya da dizine giremeyen satır bildirilir.
-    Satır sonu olmayan son parça yarım kalmış bir yazmadır: tüketilmez ve bildirilir (bölüm 8.5).
+    Satır sonu olmayan son parça yarım kalmış bir yazmadır: tüketilmez ve bildirilir.
     """
     numbered = is_numbered(segment)
     parts = data.split(b"\n")
@@ -387,13 +386,13 @@ def sync(cat: Catalog, data_dir: PathLike, problems: Optional[List[LegacyProblem
 
 def index_all(cat: Catalog, reader: LegacyReader, problems: Optional[List[LegacyProblem]] = None) -> int:
     """
-    Bütün günlük dosyalarını baştan dizinler (bölüm 3.4, adım 6): önce eski düzen dosyası, sonra v3 parçaları
+    Bütün günlük dosyalarını baştan dizinler: önce eski düzen dosyası, sonra v3 parçaları
     ada göre. `Catalog.write()` bloğunun içinde çağrılır; dizindeki satır sayısını döndürür.
     """
     return sync(cat, reader.data_dir, problems, full=True) or 0
 
 
-# --- eski dosyanın taşınması (migrate, bölüm 5.4) -----------------------------------------------------
+# --- eski dosyanın taşınması (migrate) ----------------------------------------------------------------
 
 COPY_NONE = "none"  # eski dosya yok
 COPY_CREATED = "created"  # kopya yazıldı
@@ -458,7 +457,7 @@ def _ends_torn(path: str) -> bool:
 
 
 def _append_bytes(path: str, data: bytes) -> None:
-    """Dosyanın sonuna ekler ve tamponu boşaltır. Dosya `open(..., "ab")` ile açılır: izni umask'e uyar (karar S12)."""
+    """Dosyanın sonuna ekler ve tamponu boşaltır. Dosya `open(..., "ab")` ile açılır: izni umask'e uyar."""
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "ab") as f:

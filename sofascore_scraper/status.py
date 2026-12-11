@@ -1,8 +1,7 @@
 """
 SofaScore `status` sınıflandırması ve spora göre skor çıkarımı.
 
-Kurallar araştırma verisine dayanır: docs/status-matrix/README.md ("Durum evreni", "Edge case tablosu").
-Sonuçlandırma bu repoda yapılmaz; kurallar için docs/settlement-notes.md.
+Sonuçlandırma bu repoda yapılmaz; bu modül yalnızca durum sınıflandırması ve skor çıkarımı yapar.
 """
 from __future__ import annotations
 
@@ -30,23 +29,23 @@ class StatusClass(str, Enum):
 
 _COMPLETED_CODES = frozenset({100, 110, 120})
 _WITHOUT_PLAY_CODES = frozenset({91, 92})
-# 11 / 12: 4. ve 5. set (masa tenisi, voleybol; SP-2). Tip inprogress olduğundan zaten LIVE sayılıyorlardı;
-# burada yalnızca tipi olmayan yükte fark eder. SP-3'te görülenler de öyle: 21 (kriket 1. innings), 28 / 29
-# (beyzbol 8. / 9. inning), 1001 / 1002 (e-spor 1. / 2. oyun) ve 141 (kriket "End of day 1"). Görülmeyen ara
+# 11 / 12: 4. ve 5. set (masa tenisi, voleybol). Tip inprogress olduğundan zaten LIVE sayılıyorlardı;
+# burada yalnızca tipi olmayan yükte fark eder. 21 (kriket 1. innings), 28 / 29 (beyzbol 8. / 9. inning),
+# 1001 / 1002 (e-spor 1. / 2. oyun) ve 141 (kriket "End of day 1") için de öyle. Görülmeyen ara
 # kodlar (23-27 gibi) eklenmedi: tipi olmayan yükte UNKNOWN kalırlar.
-# Canlı doğrulamada (2026-10-08, FX-27 V4) canlı görülenler: 1 / 2 / 3 (buz hokeyi 1.-3. periyot; başka hiçbir
+# Canlı doğrulamada canlı görülenler: 1 / 2 / 3 (buz hokeyi 1.-3. periyot; başka hiçbir
 # sporda bu kodlar görülmedi, hepsi oyun içi olduğundan spora göre ayırmak gerekmez), 22 (kriket "2nd Inning"),
 # 42 (futbol "2nd extra"), 58 (MMA "Awaiting announcement", tipi inprogress) ve 1003 (e-spor "Third game").
 # Görülmeden eklenenler: 1004 / 1005 (e-spor 4. / 5. oyun), çünkü e-spor oyunları 1001-1005 kapalı bir dizidir
 # (en çok beş oyunluk seri). Push karesi yalnızca kodu taşıyabilir (tip düşer); bu kodlar o yolda "Status could
-# not be classified" uyarısı veriyordu. docs/status-matrix/README.md aynı listeyi taşır.
+# not be classified" uyarısı veriyordu.
 _LIVE_CODES = frozenset({1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 20, 21, 22, 28, 29, 30, 31, 42, 58, 141,
                          1001, 1002, 1003, 1004, 1005})
 _VOID_CODES = frozenset({60, 70, 80, 81, 90})
 
 # Çok günlü kriket maçında gün sonu (kod 141 "End of day 1"): maç sürüyor, yalnızca ertesi güne kadar ara
 # veriliyor. Futbolun devre arası (31) gibi LIVE sayılır; böylece kapalı `status.class` sayımına yeni değer
-# gerekmez (docs/design/04-schema-v1.md bölüm 2, madde 8). Plan maddesi SP-3.
+# gerekmez (docs/schema-v1.md bölüm 2, madde 8).
 _LIVE_TYPES = frozenset({"inprogress", "willcontinue"})
 _VOID_TYPES = frozenset({"postponed", "canceled", "interrupted", "suspended"})
 
@@ -182,7 +181,7 @@ class BasketballScores(ScoreSheet):
 @dataclass
 class PeriodsScores(BasketballScores):
     """
-    Periyot ailesi, basketbol dışındaki sporlar (plan maddesi SP-1). Basketbolun alanlarına ek olarak
+    Periyot ailesi, basketbol dışındaki sporlar. Basketbolun alanlarına ek olarak
     penaltı atışları ve iki maçlı eşleşmenin toplamı okunur (hentbolda görüldü: kod 120 AP ile `penalties`,
     rövanşta `aggregated`). Basketbol çizelgesi bu alanları taşımaz; çıktısı değişmesin diye ayrı sınıf.
     Hentbolun tek AP örneğinde `current` ve `display` penaltıları içerir (31 = 22 + 5 + 4): `final` de içerir.
@@ -206,12 +205,12 @@ class TennisScores(ScoreSheet):
 @dataclass
 class SetsScores(ScoreSheet):
     """
-    Set ailesi, tenis dışındaki sporlar (plan maddesi SP-2): voleybol, badminton, masa tenisi, padel, snooker.
+    Set ailesi, tenis dışındaki sporlar: voleybol, badminton, masa tenisi, padel, snooker.
     Tenisin çizelgesinden farkları:
       - `sets` set numarasıyla tutulur (periodN → N), sıra boşluklu olabilir: masa tenisinin canlı yükü yalnızca
         o anki seti taşıyabiliyor (yalnız period4). En çok 7 set okunur (masa tenisinde 7 setlik maçlar var;
         kayıtlı yüklerde en çok period5 görüldü).
-      - retired / walkover bayrakları yok: durum söyler (04-schema-v1.md karar 10).
+      - retired / walkover bayrakları yok: durum söyler (docs/schema-v1.md).
       - match tie-break sezgisi yalnızca oyunla sayılan sette (padel) uygulanır; sayıyla sayılan sporlarda bir
         set her zaman 10'u geçer.
       - snooker (frames): `current` kazanılan frame'dir; period1 `current`'ı tekrarladığı için set sayılmaz.
@@ -230,7 +229,7 @@ class SetsScores(ScoreSheet):
 @dataclass
 class InningsScores(ScoreSheet):
     """
-    Beyzbol (plan maddesi SP-3). İki takım her inning'de sırayla vurur; `innings` inning numarası → o inning'in
+    Beyzbol. İki takım her inning'de sırayla vurur; `innings` inning numarası → o inning'in
     sayıları (run). Kaynak `innings.inningN.run`; o inning yoksa `periodN` (NPB, KBO ve MLB hazırlık maçları
     ikisini de yollar, değerler aynıdır; bazı yüklerde `innings` kırpık ya da eksik gelebilir).
     `regulation` normaltime, `extra_innings` overtime (uzatma inning'lerinin toplamı; kod 110 "AET"),
@@ -246,7 +245,7 @@ class InningsScores(ScoreSheet):
 @dataclass
 class CricketScores(ScoreSheet):
     """
-    Kriket (plan maddesi SP-3). İki tarafın innings'leri birbirinden bağımsız numaralanır: `homeScore.innings`
+    Kriket. İki tarafın innings'leri birbirinden bağımsız numaralanır: `homeScore.innings`
     ev sahibinin 1. ve 2. innings'i, `awayScore.innings` konuğunkiler. Hangi tarafın önce vurduğu yükte yok.
     Her innings: runs (score), wickets, overs (SofaScore'un yazımı: 68.1 = 68 over 1 top). Başlık skoru
     (display / current) tarafın innings'lerinin toplam sayısıdır.
@@ -258,7 +257,7 @@ class CricketScores(ScoreSheet):
 @dataclass
 class FightScores(ScoreSheet):
     """
-    MMA (plan maddesi SP-3): skor yok (homeScore / awayScore boş gelir). Sonuç: kazanan `winnerCode`
+    MMA: skor yok (homeScore / awayScore boş gelir). Sonuç: kazanan `winnerCode`
     (ScoreSheet.winner_code), yöntem `winType` (UD, SD, TKO, SUB görüldü; olduğu gibi), bittiği raunt `finalRound`.
     """
     method: Optional[str] = None
@@ -329,8 +328,7 @@ _COUNT_ONLY_UNITS = frozenset({"frames", "legs_won"})
 
 def _esports_games(home: Dict[str, Any], away: Dict[str, Any]) -> Dict[int, Pair]:
     """
-    E-sporda oyun (harita) başına skor: periodN → N. oyun. SofaScore periodN'i iki biçimde yollar
-    (research/all_sports/events/esports.jsonl, research/all_sports/samples/esports):
+    E-sporda oyun (harita) başına skor: periodN → N. oyun. SofaScore periodN'i iki biçimde yollar:
       - oyunun kendi skoru: CS2'nin bitmiş serilerinde raunt (ESL Pro League 17264020: 7-13, 13-9, 11-13; aynı
         sayılar /event/{id}/esports-games diliminde oyunların `display`'idir);
       - oyunu kimin aldığı (kazanan 1, kaybeden 0): canlı yükler (17223320, CS2) ve raunt skoru vermeyen oyunlar

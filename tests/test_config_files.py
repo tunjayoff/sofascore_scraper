@@ -2,7 +2,7 @@
 sofascore_scraper/config_files.py: config dosyalarının atomik yazımı ve onları koruyan süreçler arası kilit.
 
 Config dosyaları (leagues.txt, league_sports.json, overrides.json) bu iki yardımcıdan geçer; log dosyasının
-çevrilmesi yalnızca kilidi kullanır. 2.x'te aynı işlevler sofascore_scraper/fsutil.py'deydi (ST-28 taşıdı).
+çevrilmesi yalnızca kilidi kullanır. 2.x'te aynı işlevler sofascore_scraper/fsutil.py'deydi.
 Buradaki testler platformdan bağımsız yazılmıştır; Windows'ta bilinen
 eksikler `xfail` ile işaretlidir (gerekçe işaretin içinde).
 """
@@ -294,7 +294,7 @@ def test_file_lock_removes_its_lock_file_next_to_the_target_after_use(tmp_path):
     with file_lock(str(target)):
         assert (tmp_path / "cfg" / "leagues.txt.lock").is_file()
 
-    # Kilit hedefi oluşturmaz/değiştirmez; .lock dosyası iş bitince silinir (FX-25: overrides.json.lock kalıyordu)
+    # Kilit hedefi oluşturmaz/değiştirmez; .lock dosyası iş bitince silinir (önceden overrides.json.lock kalıyordu)
     assert not target.exists()
     assert os.listdir(tmp_path / "cfg") == []
 

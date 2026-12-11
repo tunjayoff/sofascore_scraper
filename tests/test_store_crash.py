@@ -18,9 +18,9 @@ yazıldı, yerine konmadı: `tmp:<dosya adı>`). İki tür kesinti sınanır:
     adımlarda her dilim ayrı ayrı "önce" ya da "sonra"dır, hiçbir zaman yarım değildir;
   * eski düzen ağacına dokunulmamıştır;
   * aynı yazma yeniden yapılınca sonuç, hiç kesilmemiş bir çalıştırmanınkiyle aynıdır;
-  * hazırlık alanındaki artıklar `writer` kilidi alınınca silinir (karar S16).
+  * hazırlık alanındaki artıklar `writer` kilidi alınınca silinir.
 
-Değişiklik satırı kaybolmaz (plan maddesi FX-12; bölüm 6.2): olay yükü değişirken satır, yük dosyası
+Değişiklik satırı kaybolmaz: olay yükü değişirken satır, yük dosyası
 değiştirilmeden önce niyet dosyasına yazılır. Olay yükü yazıldıktan sonra, satır günlüğe eklenmeden kesilen
 yazmanın satırı açılıştaki uzlaştırmada günlüğe eklenir; satır eklenmiş ama niyet silinmemişse ikinci kez
 eklenmez. Yük yazılmadan kesilen yazmanın niyeti atılır: yazma yinelenince satırı kendisi yazar.
@@ -260,7 +260,7 @@ def staging(data_dir: Path) -> List[str]:
 
 
 def intents(data_dir: Path) -> List[str]:
-    """Değişiklik satırlarının niyet dosyaları (bölüm 6.2)."""
+    """Değişiklik satırlarının niyet dosyaları."""
     try:
         return sorted(os.listdir(layout.resolve(data_dir, CHANGE_INTENT_DIR)))
     except FileNotFoundError:

@@ -6,7 +6,7 @@ artımlı dizini, doğrulamanın I7 kuralı, yarım yazmaların toparlanması.
 
   * Bir yazmadan sonra katalog, aynı ağacın sıfırdan kurulmuş haline eşittir (`diff_from_rebuild() == []`) ve
     hızlı / derin doğrulama temizdir (`consistent`).
-  * Dilim durumu kuralları eski düzen yazıcısıyla (ST-21'e kadarki `MatchDataFetcher._save_match_data` ve
+  * Dilim durumu kuralları eski düzen yazıcısıyla (eski `MatchDataFetcher._save_match_data` ve
     içindeki `_update_slice_markers`; dondurulmuş kopyası tests/legacy_writer.py) aynı sonucu verir: aynı sonuç
     dizisi bir yanda eski düzen dizinine, öte yanda `put` ile v3'e uygulanır ve iki maçın mantıksal dökümü
     (tests/store_dump.py) karşılaştırılır.
@@ -173,7 +173,7 @@ def test_put_validates_keys_and_outcomes_before_anything_is_written(store: Store
     for key in ("Statistics", "9lives", "", "con"):
         with pytest.raises(LayoutError):
             store.events.put(ARS, {"event": ok(basic), key: ok({"a": 1})})
-    for sub in ("A", "_", "a/b", "x" * 81):  # büyük harf küçültülmez, reddedilir (karar S13)
+    for sub in ("A", "_", "a/b", "x" * 81):  # büyük harf küçültülmez, reddedilir
         with pytest.raises(LayoutError):
             store.events.put(ARS, {"event": ok(basic), ("odds_all", sub): ok({"a": 1})})
     bad_calls: List[Callable[[], Any]] = [
@@ -406,7 +406,7 @@ def test_random_outcome_sequences_match_todays_marker_rules(tmp_path: Path, seed
     rng = random.Random(seed)
     twin = _Twin(tmp_path)
     event_id = 6_000_000 + seed
-    # Eski yazıcı işaretleri yalnızca maçın sporunda tamlığa giren dilimlere yazar; FX-16'dan beri futbolun
+    # Eski yazıcı işaretleri yalnızca maçın sporunda tamlığa giren dilimlere yazar; futbolun
     # pregame_form'u onlardan değildir
     keys = [spec.key for spec in slices_for(event_sport_slug(basic_of()), required_only=True)]
     for position in range(12):
@@ -616,7 +616,7 @@ def test_status_regressed_is_sticky(store: Store) -> None:
 
 
 def test_a_newer_event_payload_clears_the_stale_flag(canon: Store) -> None:
-    """Bölüm 8.2, kural 3: liste olay yükünden yeni ve farklıysa `stale`; daha yeni bir yük bayrağı kaldırır."""
+    """Liste olay yükünden yeni ve farklıysa `stale`; daha yeni bir yük bayrağı kaldırır."""
     listed = sf.basic_payload(sf.PL_NO_DETAIL)
     behind = {**listed, "homeScore": {**listed["homeScore"], "current": 0, "display": 0}}
     page_time = dt.datetime.fromtimestamp(sf.BASE_MTIME, UTC)
@@ -800,7 +800,7 @@ def test_a_torn_last_line_is_skipped_and_the_next_append_starts_on_a_fresh_line(
 
 
 def test_a_line_written_before_a_crash_is_indexed_and_its_seq_is_not_reused(store: Store) -> None:
-    """Satır dosyaya yazılıp katalog işlemi tamamlanmadan süreç ölürse (bölüm 8.5) kuyruk sonradan dizinlenir."""
+    """Satır dosyaya yazılıp katalog işlemi tamamlanmadan süreç ölürse kuyruk sonradan dizinlenir."""
     store.changes.append(line_of(1))
     segment = Path(store.data_dir) / "changes" / "2026-10.jsonl"
     with open(segment, "ab") as f:
@@ -822,7 +822,7 @@ def test_a_line_written_before_a_crash_is_indexed_and_its_seq_is_not_reused(stor
 
 
 def test_an_append_to_the_legacy_file_indexes_only_its_tail(canon: Store, monkeypatch: pytest.MonkeyPatch) -> None:
-    """ST-11'in bulgusu: her eklemede bütün dosya yeniden dizinleniyordu. Artık yalnızca kuyruk okunur."""
+    """Eskiden her eklemede bütün dosya yeniden dizinleniyordu; artık yalnızca kuyruk okunur."""
     path = Path(canon.data_dir) / "score_changes.jsonl"
     size = path.stat().st_size
     reads: List[Tuple[str, int]] = []
@@ -1009,7 +1009,7 @@ def test_the_legacy_log_keeps_its_gaps_without_an_i7_issue(tmp_path: Path) -> No
 # --- dizinleyici: yarım yazmalar ve v3 varlık dizinleri ---------------------------------------------------
 
 def test_heal_brings_the_manifest_up_to_date_with_newer_payload_files(store: Store) -> None:
-    """Bölüm 4.4: yük dosyası manifestten önce yazılır; arada ölen süreçten sonra dosyaya güvenilir."""
+    """Yük dosyası manifestten önce yazılır; arada ölen süreçten sonra dosyaya güvenilir."""
     basic = basic_of()
     stats = sf.slice_payload("statistics", basic)
     store.events.put(ARS, {"event": ok(basic, at()), "statistics": ok(stats, at()), "lineups": gone(at()),
@@ -1217,7 +1217,7 @@ def test_a_manifest_of_a_newer_format_is_not_overwritten(store: Store) -> None:
 def test_the_v3_entity_indexer_is_called_before_the_legacy_lists_and_for_pending_rows(
         canonical: sf.LegacyFixture, monkeypatch: pytest.MonkeyPatch) -> None:
     """
-    v3 varlık dizinlerinin taraması entities.py'nin işidir ve onları yazan adımla gelir (ST-22); dizinleyici
+    v3 varlık dizinlerinin taraması entities.py'nin işidir; dizinleyici
     iki giriş noktasını adıyla arar. Burada yerlerine sahteleri konur: çağrının yeri ve bağımsız değişkenleri.
     """
     calls: List[Tuple[Any, ...]] = []
@@ -1235,7 +1235,7 @@ def test_the_v3_entity_indexer_is_called_before_the_legacy_lists_and_for_pending
         return real_lists(*args, **kwargs)
 
     store = open_store(canonical.data_dir)
-    # ST-22 iki giriş noktasını ekledi (EntityStore.put ile birlikte)
+    # İki giriş noktası EntityStore.put ile birlikte tanımlıdır
     assert callable(getattr(entities, indexer.V3_ENTITY_SCAN)) and callable(getattr(entities, indexer.V3_ENTITY_INDEX))
     with store._catalog.write():
         store._catalog.upsert("pending_writes", [{"kind": "season", "entity_id": 96668, "started_at": 1},

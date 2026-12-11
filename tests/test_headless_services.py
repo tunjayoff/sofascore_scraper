@@ -1,7 +1,7 @@
 """
 Komut satırının çağırdığı servisler:
 
-  * SyncSpec.export: okunmaz; işin CSV aşaması yok (EX-1: dışa aktarma istendiğinde üretilir);
+  * SyncSpec.export: okunmaz; işin CSV aşaması yok (dışa aktarma istendiğinde üretilir);
   * SyncService'in yalnızca yenileme kipi (`mode="refresh"`): `main.py --refresh-only`nin satır içi kodundan taşınan
     çağrı sırası, sayılar, devre kesici, iptal ve depolama hatası;
   * MaintenanceService.recheck_unavailable: "yok" işaretlerinin yeniden denetimi.
@@ -156,7 +156,7 @@ def make_ctx(md: Any, *, seasons: Any = None, schedule: Any = None) -> Any:
 
 
 def test_the_job_has_no_export_phase() -> None:
-    """CSV aşaması kalktı (EX-1, karar D9); okunmayan `export` alanı da (FX-15)."""
+    """CSV aşaması ve okunmayan `export` alanı kaldırıldı."""
     assert not hasattr(SyncSpec(), "export")
     assert SyncSpec().job_phases == FULL_PHASES == ("seasons", "matches", "details")
     assert SyncSpec(mode="details").job_phases == DETAILS_PHASES == ("details",)
@@ -173,7 +173,7 @@ def test_refresh_mode_has_one_phase_whatever_the_export_switch_says() -> None:
 
 
 def test_no_csv_is_written_and_the_spec_has_no_export_field(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert "export" not in {f.name for f in dataclasses.fields(SyncSpec)}  # FX-15: okunmayan alan kalktı
+    assert "export" not in {f.name for f in dataclasses.fields(SyncSpec)}  # okunmayan alan kalktı
     ctx = make_ctx(FakeRefresher())
     spec = SyncSpec(mode="details", league_id=17)
     handle = RecordingHandle(spec)
@@ -342,7 +342,7 @@ def test_recheck_unavailable_reopens_the_markers_on_disk(tmp_path: Path) -> None
     """
     Gerçek detay aşamasıyla: doğrulanmamış işaret geri alınır, doğrulanmış olan yalnızca include_confirmed ile. Kayıt
     eski düzende (önceki bir sürümün yazdığı); işaretler Store'da sıfırlanır (kayıt v3'e yükseltilir, eski dizine
-    dokunulmaz; plan maddesi ST-21). Lig süzgeci maçın turnuvasına bakar.
+    dokunulmaz). Lig süzgeci maçın turnuvasına bakar.
     """
     match_dir = tmp_path / "match_details" / "17_Premier_League" / "season_24_25" / "4242"
     _write_json(match_dir / "basic.json", {"id": 4242, "tournament": {"uniqueTournament": {"id": 17}},

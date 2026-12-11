@@ -1,6 +1,6 @@
 """
 Gözlem: bizim gözlem anımız + changes.changeTimestamp (kesinlik takibi için). Eski düzende `observation.json`;
-indirici artık Store'a yazar (plan maddesi ST-21): gözlem manifestte ve katalogda (`observed_at`, `change_ts`).
+indirici artık Store'a yazar: gözlem manifestte ve katalogda (`observed_at`, `change_ts`).
 """
 import datetime as dt
 import json
@@ -27,7 +27,7 @@ def _fetcher(tmp_path) -> Details:
 
 
 def _serving(event: dict) -> Any:
-    """Sahte SofaScore (tests/fakes/sofascore.py): yalnızca maçın /event'i; dilimleri 404 (P13: boru hattından)."""
+    """Sahte SofaScore (tests/fakes/sofascore.py): yalnızca maçın /event'i; dilimleri 404 (boru hattından)."""
     from fakes.sofascore import FakeSofaScore
 
     fake = FakeSofaScore()
@@ -63,7 +63,7 @@ def test_fetch_saves_observation_with_the_match(tmp_path):
 
 def test_the_returned_observation_is_the_moment_the_store_keeps(tmp_path, monkeypatch):
     """
-    FX-15: dönen sözlüğün (boru hattı sonucunun eski biçimi) gözlem anı /event yanıtının alındığı andır, sonradan okunan saat değil. Eskiden şimdiki an
+    Dönen sözlüğün (boru hattı sonucunun eski biçimi) gözlem anı /event yanıtının alındığı andır, sonradan okunan saat değil. Eskiden şimdiki an
     okunuyordu ve yazmayla arasında saniye dönünce katalogdaki tam saniyeden bir fazla çıkıyordu (Windows CI).
     """
     seen = []

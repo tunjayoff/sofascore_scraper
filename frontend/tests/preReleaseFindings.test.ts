@@ -14,7 +14,7 @@ import { axeViolations, follow, mountScreen, page, sport, status } from './v1'
 /**
  * Two findings of the check before the 3.1.0 release: a player follow's empty Matches tab says what the side
  * panel says (its next download stores the player's matches), and a file `ssc export` named after a league
- * (FX-34) is not listed as "unknown". No request leaves the test.
+ * is not listed as "unknown". No request leaves the test.
  */
 const t = i18n.global.t
 let w: VueWrapper | undefined

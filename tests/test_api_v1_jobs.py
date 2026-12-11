@@ -125,7 +125,7 @@ def test_jobs_are_listed_newest_first_with_the_fields_of_the_job_model(manager: 
         "code": "rate_limited", "message": "stopped by the circuit breaker (429)", "details": {"reason": "429"},
     }
     assert (oldest["kind"], oldest["state"], oldest["error"]) == ("sync", "succeeded", None)
-    # a record of before FX-20 (the service's spec) is given in the shape of the request body
+    # an older record (the service's spec) is given in the shape of the request body
     assert oldest["spec"] == {"league_id": 17, "selections": [], "follows": [], "only": None, "event_ids": []}
     assert oldest["cancel_requested"] is False
     assert oldest["created_at"] and oldest["started_at"] and oldest["finished_at"]
@@ -272,7 +272,7 @@ def test_start_runs_a_sync_job_in_the_background(store: JobStore, body: Any) -> 
     assert response.headers["location"] == f"/api/v1/jobs/{job['id']}"
     assert (job["kind"], job["state"], job["finished_at"]) == ("sync", "running", None)
     assert job["origin"]["face"] == "api" and job["origin"]["pid"] == os.getpid()
-    # CSV aşaması istenmez: dışa aktarma ayrı bir iş türüdür. Belirtim gövdenin alanlarıyla, ligin adıyla (FX-20)
+    # CSV aşaması istenmez: dışa aktarma ayrı bir iş türüdür. Belirtim gövdenin alanlarıyla ve ligin adıyla kaydedilir
     assert job["spec"] == {"league_id": 17, "selections": [], "follows": [], "only": None, "event_ids": [], "names": {"tournament:17": "Premier League"}}
     assert len(job["id"]) == 26
 
@@ -281,7 +281,7 @@ def test_start_runs_a_sync_job_in_the_background(store: JobStore, body: Any) -> 
     assert (ended["state"], ended["result"], ended["error"]) == ("succeeded", {"details_done": 2}, None)
     (spec,) = body.specs
     assert (spec.mode, spec.league_id, spec.job_phases) == ("full", 17, ("seasons", "matches", "details"))
-    # 2.x arayüzünün iş kartı başlığı (`mode`lu `payload`) 3.1'de yazılmaz (P30)
+    # 2.x arayüzünün iş kartı başlığı (`mode`lu `payload`) 3.1'de yazılmaz
     assert "mode" not in store.get_job(job["id"])["payload"]
 
 
@@ -344,8 +344,8 @@ def test_a_data_operation_refuses_the_start(store: JobStore, body: Any) -> None:
     assert "clear" in refused["message"] and body.specs == []
 
 
-# P21: export, backup, clear, rebuild ve restore başlar (tests/test_api_v1_data_jobs.py; gerçek geri yükleme FX-13);
-# servisi olmayan kaldı: `pyarrow` kurulu olmayan sunucuda Parquet dışa aktarması (SC-2)
+# export, backup, clear, rebuild ve restore başlar (tests/test_api_v1_data_jobs.py);
+# servisi olmayan kaldı: `pyarrow` kurulu olmayan sunucuda Parquet dışa aktarması
 @pytest.mark.parametrize("request_body,details", [
     ({"kind": "export", "spec": {"format": "parquet"}}, {"dataset": "events", "format": "parquet", "schema": "normalized"}),
 ])
@@ -759,9 +759,9 @@ def test_sports_are_the_registry() -> None:
     football = data(client.get("/api/v1/sports/football"))
     assert football == body["data"][0]
     assert list(football) == ["slug", "name", "i18n_key", "score_family", "individual", "slices"]
-    # B1 (e2e F31): bireysel sporun oyuncuları SofaScore'da takımdır
+    # Bireysel sporun oyuncuları SofaScore'da takımdır
     assert football["individual"] is False and data(client.get("/api/v1/sports/tennis"))["individual"] is True
-    # P28: kayıt defterinin bütün dilimleri (oranlar ve maç dışı dilimler dahil; sahibi `owner`'da)
+    # Kayıt defterinin bütün dilimleri (oranlar ve maç dışı dilimler dahil; sahibi `owner`'da)
     assert [s["key"] for s in football["slices"]] == [s.key for s in sports.registered_slices()
                                                       if s.applies_to("football")]
     assert list(football["slices"][0]) == ["key", "path", "required", "default_enabled", "selected", "group", "owner",

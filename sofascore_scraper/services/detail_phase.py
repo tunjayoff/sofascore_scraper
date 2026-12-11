@@ -10,8 +10,8 @@ yenileme dinleyicisi (iş kartının "yenilendi" sayacı).
 
 2.x'te aynı işi sofascore_scraper/match_data_fetcher.py'deki MatchDataFetcher'ın giriş noktaları
 (`collect_detail_match_ids`, `pending_detail_ids`, `fetch_detail_ids`, `fetch_matches_batch`, `refresh_due_ids`,
-`refresh_matches`, `reset_unavailable_markers`) yapıyordu; P15'ten beri boru hattına ve planlamaya varan ince yüzlerdi ve
-3.1'de kalktılar (plan maddesi P30). Davranış aynıdır: istekler, yazılan kayıtlar, sıra ve sayılar.
+`refresh_matches`, `reset_unavailable_markers`) yapıyordu; boru hattına ve planlamaya varan ince yüzlerdi ve
+3.1'de kalktılar. Davranış aynıdır: istekler, yazılan kayıtlar, sıra ve sayılar.
 
 Maç kimlikleri metin olarak taşınır (iş kartındaki başarısız maçlar ve sayaçlar bugünkü gibi metin kimlik tutar);
 kurallı bir kimlik olmayan metin ("007", "abc") hiçbir maçın kimliği değildir.
@@ -71,7 +71,7 @@ class DetailPhase:
         self.status_counts: Dict[str, int] = {}
         # Her yenilemede (maç kimliği, değişti mi) ile çağrılır (iş kartının sayacı)
         self.refresh_listener: Optional[Callable[[str, bool], None]] = None
-        # Her iş biriminin sonucu (işin tahmini süresi maç başına isteği buradan ölçer; B2)
+        # Her iş biriminin sonucu (işin tahmini süresi maç başına isteği buradan ölçer)
         self.result_listener: Optional[Callable[[pipeline.ItemResult], None]] = None
         self._needs: Dict[str, str] = {}
 

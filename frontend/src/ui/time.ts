@@ -3,7 +3,7 @@ import { i18n } from '@/i18n'
 import { timeDisplay } from '@/ui/prefs'
 
 /**
- * Times and durations (05-web-ui.md 4.10, decision 13): the browser's local time by default, the UTC
+ * Times and durations: the browser's local time by default, the UTC
  * value on hover and for screen readers; numbers in the locale's grouping.
  */
 
@@ -43,8 +43,8 @@ export function formatTime(d: Date, style: TimeStyle = 'datetime', utc = timeDis
 
 /**
  * A calendar day ("2026-10-07") in the reader's words ("7 Ekim 2026", "7 October 2026"); the text as given when it
- * is not such a day. A date field shows the browser's own order (often mm/dd/yyyy in a Turkish UI, live
- * validation M13): the screens write the chosen day under it in words, and in their filter chips (FX-26).
+ * is not such a day. A date field shows the browser's own order (often mm/dd/yyyy in a Turkish UI):
+ * the screens write the chosen day under it in words, and in their filter chips.
  */
 export function dayText(day: string | null | undefined): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day ?? '')

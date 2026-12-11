@@ -3,7 +3,7 @@
 deponun taşınması (`rebind`). Tümü çevrimdışı.
 
 Aynı kuralların HTTP yüzü API v1'dedir (tests/test_api_v1_data_jobs.py, test_api_v1_settings.py,
-test_api_v1_follows.py); 2.x'in `/api` yollarındaki kopyaları 3.1'de yollarla birlikte kalktı (P30).
+test_api_v1_follows.py); 2.x'in `/api` yollarındaki kopyaları 3.1'de yollarla birlikte kalktı.
 """
 from __future__ import annotations
 

@@ -3,8 +3,8 @@ import { computed } from 'vue'
 import { pct } from '@/ui/time'
 
 /**
- * Determinate bar with percent, or indeterminate when `value` is null (4.7). `label` names the bar for
- * screen readers; `aria-valuenow` carries the number (4.9).
+ * Determinate bar with percent, or indeterminate when `value` is null. `label` names the bar for
+ * screen readers; `aria-valuenow` carries the number.
  */
 const props = defineProps<{ value: number | null | undefined; label: string; text?: string }>()
 const clamped = computed(() => (props.value == null ? null : Math.max(0, Math.min(100, Math.round(props.value)))))

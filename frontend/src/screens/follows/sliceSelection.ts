@@ -1,8 +1,8 @@
 import type { FollowRecord, SportSlice } from '@/api/v1/schema'
 
 /**
- * The data selection as the server resolves it (P27, `sofascore_scraper/sports.py` `resolve_selection`), for the
- * checklists of the follow editor and of Settings › Data (FX-14b). A name in a selection is a slice key or
+ * The data selection as the server resolves it (`sofascore_scraper/sports.py` `resolve_selection`), for the
+ * checklists of the follow editor and of Settings › Data. A name in a selection is a slice key or
  * a group (`core`, `odds`, `standings` …), and naming a group selects every slice of it.
  *
  *   defaults   `defaults.slices`; unset = the registry's `default_enabled`
@@ -94,7 +94,7 @@ export function union(sports: readonly { slices: readonly SportSlice[] }[]): Spo
   return [...by.values()]
 }
 
-/** Requests per finished match: the match itself and every chosen data type of a match (6.3). */
+/** Requests per finished match: the match itself and every chosen data type of a match. */
 export function costPerMatch(slices: readonly SportSlice[], chosen: ReadonlySet<string>): number {
   return 1 + slices.filter((s) => ownerOf(s) === 'event' && chosen.has(s.key)).length
 }

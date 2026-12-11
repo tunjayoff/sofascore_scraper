@@ -1,5 +1,5 @@
 """
-Store hata sınıfları (docs/design/01-storage.md, bölüm 2.3).
+Store hata sınıfları.
 
 StoreError, bugünkü StorageError'ın alt sınıfıdır: `fatal` özelliği aynen çalışır, bu yüzden
 "disk dolu → işi durdur" diyen çağıranlar (sofascore_scraper/services/pipeline.py, sofascore_scraper/services/sync.py)

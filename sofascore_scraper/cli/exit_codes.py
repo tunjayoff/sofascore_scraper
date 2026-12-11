@@ -1,5 +1,5 @@
 """
-CLI çıkış kodları (docs/design/02-services.md bölüm 4.5). Kodlar sözleşmenin parçasıdır.
+CLI çıkış kodları. Kodlar sözleşmenin parçasıdır.
 
     0        başarı; SIGTERM/SIGINT ile durdurulan bir servis de 0 ile çıkar
     1        genel hata; başarısız denetimi olan `doctor`
@@ -30,7 +30,7 @@ INSTANCE_RUNNING = 6
 CANCELLED_SIGINT = EXIT_SIGINT    # 130
 CANCELLED_SIGTERM = EXIT_SIGTERM  # 143
 
-# Birden çok durum geçerliyse hangisi bildirilir (bölüm 4.5)
+# Birden çok durum geçerliyse hangisi bildirilir
 PRECEDENCE: Tuple[int, ...] = (STORAGE, UPSTREAM, INSTANCE_RUNNING, PARTIAL, GENERAL_ERROR)
 
 

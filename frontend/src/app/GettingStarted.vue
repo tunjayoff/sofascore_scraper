@@ -5,7 +5,7 @@ import UiIcon from '@/ui/UiIcon.vue'
 import { startCardHidden } from '@/ui/prefs'
 
 /**
- * "Getting started" in three steps (FX-14a): add a league, download, look at the matches or export
+ * "Getting started" in three steps: add a league, download, look at the matches or export
  * them. On Overview it is a card the user can hide (kept in this browser); Help shows the same steps and
  * can bring the card back.
  */

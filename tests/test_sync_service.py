@@ -1,14 +1,14 @@
 """
 SyncService, servis bağlamı ve CSV dışa aktarma servisi.
 
-Web işinin akışı sofascore_scraper/web/fetch_job.py'den sofascore_scraper/services/sync.py'ye taşındı; iş kaydına yazılanlar G-01
-goldenlarıyla (tests/characterization/test_fetch_flows.py) ve tests/test_job_progress.py, test_breaker_phases.py,
+Web işinin akışı sofascore_scraper/web/fetch_job.py'den sofascore_scraper/services/sync.py'ye taşındı; iş kaydına yazılanlar
+karakterizasyon goldenlarıyla (tests/characterization/test_fetch_flows.py) ve tests/test_job_progress.py, test_breaker_phases.py,
 test_storage_errors.py ile sabitlidir. Burada servis tek başına, bir iş deposu olmadan sınanır:
 
   * katman: sofascore_scraper/web terminal arayüzünü, sofascore_scraper/services hiçbir yüzü içe aktarmaz;
   * build_context: veri dizinleri ve üç indirici;
   * SyncService.run: aşamalar, detay planı, iptal, devre kesici, sonuç, istek bağlamının geri alınması;
-  * işin CSV aşaması yoktur (EX-1); eski CSV yönlendirmeleri FX-15'te kalktı;
+  * işin CSV aşaması yoktur; eski CSV yönlendirmeleri kalktı;
   * web bağdaştırıcısı: istek → SyncSpec, konsol satırları, iptal kontrolünün iş bitince geri alınması;
   * lig araması API kökünü istemciden alır.
 
@@ -87,7 +87,7 @@ def _violations(directory: Path, forbidden: Sequence[str]) -> List[str]:
 
 
 def test_web_imports_nothing_from_the_terminal_ui() -> None:
-    """Web, indiricilere servis bağlamı üzerinden ulaşır; menü arayüzü (P26'da silinir) ona gerekmez."""
+    """Web, indiricilere servis bağlamı üzerinden ulaşır; eski terminal menüsü ona gerekmez."""
     assert _violations(SRC / "web", ("sofascore_scraper.ui", "sofascore_scraper.SofaScoreUi")) == []
 
 
@@ -137,8 +137,8 @@ def test_build_context_creates_no_2x_directories(
     tmp_path: Path, config: ConfigManager
 ) -> None:
     """
-    3.1 2.x'in alt dizinlerini kurmaz (ST-28, P30): `match_details/` ve `datasets/` yok; veri dizinini depo ilk
-    açılışta kurar. Listeler v3/tournaments/ altına yazılır: boş `seasons/` ve `matches/` de kurulmaz (FX-15).
+    3.1, 2.x'in alt dizinlerini kurmaz: `match_details/` ve `datasets/` yok; veri dizinini depo ilk
+    açılışta kurar. Listeler v3/tournaments/ altına yazılır: boş `seasons/` ve `matches/` de kurulmaz.
     """
     data_dir = tmp_path / "new" / "data"
 
@@ -151,7 +151,7 @@ def test_build_context_creates_no_2x_directories(
     ctx.store  # noqa: B018 - ilk erişim depoyu açar
     assert data_dir.is_dir()
     assert not (data_dir / "match_details").exists() and not (data_dir / "datasets").exists()
-    # 2.x'in indiricileri (P15'ten beri eski adlı yüzler) 3.1'de kalktı (P30): bağlam onları taşımaz
+    # 2.x'in indiricileri (eski adlı yüzler) 3.1'de kalktı: bağlam onları taşımaz
     assert not {"season_fetcher", "match_fetcher", "match_data_fetcher"} & set(dir(ctx))
 
 
@@ -179,7 +179,7 @@ def test_every_run_builds_its_own_detail_phase(tmp_path: Path, config: ConfigMan
 
 def test_the_store_raises_when_the_data_directory_cannot_be_created(tmp_path: Path, config: ConfigManager) -> None:
     """
-    Veri dizinini bağlam değil depo kurar (ST-28, P30): kurulamıyorsa depoya ilk erişim, iş bir şey yazmadan önce,
+    Veri dizinini bağlam değil depo kurar: kurulamıyorsa depoya ilk erişim, iş bir şey yazmadan önce,
     bir StorageError fırlatır.
     """
     blocker = tmp_path / "file"
@@ -201,8 +201,8 @@ def test_build_context_leaves_the_colour_switch_to_the_logger(
     tmp_path: Path, config: ConfigManager, monkeypatch: pytest.MonkeyPatch, use_color: str
 ) -> None:
     """
-    P15: bağlam NO_COLOR'a dokunmaz. Süreç başlarken günlükçü kurar (sofascore_scraper/logger.py); eskiden bağlam da her işte
-    kuruyordu, ilerleme çubuğu (P14'te kalktı) renksiz yazsın diye.
+    Bağlam NO_COLOR'a dokunmaz. Süreç başlarken günlükçü kurar (sofascore_scraper/logger.py); eskiden bağlam da her işte
+    kuruyordu, kaldırılan ilerleme çubuğu renksiz yazsın diye.
     """
     monkeypatch.setenv("SOFASCORE_DISPLAY__USE_COLOR", use_color)
     monkeypatch.setenv("NO_COLOR", "untouched")
@@ -234,7 +234,7 @@ class FakeSeasons:
         return self.seasons.get(league_id, [])
 
     def list_seasons(self, league_id: int, *, max_age: Optional[float] = None) -> ListingResult:
-        """Servisin tipli yüzü (P14): eski adlı sahte yöntemin sonucu, liste sonucu olarak."""
+        """Servisin tipli yüzü: eski adlı sahte yöntemin sonucu, liste sonucu olarak."""
         return ListingResult("seasons", league_id, seasons=self.fetch_seasons_for_league(league_id))
 
     def get_seasons_for_league(self, league_id: int) -> List[Dict[str, Any]]:
@@ -257,7 +257,7 @@ class FakeSchedule:
         return (league_id, season_id) not in self.empty
 
     def list_schedule(self, league_id: int, season_id: int, *, max_age: Optional[float] = None) -> ListingResult:
-        """Servisin tipli yüzü (P14): True → maç listelendi, False → boş program; hata fırlatılır."""
+        """Servisin tipli yüzü: True → maç listelendi, False → boş program; hata fırlatılır."""
         listed = self.fetch_matches_for_season(league_id, season_id)
         return ListingResult("schedule", league_id, season_id, chunks=[{"round": 1}] if listed else [])
 
@@ -506,7 +506,7 @@ def test_a_selection_without_seasons_fetches_no_schedule_and_no_details(
 
 
 def test_a_failing_season_list_does_not_stop_the_run(config: ConfigManager, monkeypatch: pytest.MonkeyPatch) -> None:
-    """P14: çekilemeyen sezon listesi başarısız bir iş birimidir (iş `partial` biter); kayıtlı liste kullanılır."""
+    """Çekilemeyen sezon listesi başarısız bir iş birimidir (iş `partial` biter); kayıtlı liste kullanılır."""
     seasons = FakeSeasons({17: [{"id": 1}]}, failing=[17])
     schedule = FakeSchedule()
     ctx = make_ctx(config, monkeypatch, seasons=seasons, schedule=schedule)
@@ -531,7 +531,7 @@ def test_empty_and_failing_schedules_are_counted_and_published(
 
     result = SyncService(ctx).run(spec, handle=handle)
 
-    # P14: yalnızca boş program "maç yok" sayılır; çekilemeyen program başarısız bir iş birimidir
+    # Yalnızca boş program "maç yok" sayılır; çekilemeyen program başarısız bir iş birimidir
     assert result.schedule_empty_seasons == 1
     assert ("publish", {"schedule_empty_seasons": 1}) in handle.events
     assert result.failed_listings == (FailedListing("schedule", 17, 3, "other"),) and result.state == "partial"

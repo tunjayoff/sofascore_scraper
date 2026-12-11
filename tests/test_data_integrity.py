@@ -8,11 +8,11 @@ Sabitlenen kurallar:
   - Eski sürümlerden kalan işaretler kendiliğinden sıfırlanmaz; --recheck-unavailable ile yeniden
     denetime açılır (kesin yanıtla doğrulanmış olanlar korunur).
 
-Sayaçlar ve hata kayıtları Store'dadır (plan maddesi ST-21; eski düzende `_unavailable.json` ve
+Sayaçlar ve hata kayıtları Store'dadır (eski düzende `_unavailable.json` ve
 `_slice_status.json`): testler onları `Store.events.slice(...)` ile okur. Eski sürümün işaret dosyaları olan
 kayıtlar tests/legacy_writer.py ile eski düzende kurulur.
 
-Gerçek ağ yok: istek katmanının taşıyıcısı (oturumun `get`'i) ya da kendisi sahte. P13'ten beri her yol aynı
+Gerçek ağ yok: istek katmanının taşıyıcısı (oturumun `get`'i) ya da kendisi sahte. Her yol aynı
 boru hattıdır (sofascore_scraper/services/pipeline.py): eski "async yol" ve "sync yol" testleri aynı kodu iki giriş noktasından
 (tam çekim ve refill) sınar; oturumun ısınma isteği sahte oturumda yoktur.
 """
@@ -470,7 +470,7 @@ def test_recheck_reopens_legacy_markers(tmp_path):
     assert f.phase().reset_markers() == {"matches": 1, "slices": 2, "scanned": 1}
     assert _counts(f) == {}
     assert f.need(MID) == "refill"
-    # Kayıt v3'e yükseltildi; eski dizine dokunulmadı (karar 4)
+    # Kayıt v3'e yükseltildi; eski dizine dokunulmadı
     assert open_store(f.data_dir).events.get(int(MID)).layout == "v3" and _files(match_dir) == before
     # İkinci kez çalıştırmak hiçbir şeyi değiştirmez
     assert f.phase().reset_markers() == {"matches": 0, "slices": 0, "scanned": 0}

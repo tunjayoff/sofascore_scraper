@@ -1,5 +1,5 @@
 """
-SofaScore API'sinin uç noktaları: her URL şablonu tek yerde (docs/design/02-services.md 2.4).
+SofaScore API'sinin uç noktaları: her URL şablonu tek yerde.
 
 Buradaki her işlev API köküne göre bir YOL döndürür ("/event/123"); kök adres (`API_BASE_URL`) yola yalnızca
 istek katmanında eklenir (sofascore_scraper/client/transport.py: base_url / _full_url). Saf modül: istek atmaz, ayar okumaz.
@@ -28,7 +28,7 @@ ROUNDS = "/unique-tournament/{tournament_id}/season/{season_id}/rounds"
 ROUND_EVENTS = "/unique-tournament/{tournament_id}/season/{season_id}/events/round/{round_number}"
 ROUND_EVENTS_SLUG = ROUND_EVENTS + "/slug/{slug}"
 SEASON_EVENTS_PAGE = "/unique-tournament/{tournament_id}/season/{season_id}/events/{kind}/{page}"
-# Takımın ve oyuncunun maç sayfaları (plan maddesi FX-19; docs/all-sports/endpoints.csv). Oyuncunun `next` sayfası
+# Takımın ve oyuncunun maç sayfaları. Oyuncunun `next` sayfası
 # katalogda yoktur: yalnızca `last` kullanılır.
 TEAM_EVENTS_PAGE = "/team/{team_id}/events/{kind}/{page}"
 PLAYER_EVENTS_PAGE = "/player/{player_id}/events/last/{page}"
@@ -62,7 +62,7 @@ def event_slice(key: str, event_id: Id, sub: str = "") -> str:
 
 def owner_slice(key: str, sub: str = "", **ids: Id) -> str:
     """
-    Maç dışı bir varlığın dilimi (plan maddesi P28): sezon (`tournament_id`, `season_id`), takım (`team_id`),
+    Maç dışı bir varlığın dilimi: sezon (`tournament_id`, `season_id`), takım (`team_id`),
     oyuncu (`player_id`) ya da spor. `key` sofascore_scraper/sports.py'deki dilim anahtarıdır ("standings", "team_rankings", ...).
     Bilinmeyen anahtar ya da eksik kimlik KeyError.
     """
@@ -122,8 +122,7 @@ def search_unique_tournaments(query: str) -> str:
 
 def search_all(query: str, page: int = 0) -> str:
     """
-    Ada göre genel arama (takım, oyuncu, turnuva, ...; plan maddesi FX-19): `/search/all?q=...&page=N`
-    (docs/all-sports/endpoints.csv; örnek research/all_sports/samples/football/search-all__1.json). Sorgu tümüyle
+    Ada göre genel arama (takım, oyuncu, turnuva, ...): `/search/all?q=...&page=N`. Sorgu tümüyle
     kodlanır.
     """
     if isinstance(page, bool) or not isinstance(page, int) or page < 0:

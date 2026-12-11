@@ -2,16 +2,15 @@ import { i18n } from '@/i18n'
 import type { FollowRecord, Job, TournamentHit } from '@/api/v1/schema'
 import { isSeasonList, jobFollows } from '@/screens/jobs/jobText'
 
-/** Follows in words (05-web-ui.md 6.2 to 6.4). */
+/** Follows in words. */
 const t = (key: string, args?: Record<string, unknown>) => i18n.global.t(key, args ?? {})
 
 export const FOLLOW_KINDS = ['tournament', 'team', 'player', 'event'] as const
 export type FollowKind = (typeof FOLLOW_KINDS)[number]
 
 /**
- * Team, player and single-match follows. FX-14a kept them as "coming soon" behind this flag until the API
- * could search them and a download could target them; FX-19 built both, so FX-14b turned it on (the owner
- * decision of 2026-10-06: they work in 3.0.0). The flag stays, so a release can switch them off again.
+ * Team, player and single-match follows. Kept behind this flag while API search and targeted downloads
+ * were being built, then enabled for 3.0.0. The flag stays, so a release can switch them off again.
  */
 export const MORE_FOLLOW_KINDS = true
 
@@ -24,7 +23,7 @@ export function followKindReady(kind: FollowKind): boolean {
 export const MAX_FOLLOW_NAME = 80
 
 /**
- * A name the server accepts for a follow of this kind (FX-26, M4): no line break, ':' or '\\', and for a league
+ * A name the server accepts for a follow of this kind: no line break, ':' or '\\', and for a league
  * no '/' either (its name goes into config/leagues.txt and the 2.x folder names). A team's, a player's or a
  * match's name keeps its '/': doubles in tennis, padel and badminton are "A / B – C / D". Used where the editor
  * fills the name itself (a picked hit, "Follow this match"); what the user types is sent as typed.
@@ -46,8 +45,8 @@ export function followPath(f: Pick<FollowRecord, 'kind' | 'entity_id'>) {
 }
 
 /**
- * "current", "last 2", "all", "3 chosen". For a team or a player the same values are a time window
- * (FX-19): "last 12 months", "last 2 years", "as far back as SofaScore lists".
+ * "current", "last 2", "all", "3 chosen". For a team or a player the same values are a time window:
+ * "last 12 months", "last 2 years", "as far back as SofaScore lists".
  */
 export function seasonsText(seasons: FollowRecord['seasons'] | null | undefined, kind?: string): string {
   const window = kind === 'team' || kind === 'player'
@@ -60,14 +59,14 @@ export function seasonsText(seasons: FollowRecord['seasons'] | null | undefined,
 
 /**
  * Where a search hit is from: the country of a team or a player, the category of a league, in the reader's
- * language (FX-20; FX-24 F12: also SofaScore's regions and own codes). See `placeName`.
+ * language (including SofaScore's regions and own codes). See `placeName`.
  */
 export function hitPlace(h: Pick<TournamentHit, 'country' | 'category'>): string {
   return placeName(h.country?.code ?? h.category?.country_code ?? null, h.country?.name ?? h.category?.name ?? null)
 }
 
 /**
- * Bir takımın milli takım ve kadın takımı olduğu, okurun dilinde (FX-25 F26): ["Milli takım", "Kadın"].
+ * Bir takımın milli takım ve kadın takımı olduğu, okurun dilinde: ["Milli takım", "Kadın"].
  * SofaScore'un söylemediği (null) ya da bilinmeyen bir cinsiyet yazılmaz; erkek takımları ayrıca
  * işaretlenmez (SofaScore'da çoğunluk onlar), aynı adlı kadın takımı "Kadın" ile ayrılır.
  */
@@ -80,7 +79,7 @@ export function hitTraits(h: Pick<TournamentHit, 'gender' | 'national'> | null |
 
 /**
  * SofaScore's places that are no country of ISO 3166 (regions, the home nations, "World"), by the slug of
- * their English name, to the key of their name under `ui.place` (FX-24 F12). SofaScore writes them in
+ * their English name, to the key of their name under `ui.place`. SofaScore writes them in
  * English and gives them no code, or a code of its own (`EN` for England).
  */
 const PLACES: Record<string, string> = {
@@ -166,7 +165,7 @@ function englishCodes(): Map<string, string> {
   return found
 }
 
-/** SofaScore's placeholder for a player without a club, never shown as a team (FX-24 F32). */
+/** SofaScore's placeholder for a player without a club, never shown as a team. */
 const NO_TEAM = ['no team', 'no-team']
 
 /** The team a player plays for, or null: none, or SofaScore's placeholder "No team". */
@@ -175,7 +174,7 @@ export function playerTeam(team: { name?: string | null } | null | undefined): s
   return name && !NO_TEAM.includes(name.toLowerCase()) ? name : null
 }
 
-/** The icon of a search hit's kind (FX-20): a league, a team, a player (also one SofaScore lists as a team). */
+/** The icon of a search hit's kind: a league, a team, a player (also one SofaScore lists as a team). */
 export function kindIcon(kind: string | null | undefined): 'trophy' | 'shield' | 'user' {
   return kind === 'team' ? 'shield' : kind === 'player' ? 'user' : 'trophy'
 }
@@ -185,7 +184,7 @@ const isOdds = (k: unknown) => {
   return key === 'odds' || key.startsWith('odds_') || key.endsWith('_odds')
 }
 
-/** Whether a data selection turns on an odds slice (the "+odds" chip, 6.2). */
+/** Whether a data selection turns on an odds slice (the "+odds" chip). */
 export function hasOdds(slices: FollowRecord['slices']): boolean {
   if (!slices) return false
   const sel = slices as { include?: unknown; enable?: unknown }
@@ -210,8 +209,8 @@ export function lastSyncOf(f: Pick<FollowRecord, 'kind' | 'entity_id'>, jobs: Jo
 }
 
 /**
- * A download that worked on this follow: one naming it (`follows`, FX-13; for a league also `league_id`
- * or a selection of it), or one of every follow (a download without a target; since FX-19 it includes
+ * A download that worked on this follow: one naming it (`follows`; for a league also `league_id`
+ * or a selection of it), or one of every follow (a download without a target, which includes
  * teams, players and single matches). A season list only (`only: "seasons"`) downloads no match.
  */
 export function syncIncludes(f: Pick<FollowRecord, 'kind' | 'entity_id'>, j: Job): boolean {

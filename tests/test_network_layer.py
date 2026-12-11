@@ -214,7 +214,7 @@ def test_no_fixed_pause_in_a_bulk_download(tmp_path):
 
 def test_a_failed_event_request_is_not_retried_per_match(tmp_path, monkeypatch):
     """
-    Maç başına ek deneme döngüsü (1 sn, 2 sn + rastgele aralarla üç deneme) P13'te kalktı: yeniden denemeyi yalnızca
+    Maç başına ek deneme döngüsü (1 sn, 2 sn + rastgele aralarla üç deneme) kalktı: yeniden denemeyi yalnızca
     istek katmanı yapar (MAX_RETRIES, kendi geri çekilmesiyle; tests/characterization/test_pipeline_divergence.py).
     """
     monkeypatch.delenv("SOFASCORE_BREAKER__IGNORE", raising=False)

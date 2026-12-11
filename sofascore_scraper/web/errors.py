@@ -1,5 +1,5 @@
 """
-API v1 hata modeli (docs/design/02-services.md bölüm 6 ve 2.6).
+API v1 hata modeli.
 
 `/api/v1` altındaki her hata aynı gövdeyle döner:
 
@@ -47,7 +47,7 @@ _REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 
 INVALID_REQUEST = "invalid_request"
 STORAGE_ERROR = "storage_error"
-# Deponun kendi iletisi (sofascore_scraper/store/errors.py; FX-25'ten beri İngilizce) yol ve iç ayrıntı taşır. Hata bir
+# Deponun kendi iletisi (sofascore_scraper/store/errors.py; İngilizce) yol ve iç ayrıntı taşır. Hata bir
 # işletim sistemi nedenini taşımıyorsa bu genel ileti kullanılır ve deponun metni `details.store_message`e gider.
 STORAGE_MESSAGE = "The data directory could not be read or written."
 INTERNAL_MESSAGE = "Internal error."

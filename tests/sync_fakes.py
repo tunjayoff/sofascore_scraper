@@ -10,7 +10,7 @@ bağlamın sahtelerine yönlendirir:
   ctx.details    detay aşamasının yüzü (DetailPhase): candidates, pending, fetch, fetch_selected,
                  refresh_due, refresh, breaker_tripped, status_counts, refresh_listener
 
-2.x'te bu yüzler bağlamın `season_fetcher`, `match_fetcher` ve `match_data_fetcher` özellikleriydi (P30'da kalktı).
+2.x'te bu yüzler bağlamın `season_fetcher`, `match_fetcher` ve `match_data_fetcher` özellikleriydi (3.1'de kalktı).
 Gerçek bir ServiceContext (bu adlar olmadan) her işlevin gerçek yoluna gider.
 """
 from __future__ import annotations

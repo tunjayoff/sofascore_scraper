@@ -1,10 +1,10 @@
 """
-Sink'lerin durumu (docs/design/05-web-ui.md 6.13 ve 7.3 G1; plan maddesi P21): yapılandırmadaki her sink'in olay
+Sink'lerin durumu: yapılandırmadaki her sink'in olay
 günlüğünde nereye kadar teslim ettiği, ne kadar geride kaldığı, son hatası ve bıraktığı olaylar.
 
 Yalnızca okur: konumlar `sink_cursors` satırlarından (`Store.streams.cursors`), gecikme günlüğün başından ve
 teslim edilmemiş ilk olayın zamanından, bırakılan olaylar günlükte kalan `system.sink_dropped` olaylarından
-sayılır. Sink'ler yalnızca yapılandırma dosyasından ve ortamdan gelir (karar D11); bu modül sink kurmaz ve
+sayılır. Sink'ler yalnızca yapılandırma dosyasından ve ortamdan gelir; bu modül sink kurmaz ve
 teslim etmez. Adreslerin kimlik bilgisi `redact.mask_webhook_url` ile maskelenir.
 """
 from __future__ import annotations

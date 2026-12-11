@@ -1,18 +1,18 @@
 """
-Planlama: bir maçın neye ihtiyacı olduğu (docs/design/02-services.md 3.2).
+Planlama: bir maçın neye ihtiyacı olduğu.
 
 Kural tek yerdedir ve saftır: `compute_need` bir maçın katalogdaki durumuna (`EventState`: maç satırı ve dilim
 satırları), dilim seçimine ve yenileme politikasına bakar; dosya okumaz, depoya sormaz, saate bakmaz (an
 politikadadır). Depodan durumları okuyan sarmalayıcılar (`event_needs`, `refresh_due_events`) ve sıralama
 (`order_by_need`) da buradadır; işin detay aşaması (sofascore_scraper/services/detail_phase.py) bunları çağırır.
 
-İhtiyaçlar, öncelik sırasıyla (tasarım tablosu; ilk uyan kural kazanır):
+İhtiyaçlar, öncelik sırasıyla (ilk uyan kural kazanır):
 
   full     kayıt yok: maç katalogda yok, ya da olay yükü yok (yalnızca bir listeden biliniyor) ve listedeki durumu
            bitmiş ya da bilinmiyor
   none     yalnızca bir listeden biliniyor ve başlamamış, oynanıyor ya da ertelenmiş / iptal: listeler satırı
-           güncel tutar; maç bitince bir sonraki liste satırı bitmiş gösterir ve maç `full` olur (plan maddesi
-           ST-27: her durumdaki maç saklanır, detayı bitince indirilir)
+           güncel tutar; maç bitince bir sonraki liste satırı bitmiş gösterir ve maç `full` olur (her durumdaki
+           maç saklanır, detayı bitince indirilir)
   refresh  daha yeni bir liste kaydı bayatlamış saydı (`stale`: durum, skor ya da başlangıç zamanı değişmiş);
            önce /event yeniden okunur (eksik dilimler bir sonraki planda)
   none     kayıt açık (oynanıyor, başlamamış ya da durumu bilinmiyor): maç bitince indirilir;
@@ -26,26 +26,26 @@ politikadadır). Depodan durumları okuyan sarmalayıcılar (`event_needs`, `ref
   none     tamam
 
 `refill` iş biriminin dilimleri, maçın eksik olan bütün seçili dilimleridir: tamlık hesabına girmeyen (isteğe
-bağlı) dilimler de (ör. futbolun pregame_form'u, FX-16), maç zaten yeniden okunuyorsa birlikte istenir.
+bağlı) dilimler de (ör. futbolun pregame_form'u), maç zaten yeniden okunuyorsa birlikte istenir.
 
-Doğrulama beklemesi (bulgu F29, `fetch.confirm_empty_after_seconds`, `RefreshPolicy.confirm_after_s`). Bitmiş
+Doğrulama beklemesi (`fetch.confirm_empty_after_seconds`, `RefreshPolicy.confirm_after_s`). Bitmiş
 maçta bir dilimin "veri yok" yanıtı, ikinci bir kesin yanıt onu doğrulayana kadar eksik sayılır (eşik
 `DEFAULT_EMPTY_THRESHOLD`). Doğrulayan istek ilk yanıttan hemen sonra gitmez: tek sayılmış "veri yok" yanıtı
 (`checked_at`) bu süreden gençse dilim o plan için beklemededir (`confirmation_pending`): ne `refill` sebebidir ne
 de başka bir sebeple yeniden okunan maçın iş biriminde istenir. Böylece durdurulup hemen sürdürülen bir iş,
 saniyeler önce saklanan maçları yeniden istemez; aynı işte bir maç iki takipten gelirse ikincisi onu yeniden
 sormaz. Bekleme bir uyku değildir: istek gönderilmez, ortak istek bütçesinden sıra da alınmaz; süre geçtikten
-sonraki ilk indirme doğrular. Sayılmamış "veri yok" (maç oynanırken alınan, FX-27) beklemeye girmez: maç bitince
+sonraki ilk indirme doğrular. Sayılmamış "veri yok" (maç oynanırken alınan) beklemeye girmez: maç bitince
 ilk sayılan yanıtı alır. Süre 0 eski davranıştır (bir sonraki planda doğrulanır).
 
-Dilim seçimi (plan maddesi P27, 02-services.md 3.1). Seçilmeyen dilim hiç istenmez, eksik de sayılmaz;
+Dilim seçimi. Seçilmeyen dilim hiç istenmez, eksik de sayılmaz;
 tamlık yalnızca seçilmiş ve maçın sporunda tamlık hesabına giren dilimlere bakar. Seçim maç maç çözülür
 (`SelectionPolicy`): maçı kapsayan takibin `slices`'ı → `[slices.<spor>]` → `[defaults] slices` → kayıt
 defterinin `default_enabled`'ı. Depodan okuyan sarmalayıcıların ve boru hattının varsayılanı `CONFIGURED`dır:
 etkin ayarlar ve takip tablosu (`configured_policy`). Varsayılan yapılandırmada (`[defaults] slices =
 ["core"]`) seçim bugünkü kayıt defterinin seçimiyle aynıdır.
 
-Liste iş birimleri (`listing`, plan maddesi P14): bir turnuvanın sezon listesi (`season_list_item`: sahibi
+Liste iş birimleri (`listing`): bir turnuvanın sezon listesi (`season_list_item`: sahibi
 turnuva, dilimi `seasons`) ve bir sezonun maç programı (`schedule_item`: sahibi sezon, dilimi `schedule`; tur
 ya da olay sayfaları). Yürütülmeleri sofascore_scraper/services/listing.py'dedir.
 """
@@ -92,7 +92,7 @@ LISTING_SCHEDULE = "schedule"
 _SLICE_OK = "ok"
 _SLICE_EMPTY = "empty"  # son yanıt "veri yok" (Store'un dilim durumu)
 
-# Kapanmış durumlar (docs/design/01-storage.md 8.3): yenileme politikası yalnızca bunlara bakar. Açık olanlar
+# Kapanmış durumlar: yenileme politikası yalnızca bunlara bakar. Açık olanlar
 # (başlamamış, oynanıyor, bilinmiyor) listelerin ve sonraki indirmelerin işidir.
 SETTLED_CLASSES: Tuple[str, ...] = (StatusClass.COMPLETED.value, StatusClass.DECIDED_WITHOUT_PLAY.value,
                                     StatusClass.VOID.value)
@@ -102,7 +102,7 @@ _FINISHED_CLASSES = (StatusClass.COMPLETED.value, StatusClass.DECIDED_WITHOUT_PL
 _WAITING_CLASSES = (StatusClass.NOT_STARTED.value, StatusClass.LIVE.value, StatusClass.VOID.value)
 
 # Durum sınıfından maçın evresi (dilimin `phases`'ı ile karşılaştırılır); bilinmeyen durumda evre yoktur.
-# Ertelenen ya da iptal edilen maç (void) tasarım tablosunda başlamamış maçla aynı satırdadır.
+# Ertelenen ya da iptal edilen maç (void) başlamamış maçla aynı evrededir.
 _PHASES: Dict[str, str] = {
     StatusClass.NOT_STARTED.value: "pre",
     StatusClass.VOID.value: "pre",
@@ -115,7 +115,7 @@ _PHASES: Dict[str, str] = {
 @dataclass(frozen=True)
 class SelectionPolicy:
     """
-    Yapılandırılmış dilim seçimi (02-services.md 3.1, plan maddesi P27): bir maçın seçimi sporuna ve onu
+    Yapılandırılmış dilim seçimi: bir maçın seçimi sporuna ve onu
     kapsayan takibe göre çözülür (`for_event`; sports.resolve_selection).
 
     defaults     [defaults] slices (None: kayıt defterinin `default_enabled`'ı)
@@ -124,7 +124,7 @@ class SelectionPolicy:
                  (API ile eklenenler, origin api)
 
     Bir maçı birden çok takip kapsıyorsa en dar olan kazanır: maç takibi, turnuva takibi, ev sahibi takımın
-    takibi, konuk takımın takibi, sonra maçı getiren oyuncu takibi (`via_events`, FX-19: maçın yükü oyuncuyu
+    takibi, konuk takımın takibi, sonra maçı getiren oyuncu takibi (`via_events`: maçın yükü oyuncuyu
     söylemez; eşitleme oyuncunun listesinden getirdiği maçları `with_follow_events` ile bildirir). Takip seçimi
     vermiyorsa sporun seçimi geçerlidir.
     """
@@ -132,12 +132,12 @@ class SelectionPolicy:
     defaults: Optional[Tuple[str, ...]] = None
     sports: Mapping[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = field(default_factory=dict)
     follows: Mapping[Tuple[str, int], Mapping[str, Any]] = field(default_factory=dict)
-    # [client] odds_provider: sağlayıcı alt anahtarlı dilimlerin (bahis oranları) alt anahtarı (P28)
+    # [client] odds_provider: sağlayıcı alt anahtarlı dilimlerin (bahis oranları) alt anahtarı
     provider: str = sports_registry.DEFAULT_ODDS_PROVIDER
     # [client] odds_country: oranların kaydına yazılan ülke (büyük harf); boş = yazılmaz. Kullanıcı verir, makineden
-    # türetilmez (sahibin kararı, 2026-10-06; plan maddesi FX-15)
+    # türetilmez
     country: str = ""
-    # maç → onu getiren takibin seçimi (oyuncu takibi; FX-19); en son bakılır
+    # maç → onu getiren takibin seçimi (oyuncu takibi); en son bakılır
     via_events: Mapping[int, Mapping[str, Any]] = field(default_factory=dict)
 
     @classmethod
@@ -193,7 +193,7 @@ class SelectionPolicy:
     def with_follow_events(self, kind: str, entity_id: int, event_ids: Iterable[int]) -> "SelectionPolicy":
         """
         Bir takibin (oyuncu) listesinden gelen maçlar o takibin seçimini alır, maçı daha dar bir takip
-        kapsamıyorsa (`follow_for`'un son halkası; FX-19). Takip seçim vermiyorsa politika aynen döner.
+        kapsamıyorsa (`follow_for`'un son halkası). Takip seçim vermiyorsa politika aynen döner.
         """
         chosen = self.follows.get((kind, int(entity_id)))
         if chosen is None:
@@ -219,7 +219,7 @@ class SelectionPolicy:
     def for_owner(self, kind: str, owner_id: int, sport: Optional[str], *,
                   tournament_id: Optional[int] = None) -> SliceSelection:
         """
-        Maç dışı bir sahibin (sezon, takım, oyuncu, spor; P28) seçimi: sahibin kendi takibi (takım, oyuncu), yoksa
+        Maç dışı bir sahibin (sezon, takım, oyuncu, spor) seçimi: sahibin kendi takibi (takım, oyuncu), yoksa
         turnuvasının takibi (sezon), sonra sporun farkı ve varsayılanlar. Sporun sahibi yalnızca sporun seçimini
         alır.
         """
@@ -339,7 +339,7 @@ def selection_for(selection: Any, *, sport: Optional[str], row: Optional["EventR
 @dataclass(frozen=True)
 class WorkItem:
     """
-    Bir iş birimi (02-services.md 3.2): kimin için (`owner`), ne gerekiyor (`need`), hangi dilimler
+    Bir iş birimi: kimin için (`owner`), ne gerekiyor (`need`), hangi dilimler
     ((anahtar, alt anahtar) çiftleri; `refresh` ve `full` için boş: tam çekim sporu öğrenince dilimleri seçer),
     sporu ve `--dry-run`'ın göstereceği neden.
     """
@@ -376,7 +376,7 @@ def slice_missing(info: "SliceInfo", threshold: int = DEFAULT_EMPTY_THRESHOLD) -
 def confirmation_pending(info: "SliceInfo", *, now: Optional[float], wait_s: float,
                          threshold: int = DEFAULT_EMPTY_THRESHOLD) -> bool:
     """
-    Dilimin "veri yok" yanıtı doğrulanmayı bekliyor mu (modül belgesi, F29): son yanıt sayılmış bir "veri yok",
+    Dilimin "veri yok" yanıtı doğrulanmayı bekliyor mu (modül belgesi): son yanıt sayılmış bir "veri yok",
     eşiğe ulaşmamış ve `wait_s` saniyeden genç. now None ya da wait_s <= 0: hiç beklemez. Saftır.
     """
     if now is None or wait_s <= 0 or info.state != _SLICE_EMPTY:
@@ -408,11 +408,11 @@ def unresolved_slice_keys(state: "EventState", selection: Selection = CONFIGURED
                           threshold: int = DEFAULT_EMPTY_THRESHOLD) -> Tuple[str, ...]:
     """
     Tamlık (kapsam) hesabının eksik dilimleri: `missing_slice_keys`, ama bitmiş maçta SofaScore'un son yanıtı
-    "veri yok" olan dilim (durumu `empty`) çözülmüş sayılır (FX-23). Planlayıcı onu yine bir kez daha ister
+    "veri yok" olan dilim (durumu `empty`) çözülmüş sayılır. Planlayıcı onu yine bir kez daha ister
     (eşik `threshold`, iki kesin yanıt: geçici bir 404 kalıcı sayılmasın), ama ilk indirmeden sonra tamlık
     "%0" görünmez: bitmiş tek maçlık bir kupada puan durumu ya da kadro gerçekten yoktur. Bitmemiş maçta kural
     `missing_slice_keys` ile aynıdır. Yalnızca sayılmış yanıt çözer: maç oynanırken alınan "veri yok" sayılmaz
-    (sayaç 0; FX-27 V5), maç bittikten sonraki ilk istek onu sayana kadar dilim çözülmemiş kalır.
+    (sayaç 0), maç bittikten sonraki ilk istek onu sayana kadar dilim çözülmemiş kalır.
     """
     keys = missing_slice_keys(state, selection, threshold=threshold)
     if state.event.status_class not in _FINISHED_CLASSES:
@@ -443,7 +443,7 @@ def wanted_slice_keys(state: "EventState", selection: Selection = CONFIGURED, *,
                                               threshold=threshold))
 
 
-# -- zamanlı dilimler (plan maddesi P28): bahis oranları -------------------------------------------------
+# -- zamanlı dilimler: bahis oranları --------------------------------------------------------------------
 #
 # `max_age`'i olan maç dilimleri (bahis oranları) eksik olmalarına göre değil zamana göre istenir:
 #
@@ -554,7 +554,7 @@ def compute_need(state: Optional["EventState"], selection: Selection, policy: Re
     wait = _confirm_wait(policy)
     if not row.has_event_payload:
         if row.status_class in _WAITING_CLASSES:
-            # Başlamamış maçın oranları (P28): olay yükü henüz yoksa da yalnızca o dilimler istenir
+            # Başlamamış maçın oranları: olay yükü henüz yoksa da yalnızca o dilimler istenir
             return NEED_REFILL if timed_slices_due(state, selection, now=policy.now, threshold=threshold,
                                                    confirm_after_s=wait) else NEED_NONE
         return NEED_FULL
@@ -619,7 +619,7 @@ def schedule_item(tournament_id: int, season_id: int, *, reason: str = "season s
                     reason)
 
 
-# -- maç dışı sahipler (plan maddesi P28) ----------------------------------------------------------------
+# -- maç dışı sahipler -----------------------------------------------------------------------------------
 #
 # Sahibi sezon, takım, oyuncu ya da spor olan dilimler (sofascore_scraper/sports.py OWNER_SLICES) sahip başına tek bir iş
 # biriminde istenir (`need` "owner"), maç başına değil. Sahipler eşitlemenin kapsamından çıkar: kapsamdaki
@@ -675,7 +675,7 @@ def _selects(selection: Any, owners: Iterable[str], keep: Any) -> bool:
 def extras_selected(selection: Selection) -> bool:
     """
     Seçim zamanlı bir maç dilimini (bahis oranları) ya da maç dışı bir dilimi seçiyor mu: hayırsa eşitlemenin
-    P28 aşaması hiçbir şey okumaz ve istemez. CONFIGURED burada yalnızca ayarların politikasıdır.
+    ek veriler aşaması hiçbir şey okumaz ve istemez. CONFIGURED burada yalnızca ayarların politikasıdır.
     """
     selection = resolve_policy(selection)
     return _selects(selection, ("event",), is_timed) or _selects(
@@ -820,8 +820,8 @@ def refresh_due_events(store: "Store", policy: RefreshPolicy, *, tournament_ids:
     """
     İhtiyacı `refresh` olan kayıtlar: önce daha yeni bir listenin çeliştiği (bayat) kayıtlar
     (`Store.events.stale`), sonra kapanmış durumdaki (`SETTLED_CLASSES`) geçici kayıtlardan zamanı gelenler
-    (`Store.events.refresh_candidates`; dizinli sorgu); iki grup da kimlik sırasıyla (docs/design/01-storage.md
-    8.2 kural 3 ve 8.3). Karar `compute_need`'den. tournament_ids: boş = süzgeç yok; maçın turnuvasına bakılır.
+    (`Store.events.refresh_candidates`; dizinli sorgu); iki grup da kimlik sırasıyla. Karar `compute_need`'den.
+    tournament_ids: boş = süzgeç yok; maçın turnuvasına bakılır.
     """
     selection = resolve_policy(selection, store)
     scope = Scope(tournament_ids=tuple(tournament_ids))

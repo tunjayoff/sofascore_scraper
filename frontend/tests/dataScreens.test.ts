@@ -16,8 +16,8 @@ import { callsTo, deferred, flush, json, mockFetch } from './helpers'
 import { axeViolations, change, event, follow, job, mountScreen, page, slice, sport, sportWithOdds, status, summary, v1Error } from './v1'
 
 /**
- * The Data screens (05-web-ui.md 6.2 to 6.7) in their states with a fake API: loading, empty, an error by
- * its code, the 401 token prompt and the 409 of a running job. No test reaches a server or SofaScore.
+ * The Data screens in their states with a fake API: loading, empty, an error by its code, the 401 token
+ * prompt and the 409 of a running job. No test reaches a server or SofaScore.
  */
 const t = i18n.global.t
 let w: VueWrapper
@@ -174,7 +174,7 @@ describe('Follow editor', () => {
     await w.find('[data-testid="editor-query"]').setValue('premier league')
     expect(callsTo(f, 'POST /api/v1/tournaments/search')).toHaveLength(0)
     expect(w.text()).toContain(t('ui.suggest.note'))
-    // Enter / the button: at once, every kind in one search (FX-20); the sport filters what is shown
+    // Enter / the button: at once, every kind in one search; the sport filters what is shown
     await w.find('[data-testid="editor-search"]').trigger('submit')
     await flush()
     expect(body(f, 'POST /api/v1/tournaments/search')).toEqual({ q: 'premier league', sport: null, kinds: ['tournament', 'team', 'player'] })
@@ -190,7 +190,7 @@ describe('Follow editor', () => {
     await flush()
     await w.find('[data-testid="editor-next"]').trigger('click')
     await flush()
-    // 3: data, in one line; the list under "Details" (FX-14a)
+    // 3: data, in one line; the list under "Details"
     const picker = w.find('[data-testid="slice-picker"]')
     expect(picker.find('[data-testid="slice-summary"]').text()).toContain(t('ui.slice.statistics'))
     expect(picker.find('[data-testid="slice-summary"]').text()).toContain(t('ui.slicePicker.oddsOff'))
@@ -328,7 +328,7 @@ describe('Follow detail', () => {
   })
 
   it('the jobs tab lists only syncs that included this follow; the data tab shows the picker', async () => {
-    // FX-14b: the jobs naming this follow come from `?target=`; the downloads of every follow from `?kind=sync`
+    // The jobs naming this follow come from `?target=`; the downloads of every follow from `?kind=sync`
     const syncs = page([job({ id: 'S1', kind: 'sync', spec: { league_id: 17 } }), job({ id: 'S2', kind: 'sync', spec: { league_id: 99 } })])
     const f = mockFetch(
       routes({
@@ -387,7 +387,7 @@ describe('Events', () => {
     ;({ w } = await mountScreen(EventsScreen, '/events'))
     await flush()
     const q = params(f, 'GET /api/v1/events')
-    // FX-28 (M21): played (in progress and finished), newest first; next season's fixtures are one click away
+    // Played (in progress and finished), newest first; next season's fixtures are one click away
     expect(q.getAll('status')).toEqual(['live', 'completed', 'decided_without_play'])
     expect(w.find('[data-when="played"]').attributes('aria-pressed')).toBe('true')
     expect(w.find('[data-class="all"]').attributes('aria-pressed')).toBe('false')
@@ -414,7 +414,7 @@ describe('Events', () => {
     expect([q.get('tournament'), q.get('has'), q.get('q')]).toEqual(['17', 'missing', 'Chelsea'])
     await w.find('[data-class="void"]').trigger('click')
     await flush()
-    // the played switch is the starting choice: Void is added to its statuses (as on a team's page, FX-26)
+    // the played switch is the starting choice: Void is added to its statuses (as on a team's page)
     expect(router.currentRoute.value.query.status).toEqual(['live', 'completed', 'decided_without_play', 'void'])
     expect(params(f, 'GET /api/v1/events').getAll('status')).toEqual(['live', 'completed', 'decided_without_play', 'void'])
     await w.find('[data-sort="start"]').trigger('click')
@@ -528,7 +528,7 @@ describe('Event detail', () => {
     ]),
     'GET /api/v1/events/9100003/odds': list([]),
     'GET /api/v1/changes': page([change()]),
-    // FX-26: saha ve hakem ham olay yükünden değil, başlık bilgilerinin rotasından okunur
+    // Saha ve hakem ham olay yükünden değil, başlık bilgilerinin rotasından okunur
     'GET /api/v1/events/9100003/extra': { data: { note: null, series: null, venue: 'Stamford Bridge', referee: 'M. Oliver' } },
     'GET /api/v1/events/9100003/raw': () =>
       new Response(JSON.stringify({ id: 9100003, venue: { name: 'Stamford Bridge' }, referee: { name: 'M. Oliver' } }), {
@@ -615,7 +615,7 @@ describe('Event detail', () => {
     ;({ w } = await mountScreen(EventDetailScreen, '/events/9100003', '/events/:id'))
     await flush()
     expect(w.find('[data-testid="event-not-found"]').text()).toContain(t('ui.eventDetail.notFound'))
-    // FX-14b: it can be fetched by its number, or followed as a single match
+    // It can be fetched by its number, or followed as a single match
     expect(w.findAll('[data-testid="event-not-found"] a').map((a) => a.attributes('href'))).toEqual(['/follows/new?kind=event&id=9100003', '/events'])
     expect(w.find('[data-testid="fetch-unknown"]').text()).toBe(t('ui.eventDetail.fetchIt'))
     w.unmount()

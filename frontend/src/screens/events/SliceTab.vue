@@ -15,7 +15,7 @@ import IncidentsView from './views/IncidentsView.vue'
 import { FRIENDLY_SPORTS } from './eventText'
 
 /**
- * The Statistics, Line-ups and Incidents tabs (6.6, decision 6): a friendly view of the stored payload for
+ * The Statistics, Line-ups and Incidents tabs: a friendly view of the stored payload for
  * football, basketball and tennis; the raw tree for every other sport. A slice that is not stored says why
  * (no data at SofaScore, failed, not selected) with its state badge.
  */

@@ -1,5 +1,5 @@
 """
-Uygulama içi zamanlayıcı (sofascore_scraper/jobs/scheduler.py; plan maddesi P29). Tümü çevrimdışı ve sahte saatle.
+Uygulama içi zamanlayıcı (sofascore_scraper/jobs/scheduler.py). Tümü çevrimdışı ve sahte saatle.
 
   * tetikleyiciler: aralık (`every`) ve cron; kaçan anların birleştirilmesi;
   * görevlerin denetimi: bilinmeyen `run` adı ve seçenek reddedilir;
@@ -243,8 +243,8 @@ def test_a_due_task_is_submitted_as_an_ordinary_background_job_of_the_scheduler(
     submitted = jobs.submitted[0]
     assert submitted["kind"] is JobKind.SYNC and submitted["background"] is True
     assert submitted["origin"].face == "scheduler" and submitted["origin"].pid
-    assert submitted["spec"] == {"league_id": 17, "selections": [], "follows": [], "only": None, "event_ids": []}  # the fields of the API body (FX-20)
-    assert submitted["payload"] is None  # 2.x arayüzünün iş kartı başlığı 3.1'de yazılmaz (P30)
+    assert submitted["spec"] == {"league_id": 17, "selections": [], "follows": [], "only": None, "event_ids": []}  # the fields of the API body
+    assert submitted["payload"] is None  # 2.x arayüzünün iş kartı başlığı 3.1'de yazılmaz
     assert submitted["on_change"] is not None and changes == [1]
     state = sched.states()[0]
     assert (state.last_run_at, state.next_run_at) == (at(2026, 10, 3, 11, 0), at(2026, 10, 3, 12, 0))
@@ -447,7 +447,7 @@ def test_the_backup_task_writes_a_backup(monkeypatch: pytest.MonkeyPatch) -> Non
     assert (plan.kind, plan.spec) == (JobKind.BACKUP, {"scope": "data", "include_env": False})
     outcome = plan.body(SimpleNamespace(id="job-1"))
     assert (seen["store"], seen["scope"], seen["include_secrets"]) == ("store", "data", False)
-    assert seen["job_id"] == "job-1"  # yedekteki iş geçmişinde bu iş bitmiş görünür (FX-23, F30)
+    assert seen["job_id"] == "job-1"  # yedekteki iş geçmişinde bu iş bitmiş görünür
     assert any(path.endswith("league_sports.json") for path in seen["config_files"])
     assert outcome.result == {"backup": {"name": "b.tar.gz", "scope": "data", "with_env": False, "bytes": 10,
                                          "format": "v3"}}
@@ -703,7 +703,7 @@ def test_the_two_scheduler_flags_exclude_each_other(cli: CliRunner, server: Fake
     assert run.exit_code == 2 and server.calls == []
 
 
-# === `every` iş geçmişinden; geçmişin budanması (plan maddesi FX-15) ====================================
+# === `every` iş geçmişinden; geçmişin budanması ==========================================================
 
 
 def _history_job(manager: JobManager, spec: Dict[str, Any], *, kind: JobKind = JobKind.SYNC,
@@ -736,7 +736,7 @@ def test_an_every_task_counts_from_its_last_run_in_the_job_history(job_store: Jo
 
 def test_an_every_task_whose_interval_passed_while_the_server_was_off_runs_once_at_start() -> None:
     jobs = FakeJobs(finish_at_once=True)
-    # a record of before FX-20 (the service's spec, `mode`) still counts as the task's last run
+    # a legacy spec record (using `mode`) still counts as the task's last run
     spec = {"mode": "refresh", "league_id": None, "selections": []}
     stamp = "2026-10-03T08:00:00+00:00"
     old = SimpleNamespace(id="old", kind=JobKind.REFRESH, spec=spec, origin=SimpleNamespace(face="scheduler"),

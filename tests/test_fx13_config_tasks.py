@@ -1,5 +1,5 @@
 """
-`ssc config validate` ve `describe config` zamanlayıcının görevlerini bilir (plan maddesi FX-13; P29'un notu): bir
+`ssc config validate` ve `describe config` zamanlayıcının görevlerini bilir: bir
 `[[schedule.task]]`in bilinmeyen `run` adı, seçeneği ya da bozuk cron ifadesi `serve` başlamadan, `config validate`
 ile de `config_invalid`dir (çıkış kodu 2); `describe config` geçerli `run` adlarını seçenekleriyle listeler.
 """

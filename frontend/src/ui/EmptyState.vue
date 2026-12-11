@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import UiIcon, { type UiIconName } from '@/ui/UiIcon.vue'
 
-/** Icon, one sentence, one action (4.7). Every list passes its own text. */
+/** Icon, one sentence, one action. Every list passes its own text. */
 withDefaults(defineProps<{ icon?: UiIconName; title: string; text?: string }>(), { icon: 'info', text: '' })
 </script>
 

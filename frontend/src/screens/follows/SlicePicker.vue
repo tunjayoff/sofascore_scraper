@@ -14,10 +14,10 @@ import SliceChecklist from './SliceChecklist.vue'
 import { costPerMatch, followChosen, ownerOf, sectionOf, type Selection } from './sliceSelection'
 
 /**
- * The data a follow downloads (6.3 step 3, decision 4; FX-14b). One readable line says what is fetched for
+ * The data a follow downloads (step 3). One readable line says what is fetched for
  * each match, whether betting odds are on, and the request cost per match. Editable (`editable`), the
  * follow chooses between "Use the defaults for <sport>" (`slices: null`) and "Choose for this follow"
- * (`{include: [...]}`, P27), and the grouped checklist of `GET /sports/{slug}` starts from the defaults'
+ * (`{include: [...]}`), and the grouped checklist of `GET /sports/{slug}` starts from the defaults'
  * ticks (`selected`). Read-only, "Details" opens the same checklist without controls. A follow kept with
  * enable/disable changes (config file, `ssc follows add`) is shown resolved; choosing writes `include`.
  */

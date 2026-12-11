@@ -1,5 +1,5 @@
 """
-Store satırlarından normalleştirilmiş şema v1 kayıtlarına eşleyiciler (docs/design/04-schema-v1.md).
+Store satırlarından normalleştirilmiş şema v1 kayıtlarına eşleyiciler (docs/schema-v1.md).
 
 Girdi katalog satırıdır, yük değil: bir yükten skorun ve durum sınıfının okunduğu tek yer
 sofascore_scraper/store/derive.py'dir (`scores_json`, `status_class`), burası o satırı sözleşmenin biçimine çevirir.
@@ -9,7 +9,7 @@ adlarını taşıyan sözlükleri kabul eder.
 
 Saf işlevler: disk, veritabanı, ağ ve saat yoktur; ayar okunmaz. Politika değeri olan yenileme penceresi
 çağırandan gelir (`refresh_window_s`). Bu modül sofascore_scraper.store'u çalışma anında içe aktarmaz (alan modülleri
-kendilerinden yukarıdaki hiçbir şeyi içe aktarmaz; docs/design/02-services.md 2.1, madde 4).
+kendilerinden yukarıdaki hiçbir şeyi içe aktarmaz).
 """
 from __future__ import annotations
 
@@ -70,7 +70,7 @@ DEFAULT_REFRESH_WINDOW_S = DEFAULT_REFRESH_WINDOW_HOURS * 3600.0
 SETTLEMENT_OPEN = "open"
 SETTLEMENT_PROVISIONAL = "provisional"
 SETTLEMENT_FINAL = "final"
-# Bitmiş sayılan sınıflar: yalnızca bunlarda "geçici / kesin" ayrımı yapılır (01-storage.md 8.3)
+# Bitmiş sayılan sınıflar: yalnızca bunlarda "geçici / kesin" ayrımı yapılır
 TERMINAL_CLASSES = frozenset({StatusClass.COMPLETED.value, StatusClass.DECIDED_WITHOUT_PLAY.value,
                               StatusClass.VOID.value})
 
@@ -281,7 +281,7 @@ def participant_from_row(row: Union["ParticipantRow", RowLike]) -> Optional[Part
 def _periods(sheet: Mapping[str, Any]) -> Tuple[PeriodScore, ...]:
     """`periods` çizelgesi ({"period2": [38, 33], ...}) → sıra numaralı liste."""
     raw = sheet.get("periods")
-    # Basketbolun iki yarısı period2/period4'te gelir; öteki sporların yarıları period1/period2'de (SP-1)
+    # Basketbolun iki yarısı period2/period4'te gelir; öteki sporların yarıları period1/period2'de
     halves = sheet.get("format") == "halves" and isinstance(raw, dict) and not {"period1", "period3"} & set(raw)
     found: List[PeriodScore] = []
     for key, value in (raw.items() if isinstance(raw, dict) else ()):
@@ -300,7 +300,7 @@ def _periods(sheet: Mapping[str, Any]) -> Tuple[PeriodScore, ...]:
 
 def _sets(sheet: Mapping[str, Any]) -> Tuple[SetScore, ...]:
     """
-    Tenisin `games` listesi ya da öteki set sporlarının numaralı `sets` sözlüğü ({"4": [9, 6]}; SP-2) ile
+    Tenisin `games` listesi ya da öteki set sporlarının numaralı `sets` sözlüğü ({"4": [9, 6]}) ile
     `tiebreaks` sözlüğü ({"1": [7, 5]}) → set listesi.
     """
     games = sheet.get("games")
@@ -433,7 +433,7 @@ def aggregate_from_row(row: Union["EventRow", RowLike]) -> Optional[Aggregate]:
 def settlement(*, has_event_payload: bool, status_class: str, observed_at: Optional[int],
                start_ts: Optional[int], refresh_window_s: float = DEFAULT_REFRESH_WINDOW_S) -> str:
     """
-    Kaydın kesinliği (docs/design/01-storage.md 8.3, ST-27 sonrası kural):
+    Kaydın kesinliği:
 
       open         `/event/{id}` yükü yok, ya da durum sınıfı bitmiş değil (not_started, live, unknown)
       provisional  bitmiş; gözlem ve başlangıç zamanı var; gözlem, başlangıç + pencereden önce yapılmış
@@ -603,7 +603,7 @@ def change_from_row(row: "ChangeRow") -> Change:
 def log_event_from_record(record: "StreamRecord") -> LogEvent:
     """
     `StreamRecord` → LogEvent (`sofascore.event/1` zarfı). `data` üreticinin yazdığı haliyle taşınır
-    (docs/design/04-schema-v1.md, "LogEvent data").
+    (docs/schema-v1.md, "LogEvent data").
     """
     data = record.data if isinstance(record.data, Mapping) else {}
     return LogEvent(
@@ -619,7 +619,7 @@ def log_event_from_record(record: "StreamRecord") -> LogEvent:
     )
 
 
-# --- bahis oranları ve puan durumu (plan maddesi P28) ---------------------------------------------------
+# --- bahis oranları ve puan durumu ----------------------------------------------------------------------
 #
 # Bu iki eşleyici yükü okur: türetme katmanı (sofascore_scraper/store/derive.py) oranları ve puan durumunu dizinlemez, durum
 # sınıfı ve skor gibi tek bir okuyucusu yoktur. Yük beklenen biçimde değilse eşleyici hata fırlatmaz: tanımadığı
@@ -694,7 +694,7 @@ def odds_from_payload(event_id: int, key: str, payload: Any, *, provider_id: Opt
         markets = [market for market in (_odds_market(item, str(label)) for label, item in featured.items())
                    if market is not None]
     provider = _int(provider_id)
-    # Sağlayıcının adı yerleşik tablodan (B4, sports.ODDS_PROVIDERS); tabloda olmayan kimlik adsız kalır (null).
+    # Sağlayıcının adı yerleşik tablodan (sports.ODDS_PROVIDERS); tabloda olmayan kimlik adsız kalır (null).
     known = odds_provider(provider) if provider is not None else None
     return Odds(event_id=int(event_id), key=key, provider_id=provider, provider_name=known.name if known else None,
                 fetched_at_utc=utc_text(fetched_at), markets=tuple(markets))

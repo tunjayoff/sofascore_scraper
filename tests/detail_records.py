@@ -1,5 +1,5 @@
 """
-Saklanan maç kayıtlarını testler için elle değiştiren yardımcılar (plan maddesi ST-21).
+Saklanan maç kayıtlarını testler için elle değiştiren yardımcılar.
 
 İndirici maçları Store'a, v3 düzenine yazar (`v3/events/.../<id>/`: manifest + `<dilim>.json.gz`). Eskiden
 testler bir kaydın durumunu dosyasını silerek ya da düzenleyerek kurardı (`h2h.json`'ı silmek, `observation.json`'ı

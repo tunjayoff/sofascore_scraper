@@ -14,9 +14,8 @@ import { callsTo, deferred, flush, json, mockFetch } from './helpers'
 import { axeViolations, job, mountScreen, status, summary, useFakeES, v1Error } from './v1'
 
 /**
- * The screens of Operations and System (05-web-ui.md 6.10, 6.11, 6.13, 6.14): each in its states (loading,
- * empty, error by code, the 401 token prompt, the 409 of a running job) with a fake API. No test reaches a
- * server or SofaScore.
+ * The screens of Operations and System: each in its states (loading, empty, error by code, the 401 token
+ * prompt, the 409 of a running job) with a fake API. No test reaches a server or SofaScore.
  */
 const t = i18n.global.t
 let w: VueWrapper
@@ -99,7 +98,7 @@ describe('Exports', () => {
     await w.findAll('button').find((b) => b.text().includes(t('ui.exports.new')))!.trigger('click')
     await flush()
     const dialog = w.find('[role="dialog"]')
-    // FX-14b: normalized data can be chosen now; without pyarrow its Parquet choice says why it is off
+    // Normalized data can be chosen now; without pyarrow its Parquet choice says why it is off
     expect(dialog.find('input[value="normalized"]').attributes('disabled')).toBeUndefined()
     await dialog.find('input[value="normalized"]').setValue(true)
     expect(dialog.text()).toContain(t('ui.exports.dialog.noParquet'))
@@ -246,7 +245,7 @@ describe('Backups', () => {
     expect(body(f, 'POST /api/v1/jobs', 1).spec).toEqual({ name: backup().name, force: true, dry_run: true })
     expect(w.find('[data-testid="restore-replaced"]').text()).toBe(t('ui.restore.wouldMove', { what: 'v3' }))
     await w.find('[data-testid="next"]').trigger('click')
-    // FX-14b: the restore runs here after the typed word; the server command stays as the other way
+    // The restore runs here after the typed word; the server command stays as the other way
     expect(w.find('[role="dialog"]').text()).toContain(`ssc backup restore ${backup().name} --force --yes`)
     expect(w.find('[role="dialog"]').text()).toContain(t('ui.restore.runsHere'))
     expect(w.find('[data-testid="restore-run"]').attributes('disabled')).toBeDefined()
@@ -284,7 +283,7 @@ describe('Maintenance', () => {
     const dialog = w.find('[role="alertdialog"]')
     expect(dialog.text()).toContain(t('ui.maintenance.clear.kept'))
     expect(w.find('[data-testid="confirm"]').attributes('disabled')).toBeDefined()
-    // the word to type is the shown word of the user's language, not the scope's key (FX-14a)
+    // the word to type is the shown word of the user's language, not the scope's key
     expect(dialog.text()).toContain(t('ui.confirm.typeWord', { word: 'DELETE' }))
     await dialog.find('input').setValue('seasons')
     expect(w.find('[data-testid="confirm"]').attributes('disabled')).toBeDefined()

@@ -147,7 +147,7 @@ export interface CertificateName {
 
 /**
  * A change (schema v1 Change); with `include=names` also the participant names the catalog has for its event
- * now (FX-13). The model keeps the name of the schema record: it is the `Change` of the generated client types.
+ * now. The model keeps the name of the schema record: it is the `Change` of the generated client types.
  */
 export interface Change {
   /** Sequence number of the change log. Increases by one per change; pass the last one seen to read the next changes. */
@@ -282,7 +282,7 @@ export interface DataSummary {
   /** Set when the catalog does not describe the files; the counts are then partial. */
   catalog_rebuild_reason?: string | null
   tournaments: TournamentSummary[]
-  /** Every follow, in the order of the follows list, with its counts (F23). */
+  /** Every follow, in the order of the follows list, with its counts. */
   follows?: FollowSummary[]
   disk?: DiskSummary | null
   /** Null when `ssc migrate` never ran. */
@@ -349,7 +349,7 @@ export interface Event {
 
 /**
  * What SofaScore says about an event beyond the schema v1 Event, read from its stored event payload: the match
- * page's header and overview show it (FX-26). Every field is null when the payload does not give it.
+ * page's header and overview show it. Every field is null when the payload does not give it.
  */
 export interface EventExtra {
   /** SofaScore's note on the result, as given (in English), for example `India beat West Indies by 8 wickets` (cricket). */
@@ -606,8 +606,8 @@ export interface FollowResponse {
 }
 
 /**
- * Counts of one follow (F23): its stored events, the finished ones and the finished ones with a stored event
- * payload. One rule for every kind (FX-26): coverage is `finished_details / finished`; an event not played yet
+ * Counts of one follow: its stored events, the finished ones and the finished ones with a stored event
+ * payload. One rule for every kind: coverage is `finished_details / finished`; an event not played yet
  * is not missing.
  */
 export interface FollowSummary {
@@ -1085,7 +1085,7 @@ export interface SeasonCounts {
   details: number
   /** Finished events with details and no missing slice. */
   complete: number
-  /** complete / finished_details in percent, two decimals; 0 without finished events with details. An event not played yet cannot miss its statistics or line-ups: it is not counted (FX-26). */
+  /** complete / finished_details in percent, two decimals; 0 without finished events with details. An event not played yet cannot miss its statistics or line-ups: it is not counted. */
   completion_rate: number
   /** Slice to the number of finished events with details that miss it. */
   missing: Record<string, number>
@@ -1176,7 +1176,7 @@ export interface Setting {
   secret: boolean
 }
 
-/** How a setting can be changed (05-web-ui.md G4). One row per setting, in the order of `settings`. */
+/** How a setting can be changed. One row per setting, in the order of `settings`. */
 export interface SettingMetadata {
   /** `section.key`, as in the config file. */
   key: string
@@ -1696,7 +1696,7 @@ export interface TournamentSummary {
   coverage: number
   /** Newest change of a stored payload. */
   last_update_utc?: string | null
-  /** Finished events with a stored event payload. A follow's coverage is finished_details / finished: an event not played yet is not missing (FX-26). */
+  /** Finished events with a stored event payload. A follow's coverage is finished_details / finished: an event not played yet is not missing. */
   finished_details?: number
 }
 

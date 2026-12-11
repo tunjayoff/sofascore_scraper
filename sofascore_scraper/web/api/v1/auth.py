@@ -1,5 +1,5 @@
 """
-API v1: oturum (docs/design/02-services.md bölüm 6 ve 6.1; plan maddesi P21).
+API v1: oturum.
 
     GET  /api/v1/auth           belirteç gerekiyor mu, bu çağıran onu taşıyor mu
     POST /api/v1/auth/login     {"token": "..."}: belirteç doğruysa oturum cookie'sini kurar
@@ -14,7 +14,7 @@ istekle gönderilmez). Belirtecin kendisi cookie'ye ya da log'a yazılmaz.
 
 Başarısız giriş sınırı (`deps.attempt_limiter`) eski giriş yoluyla ve yanlış `Authorization: Bearer`
 başlıklarıyla ortaktır. Kilit sürerken gelen giriş değerlendirilmez: 401 `unauthorized`,
-`details.reason = "too_many_attempts"` ve `Retry-After` (v1'in kilit yanıtı, bölüm 6). Yanlış belirteç 401
+`details.reason = "too_many_attempts"` ve `Retry-After` (v1'in kilit yanıtı). Yanlış belirteç 401
 `unauthorized`, `details.reason = "invalid_token"`.
 """
 from __future__ import annotations

@@ -501,7 +501,7 @@ def test_two_statements_without_separator_fail_as_one_migration_error(tmp_path):
 
 @pytest.mark.usefixtures("first_migration_only")
 def test_migration_is_safe_to_run_again_after_its_statements_were_applied(tmp_path):
-    """Betik çalışmış ama sürüm yükselmemiş bir dosya (bölüm 7.3): ADD COLUMN ve CREATE yeniden hata vermez."""
+    """Betik çalışmış ama sürüm yükselmemiş bir dosya: ADD COLUMN ve CREATE yeniden hata vermez."""
     path = tmp_path / "state.db"
     StateDb(path).close()
     conn = sqlite3.connect(path)

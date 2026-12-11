@@ -1,9 +1,8 @@
 """
 Yenileme politikası: bitmiş bir maçın kaydı, başlangıcından `refresh.window_hours` geçene kadar geçicidir.
 
-Dayanak: docs/status-matrix/README.md "Geriye dönük: bitiş sonrası güncellemeler" (alt lig basketbolda
-nihai skor başlangıçtan 66,4 sa sonrasına kadar değişti). `changes` önceki değeri vermediği için
-değişimin kendisi değişiklik günlüğüne eski ve yeni değeriyle yazılır.
+Gözlemlere göre alt lig basketbolda nihai skor başlangıçtan 66,4 sa sonrasına kadar değişebiliyor.
+`changes` önceki değeri vermediği için değişimin kendisi değişiklik günlüğüne eski ve yeni değeriyle yazılır.
 
 Ayarlar (`[refresh]`) ayar yükleyicisinden çağrı anında okunur; 2.x'in REFRESH_* adları 3.1'de okunmaz.
 """
@@ -44,7 +43,7 @@ def refresh_min_interval_hours() -> float:
 def confirm_empty_after_seconds() -> float:
     """
     `fetch.confirm_empty_after_seconds`: bitmiş maçta bir dilimin "veri yok" yanıtını doğrulayan istek ilk
-    yanıttan en az bu kadar saniye sonra gider (bulgu F29); 0 beklemez. Çağrı anında okunur.
+    yanıttan en az bu kadar saniye sonra gider; 0 beklemez. Çağrı anında okunur.
     """
     from sofascore_scraper.config import loader
 

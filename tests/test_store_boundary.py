@@ -8,14 +8,14 @@ Store sınırı: DATA_DIR'e yalnızca sofascore_scraper/store/ dokunur.
   çalışma zamanı   tests/conftest.py'deki denetim kancası, testler koşarken test veri dizinine sofascore_scraper/store/
                    dışından yapılan erişimleri kaydeder; buradaki testler onları oturumun sonunda değerlendirir.
 
-İkisi de katıdır (ST-28): her ihlal testi düşürür. Ratchet (tests/store_boundary/baseline/) geçiş boyunca
+İkisi de katıdır: her ihlal testi düşürür. Ratchet (tests/store_boundary/baseline/) geçiş boyunca
 bugünkü ihlalleri tutuyordu; son satırları giderildi ya da aşağıdaki iki listeden birine gerekçesiyle girdi:
 
   FS_ALLOWLIST       DATA_DIR dışındaki dosyalara meşru olarak dokunan modüller (yapılandırma, .env, loglar,
                      statik dosyalar). Muafiyet yalnızca statik dosya sistemi kuralını kapsar; içe aktarma kuralı
                      ve çalışma zamanı denetimi bu modüller için de geçerlidir.
-  NAMED_EXCEPTIONS   DATA_DIR'e Store'un dışından dokunmasına bugün izin verilen tek tek işlevler, gerekçesi ve
-                     onu kaldıracak maddeyle. İstisna işlevin bütün erişimlerini (statik ve çalışma zamanı)
+  NAMED_EXCEPTIONS   DATA_DIR'e Store'un dışından dokunmasına bugün izin verilen tek tek işlevler, gerekçesiyle.
+                     İstisna işlevin bütün erişimlerini (statik ve çalışma zamanı)
                      kapsar; içe aktarma kuralını kapsamaz. Artık görülmeyen bir istisna da testi düşürür
                      (statik: kaynakta; çalışma zamanı: yalnızca bütün test paketi koşarken).
 
@@ -42,7 +42,7 @@ import conftest
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC_DIR = ROOT / "sofascore_scraper"
-# ST-28'e kadar ratchet'in dizini; artık var olmamalı (test_the_ratchet_baseline_is_gone)
+# Geçiş dönemindeki ratchet dizini; artık var olmamalı (test_the_ratchet_baseline_is_gone)
 BASELINE_DIR = Path(__file__).resolve().parent / "store_boundary" / "baseline"
 MODULE_SCOPE = "<module>"
 IMPORT_PREFIX = "import "
@@ -75,7 +75,7 @@ FS_ALLOWLIST: Dict[str, str] = {
     "sofascore_scraper/web/openapi.py": "API v1 OpenAPI anlık görüntüsü (docs/api/openapi-v1.json; geliştirici aracı, ST-28)",
 }
 
-# Store'un dışından DATA_DIR'e dokunmasına izin verilen işlevler: (modül, işlev) -> gerekçe ve kaldıracak madde.
+# Store'un dışından DATA_DIR'e dokunmasına izin verilen işlevler: (modül, işlev) -> gerekçe.
 # Muaf bir modüldeki işlev yalnızca çalışma zamanında görülür (statik denetim o modülün dosya çağrılarına bakmaz).
 NAMED_EXCEPTIONS: Dict[Tuple[str, str], str] = {
     ("sofascore_scraper/doctor.py", "_dir_state"):
@@ -580,7 +580,7 @@ def test_named_exceptions_name_real_functions_with_a_reason():
 
 
 def test_the_ratchet_baseline_is_gone():
-    """ST-28: denetimler katı. Ratchet dizini geri gelirse hiçbir şey onu okumaz; yanlış bir güvence verirdi."""
+    """Denetimler katı. Ratchet dizini geri gelirse hiçbir şey onu okumaz; yanlış bir güvence verirdi."""
     assert not BASELINE_DIR.parent.exists(), f"{BASELINE_DIR.parent}: ratchet ST-28'de kaldırıldı"
 
 

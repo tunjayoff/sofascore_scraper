@@ -5,9 +5,9 @@ API v1: okuma kaynakları. Tümü çevrimdışı; veri dizini `tests/store_fixtu
   * `/events`: süzgeçler (spor, turnuva, sezon, yarışmacı, durum sınıfı, tarih, detay, ad, takip), iki sıra,
     imleçle sayfalama, istenirse maç başına dilim özeti;
   * `/events/{id}`, dilimleri, tek dilim yüküyle, bahis oranları;
-  * `/tournaments`, `/tournaments/{id}`, sezonları (FX-13: sezon başına sayımlar), `/seasons/{id}` ve sezon
+  * `/tournaments`, `/tournaments/{id}`, sezonları (sezon başına sayımlar), `/seasons/{id}` ve sezon
     dilimleri;
-  * `/changes`: kendi sıra numarasıyla, iki yönde, süzgeçlerle (FX-13: spor ve "geri düştü"), maçın adlarıyla.
+  * `/changes`: kendi sıra numarasıyla, iki yönde, süzgeçlerle (spor ve "geri düştü"), maçın adlarıyla.
 
 Ham yük rotaları tests/test_api_raw.py'dedir.
 """
@@ -326,7 +326,7 @@ def test_the_counts_of_each_season(store: Store) -> None:
 def test_one_tournament_and_its_seasons(store: Store) -> None:
     error(client.get("/api/v1/tournaments/999999"), 404, "not_found")
     seasons = data(client.get(f"/api/v1/tournaments/{PL}/seasons"))
-    # FX-13: sayımlar yalnızca `include=counts` ile; yoksa alan null (olay listesinin `slices_summary`si gibi)
+    # Sayımlar yalnızca `include=counts` ile; yoksa alan null (olay listesinin `slices_summary`si gibi)
     assert seasons == [{**schema.season_from_row(row).to_dict(), "counts": None}
                        for row in store.entities.seasons(PL)]
     assert [s["id"] for s in seasons] == [96668, 76986, 61627]
@@ -368,7 +368,7 @@ def test_changes_by_sequence_number(store: Store) -> None:
     found = data(client.get("/api/v1/changes"))
     assert found == [schema.change_from_row(row).to_dict() for row in rows]
 
-    # FX-13: `include=names` ile her satır maçın katalogdaki yarışmacı adlarını da taşır (bilinmeyen maçta null)
+    # `include=names` ile her satır maçın katalogdaki yarışmacı adlarını da taşır (bilinmeyen maçta null)
     def names(event_id: int) -> Dict[str, Any]:
         event = store.events.get(event_id)
         return {"home_name": event.home_name if event else None, "away_name": event.away_name if event else None}

@@ -17,7 +17,7 @@ Yüzler: web yüzü (`sofascore_scraper/web`) yalnızca servisleri, iş
 modelini, ayarları ve hata tablosunu içe aktarır (`sofascore_scraper.services`, `sofascore_scraper.jobs`, `sofascore_scraper.config`, `sofascore_scraper.errors`) ve
 kendi paketini. Bugün servisi olmayan şeyler için başka modüller de içe aktarılır; her biri `WEB_ALSO_IMPORTS`
 listesindedir, nedeniyle. Liste bir mandaldır: listede olmayan bir modül testi düşürür, artık içe aktarılmayan
-bir girdi de (liste yalnızca küçülür; P30 eski rotalarla birlikte çoğunu siler). CLI yüzü (`sofascore_scraper/cli`) P19'undur.
+bir girdi de (liste yalnızca küçülür). CLI yüzü (`sofascore_scraper/cli`) da yalnızca bu katmanları içe aktarır.
 """
 from __future__ import annotations
 
@@ -191,7 +191,7 @@ WEB_DIR = ROOT / "sofascore_scraper" / "web"
 FACE_MAY_IMPORT = frozenset({"sofascore_scraper.services", "sofascore_scraper.jobs", "sofascore_scraper.config", "sofascore_scraper.errors"})
 
 # Web yüzünün bugün içe aktardığı başka modüller ve nedeni. Bir girdi, servisi geldiğinde silinir (2.x'in
-# `/api` yollarının girdileri P30'la gitti).
+# `/api` yollarının girdileri 3.1'de kalktı).
 WEB_ALSO_IMPORTS: Dict[str, str] = {
     "sofascore_scraper.store": "hata sınıfları (StoreError, LeaseHeld, JobStoreConflict ...), iş deposu ve "
                  "`open_store`: rotalar depoyu açıp servise verir (deps.store)",
@@ -252,7 +252,7 @@ def test_the_web_face_has_no_terminal_ui_and_no_writer():
 
 
 def test_the_web_routes_package_is_gone():
-    """2.x'in rotaları yoktur: sofascore_scraper/web/routes, web/fetch_job.py (P21) ve web/api/legacy.py (P30)."""
+    """2.x'in rotaları yoktur: sofascore_scraper/web/routes, web/fetch_job.py ve web/api/legacy.py."""
     assert not (WEB_DIR / "routes").exists() and not (WEB_DIR / "fetch_job.py").exists()
     assert not (WEB_DIR / "api" / "legacy.py").exists()
 

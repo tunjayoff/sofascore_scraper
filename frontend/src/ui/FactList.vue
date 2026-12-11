@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Label/value pairs (4.7) for detail pages and Health. Each item is a label and a value; a value can be
+ * Label/value pairs for detail pages and Health. Each item is a label and a value; a value can be
  * given through the slot `value-<key>` instead of `value`.
  */
 defineProps<{ items: { key: string; label: string; value?: string | number | null; mono?: boolean }[] }>()

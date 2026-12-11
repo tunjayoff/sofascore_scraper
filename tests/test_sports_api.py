@@ -1,6 +1,6 @@
 """
 GET /api/v1/sports: kayıt defterinin (sofascore_scraper/sports.py) salt okunur görünümü. 2.x'in `/api/sports` yolu
-3.1'de kalktı (P30); buradaki denetimler maç detayı dilimlerinin o yolun gösterdiği dört alanıdır.
+3.1'de kalktı; buradaki denetimler maç detayı dilimlerinin o yolun gösterdiği dört alanıdır.
 """
 from typing import Any, Dict, List
 
@@ -10,9 +10,9 @@ from sofascore_scraper import sports
 from sofascore_scraper.web.app import app
 
 REGISTERED = ("football", "basketball", "tennis", "american-football", "aussie-rules", "ice-hockey", "handball",
-              "rugby", "futsal", "minifootball", "floorball",  # SP-1: + sekiz periyot sporu
-              "volleyball", "badminton", "table-tennis", "padel", "snooker",  # SP-2: + beş set sporu
-              "baseball", "cricket", "esports", "darts", "mma")  # SP-3: + beş B sınıfı spor
+              "rugby", "futsal", "minifootball", "floorball",  # + sekiz periyot sporu
+              "volleyball", "badminton", "table-tennis", "padel", "snooker",  # + beş set sporu
+              "baseball", "cricket", "esports", "darts", "mma")  # + beş B sınıfı spor
 COMMON_KEYS = ("statistics", "team_streaks", "pregame_form", "h2h", "lineups", "incidents")
 FIELDS = ("key", "path", "required", "default_enabled")
 
@@ -39,7 +39,7 @@ def test_api_lists_sports_and_their_slices():
         "i18n_key": "sport.football",
         "score_family": "football",
         "slices": [
-            # FX-16: pregame_form istenir ama tamlığa girmez
+            # pregame_form istenir ama tamlığa girmez
             {"key": k, "path": sports.get_slice(k).path, "required": k != "pregame_form", "default_enabled": True}
             for k in COMMON_KEYS
         ],
@@ -50,10 +50,10 @@ def test_api_lists_sports_and_their_slices():
     assert by_slug["tennis"]["slices"][-1] == {
         "key": "point_by_point", "path": "/event/{event_id}/point-by-point", "required": True, "default_enabled": True,
     }
-    # FX-16: teniste kadro ve olaylar istenmez
+    # Teniste kadro ve olaylar istenmez
     assert [s["key"] for s in by_slug["tennis"]["slices"]] == [
         k for k in COMMON_KEYS if k not in ("lineups", "incidents")] + ["point_by_point"]
-    # SP-3: e-sporun oyunları kendi dilimi; yeni skor aileleri
+    # E-sporun oyunları kendi dilimi; yeni skor aileleri
     assert by_slug["esports"]["slices"][-1] == {
         "key": "esports_games", "path": "/event/{event_id}/esports-games", "required": True, "default_enabled": True,
     }
@@ -73,7 +73,7 @@ def test_api_sports_is_read_only():
 
 
 def test_api_says_which_sports_are_individual():
-    """B1 (e2e F31): `individual` kayıt defterinden; web arayüzü bireysel sporların listesini artık kendisi tutmaz."""
+    """`individual` kayıt defterinden; web arayüzü bireysel sporların listesini artık kendisi tutmaz."""
     r = TestClient(app).get("/api/v1/sports")
     flags = {s["slug"]: s["individual"] for s in r.json()["data"]}
     assert {slug for slug, on in flags.items() if on} == {

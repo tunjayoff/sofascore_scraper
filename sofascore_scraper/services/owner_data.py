@@ -1,5 +1,5 @@
 """
-Bahis oranlarının ve maç dışı dilimlerin okuması (plan maddesi P28): API v1'in oran ve sezon kaynakları ile dışa
+Bahis oranlarının ve maç dışı dilimlerin okuması: API v1'in oran ve sezon kaynakları ile dışa
 aktarmanın `odds` ve `standings` veri kümeleri buradan okur.
 
     OwnerDataService(store).odds_slices(event_id)      maçın saklanan oran dilimleri (Slice, yüksüz)

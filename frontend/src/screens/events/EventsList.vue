@@ -34,16 +34,16 @@ import {
 } from './eventText'
 
 /**
- * The list of stored events (6.5), also embedded in a follow's detail with its tournament (or, for a team
+ * The list of stored events, also embedded in a follow's detail with its tournament (or, for a team
  * follow, the team: `participant`; for a player follow, the follow: `follow`, the matches of the player's last
- * match list, B2) fixed (6.4). It
- * does not update by itself: an event "in progress" is the state of its last read, not a live score (R2).
+ * match list) fixed. It
+ * does not update by itself: an event "in progress" is the state of its last read, not a live score.
  * Filters, sort and the page are in the query string; the server filters and sorts. The Data column comes
  * from `include=slices_summary`. Selected events can be fetched: "Fetch missing data" sends only the
  * events with something missing, "Fetch again" all of them; both are `fetch` jobs by event id, one
  * selection per tournament. Every list (the Matches screen, a league's and a team's or a player's) starts with
  * the played matches, newest first, and switches to the upcoming ones, soonest first, or to every match (`when`,
- * FX-26 M15 for a team, FX-28 M21 for all: a followed league's full fixture list put next May's matches first);
+ * so a followed league's full fixture list does not put next May's matches first);
  * a status filter replaces the switch's choice and "All statuses" is the "All" of the switch. With `fixedSport`
  * the sport filter is not offered (a team plays one sport).
  */
@@ -56,7 +56,7 @@ const status = useStatusStore()
 const CLASSES = ['not_started', 'live', 'completed', 'decided_without_play', 'void', 'unknown'] as const
 type StatusClass = (typeof CLASSES)[number]
 const SERVER_KEYS = ['sport', 'tournament', 'season', 'from', 'to', 'status', 'has', 'q', 'sort', 'when'] as const
-/** Played (newest first, the default), upcoming (soonest first) or every match (FX-26 M15, FX-28 M21). */
+/** Played (newest first, the default), upcoming (soonest first) or every match. */
 const WHEN = ['played', 'upcoming', 'all'] as const
 type When = (typeof WHEN)[number]
 const WHEN_CLASSES: Record<When, StatusClass[]> = { played: ['live', 'completed', 'decided_without_play'], upcoming: ['not_started'], all: [] }
@@ -65,7 +65,7 @@ const f = computed(() => {
   const q = route.query
   const raw = queryList(q, 'status')
   const classes: StatusClass[] = raw.includes('any') ? [] : (raw.filter((x) => (CLASSES as readonly string[]).includes(x)) as StatusClass[])
-  // adreste `when` yoksa oynananlar (FX-28): yalnızca `status=any` ile (eski bağlantılar) bütün maçlar
+  // adreste `when` yoksa oynananlar: yalnızca `status=any` ile (eski bağlantılar) bütün maçlar
   const whenText = queryText(q, 'when')
   const when: When = (WHEN as readonly string[]).includes(whenText) ? (whenText as When) : raw.includes('any') ? 'all' : 'played'
   const sortText = queryText(q, 'sort')
@@ -148,7 +148,7 @@ watch(
 )
 
 function toggleClass(c: StatusClass) {
-  // the played / upcoming switch counts as the starting choice (FX-26)
+  // the played / upcoming switch counts as the starting choice
   const set = new Set(f.value.classes.length ? f.value.classes : f.value.asked)
   if (set.has(c)) set.delete(c)
   else set.add(c)

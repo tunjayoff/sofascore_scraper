@@ -1,7 +1,7 @@
 """
 SofaScore Scraper uygulaması için özel hata sınıfları.
 
-İletiler İngilizcedir (FX-26, V2): API ve CLI hatalarında, işin `error.message`ında ve günlükte kullanıcıya
+İletiler İngilizcedir: API ve CLI hatalarında, işin `error.message`ında ve günlükte kullanıcıya
 ulaşırlar; kullanıcıya gösterilen metin kodlarla ve yerel dosyalarla çevrilir.
 """
 

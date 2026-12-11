@@ -1,7 +1,7 @@
 """
 Ayarlar: model (settings.py), yükleyici (loader.py) ve yapılandırma dosyasının JSON Schema'sı (schema.py).
 
-`Settings` ayarların tek kaynağıdır (docs/design/02-services.md bölüm 2.3 ve 4.3). Geçiş süresince
+`Settings` ayarların tek kaynağıdır. Geçiş süresince
 ConfigManager getter'ları buradaki etkin ayarlardan okur; `.env` ve bugünkü ortam değişkenleri eski kaynak
 olarak okunmaya devam eder.
 

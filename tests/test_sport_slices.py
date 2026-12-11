@@ -54,15 +54,15 @@ COMMON_KEYS = ("statistics", "team_streaks", "pregame_form", "h2h", "lineups", "
 # Sahibin kararıyla uygulanan hücreler: (spor, dilim) → kararın yeri (kayıt defteri buna uyar). Kanıtın yargısı da
 # budur, DECIDED_AGAINST_THE_RULE'dakiler dışında.
 DECIDED: Dict[Tuple[str, str], str] = {
-    # #121'in futbol, basketbol ve tenis için önerdikleri (2026-10-08, FX-16)
+    # #121'in futbol, basketbol ve tenis için önerdikleri (2026-10-08)
     ("football", "pregame_form"): OPTIONAL,  # bitmiş iki maçta ve canlı maçta 404
     ("basketball", "pregame_form"): OPTIONAL,  # bitmiş maçta 404
     ("tennis", "pregame_form"): OPTIONAL,  # bitmiş ve canlı maçta 404
     ("tennis", "lineups"): ABSENT,  # iki eksiksiz sayfa (bitmiş, canlı) istemedi
     ("tennis", "incidents"): ABSENT,
     ("tennis", "point_by_point"): REQUIRED,  # bitmiş ve canlı maçta veriyle
-    # FX-31'in ragbi, voleybol, florbol ve mini futbol önerisi, lv-20261009b'nin üst lig maçlarıyla (2026-10-09,
-    # FX-36). Ragbi pregame_form ve voleybol olayları öneride yoktu (lv-20261009'un tek bitmiş maçında veriyle)
+    # Ragbi, voleybol, florbol ve mini futbol önerisi, lv-20261009b'nin üst lig maçlarıyla (2026-10-09).
+    # Ragbi pregame_form ve voleybol olayları öneride yoktu (lv-20261009'un tek bitmiş maçında veriyle)
     ("rugby", "statistics"): OPTIONAL,  # üst ligin üç maçında 200, lv-20261009'un bitmiş maçında 404
     ("rugby", "lineups"): OPTIONAL,  # aynı
     ("rugby", "incidents"): OPTIONAL,  # aynı
@@ -78,8 +78,8 @@ DECIDED: Dict[Tuple[str, str], str] = {
     ("minifootball", "statistics"): OPTIONAL,  # üst ligde 404, 200, 200
     ("minifootball", "incidents"): OPTIONAL,  # aynı
     ("minifootball", "pregame_form"): OPTIONAL,  # bütün maçlarda 404
-    # FX-37'nin lv-20261009c ve lv-20261009d yanıtlarıyla kuralın ayrıldığı üç hücre; kayıt defteri değişmedi
-    # (2026-10-09, FX-38). Kural üçünde de isteğe bağlı der (DECIDED_AGAINST_THE_RULE)
+    # lv-20261009c ve lv-20261009d yanıtlarıyla kuralın ayrıldığı üç hücre; kayıt defteri değişmedi
+    # (2026-10-09). Kural üçünde de isteğe bağlı der (DECIDED_AGAINST_THE_RULE)
     ("basketball", "lineups"): REQUIRED,  # iki canlı ve bir bitmiş sayfada kendi maçı 404
     ("handball", "pregame_form"): REQUIRED,  # aynı maçın canlı ve bitmiş sayfasında 404
     ("mma", "statistics"): REQUIRED,  # yalnızca komşu maçta 404; sayfaların kendi maçları 200
@@ -87,19 +87,19 @@ DECIDED: Dict[Tuple[str, str], str] = {
 
 # Kararın kanıtın kuralından ayrıldığı hücreler: (spor, dilim) → kuralın yargısı. Florbol olayları: üst liglerin üç
 # bitmiş maçında (lv-20261009b) veriyle, lv-20261009'un bitmiş maçında 200, ötekinde 404; kural "bitmiş maçta bir
-# 404" yüzünden isteğe bağlı der, sahip tamlığa girmesine karar verdi (FX-36). Basketbol kadrosu, hentbol
-# pregame_form'u ve MMA istatistiği: lv-20261009c ve lv-20261009d'nin yanıtlarıyla (FX-37) kural isteğe bağlı der,
-# sahip üçünün de zorunlu kalmasına karar verdi (2026-10-09, FX-38).
+# 404" yüzünden isteğe bağlı der, sahip tamlığa girmesine karar verdi. Basketbol kadrosu, hentbol
+# pregame_form'u ve MMA istatistiği: lv-20261009c ve lv-20261009d'nin yanıtlarıyla kural isteğe bağlı der,
+# sahip üçünün de zorunlu kalmasına karar verdi (2026-10-09).
 DECIDED_AGAINST_THE_RULE: Dict[Tuple[str, str], str] = {
     ("floorball", "incidents"): OPTIONAL,
     ("basketball", "lineups"): OPTIONAL,
     ("handball", "pregame_form"): OPTIONAL,
     ("mma", "statistics"): OPTIONAL,
 }
-# FX-38'in üç hücresinde kuralı ayıran yanıtlar (lv-20261009c ve lv-20261009d'de 200 dışı): (koşu, sayfa, maç,
+# Bu üç hücrede kuralı ayıran yanıtlar (lv-20261009c ve lv-20261009d'de 200 dışı): (koşu, sayfa, maç,
 # maçın durumu, HTTP kodu). Basketbol kadrosu iki canlı sayfada ve 17220735'in bitmiş sayfasında, hentbol
 # pregame-form'u aynı maçın canlı ve bitmiş sayfasında 404 aldı (sayfanın kendi maçı). MMA istatistiği komşu maçtan:
-# canlı 12606166'nın sayfası bitmiş 12607782'yi de istedi (FX-36'nın bulgusu; kural onu da sayar). MMA'nın iki canlı
+# canlı 12606166'nın sayfası bitmiş 12607782'yi de istedi (kural onu da sayar). MMA'nın iki canlı
 # sayfası kendi maçının istatistiğini 200 aldı.
 DECIDED_AGAINST_THE_RULE_ANSWERS: Dict[Tuple[str, str], List[Tuple[str, int, int, str, str]]] = {
     ("basketball", "lineups"): [("lv-20261009c", 16624761, 16624761, "live", "404"),
@@ -110,7 +110,7 @@ DECIDED_AGAINST_THE_RULE_ANSWERS: Dict[Tuple[str, str], List[Tuple[str, int, int
     ("mma", "statistics"): [("lv-20261009c", 12606166, 12607782, "finished", "404")],
 }
 
-# FX-36: lv-20261009b'nin bitmiş maç sayfalarında (her sporun en çok takip edilen üç ligi) dört dilimin HTTP
+# lv-20261009b'nin bitmiş maç sayfalarında (her sporun en çok takip edilen üç ligi) dört dilimin HTTP
 # kodları, sayfa başına (sıra önemsiz); "-": sayfa istemedi
 TOP_LEAGUE_ANSWERS: Dict[str, Dict[str, List[str]]] = {
     "rugby": {"statistics": ["200", "200", "200"], "lineups": ["200", "200", "200"],
@@ -123,7 +123,7 @@ TOP_LEAGUE_ANSWERS: Dict[str, Dict[str, List[str]]] = {
                      "incidents": ["200", "200", "404"], "pregame_form": ["404", "404", "404"]},
 }
 
-# FX-31'in lv-20261009'un kanıtıyla kayıt defterine uyguladıkları: (spor, dilim) → kanıtın yargısı. İsteğe bağlı ya
+# lv-20261009'un kanıtıyla kayıt defterine uygulananlar: (spor, dilim) → kanıtın yargısı. İsteğe bağlı ya
 # da istenmez olan her hücrede uygulama tarafı bitmiş tablo da veri görmedi ("-").
 APPLIED: Dict[Tuple[str, str], str] = {
     ("american-football", "pregame_form"): OPTIONAL,  # bitmiş maçta 404 (öteki bitmiş maçta 403)
@@ -273,7 +273,7 @@ def test_statistics_and_point_by_point_exist_once_the_match_started():
         assert key in {s.key for s in sports.select_slices("event", "tennis", phase="live")}
 
 
-# --- sahibin kararı (FX-16) ve uygulama tarafı kanıt ----------------------------------------------------------
+# --- sahibin kararı ve uygulama tarafı kanıt ------------------------------------------------------------------
 
 
 def _matrix(name: str) -> Dict[str, Dict[str, str]]:
@@ -316,7 +316,7 @@ def test_the_app_side_evidence_backs_the_decision():
     assert finished["football"]["pregame_form"] == live["football"]["pregame_form"] == "Y"
 
 
-# --- FX-31: lv-20261009'un kanıtı ------------------------------------------------------------------------------
+# --- lv-20261009'un kanıtı -------------------------------------------------------------------------------------
 
 
 def test_the_applied_cells_are_what_the_evidence_says():
@@ -345,7 +345,7 @@ def test_the_decision_follows_the_top_league_answers():
     for sport, by_key in TOP_LEAGUE_ANSWERS.items():
         for key, codes in by_key.items():
             decided = DECIDED.get((sport, key))
-            if key == "lineups" and sport == "minifootball":  # FX-31'den beri isteğe bağlı
+            if key == "lineups" and sport == "minifootball":  # isteğe bağlı
                 assert decided is None and APPLIED.get((sport, key)) is None
                 decided = OPTIONAL
             if set(codes) == {"-"}:
@@ -374,7 +374,7 @@ def test_the_app_side_evidence_and_the_four_sport_decision():
     assert finished["floorball"]["incidents"] == "-"
 
 
-# --- FX-37: canlı ve bitmiş, aynı maç (lv-20261009c, lv-20261009d) ---------------------------------------------
+# --- canlı ve bitmiş, aynı maç (lv-20261009c, lv-20261009d) ----------------------------------------------------
 
 LIVE_RUN, FINISHED_RUN = "lv-20261009c", "lv-20261009d"
 
@@ -460,14 +460,14 @@ def test_pregame_form_is_requested_but_not_awaited_in_the_main_sports(sport: str
 
 
 @pytest.mark.parametrize("sport,expected,counted", [
-    # FX-16: pregame_form istenir ama tamlığa girmez; teniste kadro ve olaylar istenmez, point_by_point tamlığa girer
+    # pregame_form istenir ama tamlığa girmez; teniste kadro ve olaylar istenmez, point_by_point tamlığa girer
     ("football", COMMON_KEYS, ("statistics", "team_streaks", "h2h", "lineups", "incidents")),
     ("basketball", COMMON_KEYS, ("statistics", "team_streaks", "h2h", "lineups", "incidents")),
     ("tennis", ("statistics", "team_streaks", "pregame_form", "h2h", "point_by_point"),
      ("statistics", "team_streaks", "h2h", "point_by_point")),
     ("ice-hockey", COMMON_KEYS, ("statistics", "team_streaks", "h2h", "lineups", "incidents")),
     ("futsal", COMMON_KEYS, ("team_streaks", "h2h")),
-    # FX-36: ragbi ve voleybolda dört dilim isteğe bağlı; florbolda kadro istenmez, olaylar tamlığa girer; mini
+    # Ragbi ve voleybolda dört dilim isteğe bağlı; florbolda kadro istenmez, olaylar tamlığa girer; mini
     # futbolda yalnızca seriler ve h2h tamlığa girer
     ("minifootball", COMMON_KEYS, ("team_streaks", "h2h")),
     ("rugby", COMMON_KEYS, ("team_streaks", "h2h")),
@@ -482,7 +482,7 @@ def test_pregame_form_is_requested_but_not_awaited_in_the_main_sports(sport: str
     ("darts", ("statistics", "team_streaks", "pregame_form", "h2h", "point_by_point"),
      ("statistics", "team_streaks", "h2h", "point_by_point")),
     ("mma", ("statistics", "team_streaks", "pregame_form", "h2h"), ("statistics", "team_streaks", "h2h")),
-    # FX-31 (lv-20261009): pregame_form isteğe bağlı; badminton ve masa tenisinde kadro istenmez, point_by_point
+    # lv-20261009: pregame_form isteğe bağlı; badminton ve masa tenisinde kadro istenmez, point_by_point
     # tamlığa girer; beyzbolda olaylar istenmez
     ("american-football", COMMON_KEYS, ("statistics", "team_streaks", "h2h", "lineups", "incidents")),
     ("badminton", ("statistics", "team_streaks", "pregame_form", "h2h", "incidents", "point_by_point"),

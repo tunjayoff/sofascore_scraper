@@ -5,7 +5,7 @@ Sabitlenen kurallar:
   - Yazma hatayı yutmaz, StorageError fırlatır (Store'un hatası, StoreError, bir StorageError'dır).
     Maç başarısız olarak bildirilir (detay aşamasının `failed` geri çağrısı); neden kalıcıysa (disk/kota dolu, izin yok, salt okunur)
     iş durur ve kullanıcıya yolu ve nedeni söyleyen bir mesaj verilir.
-  - Maçlar Store'a, v3 düzenine yazılır (`v3/events/.../<id>`, plan maddesi ST-21): yerleri kimlikten türer,
+  - Maçlar Store'a, v3 düzenine yazılır (`v3/events/.../<id>`): yerleri kimlikten türer,
     uniqueTournament.id'si olmayan maç da aynı yere gider. Eski düzende duran kayıt taşınmaz: ilk yazmada
     v3'e yükseltilir, eski dizinine dokunulmaz.
 
@@ -222,10 +222,10 @@ def test_cli_sync_reports_a_storage_error_and_exits_5(tmp_path, monkeypatch, cap
     monkeypatch.setattr("sys.argv", [
         "main.py", "--data-dir", str(tmp_path), "sync", "--only", "events", "--tournament", "17",
     ])
-    # `sync` SyncService'i çağırır (P10): detay aşamasının ilk çağrısı adayların okunmasıdır
+    # `sync` SyncService'i çağırır: detay aşamasının ilk çağrısı adayların okunmasıdır
     with patch.object(DetailPhase, "candidates", side_effect=boom), \
             patch.object(transport.cffi_requests, "get", side_effect=AssertionError("ağ isteği yapılmamalı")):
-        assert cli.main() == 5  # P19: depolama hatası 5 (önce 1)
+        assert cli.main() == 5  # depolama hatası 5 (önce 1)
     err = capsys.readouterr().err
     assert "17_PL" in err and os.strerror(errno.ENOSPC) in err
     assert "Traceback" not in err
@@ -306,7 +306,7 @@ def test_a_match_without_unique_tournament_is_found_by_readers(tmp_path):
 
 
 def test_existing_record_without_unique_tournament_is_not_moved(tmp_path):
-    """Eski sürümün ada göre dizinindeki kayıt v3'e yükseltilir; eski dizine dokunulmaz (karar 4)."""
+    """Eski sürümün ada göre dizinindeki kayıt v3'e yükseltilir; eski dizine dokunulmaz."""
     f = _fetcher(tmp_path)
     old_dir = _legacy_root(f) / "Cup" / "season_Cup_26" / MID  # eski sürümün ada göre dizini
     old_dir.mkdir(parents=True)

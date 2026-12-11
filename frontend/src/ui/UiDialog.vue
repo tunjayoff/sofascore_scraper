@@ -6,10 +6,10 @@ import { focusables, trapTab } from '@/ui/focus'
 import { closeModal, openModal, teleportDialogs } from '@/ui/modal'
 
 /**
- * Modal dialog (4.7): title, body, actions. Focus moves in and is trapped; Esc and the backdrop close it
+ * Modal dialog: title, body, actions. Focus moves in and is trapped; Esc and the backdrop close it
  * unless work is in progress (`busy`); focus returns to where it was. The parent mounts it with v-if.
- * It is shown at the end of `<body>` and the rest of the page is inert while it is open (ui/modal.ts,
- * FX-24): before, a dialog opened from a table row lived inside the row, so a click in it reached the row.
+ * It is shown at the end of `<body>` and the rest of the page is inert while it is open (ui/modal.ts):
+ * otherwise a dialog opened from a table row would live inside the row, letting clicks reach the row.
  */
 const props = withDefaults(defineProps<{ title: string; busy?: boolean; wide?: boolean; role?: 'dialog' | 'alertdialog' }>(), { role: 'dialog' })
 const emit = defineEmits<{ close: [] }>()

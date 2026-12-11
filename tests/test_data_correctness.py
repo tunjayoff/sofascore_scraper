@@ -31,7 +31,7 @@ def _lister(tmp_path) -> listing.ScheduleLister:
 
 
 # --- tur önbelleği ---------------------------------------------------------------
-# Tur sayfası Store'dadır (ST-22): önbellek kararı dilimin katalogdaki kaydından (meta.complete, fetched_at) gelir.
+# Tur sayfası Store'dadır: önbellek kararı dilimin katalogdaki kaydından (meta.complete, fetched_at) gelir.
 
 SEASON = 96668
 
@@ -119,7 +119,7 @@ def _basic(mid=42, sport="tennis", desc="Ended"):
     }
 
 
-# FX-16: teniste point_by_point tamlığa girer (kadro ve olaylar istenmez, pregame_form isteğe bağlı)
+# Teniste point_by_point tamlığa girer (kadro ve olaylar istenmez, pregame_form isteğe bağlı)
 _EMPTY_SLICES = ("lineups", "incidents", "team_streaks", "pregame_form", "h2h", "point_by_point")
 
 
@@ -156,13 +156,13 @@ def test_sync_fetch_accepts_aet(tmp_path):
     f = _detail_fetcher(tmp_path)
     from fakes.sofascore import FakeSofaScore
 
-    fake = FakeSofaScore()  # P13: tek maç da boru hattından; dilimler 404
+    fake = FakeSofaScore()  # tek maç da boru hattından; dilimler 404
     fake.add_event(_basic(sport="football", desc="AET"))
     with fake:
         assert f.fetch(42) is not None
 
 
-# --- kapsam raporu (P15: katalogdan, dosya yazılmaz) -------------------------------------------------
+# --- kapsam raporu (katalogdan, dosya yazılmaz) ------------------------------------------------------
 
 def _files(root) -> set:
     return {os.path.relpath(os.path.join(d, n), root) for d, dirs, names in os.walk(root)
@@ -170,7 +170,7 @@ def _files(root) -> set:
 
 
 def test_coverage_report_counts_the_slices_the_writer_marked_and_writes_nothing(tmp_path, capsys):
-    """Terminal menüsünün dosya raporu (FX-15'te kalktı) yerine: kapsam raporu katalogdan gelir, dosya yazılmaz."""
+    """Terminal menüsünün eski dosya raporu yerine: kapsam raporu katalogdan gelir, dosya yazılmaz."""
     f = _detail_fetcher(tmp_path)
     f.save("42", _partial_match(), {key: SliceOutcome(SLICE_EMPTY, reason="404", http_status=404)
                                                  for key in _EMPTY_SLICES})
@@ -183,8 +183,8 @@ def test_coverage_report_counts_the_slices_the_writer_marked_and_writes_nothing(
     report = StatusService(open_store(str(tmp_path))).coverage()
     assert capsys.readouterr().out == ""
     assert _files(tmp_path) == before
-    # 42: bitmiş maçta tek kesin "yok" tamlık için yeter (FX-23; planlayıcı yine bir kez sorar); 43: istatistik
-    # beklenmez; teniste tamlığa giren öteki üç dilim eksik (FX-16)
+    # 42: bitmiş maçta tek kesin "yok" tamlık için yeter (planlayıcı yine bir kez sorar); 43: istatistik
+    # beklenmez; teniste tamlığa giren öteki üç dilim eksik
     missing = {key: 1 for key in ("team_streaks", "h2h", "point_by_point")}
     assert (report.matches, report.complete, report.completion_rate) == (2, 1, 50.0)
     assert dict(report.missing) == missing

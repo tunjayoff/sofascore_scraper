@@ -84,7 +84,7 @@ def test_a_full_item_stores_the_event_and_every_selected_slice(fake: FakeSofaSco
 
     [result] = summary.results
     assert result.ok and result.reason is None and result.payload["id"] == TENNIS
-    # tablo sırasıyla; FX-16: teniste kadro ve olaylar istenmez
+    # tablo sırasıyla; teniste kadro ve olaylar istenmez
     assert list(result.slices) == [key for key in FOOTBALL_KEYS if key not in ("lineups", "incidents")] + [
         "point_by_point"]
     assert result.put is not None and result.put.created
@@ -172,7 +172,7 @@ def test_an_answer_without_an_event_is_no_such_match(fake: FakeSofaScore, store:
 
 @pytest.mark.parametrize("event_id", [NOT_STARTED, LIVE])
 def test_an_unfinished_event_is_stored_as_it_is_now(fake: FakeSofaScore, store: Any, event_id: int) -> None:
-    """ST-27: her durumdaki maç saklanır (planlayıcı karar verir; boru hattının `only_finished`ı 3.1'de kalktı)."""
+    """Her durumdaki maç saklanır (planlayıcı karar verir; boru hattının `only_finished`ı 3.1'de kalktı)."""
     summary = _run(store, [_full(event_id)])
 
     [result] = summary.results
@@ -196,7 +196,7 @@ def test_an_unfinished_event_is_stored_with_the_slices_it_has(fake: FakeSofaScor
 def test_a_no_data_answer_of_an_unfinished_event_is_recorded_but_not_counted(fake: FakeSofaScore, store: Any
                                                                              ) -> None:
     """
-    FX-27 V5: canlı maçta SofaScore'un "veri yok" dediği dilim "istenmedi" görünmüyordu (katalogda satırı yoktu).
+    Canlı maçta SofaScore'un "veri yok" dediği dilim "istenmedi" görünmüyordu (katalogda satırı yoktu).
     Artık sayılmayan bir kayıt açar (durum `empty`, sayaç 0): planlayıcı onu yine eksik sayar ve yeniden ister.
     """
     [result] = _run(store, [_full(LIVE)]).results

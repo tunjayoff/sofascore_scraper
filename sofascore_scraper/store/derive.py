@@ -1,10 +1,10 @@
 """
-Yük → katalog satırı (docs/design/01-storage.md, bölüm 3.3 "Notes on the event row"). Saf işlevler:
+Yük → katalog satırı. Saf işlevler:
 diske, veritabanına ve saate dokunmaz; aynı girdi her zaman aynı satırı verir.
 
 Bir yükten skorun okunduğu tek yer burasıdır. `status_class` ve `scores_json` sofascore_scraper.status'tan
 (classify_status, extract_scores) gelir; `home_score` / `away_score` normalleştirilmiş skordur
-(`display`, yoksa `current`). 2.x liste ve CSV biçimlerinin `homeScore.current` sütunları 3.1'de kalktı (P30).
+(`display`, yoksa `current`). 2.x liste ve CSV biçimlerinin `homeScore.current` sütunları 3.1'de kalktı.
 
 İşlevlerin döndürdüğü sözlüklerin anahtarları sütun adlarıdır. Bir sözlükte olmayan sütun o satırın bu
 kaynaktan türetilmediğini söyler (ör. `event_row` depolama sütunlarını, olaydan türetilen sezon satırı
@@ -12,7 +12,7 @@ kaynaktan türetilmediğini söyler (ör. `event_row` depolama sütunlarını, o
 yazar.
 
 DERIVE_VERSION: buradaki herhangi bir işlevin çıktısı değişirse (yeni sütun, yeni spor için skor
-çizelgesi, ad katlama kuralı) artırılır; katalog bunu görünce dosyalardan yeniden kurulur (bölüm 7.2).
+çizelgesi, ad katlama kuralı) artırılır; katalog bunu görünce dosyalardan yeniden kurulur.
 tests/golden/derive/event_rows.json değiştiyse sürüm de artmalıdır. Aynı dosyalardan başka katalog
 satırları çıkaran her kural değişikliği de sürümü artırır: dilim durumunu belirleyen kurallar
 (sofascore_scraper/slices.py) ve eski düzenin ad kuralları (sofascore_scraper/store/legacy.py) bu modülün dışında durur ama katalog
@@ -37,20 +37,20 @@ logger = logging.getLogger(__name__)
 # 1: ilk sürüm
 # 2: point_by_point'in kendi "veri var mı" kuralı var ({"pointByPoint": []} artık `empty`); slug'ında büyük
 #    harf olan eski tur dosyası yine program sayfası (alt anahtar küçük harfe katlanır)
-# 3: sekiz periyot sporu kayıt defterinde (SP-1): Amerikan futbolu, Aussie kuralları, buz hokeyi, hentbol,
+# 3: sekiz periyot sporu kayıt defterinde: Amerikan futbolu, Aussie kuralları, buz hokeyi, hentbol,
 #    ragbi, futsal, mini futbol ve florbol maçlarının satırı skor çizelgesi (scores_json) alır
-# 4: beş set sporu kayıt defterinde (SP-2): voleybol, badminton, masa tenisi, padel ve snooker maçlarının satırı
+# 4: beş set sporu kayıt defterinde: voleybol, badminton, masa tenisi, padel ve snooker maçlarının satırı
 #    skor çizelgesi (scores_json) alır
-# 5: beş B sınıfı spor kayıt defterinde (SP-3): beyzbol, kriket, e-spor, dart ve MMA maçlarının satırı skor
+# 5: beş B sınıfı spor kayıt defterinde: beyzbol, kriket, e-spor, dart ve MMA maçlarının satırı skor
 #    çizelgesi alır; kriketin `willcontinue` durumu (gün sonu) UNKNOWN değil LIVE sınıfındadır
 # 6: futbolda kod 120 (AP) maçın uzatma skoru (`aet`) yalnızca SofaScore uzatma anahtarı (overtime / extra1 /
-#    extra2) yolladıysa dolar; uzatmasız doğrudan penaltıya giden maç uzatma oynanmış görünmez (FX-23, F10).
+#    extra2) yolladıysa dolar; uzatmasız doğrudan penaltıya giden maç uzatma oynanmış görünmez.
 #    Sürüm değiştiği için eski kataloglar ilk açılışta dosyalardan yeniden kurulur ve düzelir.
-# 7: 2.x liste ve CSV biçimlerinin `home_score_current` / `away_score_current` sütunları kalktı (3.1, P30;
+# 7: 2.x liste ve CSV biçimlerinin `home_score_current` / `away_score_current` sütunları kalktı (3.1;
 #    katalog şeması da 2'ye çıktı)
 # 8: tek setlik dart maçı (`bestOfSets: 1`) `legs` değil `legs_won`: kazanılan leg'ler set diye verilmez; e-spor
 #    maçının çizelgesi oyun (harita) başına skoru taşır (`sets`; 0-0 oynanmamış oyunlar olmadan). Eski kataloglar
-#    ilk açılışta dosyalardan yeniden kurulur (3.1, B3)
+#    ilk açılışta dosyalardan yeniden kurulur (3.1)
 DERIVE_VERSION = 8
 
 Row = Dict[str, Any]
@@ -463,7 +463,7 @@ def event_entity_rows(payload: Mapping[str, Any], *, updated_at: Timestamp,
     """
     Olay yükündeki spor, kategori, turnuva, sezon ve iki yarışmacının satırları. `sport`, `event_row`'daki
     ile aynı yedek değerdir. Var olan satırın üzerine yazılıp yazılmayacağına çağıran karar verir
-    (dizinleyici turnuva ve sezon satırını yalnızca yoksa ekler; bölüm 3.4, adım 4).
+    (dizinleyici turnuva ve sezon satırını yalnızca yoksa ekler).
     """
     if not isinstance(payload, Mapping):
         raise PayloadCorrupt(f"The event payload is not an object: {type(payload).__name__}")

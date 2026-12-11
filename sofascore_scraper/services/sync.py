@@ -1,11 +1,11 @@
 """
-Eşitleme servisi: seçilen ligleri, sezonları ve maçları indirir (docs/design/02-services.md 2.7).
+Eşitleme servisi: seçilen ligleri, sezonları ve maçları indirir.
 
-İndirme işinin akışı (eskiden web işinin modülündeydi; plan maddesi P08 taşıdı): sezon listeleri → maç listeleri →
+İndirme işinin akışı: sezon listeleri → maç listeleri →
 maç detayları. Akış modül değişkenleri yerine bir iş tutamacıyla (JobHandle) konuşur: iptal sorusu,
 ilerleme (JobProgress), iş günlüğü satırı. Tutamaç verilmezse iş kaydı olmadan çalışır.
 
-Listeler (sezon listesi, sezon programı) tipli iş birimleridir (sofascore_scraper/services/listing.py, plan maddesi P14): servis
+Listeler (sezon listesi, sezon programı) tipli iş birimleridir (sofascore_scraper/services/listing.py): servis
 onları ListingService ile çalıştırır (`list_seasons`, `list_schedule`; getirme boru hattı: liste başına tek ısıtılmış
 oturum, yazıcı thread'i). Saklanan sezon listesi katalogdan okunur (`stored_seasons`, services/tournaments.py). Çekilemeyen bir sezon listesi ya da
 tur "sezon yok" / "maç yok" gibi görünmez: başarısız bir iş birimidir (`SyncResult.failed_listings`) ve iş
@@ -14,19 +14,19 @@ tur "sezon yok" / "maç yok" gibi görünmez: başarısız bir iş birimidir (`S
 
 Komut satırı da aynı servisi çağırır (`ssc sync` ve `ssc refresh`); yalnızca yenileme
 ayrı bir kiptir (`mode="refresh"`: kayıtlı geçici maçların /event'i yeniden okunur, başka istek atılmaz). Yalnızca
-sezon listeleri de bir kiptir (`mode="seasons"`, plan maddesi FX-13): listeler tazelik süresine bakılmadan yeniden
+sezon listeleri de bir kiptir (`mode="seasons"`): listeler tazelik süresine bakılmadan yeniden
 okunur, program ve detay istenmez.
 
-Hangi turnuvalar (plan maddesi FX-13): belirtim bir lig ya da seçim vermiyorsa takip tablosunun etkin turnuva
+Hangi turnuvalar: belirtim bir lig ya da seçim vermiyorsa takip tablosunun etkin turnuva
 takipleri (`FollowsService.sync_tournaments`: leagues.txt'in aynası, yapılandırma dosyasının `[[follow]]`
 girdileri, API'den ve `ssc follows add` ile eklenenler). Her takibin `seasons` seçimi uygulanır: "all" listedeki
 her sezon, "current" listenin ilki (SofaScore en yeniyi önce verir), "last:N" ilk N, kimlikler o sezonlar.
 `follows` verilirse yalnızca o takipler. Takip tablosu okunamazsa (depo açılamadı) ligler eskisi gibi
-yapılandırmadan okunur (`ConfigManager.get_leagues`, leagues.txt, bütün sezonlar; 02-services.md 2.7):
+yapılandırmadan okunur (`ConfigManager.get_leagues`, leagues.txt, bütün sezonlar):
 bu bir depo hatasıdır ve hata olarak loglanır, çünkü takiplerin sezon seçimi ve öteki kaynakların takipleri o
 çalıştırmada uygulanmaz.
 
-Takım, oyuncu ve maç takipleri (plan maddesi FX-19; sofascore_scraper/services/follow_sync.py): tam kipte, belirtim bir lig ya da
+Takım, oyuncu ve maç takipleri (sofascore_scraper/services/follow_sync.py): tam kipte, belirtim bir lig ya da
 seçim vermiyorsa her etkin takım, oyuncu ve maç takibi (`follows` verilirse yalnızca adı verilenler) maçlarını
 indirir. Takımın ve oyuncunun maç listesi maç listesi aşamasında okunur (takibin penceresiyle), maçlar detay
 aşamasının sonunda getirme boru hattıyla, takiplerin veri seçimiyle indirilir. Okunamayan liste
@@ -34,11 +34,11 @@ aşamasının sonunda getirme boru hattıyla, takiplerin veri seçimiyle indiril
 ve iş `partial` biter.
 
 Maç detayları (detay aşaması, kimliğiyle seçilen maçlar, yalnızca yenileme) tek getirme boru hattıyla indirilir
-(sofascore_scraper/services/pipeline.py, plan maddesi P13). Planı ve indirmeyi işin DetailPhase'i yapar
-(sofascore_scraper/services/detail_phase.py: katalogdan plan, boru hattıyla indirme; 2.x'in MatchDataFetcher'ının yerine,
-P30). Bitmemiş maç olduğu haliyle saklanır ve başarısız sayılmaz.
+(sofascore_scraper/services/pipeline.py). Planı ve indirmeyi işin DetailPhase'i yapar
+(sofascore_scraper/services/detail_phase.py: katalogdan plan, boru hattıyla indirme; 2.x'in MatchDataFetcher'ının
+yerine). Bitmemiş maç olduğu haliyle saklanır ve başarısız sayılmaz.
 
-İşin sonunda CSV yazılmaz (karar D9, plan maddesi EX-1): dışa aktarma istendiğinde üretilir
+İşin sonunda CSV yazılmaz: dışa aktarma istendiğinde üretilir
 (sofascore_scraper/services/export.py; web'de dışa aktarma işi, komut satırında `ssc export`).
 
 İşin tek bir devre kesicisi vardır (sofascore_scraper/breaker.py). İstek katmanı her isteğin sonucunu ona bildirir; her aşama
@@ -76,7 +76,7 @@ FULL_PHASES: Tuple[str, ...] = ("seasons", "matches", "details")
 DETAILS_PHASES: Tuple[str, ...] = ("details",)
 # Yalnızca yenileme: kayıtlı maçlar yeniden okunur; ilerleme detay aşamasının sayacıyla gösterilir
 REFRESH_PHASES: Tuple[str, ...] = ("details",)
-# Yalnızca sezon listeleri (plan maddesi FX-13)
+# Yalnızca sezon listeleri
 SEASONS_PHASES: Tuple[str, ...] = ("seasons",)
 _LAST_N = re.compile(r"^last:([1-9][0-9]*)$")
 
@@ -107,14 +107,14 @@ class SyncSpec:
 
     mode        "full": sezon listeleri + maç listeleri + detaylar; "details": yalnızca detaylar;
                 "refresh": yalnızca kayıtlı geçici maçların yenilenmesi; `selections` verilirse yalnızca onların
-                maçları, yenilenmeleri gerekmese de (yalnızca /event; plan maddesi FX-13, 05-web-ui.md G23);
+                maçları, yenilenmeleri gerekmese de (yalnızca /event);
                 "seasons": yalnızca sezon listeleri, tazelik süresine bakılmadan
     league_id   tek lig; yoksa takip edilen bütün turnuvalar. `selections` ya da `follows` varsa okunmaz.
     selections  hedefli seçimler; boşsa `league_id` geçerlidir
 
     Takip kimlikleriyle hedeflenen çalışma `FollowsSyncSpec`tir (alt sınıf: bu sınıfın iş kaydındaki sözlüğü,
-    `dataclasses.asdict`, FX-13'ten önceki gibi kalır). İşin sonunda CSV aşaması yoktur (EX-1); okunmayan `export`
-    alanı plan maddesi FX-15'te kalktı (eski iş kayıtlarının saklanan belirtimi bir sözlüktür, yeniden okunmaz).
+    `dataclasses.asdict`, değişmeden kalır). İşin sonunda CSV aşaması yoktur; okunmayan `export`
+    alanı kaldırıldı (eski iş kayıtlarının saklanan belirtimi bir sözlüktür, yeniden okunmaz).
     """
 
     mode: SyncMode = "full"
@@ -134,7 +134,7 @@ class SyncSpec:
 @dataclass(frozen=True)
 class FollowsSyncSpec(SyncSpec):
     """
-    Adı verilen takiplerin eşitlemesi (plan maddesi FX-13, 05-web-ui.md G23). follows: takip kimlikleri
+    Adı verilen takiplerin eşitlemesi. follows: takip kimlikleri
     (`tournament:17`); yalnızca bu turnuva takipleri, kendi sezon seçimleriyle indirilir (tam ve sezon kipi).
     `league_id` ve `selections` okunmaz.
     """
@@ -219,7 +219,7 @@ class RefreshCounts:
 class FailedListing:
     """
     Çekilemeyen bir liste: sezon listesi (`kind` "seasons"), sezon programı ("schedule") ya da bir takım ya da
-    oyuncu takibinin maç listesi ("team_events", "player_events"; FX-19: `league_id` o takımın ya da oyuncunun
+    oyuncu takibinin maç listesi ("team_events", "player_events"; `league_id` o takımın ya da oyuncunun
     kimliğidir; iş kayıtlarının ve komut satırının biçimi değişmesin diye ayrı alan yok).
 
     reason  istek katmanının nedeni ("403", "429", "5xx", "timeout", "network", "parse", "other"), "not_found"
@@ -238,8 +238,7 @@ class SyncResult:
     Bir eşitlemenin sonucu.
 
     state                    "cancelled": iptal edildi; "partial": devre kesici durdurdu ya da en az bir maç
-                             indirilemedi / yenilenemedi; "succeeded": diğer her durum (02-services.md 2.8,
-                             bitiş durumu kuralı)
+                             indirilemedi / yenilenemedi; "succeeded": diğer her durum (bitiş durumu kuralı)
     schedule_empty_seasons   maç listesi boş dönen sezon sayısı (tam kip; çekilemeyen sezon `failed_listings`tedir)
     breaker                  devre kesildiyse neden: "403" | "429" | "5xx" | "other"; yoksa None
     progress                 JobProgress.result(): detay sayaçları, başarısız maçlar, yenileme sayıları
@@ -258,7 +257,7 @@ class SyncResult:
 
 class JobHandle(Protocol):
     """
-    Servisin gördüğü iş (02-services.md 2.8). Web bunu iş deposuna bağlar; JobManager (P11) kendi tutamacını verir.
+    Servisin gördüğü iş. Web bunu iş deposuna bağlar; JobManager kendi tutamacını verir.
 
     `progress`, bu işin `SyncSpec.job_phases` aşamalarıyla kurulmuş olmalıdır.
     """
@@ -302,7 +301,7 @@ class DetachedHandle:
 
 def extras_kinds(summary: Any) -> Tuple[Tuple[str, ...], Tuple[str, ...]]:
     """
-    Maç dışı veriler aşamasının (P28) veri türleri: (en az bir sahipte kaydedilenler, hiçbir sahipte
+    Maç dışı veriler aşamasının veri türleri: (en az bir sahipte kaydedilenler, hiçbir sahipte
     kaydedilmeyip SofaScore'un "veri yok" dediği türler), dilim anahtarlarıyla (bahis oranlarının alt anahtarı
     olmadan), ilk görülme sırasıyla. Başarısız istekler ikisine de girmez (onları `sync_extras` sayar).
     """
@@ -322,7 +321,7 @@ def extras_kinds(summary: Any) -> Tuple[Tuple[str, ...], Tuple[str, ...]]:
 
 def _cost_class(item: Any) -> str:
     """
-    Takip maçının istek sınıfı (tahmini süre, FX-26): yalnızca olayı okunan gelecek fikstür (`event_only`), ya da
+    Takip maçının istek sınıfı (tahmini süre için): yalnızca olayı okunan gelecek fikstür (`event_only`), ya da
     planlayıcının ihtiyacı (`full`, `refill`, `refresh`); sınıfların maç başına isteği ayrı ölçülür.
     """
     if getattr(item, "reason", None) == follow_sync.EVENT_ONLY_REASON:
@@ -434,7 +433,7 @@ class SyncService:
         Eşitlemeyi çağıranın thread'inde baştan sona çalıştırır.
 
         İşin istekleri (ve yeniden denemeler arasındaki beklemeler) blok boyunca tutamacın iptal sorusuna bakar,
-        uzun beklemeleri ve gönderilen her isteği (bütçe beklemesiyle; işin istek sayaçları, B2) ilerlemeye
+        uzun beklemeleri ve gönderilen her isteği (bütçe beklemesiyle; işin istek sayaçları) ilerlemeye
         bildirir ve tek bir devre kesiciyi besler; çıkışta hepsi geri alınır.
         StorageError fırlatır; iptal bir sonuçtur ("cancelled"), hata değil.
         """
@@ -465,7 +464,7 @@ class _SyncRun:
         self.tracker = job.progress
         self.breaker = breaker
         self.league_names: Dict[int, str] = {}
-        # Sezonların adları, lig başına: kimlik → (ad, yıl); günlük satırlarının parametreleri için (F8)
+        # Sezonların adları, lig başına: kimlik → (ad, yıl); günlük satırlarının parametreleri için
         self._season_labels: Dict[int, Dict[int, Tuple[Optional[str], Optional[str]]]] = {}
         self.targets: Dict[int, SyncTarget] = {}
         self.empty_schedule = 0
@@ -528,7 +527,7 @@ class _SyncRun:
 
     def where(self, lid: Optional[int], sid: Optional[int] = None, *, resolved: Optional[int] = None) -> Dict[str, Any]:
         """
-        Bir günlük satırının yer parametreleri (05-web-ui.md G37, bulgu F8): kimliklerin yanında adları da
+        Bir günlük satırının yer parametreleri: kimliklerin yanında adları da
         (`league_name`, `season_name`, `season_year`, `resolved_name`, `resolved_year`); bilinmeyen ad yazılmaz.
         İstemci sezonu adıyla gösterir, sezon listesini okumak zorunda kalmaz ("#76138" yerine "25/26").
         """
@@ -554,7 +553,7 @@ class _SyncRun:
 
     def log(self, message: str, code: str, **params: Any) -> None:
         """
-        İş günlüğüne bir satır, koduyla (05-web-ui.md G24): istemci metni `code` ve `params`tan üretir; kodu
+        İş günlüğüne bir satır, koduyla: istemci metni `code` ve `params`tan üretir; kodu
         taşıyamayan tutamaca (eski imza `log(message)`) yalnızca metin gider.
         """
         if self._coded_log:
@@ -653,7 +652,7 @@ class _SyncRun:
         others: Optional[Tuple[List["follow_sync.FollowListing"], List[Any]]] = None
         if spec.mode != "details":
             detail_plan = self._listings()
-            # Takım, oyuncu ve maç takiplerinin listeleri (FX-19): maç listesi aşamasının sonunda
+            # Takım, oyuncu ve maç takiplerinin listeleri: maç listesi aşamasının sonunda
             others = self._follow_listings()
         elif spec.selections:
             for s in spec.selections:
@@ -674,11 +673,11 @@ class _SyncRun:
             finally:
                 details.refresh_listener = None
 
-        # 3b. Takım, oyuncu ve maç takiplerinin maçları (FX-19)
+        # 3b. Takım, oyuncu ve maç takiplerinin maçları
         if others is not None and not cancelled() and not self.blocked("match details"):
             self._follow_details(*others)
 
-        # 4. Bahis oranları ve maç dışı veriler (plan maddesi P28): yalnızca seçildilerse; seçilmediyse hiçbir
+        # 4. Bahis oranları ve maç dışı veriler: yalnızca seçildilerse; seçilmediyse hiçbir
         # şey okunmaz ve istenmez
         if detail_plan and not cancelled() and not self.blocked("match details"):
             self._extras(detail_plan)
@@ -691,7 +690,7 @@ class _SyncRun:
         """
         Yalnızca yenileme: yenilenmesi gereken kayıtlı maçlar bulunur ve her biri için yalnızca /event istenir.
 
-        Çağrı sırası 2.x'in `main.py --refresh-only`sinin satır içi kodundan taşındı ve G-01 goldenıyla sabittir:
+        Çağrı sırası 2.x'in `main.py --refresh-only`sinin satır içi kodundan taşındı:
         yenilenecekler (`refresh_due`) → yenileme. Devre kesilirse kalan maçlar denenmez (`RefreshCounts.skipped`);
         kalıcı depolama hatası StorageError olarak çağırana çıkar.
         """
@@ -733,7 +732,7 @@ class _SyncRun:
             for follow in follows:
                 kind, _, number = str(follow).partition(":")
                 if kind in follow_sync.SYNCED_KINDS:
-                    continue  # takım, oyuncu ve maç takipleri: `_other_follows` (FX-19)
+                    continue  # takım, oyuncu ve maç takipleri: `_other_follows`
                 lid = int(number) if kind == "tournament" and number.isdigit() else None
                 if lid is None or lid not in self.targets:
                     self.log(f"The follow {follow} is not an enabled tournament follow; skipped.",
@@ -757,7 +756,7 @@ class _SyncRun:
                 break
             tracker.set_context(league_id=lid, league_name=self.lname(lid))
             if max_age is not None and self._fresh(listing.season_list_is_fresh, lid, max_age=max_age):
-                # Liste tazeyse istek gitmez (listing.season_list_is_fresh); günlük "okunuyor" demesin (FX-23, F9)
+                # Liste tazeyse istek gitmez (listing.season_list_is_fresh); günlük "okunuyor" demesin
                 self.log(f"The season list of league {lid} is up to date; it is not read again.",
                          "sync_season_list_fresh", **self.where(lid))
             else:
@@ -769,7 +768,7 @@ class _SyncRun:
         """
         Saklanan liste (sezon listesi ya da program; `rule`: listing.season_list_is_fresh / schedule_is_fresh)
         `max_age`'den genç mi. Yalnızca iş günlüğünün satırını seçer: isteği atlayan karar liste servisinindir,
-        aynı kuralla (FX-23, F9: liste tazeyken de "okunuyor" yazıyordu). Depo yoksa ya da okunamazsa False.
+        aynı kuralla (liste tazeyken "okunuyor" yazmasın diye). Depo yoksa ya da okunamazsa False.
         """
         from sofascore_scraper.store import Store, StoreError
 
@@ -876,7 +875,7 @@ class _SyncRun:
             self.log(get_i18n().t("fetch_zero_matches"), "fetch_zero_matches")
         return detail_plan
 
-    # --- takım, oyuncu ve maç takipleri (FX-19) ------------------------------------------------------
+    # --- takım, oyuncu ve maç takipleri --------------------------------------------------------------
 
     def _store(self) -> Any:
         """Bağlamın deposu; yoksa ya da açılamıyorsa None (uyarıyla)."""
@@ -950,7 +949,7 @@ class _SyncRun:
                      name=follow.name)
             found = follow_sync.list_follow(follow, client.get_sync, cancelled=self.job.cancelled)
             listings.append(found)
-            # Oyuncunun maçları saklanan maçlardan bulunamaz: listesinin kimlikleri saklanır (B2, F23)
+            # Oyuncunun maçları saklanan maçlardan bulunamaz: listesinin kimlikleri saklanır
             store = self._store_or_none()
             if store is not None and hasattr(store, "runtime"):
                 follow_sync.remember_listing(store, found, complete=not self.job.cancelled())
@@ -981,7 +980,7 @@ class _SyncRun:
         base = int(tracker.detail()["done"])
         tracker.set_total(int(tracker.detail()["total"]) + len(items))
         tracker.set_context()
-        # Tahmini süre maç başına istekten (FX-26, M14): gelecek fikstür yalnızca olayı okur, bitmiş maç dilimlerini de
+        # Tahmini süre maç başına istekten: gelecek fikstür yalnızca olayı okur, bitmiş maç dilimlerini de
         tracker.plan_costs(Counter(_cost_class(item) for item in items))
         self.log(f"Fetching {len(items)} matches of team, player and match follows...", "sync_follow_details",
                  count=len(items))
@@ -1005,7 +1004,7 @@ class _SyncRun:
 
     def _extras(self, detail_plan: DetailPlan) -> None:
         """
-        P28 aşaması (sofascore_scraper/services/pipeline.py `run_extras`): planın liglerindeki başlamamış maçların oranları ve
+        Ek veriler aşaması (sofascore_scraper/services/pipeline.py `run_extras`): planın liglerindeki başlamamış maçların oranları ve
         sezonların, takımların, oyuncuların ve sporların seçilen dilimleri. Lig sezonsuz verildiyse en yeni sezonu.
         """
         from sofascore_scraper.services import planning
@@ -1037,8 +1036,8 @@ class _SyncRun:
                      stored=int(summary.ok), failed=int(summary.failed))
             saved, unavailable = extras_kinds(summary)
             if saved or unavailable:
-                # Hangi veri türleri kaydedildi, hangileri SofaScore'da yok (FX-23, F18: tek maçlık kupanın puan
-                # durumu yok; "1 kaydedildi" bunu söylemiyordu)
+                # Hangi veri türleri kaydedildi, hangileri SofaScore'da yok (ör. tek maçlık kupanın puan
+                # durumu yok; yalnızca toplam sayı bunu söylemez)
                 self.log(f"Saved: {', '.join(saved) or 'none'}; not available on SofaScore: "
                          f"{', '.join(unavailable) or 'none'}.", "sync_extras_kinds",
                          saved=list(saved), unavailable=list(unavailable))
@@ -1086,7 +1085,7 @@ class _SyncRun:
             if pending:
                 work.append((lid, pending))
         tracker.set_total(sum(len(p) for _, p in work))
-        # Tahmini süre maç başına istekten de (B2, F17; FX-26'nın takip kuralı): baştan indirilen maç (`full`)
+        # Tahmini süre maç başına istekten de ölçülür: baştan indirilen maç (`full`)
         # birkaç istek, eksik dilim tamamlaması (`refill`) ve yenileme (`refresh`) bir ya da iki istektir; ilk
         # maçlar ucuzsa ortalama hız iyimser kalır
         needs_of = getattr(details, "needs", None)

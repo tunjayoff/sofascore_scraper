@@ -2,7 +2,7 @@
 API v1: veri işleri, dışa aktarmalar, yedekler, log ve tanılama. Tümü çevrimdışı.
 
   * `POST /jobs` türleri: export (2.x'in geniş CSV'si, ham JSONL), backup, clear (`confirm` ister), rebuild ve
-    restore (deneme; FX-13'ten beri gerçek geri yükleme de, `maintenance` kilidiyle); reddedilen istek iş kaydı
+    restore (deneme ve `maintenance` kilidiyle gerçek geri yükleme); reddedilen istek iş kaydı
     bırakmaz;
   * temizleme ve katalog işleri `maintenance` kilidiyle çalışır: sürerken başka iş ve veri işlemi başlamaz, başka
     bir sürecin depo kopyası onların satırını bayat saymaz (iş deposunun kilit seçimi);
@@ -97,7 +97,7 @@ def test_the_wide_csv_export_is_written_and_downloaded(jobs: JobStore, store: St
     assert done["state"] == "succeeded", done
     table = ExportService(store).legacy_table()
     result = done["result"]["export"]
-    # FX-19: okunur ad: <lig ya da veri kümesi>_<UTC tarih>_<iş kimliğinin son 8 harfi>.<uzantı>
+    # Okunur ad: <lig ya da veri kümesi>_<UTC tarih>_<iş kimliğinin son 8 harfi>.<uzantı>
     name = str(result["file"])
     assert re.fullmatch(r"events-wide_\d{4}-\d{2}-\d{2}_" + job["id"][-8:].lower() + r"\.csv", name), name
     assert (result["rows"], result["file"], result["media_type"]) == (len(table.rows), name, "text/csv")
@@ -111,8 +111,8 @@ def test_the_wide_csv_export_is_written_and_downloaded(jobs: JobStore, store: St
         "file": name,
     }
     assert record["filter"] == {"sport": None, "tournament_ids": [], "season_ids": [], "event_ids": [],
-                                "status_classes": [], "from": None, "to": None,  # SC-2: üç süzgeç daha
-                                "team_ids": [], "player_ids": []}  # B1: katılımcı süzgeci
+                                "status_classes": [], "from": None, "to": None,  # üç süzgeç daha
+                                "team_ids": [], "player_ids": []}  # katılımcı süzgeci
 
     r = client.get(f"/api/v1/exports/{job['id']}/download")
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/csv")
@@ -144,8 +144,8 @@ def test_a_raw_export_of_one_tournament(jobs: JobStore, store: Store) -> None:
     ({"schema": "raw", "format": "csv"}, 400, "invalid_request"),
     ({"profile": "legacy-wide-csv", "format": "jsonl"}, 400, "invalid_request"),
     ({"profile": "legacy-wide-csv", "filter": {"season_ids": [1]}}, 400, "invalid_request"),
-    ({"dataset": "changes", "schema": "raw", "format": "jsonl"}, 400, "invalid_request"),  # SC-2: changes'in hamı yok
-    ({"dataset": "lineups"}, 422, "invalid_request"),  # P28'den beri `odds` bir veri kümesidir
+    ({"dataset": "changes", "schema": "raw", "format": "jsonl"}, 400, "invalid_request"),  # changes'in hamı yok
+    ({"dataset": "lineups"}, 422, "invalid_request"),  # `odds` bir veri kümesidir
     ({"profile": "pretty"}, 422, "invalid_request"),
 ])
 def test_exports_that_cannot_be_made_start_no_job(jobs: JobStore, spec: Dict[str, Any], status: int,
@@ -209,7 +209,7 @@ def test_a_backup_job_and_the_backup_list(jobs: JobStore, store: Store) -> None:
 
 
 def test_an_export_runs_while_a_download_runs(jobs: JobStore, store: Store) -> None:
-    """F14 (FX-23): dışa aktarma veriyi yalnızca okur; web'in indirmesi `writer`ı tutarken de başlar ve biter."""
+    """Dışa aktarma veriyi yalnızca okur; web'in indirmesi `writer`ı tutarken de başlar ve biter."""
     sync_id = jobs.create_running({"kind": "sync"}, kind="sync", replace_running=False)
     try:
         job = start({"kind": "export", "spec": {"dataset": "events", "format": "jsonl"}})
@@ -268,7 +268,7 @@ def test_a_finished_export_does_not_refuse_the_next_job(jobs: JobStore, monkeypa
     opener = threading.Timer(0.5, release.set)
     opener.start()
     try:
-        second = start(following)  # FX-23'ten bu düzeltmeye kadar: 409 data_operation_running
+        second = start(following)  # önceden 409 data_operation_running dönüyordu
         assert release.is_set()  # ikinci iş, ilkinin bitiş bloğu bitene kadar bekledi
     finally:
         opener.cancel()
@@ -279,7 +279,7 @@ def test_a_finished_export_does_not_refuse_the_next_job(jobs: JobStore, monkeypa
 
 def test_a_backup_job_records_itself_as_finished_in_the_archive(jobs: JobStore, store: Store,
                                                                  tmp_path: Path) -> None:
-    """F30 (FX-23): yedekteki state.db'de yedeği alan iş `completed`; geri yüklemeden sonra yarıda kalmış görünmez."""
+    """Yedekteki state.db'de yedeği alan iş `completed`; geri yüklemeden sonra yarıda kalmış görünmez."""
     import sqlite3
 
     job = start({"kind": "backup", "spec": {"scope": "all"}})
@@ -304,7 +304,7 @@ def test_a_restore_is_checked_not_done(jobs: JobStore, store: Store) -> None:
     report = done["result"]["restore"]
     assert report["dry_run"] is True and report["name"] == name and report["occupied"]
     error(client.post("/api/v1/jobs", json={"kind": "restore", "spec": {"name": "nope.zip"}}), 404, "not_found")
-    # FX-13: gerçek geri yükleme boş olmayan bir hedefe `force` olmadan başlamaz; iş kaydı bırakmaz
+    # Gerçek geri yükleme boş olmayan bir hedefe `force` olmadan başlamaz; iş kaydı bırakmaz
     refused = error(client.post("/api/v1/jobs", json={"kind": "restore", "spec": {"name": name, "dry_run": False}}),
                     400, "confirmation_required")
     assert refused["details"]["occupied"] == report["occupied"]
@@ -313,7 +313,7 @@ def test_a_restore_is_checked_not_done(jobs: JobStore, store: Store) -> None:
 
 def test_a_restore_replaces_the_data_and_leaves_a_finished_job(jobs: JobStore, store: Store) -> None:
     """
-    FX-13 (G2): `dry_run: false` geri yükler. Geri yüklenen state.db'nin iş geçmişinde işin kendi satırı korunur:
+    `dry_run: false` geri yükler. Geri yüklenen state.db'nin iş geçmişinde işin kendi satırı korunur:
     iş `succeeded` biter ve `RestoreReport`u taşır; yedekten sonra yazılan veri çöpe taşınmıştır.
     """
     name = BackupService(store).create("all").name

@@ -1,5 +1,5 @@
 """
-Veri bakımı (docs/design/02-services.md bölüm 4.1; plan maddesi P19): `data clear` ve `data recheck-unavailable`.
+Veri bakımı: `data clear` ve `data recheck-unavailable`.
 İkisi de SofaScore'a istek atmaz.
 
     ssc data clear --scope events --yes          maç detaylarını siler (eski ve v3 kopyaları birlikte)
@@ -8,8 +8,8 @@ Veri bakımı (docs/design/02-services.md bölüm 4.1; plan maddesi P19): `data 
     ssc data recheck-unavailable --all --tournament 17
 
   * `clear` yıkıcıdır: `--yes` olmadan `confirmation_required` (çıkış kodu 2). Silinen her şey, eski düzendeki
-    (`match_details/`, `matches/`, `seasons/`) ve yeni düzendeki (`v3/`) kopyalarıyla birlikte gider (karar
-    S18); katalog kalan dosyalardan yeniden kurulur. Takipler, ayarlar, iş geçmişi ve olay günlüğü kalır.
+    (`match_details/`, `matches/`, `seasons/`) ve yeni düzendeki (`v3/`) kopyalarıyla birlikte gider; katalog
+    kalan dosyalardan yeniden kurulur. Takipler, ayarlar, iş geçmişi ve olay günlüğü kalır.
     `maintenance` kilidini alır: bir indirme ya da başka bir bakım işi çalışırken reddedilir
     (çıkış kodu 6).
   * `recheck-unavailable` dilimleri bir sonraki indirmede yeniden istenecek hale getirir; `writer` kilidini
@@ -28,7 +28,7 @@ from sofascore_scraper.cli.commands.sync import build_service_context, data_dir_
 from sofascore_scraper.cli.output import Translator
 from sofascore_scraper.errors import UsageError
 
-# Store'un kapsam adları (docs/design/01-storage.md 9.3); `all` üçüdür
+# Store'un kapsam adları; `all` üçüdür
 CLEAR_SCOPES = ("events", "schedules", "seasons", "all")
 RECHECK_PURPOSE = "recheck-unavailable"
 

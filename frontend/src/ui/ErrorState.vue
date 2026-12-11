@@ -8,7 +8,7 @@ import { describeError } from '@/api/v1/errors'
 
 /**
  * What failed, in words from the error code, a Retry button and the request id with a copy button, so the
- * server's log line can be found (4.7, 5.2).
+ * server's log line can be found.
  */
 const props = defineProps<{ error: unknown; compact?: boolean }>()
 const emit = defineEmits<{ retry: [] }>()

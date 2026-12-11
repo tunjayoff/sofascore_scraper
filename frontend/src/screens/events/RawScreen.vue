@@ -6,7 +6,7 @@ import PageHeader from '@/ui/PageHeader.vue'
 import RawPayload from './RawPayload.vue'
 import { sliceLabel } from './eventText'
 
-/** The raw view as a page of its own, `/events/:id/raw/:key[/:sub]` (3.2): the same view as the side panel. */
+/** The raw view as a page of its own, `/events/:id/raw/:key[/:sub]`: the same view as the side panel. */
 const { t } = useI18n()
 const route = useRoute()
 const id = computed(() => Number(route.params.id))

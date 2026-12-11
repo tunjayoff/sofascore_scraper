@@ -4,8 +4,8 @@ API v1: oturum, durum, bağlantı denetimi ve sink'ler. Tümü çevrimdışı: S
   * `/api/v1/auth*`: eski oturum yollarının halefleri; belirteçsiz yanıt verir, aynı cookie'yi kurar, başarısız
     giriş sınırını eski girişle paylaşır;
   * `/status`: veri özeti (katalogdan), tutulan kilitler, eski düzendeki maç sayısı,
-    isteğe bağlı yetenekler; depo açılamazsa yine yanıt verir; FX-13'ten beri dizinin yolu, v3'ü sayan disk
-    toplamı, son taşıma ve sink'lerin özeti (G20, G21, G22);
+    isteğe bağlı yetenekler; depo açılamazsa yine yanıt verir; dizinin yolu, v3'ü sayan disk
+    toplamı, son taşıma ve sink'lerin özeti;
   * `POST /status/check`: tek istek, istemcinin API köküyle; başarısızlık bir sonuçtur (200, `ok: false`);
   * `/sinks`: yapılandırmadaki sink'ler, konumları, gecikmeleri, bırakılan olaylar; adresler maskeli.
 """
@@ -189,7 +189,7 @@ def test_status_has_the_path_a_disk_total_with_the_v3_tree_and_the_last_migratio
 
 
 def test_a_folder_written_by_3_0_has_a_disk_total(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """G21: `summary.disk.total` bir 3.0 dizininde 0 değildir (önceden yalnızca 2.x ağaçlarını sayıyordu)."""
+    """`summary.disk.total` bir 3.0 dizininde 0 değildir (önceden yalnızca 2.x ağaçlarını sayıyordu)."""
     from sofascore_scraper.services.status import forget_sizes
 
     monkeypatch.setenv("SOFASCORE_STORAGE__DATA_DIR", str(tmp_path / "fresh"))
@@ -204,13 +204,13 @@ def test_a_folder_written_by_3_0_has_a_disk_total(tmp_path: Path, monkeypatch: p
 
 def test_status_lists_followed_tournaments_without_matches(canonical: sf.LegacyFixture,
                                                            monkeypatch: pytest.MonkeyPatch) -> None:
-    # FX-19: `followed` takip tablosundandır (her kaynak); API'den eklenen takip de sayılır
+    # `followed` takip tablosundandır (her kaynak); API'den eklenen takip de sayılır
     open_store(canonical.data_dir).follows.add(FollowSpec(kind="tournament", entity_id=424242, name="Nowhere League"))
     by_id = {t["tournament_id"]: t for t in data(client.get("/api/v1/status"))["summary"]["tournaments"]}
     assert by_id[424242] == {
         "tournament_id": 424242, "name": "Nowhere League", "followed": True, "matches": 0, "details": 0,
         "events": 0, "finished": 0, "seasons": 0, "seasons_with_events": 0, "coverage": 0.0,
-        "last_update_utc": None, "finished_details": 0,  # FX-26: bitmiş ve detaylı maçlar, takiplerin kapsamı
+        "last_update_utc": None, "finished_details": 0,  # bitmiş ve detaylı maçlar, takiplerin kapsamı
     }
 
 

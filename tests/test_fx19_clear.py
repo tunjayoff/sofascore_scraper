@@ -1,5 +1,5 @@
 """
-Bir ligin saklanan verisinin silinmesi (plan maddesi FX-19; sofascore_scraper/store/purge.py, MaintenanceService.clear_tournament):
+Bir ligin saklanan verisinin silinmesi (sofascore_scraper/store/purge.py, MaintenanceService.clear_tournament):
 
   * Store: turnuvanın (ya da sezonunun) maçları iki düzende de, programları, turnuvanın tamamında sezon listesi;
     öteki turnuvalar, takipler ve değişiklik günlüğü kalır; katalog yeniden kurulur; `maintenance` kilidi;
@@ -7,7 +7,7 @@ Bir ligin saklanan verisinin silinmesi (plan maddesi FX-19; sofascore_scraper/st
   * `DELETE /api/v1/follows/{id}?delete_data=true`: takip kaldırılır, verisi bir `clear` işiyle silinir.
 
 Ağ yok. Veri dizini store_fixtures'ın "canonical" eski düzen ağacıdır; v3 düzeni sahte SofaScore'dan indirilen bir
-maçla (G-01 dünyası: 9100001, turnuva 17, sezon 61627) eklenir.
+maçla (9100001, turnuva 17, sezon 61627) eklenir.
 """
 from __future__ import annotations
 

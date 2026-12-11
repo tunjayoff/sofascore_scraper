@@ -12,15 +12,15 @@ import { startJob } from '@/screens/jobs/startJob'
 import { dayText } from '@/ui/time'
 
 /**
- * New export (6.10; FX-14b): what the API writes (SC-2, P28). Three kinds:
+ * New export: what the API writes. Three kinds:
  *  - the match table of version 2 (`legacy-wide-csv`, CSV; filtered by league and match only);
  *  - normalized data (schema v1): matches, data types, score changes, betting odds (one row per outcome
  *    of each odds snapshot) or standings, as CSV, JSONL, Parquet or SQLite. Parquet needs pyarrow on the
  *    server: `/status.capabilities.parquet` tells, and without it the choice is shown disabled with why;
  *  - SofaScore's original data, unchanged (raw, JSONL): the match itself or every data type.
  * The filter is the export spec's: sport, added leagues, season and match numbers, status classes (not for
- * score changes) and a time range. The file is named after the league or dataset and the date (FX-19).
- * Added teams, players and single matches can be chosen too (FX-24 F13; B1): the teams and players go to the
+ * score changes) and a time range. The file is named after the league or dataset and the date.
+ * Added teams, players and single matches can be chosen too: the teams and players go to the
  * filter's participant fields (`team_ids`, `player_ids`: the matches of any of them; a player's are those whose
  * stored lineups name him), a single match to its match numbers. The server resolves them when it writes the
  * file, so the dialog reads no match list.
@@ -97,7 +97,7 @@ const spec = computed<ExportJobSpec>(() => {
     season_ids: legacy.value || changes.value ? [] : (seasonIds.value ?? []),
     event_ids: eventIds.value ?? [],
   }
-  // takımlar ve oyuncular tek süzgeç (B1): seçilmemişse gönderilmez
+  // takımlar ve oyuncular tek süzgeç: seçilmemişse gönderilmez
   const teams = chosenOf('team')
   const players = chosenOf('player')
   if (teams.length) filter.team_ids = teams

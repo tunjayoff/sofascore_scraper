@@ -1,5 +1,5 @@
 """
-catalog.db ve state.db'nin ortak SQLite bağlantı katmanı (docs/design/01-storage.md, bölüm 3.2).
+catalog.db ve state.db'nin ortak SQLite bağlantı katmanı.
 
 İki dosya da aynı kurallarla açılır; fark yalnızca `synchronous` değeridir (catalog.db NORMAL, state.db FULL)
 ve her modül kendi şemasını, sürüm denetimini ve işlem sarmalayıcılarını tutar. Burada olanlar:
@@ -8,8 +8,8 @@ ve her modül kendi şemasını, sürüm denetimini ve işlem sarmalayıcıları
   * `connect` ve `Connection`: `isolation_level=None` (işlemler açıkça başlatılır), satırlar `sqlite3.Row`,
     bağlantı başka iş parçacığından kapatılabilir ve çöpe giderken kendini kapatır.
   * `create_database_file`: olmayan veritabanı dosyasını SQLite'tan önce, Store'un öteki dosyalarının
-    izniyle oluşturur (karar S15): dosya sürecin umask'ine uyar, `-wal` ve `-shm` dosyaları da onun iznini alır.
-  * `configure`: bölüm 3.2'deki PRAGMA'lar. WAL'a geçiş `set_journal_mode` ile yeniden denenir: SQLite kip
+    izniyle oluşturur: dosya sürecin umask'ine uyar, `-wal` ve `-shm` dosyaları da onun iznini alır.
+  * `configure`: bağlantı PRAGMA'ları. WAL'a geçiş `set_journal_mode` ile yeniden denenir: SQLite kip
     değişimi için `busy_timeout`u beklemez, yeni bir dosyayı aynı anda açan ikinci bağlantıya hemen
     "database is locked" verir. WAL açılamıyorsa (ağ dosya sistemi) DELETE kipine düşülür; `warn_no_wal`
     bunu dosya başına bir kez bildirir.
@@ -64,7 +64,7 @@ _close_lock = threading.RLock()
 # --- sürüm ve hata çevirisi ---------------------------------------------------------------------------
 
 def check_sqlite_version(version: Optional[Sequence[int]] = None) -> None:
-    """Python'la gelen SQLite en az 3.24 olmalı; değilse StoreError (bölüm 3.2)."""
+    """Python'la gelen SQLite en az 3.24 olmalı; değilse StoreError."""
     found = tuple(version if version is not None else sqlite3.sqlite_version_info)
     if found < MIN_SQLITE:
         need = ".".join(str(n) for n in MIN_SQLITE[:2])
@@ -141,7 +141,7 @@ class Connection(sqlite3.Connection):
 def create_database_file(path: PathLike) -> bool:
     """
     Veritabanı dosyası yoksa onu boş olarak, Store'un öteki dosyalarının izniyle (`files.STORE_FILE_MODE`)
-    oluşturur; oluşturduysa True döner. SQLite'ın dosyayı yaratabileceği her açılıştan önce çağrılır (karar S15).
+    oluşturur; oluşturduysa True döner. SQLite'ın dosyayı yaratabileceği her açılıştan önce çağrılır.
 
     SQLite yeni bir veritabanını 0644 eksi umask ile yaratır: umask 002 altında bile grup yazamaz, oysa
     veri dizinindeki öteki her dosya 0664'tür ve aynı gruptan ikinci hesap ilk yazmada hata alır. Var olan
@@ -211,7 +211,7 @@ def set_journal_mode(conn: sqlite3.Connection, mode: str, busy_timeout_ms: int =
 def configure(conn: sqlite3.Connection, *, synchronous: str = "NORMAL", busy_timeout_ms: int = BUSY_TIMEOUT_MS,
               request_wal: Optional[Callable[[sqlite3.Connection], str]] = None) -> str:
     """
-    Bölüm 3.2'deki PRAGMA'ları yeni bir bağlantıya uygular ve geçerli günlük kipini döndürür: "wal" ya da,
+    Standart PRAGMA'ları yeni bir bağlantıya uygular ve geçerli günlük kipini döndürür: "wal" ya da,
     WAL açılamadıysa, "delete" (bellekteki veritabanında "memory"). synchronous: catalog.db için NORMAL
     (elektrik kesintisinde son işlemler kaybolabilir, uzlaştırma dosyalardan onarır), state.db için FULL.
 
@@ -222,7 +222,7 @@ def configure(conn: sqlite3.Connection, *, synchronous: str = "NORMAL", busy_tim
     conn.execute(f"PRAGMA busy_timeout = {int(busy_timeout_ms)}")
     mode = request_wal(conn) if request_wal is not None else set_journal_mode(conn, "WAL", busy_timeout_ms)
     if mode != "wal":
-        # Ağ dosya sistemi: WAL paylaşımlı bellek ister. Tek süreç kipine düş (bölüm 3.2, 6.4).
+        # Ağ dosya sistemi: WAL paylaşımlı bellek ister. Tek süreç kipine düş.
         mode = set_journal_mode(conn, "DELETE", busy_timeout_ms) or "delete"
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA temp_store = MEMORY")
@@ -256,7 +256,7 @@ def close_quietly(conn: sqlite3.Connection) -> None:
 
 class ThreadConnections:
     """
-    Bir veritabanı dosyasının iş parçacığı başına bağlantıları (bölüm 3.2).
+    Bir veritabanı dosyasının iş parçacığı başına bağlantıları.
 
     Bağlantıyı güçlü başvuruyla yalnızca sahibi olan iş parçacığının yerel deposu tutar; kayıt onu zayıf
     başvuruyla izler. İş parçacığı bitince bağlantı da gider ve kendini kapatır (`Connection.__del__`).

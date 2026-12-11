@@ -108,7 +108,7 @@ def _fetcher(tmp_path, threshold: int = 3) -> _Fetcher:
 def _store_provisional(f: _Fetcher, ids: List[int]) -> None:
     """
     Dilimleri tam sayılan (her dilim iki kez 404 almış), yenileme penceresi açık kayıtlar: ihtiyaç "refresh".
-    Store'a yazılır (plan maddesi ST-21).
+    Store'a yazılır.
     """
     observed = dt.datetime.fromtimestamp(START + 2 * 3600, dt.timezone.utc).isoformat(timespec="seconds")
     gone = {k: SliceOutcome(SLICE_EMPTY, reason="404", http_status=404) for k in DETAIL_SLICE_KEYS}
@@ -212,7 +212,7 @@ def test_cli_refresh_exits_with_4_when_the_breaker_trips(tmp_path, monkeypatch, 
     monkeypatch.setenv("SOFASCORE_CLIENT__MAX_CONCURRENT", "1")  # maçlar sırayla: devreyi kesen üçüncü maçtan sonra istek yok
     monkeypatch.setattr("sys.argv", ["main.py", "--data-dir", str(tmp_path), "refresh"])
     with _request_layer():
-        assert cli.main() == 4  # P19: devre kesici 4 (önce 2)
+        assert cli.main() == 4  # devre kesici çıkış kodu 4
     assert _event_requests(blocked) == 3 * CFG["max_retries"]
     assert "27" in capsys.readouterr().err  # denenmeyen maç sayısı kullanıcıya söylenir
 
@@ -256,7 +256,7 @@ def job_env(tmp_path, monkeypatch):
 
 def _listing_faces(ui: Any) -> None:
     """
-    Sahte sezon / program indiricilerine servisin tipli yüzünü (P14: `list_seasons`, `list_schedule`) ekler: eski adlı
+    Sahte sezon / program indiricilerine servisin tipli yüzünü (`list_seasons`, `list_schedule`) ekler: eski adlı
     sahte yöntemlerin sonucu liste sonucu olur (program True → maç listelendi, False → boş).
     """
     from sofascore_scraper.services.listing import ListingResult
@@ -271,7 +271,7 @@ def _listing_faces(ui: Any) -> None:
 
 
 def _run_job(context, store, monkeypatch, ui, payload: Dict[str, Any]) -> Dict[str, Any]:
-    # `ui` servis bağlamının (ServiceContext) yerini tutar; işin CSV aşaması yok (EX-1), dışa aktarma çağrılırsa ona gider
+    # `ui` servis bağlamının (ServiceContext) yerini tutar; işin CSV aşaması yok, dışa aktarma çağrılırsa ona gider
     ui.config = deps.config_manager()
     _listing_faces(ui)
     sync_fakes.install(monkeypatch)
@@ -366,7 +366,7 @@ def test_job_with_working_requests_is_not_stopped(job_env, monkeypatch):
 
 
 def test_explicit_match_selection_reports_the_breaker(job_env, monkeypatch, tmp_path):
-    """Seçili maçların indirme yolu (P13'ten beri lig planlarıyla aynı boru hattı) da kesiciye bakar ve karta bildirir."""
+    """Seçili maçların indirme yolu (lig planlarıyla aynı boru hattı) da kesiciye bakar ve karta bildirir."""
     fj, store = job_env
     monkeypatch.setattr(deps.config_manager(), "get_leagues", lambda: {17: "Premier League"})
     md = DetailPhase(open_store(str(tmp_path / "data")), deps.config_manager())

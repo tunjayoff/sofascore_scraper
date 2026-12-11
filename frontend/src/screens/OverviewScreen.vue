@@ -28,13 +28,13 @@ import ChangeFields from './events/ChangeFields.vue'
 import { eventTitle, loadTournaments } from './events/eventText'
 
 /**
- * Overview, the start page (6.1, decision 1): is everything working, what runs, what needs me. The tiles
+ * Overview, the start page: is everything working, what runs, what needs me. The tiles
  * count the stored data (`/status.summary`) and the follows; the attention list is built from the
  * connection, the sinks, the index, old-layout data and the last job of each kind; the
  * services card, the running job with Open and Stop, the recent jobs. With nothing followed and nothing
  * stored the page is one empty state that leads to the follow editor. "Add league" is always the page's
- * primary action, and a "Getting started" card (hidden by the user, back from Help) shows the three steps
- * (FX-14a). The connection is not called "Connected" before a request has been answered.
+ * primary action, and a "Getting started" card (hidden by the user, back from Help) shows the three steps.
+ * The connection is not called "Connected" before a request has been answered.
  */
 const { t } = useI18n()
 const store = useStatusStore()
@@ -54,7 +54,7 @@ const s = computed(() => store.status)
 const summary = computed(() => s.value?.summary ?? null)
 const active = computed(() => store.activeJob)
 const activeProgress = computed(() => readProgress(active.value?.progress))
-// the pace of the running job as measured from the status reads, for a truer time left (FX-24 F17)
+// the pace of the running job as measured from the status reads, for a truer time left
 watch(activeProgress, (p) => {
   if (active.value) noteProgress(active.value.id, p)
 })
@@ -90,7 +90,7 @@ function loadOnce() {
     .catch(() => (changes.value = null))
 }
 
-/** Nothing followed and nothing stored: the page is one empty state (6.1, first run). */
+/** Nothing followed and nothing stored: the page is one empty state (first run). */
 const firstRun = computed(() => follows.value !== null && follows.value.length === 0 && summary.value != null && summary.value.matches === 0)
 
 const tiles = computed(() => {
@@ -125,7 +125,7 @@ const sinkLine = computed(() => {
 
 type Attention = { key: string; text: string; to: string; link: string }
 
-/** "Needs attention" (6.1); hidden when empty. */
+/** "Needs attention"; hidden when empty. */
 const attention = computed<Attention[]>(() => {
   const out: Attention[] = []
   const st = s.value

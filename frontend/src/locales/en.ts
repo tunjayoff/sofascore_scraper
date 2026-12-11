@@ -3,7 +3,7 @@ import ui from './ui/en'
 
 /**
  * English texts, with the keys of ./tr.ts. `sport.<slug>` names the sports of the registry; everything
- * else of the web UI is under `ui` (./ui/en.ts). The texts of the classic views went with them (FX-14b).
+ * else of the web UI is under `ui` (./ui/en.ts). The texts of the classic views went with them.
  */
 const en: typeof tr = {
   sport: {

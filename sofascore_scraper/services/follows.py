@@ -1,26 +1,25 @@
 """
-Takipler servisi (docs/design/02-services.md 2.7 ve 4.3; docs/design/01-storage.md 2.3 "Follows"; plan maddesi
-P21): neyin indirileceği ve izleneceği. Okuma `follows` tablosundandır (Store.follows); yazma satırın kaynağına
+Takipler servisi: neyin indirileceği ve izleneceği. Okuma `follows` tablosundandır (Store.follows); yazma satırın kaynağına
 göre yapılır:
 
   legacy  `config/leagues.txt` ve `config/league_sports.json` (2.x'ten kalan lig listesi). Doğruluk kaynağı
           dosyalardır: tablo onların aynasıdır. Dosya yalnızca ad ve spor tutar; bu satırlarda sezon seçimi, veri
           seçimi ve kapatma değiştirilemez (`invalid_request`). Satır `origin: "api"` ile takip
           tablosuna alınabilir (`update`): önce satır `api` olur, sonra dosyadan çıkarılır; her alanı yazılabilir
-          olur. Taşıma açıktır: hiçbir kural satırları kendiliğinden taşımaz (plan maddesi FX-19).
+          olur. Taşıma açıktır: hiçbir kural satırları kendiliğinden taşımaz.
   config  yapılandırma dosyasının `[[follow]]` girdileri: API'den değiştirilemez (`follow_managed`, 409).
   api     `state.db`'nin kendisi: API'den, web arayüzünden ve `ssc follows add` ile eklenen her takip.
 
-Yeni bir takip her zaman `api` satırıdır (plan maddesi FX-19; önceden yapılandırma dosyası yokken bir turnuva
+Yeni bir takip her zaman `api` satırıdır (önceden yapılandırma dosyası yokken bir turnuva
 takibi leagues.txt'e yazılırdı ve sonra kilitli görünürdü). İndirmeler (`sync`) takipleri bu tablodan okur:
-turnuvalar `sync_tournaments` (plan maddesi FX-13), takım, oyuncu ve maç takipleri `sync_others` (FX-19); her
+turnuvalar `sync_tournaments`, takım, oyuncu ve maç takipleri `sync_others`; her
 kaynağın etkin takibi indirilir.
 
-Yapılandırma dosyasının devraldığı bir `api` satırı, dosyadan sonra çıkarıldığında geri gelmez (ST-17'nin
-kuralı, karar P21): dosya kazanır; takip istenirse API'den yeniden eklenir.
+Yapılandırma dosyasının devraldığı bir `api` satırı, dosyadan sonra çıkarıldığında geri gelmez:
+dosya kazanır; takip istenirse API'den yeniden eklenir.
 
 SofaScore'da arama (`search`) tek istek atar (istemci, ortak bütçe); engelleme ve ağ hatası tipli hatadır. Yanıt
-süreç içinde 10 dakika saklanır (plan maddesi FX-20, yazarken öneri): aynı metin (büyük-küçük harf ve boşluklar
+süreç içinde 10 dakika saklanır (yazarken öneri): aynı metin (büyük-küçük harf ve boşluklar
 önemsiz) bu sürede yeniden sorulursa SofaScore'a istek gitmez.
 
 Bu modül web katmanını içe aktarmaz: leagues.txt ve spor dosyasının yazıcısı (`LegacyLeagues`) çağırandan gelir.
@@ -50,13 +49,13 @@ ORIGIN_LEGACY = "legacy"
 ORIGIN_CONFIG = "config"
 ORIGIN_API = "api"
 # Bir kaynağın satırında değiştirilebilen alanlar. `origin`: leagues.txt'in satırını takip tablosuna almak için
-# (yalnızca "api" değeri; FX-19)
+# (yalnızca "api" değeri)
 FIELDS: Tuple[str, ...] = ("name", "sport", "seasons", "slices", "enabled")
 ORIGIN_FIELD = "origin"
 WRITABLE: Mapping[str, Tuple[str, ...]] = {ORIGIN_LEGACY: ("sport", ORIGIN_FIELD), ORIGIN_CONFIG: (),
                                            ORIGIN_API: FIELDS}
 SEARCH_LIMIT = 20
-# SofaScore aramasının yanıtı bu kadar saniye saklanır (yazarken öneri, FX-20); en çok bu kadar metin
+# SofaScore aramasının yanıtı bu kadar saniye saklanır (yazarken öneri); en çok bu kadar metin
 SEARCH_CACHE_SECONDS = 600.0
 SEARCH_CACHE_SIZE = 256
 # Aranabilen takip türleri (maç adla aranmaz; maç sayfasından ya da kimliğiyle takip edilir)
@@ -64,7 +63,7 @@ SEARCH_KINDS: Tuple[str, ...] = (TOURNAMENT, "team", "player")
 _FOLLOW_ID = re.compile(r"^(tournament|team|player|event):([1-9][0-9]{0,18})$")
 _LAST_N = re.compile(r"^last:[1-9][0-9]{0,3}$")
 # Lig adı leagues.txt satırına (`Ad: ID`) ve 2.x dizin adlarına girer: yol ayırıcısı olamaz. Takım, oyuncu ve maç
-# takiplerinin adı yalnızca takip tablosundadır; tenis, badminton ve padelde çiftler "A / B - C / D" adını taşır (FX-26)
+# takiplerinin adı yalnızca takip tablosundadır; tenis, badminton ve padelde çiftler "A / B - C / D" adını taşır
 _NAME_FORBIDDEN = re.compile(r"[\r\n:/\\\x00]")
 _ENTITY_NAME_FORBIDDEN = re.compile(r"[\r\n:\\\x00]")
 MAX_NAME = 80
@@ -131,21 +130,21 @@ class NewFollow:
     sport: Optional[str] = None
     seasons: Seasons = "all"
     enabled: bool = True
-    # Veri seçimi (plan maddesi P27): None = varsayılanlar; {"include": [...]} ya da {"enable": [...], "disable": [...]}
+    # Veri seçimi: None = varsayılanlar; {"include": [...]} ya da {"enable": [...], "disable": [...]}
     slices: Optional[Mapping[str, Any]] = None
 
 
 @dataclass(frozen=True)
 class SearchHit:
     """
-    SofaScore aramasındaki bir sonuç (plan maddesi FX-19): turnuva, takım ya da oyuncu (`kind`).
+    SofaScore aramasındaki bir sonuç: turnuva, takım ya da oyuncu (`kind`).
 
     category_*   turnuvanın kategorisi (takım ve oyuncuda boş)
     country_*    ülke: turnuvada kategorinin `alpha2`'si, takımda ve oyuncuda varlığın `country`'si
     team_*       oyuncunun takımı; kulübü olmayan oyuncuda (SofaScore'un yer tutucusu "No team") None
     followed     aynı türden bir takip bu varlığı zaten adlandırıyor
-    gender       takımın cinsiyeti, SofaScore'un yazdığı gibi ("M" erkek, "F" kadın); bilinmiyorsa None (FX-23, F26:
-                 aynı adlı erkek ve kadın takımları ayırt edilsin)
+    gender       takımın cinsiyeti, SofaScore'un yazdığı gibi ("M" erkek, "F" kadın); bilinmiyorsa None
+                 (aynı adlı erkek ve kadın takımları ayırt edilsin)
     national     takım bir milli takım mı; bilinmiyorsa None
     """
 
@@ -166,7 +165,7 @@ class SearchHit:
     national: Optional[bool] = None
 
 
-# Eski ad (FX-13'e kadar yalnızca turnuva araması vardı)
+# Eski ad (önceden yalnızca turnuva araması vardı)
 TournamentHit = SearchHit
 
 
@@ -189,7 +188,7 @@ def check_name(name: str, kind: str = TOURNAMENT) -> str:
     """
     Takibin adı, 1-80 karakter, satır sonu, `:` ve `\\` olmadan. Lig (turnuva) takibinde `/` da olamaz: leagues.txt
     satırı `Ad: ID`'dir ve ad 2.x dizin adına dönüşür. Takım, oyuncu ve maç takibinin adı yalnızca takip
-    tablosunda durur ve hiçbir yolda kullanılmaz: çift maçların adı ("A / B - C / D") olduğu gibi kalır (FX-26).
+    tablosunda durur ve hiçbir yolda kullanılmaz: çift maçların adı ("A / B - C / D") olduğu gibi kalır.
     """
     text = (name or "").strip()
     forbidden = _NAME_FORBIDDEN if kind == TOURNAMENT else _ENTITY_NAME_FORBIDDEN
@@ -239,7 +238,7 @@ class FollowsService:
     Takipler: liste, ekleme, değiştirme, kaldırma ve SofaScore'da arama.
 
     store: veri dizininin deposu. legacy: leagues.txt yazıcısı (ayna, kaldırma, spor ve takip tablosuna alma).
-    config_file: bir yapılandırma dosyası etkin mi; FX-19'dan beri yeni takibin nereye yazılacağını belirlemez
+    config_file: bir yapılandırma dosyası etkin mi; artık yeni takibin nereye yazılacağını belirlemez
     (her yeni takip `api` satırıdır), çağıranlar için kalır.
     """
 
@@ -271,15 +270,15 @@ class FollowsService:
     def sync_tournaments(self) -> List["Follow"]:
         """
         Bir eşitlemenin indirdiği turnuvalar: etkin turnuva takipleri, her kaynaktan (leagues.txt, yapılandırma
-        dosyası, API ve `ssc follows`), konum sırasıyla (plan maddesi FX-13). Takım, oyuncu ve maç takipleri
+        dosyası, API ve `ssc follows`), konum sırasıyla. Takım, oyuncu ve maç takipleri
         `sync_others`'tır.
         """
         return self.list(kind=TOURNAMENT, enabled=True)
 
     def sync_others(self) -> List["Follow"]:
         """
-        Bir eşitlemenin maçlarını indirdiği takım, oyuncu ve maç takipleri: etkin olanlar, konum sırasıyla (plan
-        maddesi FX-19; sofascore_scraper/services/follow_sync.py).
+        Bir eşitlemenin maçlarını indirdiği takım, oyuncu ve maç takipleri: etkin olanlar, konum sırasıyla
+        (sofascore_scraper/services/follow_sync.py).
         """
         return [row for row in self._store.follows.list(enabled=True) if row.kind != TOURNAMENT]
 
@@ -300,7 +299,7 @@ class FollowsService:
 
     def add(self, new: NewFollow) -> "Follow":
         """
-        Yeni bir takip, her zaman takip tablosunun `api` satırı (yapılandırma dosyası olsun olmasın; FX-19): her
+        Yeni bir takip, her zaman takip tablosunun `api` satırı (yapılandırma dosyası olsun olmasın): her
         alanı sonra da değiştirilebilir. Varlık ya da turnuva adı zaten takipteyse (leagues.txt'in satırı da)
         `follow_exists` (409); leagues.txt'te duran bir lig `origin: "api"` ile takip tablosuna alınır (`update`).
         """
@@ -371,7 +370,7 @@ class FollowsService:
 
     def adopt(self, kind: str, entity_id: int) -> "Follow":
         """
-        leagues.txt'in bir takibini takip tablosuna alır (plan maddesi FX-19): önce satır `api` olur (alanları ve
+        leagues.txt'in bir takibini takip tablosuna alır: önce satır `api` olur (alanları ve
         konumu aynı), sonra lig dosyadan ve spor dosyasından çıkarılır; bir sonraki ayna onu geri getirmez. Dosya
         yazılamazsa satır yine `api` kalır (ayna isteği uygulanmaz) ve uyarı yazılır. `api` satırında hiçbir şey
         yapmaz; yapılandırma dosyasının takibi `follow_managed`.
@@ -423,19 +422,17 @@ class FollowsService:
                kinds: Sequence[str] = (TOURNAMENT,)) -> List[SearchHit]:
         """
         SofaScore'da ada göre arama (tek istek, istemcinin API kökü, ortak bütçe), en çok 20 sonuç, SofaScore'un
-        sırasıyla (plan maddesi FX-19). kinds: istenen türler ("tournament", "team", "player").
+        sırasıyla. kinds: istenen türler ("tournament", "team", "player").
 
         Yalnızca turnuva istendiğinde `/search/unique-tournaments/{q}` (2.x'ten beri kullanılan uç nokta); takım ya
-        da oyuncu istendiğinde `/search/all?q=...&page=0` (docs/all-sports/endpoints.csv, örneği
-        research/all_sports/samples/football/search-all__1.json): sonuçların `type`'ı `team`, `player` ya da
-        `uniqueTournament`tır. Bu uç noktada turnuva sonucunun biçimi örnekte yoktur: turnuva aramasınınkiyle
-        aynı varsayılır (deneysel; canlı doğrulamada denetlenecek).
+        da oyuncu istendiğinde `/search/all?q=...&page=0`: sonuçların `type`'ı `team`, `player` ya da
+        `uniqueTournament`tır. Turnuva sonucunun biçimi turnuva aramasınınkiyle aynı varsayılır.
 
         Boş liste: SofaScore yanıt verdi, bir şey bulamadı (404 de "bulunamadı" sayılır). Engelleme `blocked` /
         `rate_limited` (503), ağ hatası ve beklenmeyen yanıt `upstream_error` (502); `details.reason`
         sofascore_scraper/web/upstream.py'deki nedendir.
 
-        Yanıt (404 dahil) `SEARCH_CACHE_SECONDS` boyunca saklanır (FX-20): aynı uç noktaya aynı metin (büyük-küçük
+        Yanıt (404 dahil) `SEARCH_CACHE_SECONDS` boyunca saklanır: aynı uç noktaya aynı metin (büyük-küçük
         harf ve boşluk farkı önemsiz) yeniden sorulursa istek gitmez; "zaten takipte" yine takip tablosundan
         okunur. Hatalı yanıt saklanmaz. Metnin içindeki boşluklar teke indirilerek gönderilir.
         """
@@ -480,7 +477,7 @@ class FollowsService:
         before = bridge_health.snapshot()
         try:
             # Etkileşimli arama: 403 bekleme döngüsüyle bir sunucu işçisini dakikalarca tutma. Kullanıcı bekliyor:
-            # ortak bütçede indirmenin bekleyen isteklerinin önüne geçer (öncelik şeridi, FX-23, F16)
+            # ortak bütçede indirmenin bekleyen isteklerinin önüne geçer (öncelik şeridi)
             with throttle.interactive():
                 return make_api_request(api_url(path), max_retries=1, timeout=10, raise_errors=True)
         except SofaScoreScraperError as e:
@@ -512,7 +509,7 @@ def _results(data: Any, only_tournaments: bool) -> Optional[List[Any]]:
 
 class _SearchCache:
     """
-    SofaScore aramasının yanıtları, süreç içinde (plan maddesi FX-20): anahtar (yalnızca turnuva mı, katlanmış metin)
+    SofaScore aramasının yanıtları, süreç içinde: anahtar (yalnızca turnuva mı, katlanmış metin)
     → sonuç listesi (404: None). Süresi dolan girdi okunmaz; dolunca en eski kullanılan çıkar. Thread güvenlidir.
     """
 
@@ -587,7 +584,7 @@ def _mapping(value: Any) -> Mapping[str, Any]:
     return value if isinstance(value, Mapping) else {}
 
 
-# SofaScore'un kulübü olmayan oyuncuya verdiği yer tutucu takımın adları (küçük harf; B1, e2e F32)
+# SofaScore'un kulübü olmayan oyuncuya verdiği yer tutucu takımın adları (küçük harf)
 NO_TEAM_NAMES = frozenset({"no team", "no-team"})
 
 
@@ -608,7 +605,7 @@ def _sport_of(*holders: Mapping[str, Any]) -> Optional[str]:
 
 def _entity_sport(item: Mapping[str, Any], entity: Mapping[str, Any], team: Mapping[str, Any]) -> Optional[str]:
     """
-    Takım ya da oyuncu sonucunun sporu (FX-26, canlı doğrulama M16: "Benoit Sinner" sporsuz göründü). Önce varlığın
+    Takım ya da oyuncu sonucunun sporu (bazı oyuncu sonuçlarında `sport` doğrudan gelmeyebilir). Önce varlığın
     ve oyuncunun takımının `sport`'u; yoksa SofaScore'un başka alanları: kategorinin sporu, ana turnuvanın
     kategorisinin sporu, sonucun kendi `sport`'u. Hiçbirinde yoksa None (ön yüz sporu yazmaz).
     """

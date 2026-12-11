@@ -40,7 +40,7 @@ from sofascore_scraper.store.state import MIGRATIONS_DIR, StateDb, load_migratio
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 NAMES = ["writer", "export", "sinks", "maintenance"]
-# Bölüm 6.1'deki tablo: aynı anda tutulamayan çiftler (sırasız)
+# Aynı anda tutulamayan kilit çiftleri (sırasız)
 CONFLICTS = {
     frozenset(pair)
     for pair in [
@@ -306,7 +306,7 @@ def test_a_forked_copy_does_not_drop_the_parents_lease(manager):
     assert manager.holder("writer") is None
 
 
-# --- kilit dosyalarının izni (karar S15; plan maddesi FX-8) ---------------------------------------
+# --- kilit dosyalarının izni ----------------------------------------------------------------------
 
 WINDOWS = os.name == "nt"
 posix_modes = pytest.mark.skipif(WINDOWS, reason="POSIX dosya izinleri Windows'ta yok")
@@ -407,7 +407,7 @@ def test_every_open_of_a_lock_file_asks_for_the_store_file_mode(tmp_path, monkey
 @pytest.mark.parametrize("name, unwritable", [("writer", "writer"), ("writer", "maintenance"), ("sinks", "sinks")])
 def test_a_lock_file_the_caller_cannot_open_for_writing_is_a_store_error_that_names_it(tmp_path, name, unwritable):
     """
-    Başka bir hesabın 0644 ile oluşturduğu kilit dosyası (FX-8 öncesi, ya da umask 022): grup üyesi onu
+    Başka bir hesabın 0644 ile oluşturduğu kilit dosyası (eski kurulum ya da umask 022): grup üyesi onu
     yazmak için açamaz. Kilit verilmez; hata LeaseHeld değildir ve dosyanın yolunu taşır.
     """
     manager = LeaseManager(tmp_path / "locks")
@@ -428,7 +428,7 @@ def test_a_lock_file_the_caller_cannot_open_for_writing_is_a_store_error_that_na
         pass
 
 
-# --- veritabanı dosyalarının izni ve paylaşılan veri dizini (karar S15; plan maddesi FX-11) ----------
+# --- veritabanı dosyalarının izni ve paylaşılan veri dizini -----------------------------------------
 
 not_root = pytest.mark.skipif(hasattr(os, "geteuid") and os.geteuid() == 0, reason="root her dosyayı açabilir")
 SHARED_UMASK = 0o002  # iki hesabın paylaştığı dizinde beklenen umask: grup da yazar
@@ -470,7 +470,7 @@ def _state_db_at_schema_version_1(tmp_path) -> Path:
 def test_every_file_of_a_fresh_data_directory_follows_the_umask(tmp_path, umask):
     """
     state.db, catalog.db ve onların `-wal`/`-shm` dosyaları da: 002 altında her dosya 0664, her dizin 0775.
-    FX-8'e kadar kilit dosyaları, bu maddeye kadar iki veritabanı dosyası umask ne olursa olsun 0644'tü.
+    Eskiden kilit ve veritabanı dosyaları umask ne olursa olsun 0644'tü.
     """
     data = tmp_path / "data"
     store = open_store(data)
@@ -546,7 +546,7 @@ def test_a_recreated_catalog_is_a_new_file_and_follows_the_umask(tmp_path, umask
 
 # Aynı gruptan ikinci hesap, tek hesapla: dosyaya grubun gözüyle bakılır. Bir dosyanın grup bitleri sahip
 # bitlerinin yerine konur; böylece dosyanın sahibi olan test süreci tam o grup üyesinin yapabildiğini yapabilir
-# (0644 → sahibi için de salt okunur, 0664 → okunur ve yazılır). FX-8 kilit dosyalarını böyle denemişti.
+# (0644 → sahibi için de salt okunur, 0664 → okunur ve yazılır). Kilit dosyaları da böyle denenir.
 SECOND_ACCOUNT = """
 import json, logging, os, sys
 logging.basicConfig(level=logging.WARNING, stream=sys.stderr, format="%(name)s: %(message)s")
@@ -593,7 +593,7 @@ def _second_account(data_dir) -> Tuple[Dict[str, Any], str]:
 @pytest.mark.parametrize("first_still_open", [False, True], ids=["first-closed", "first-open"])
 def test_a_second_account_of_the_group_can_write_a_fresh_shared_directory(tmp_path, first_still_open):
     """
-    Karar S15'in amacı: umask 002 ile kurulan dizini aynı gruptan ikinci hesap da yazar. İlk hesap dizini
+    Paylaşılan veri dizini kuralı: umask 002 ile kurulan dizini aynı gruptan ikinci hesap da yazar. İlk hesap dizini
     kurar ve bir iş çalıştırır; ikinci hesap kilidi alır, sahip satırını, bir iş satırını ve kataloğu yazar.
     İlk hesabın deposu açıkken de: `-wal` ve `-shm` dosyaları o sırada durur ve ikisini de açabilmelidir.
     """
@@ -619,7 +619,7 @@ def test_a_second_account_of_the_group_can_write_a_fresh_shared_directory(tmp_pa
 def test_a_directory_created_before_needs_group_write_on_its_database_files(tmp_path):
     """
     Var olan dosya iznini korur: bu değişiklikten önce kurulmuş bir dizinde state.db ve catalog.db 0644'tür.
-    İkinci hesap orada kilidi alır ama hiçbir şey yazamaz (FX-8'in bulgusu). Onarım, kimse dizini
+    İkinci hesap orada kilidi alır ama hiçbir şey yazamaz. Onarım, kimse dizini
     kullanmazken `chmod g+w .meta/state.db* .meta/catalog.db*` vermektir; ondan sonra her yazı yerine ulaşır.
 
     Yıldız gereklidir: yazamayan bağlantı kapanırken `-wal` ve `-shm` dosyalarını silemez, onlar da veritabanı
@@ -1006,7 +1006,7 @@ def test_state_migrations_run_inside_the_guard_and_only_when_needed(tmp_path):
 
 
 def test_a_migration_is_logged_in_english_once_per_script(tmp_path, caplog):
-    """Log iletileri İngilizcedir (plan kural 8); satır CLI golden'larında da geçer."""
+    """Log iletileri İngilizcedir; satır CLI golden'larında da geçer."""
     def logged() -> List[str]:
         return [r.getMessage() for r in caplog.records if r.name == "Store" and r.levelno == logging.INFO]
 
@@ -1067,7 +1067,7 @@ def _store_modules() -> List[str]:
 @pytest.mark.parametrize("module", _store_modules())
 def test_log_messages_of_the_store_modules_are_english(module):
     """
-    Plan kural 8: log iletileri İngilizcedir. sofascore_scraper/store'un hiçbir modülünde Türkçe satır kalmadı; ileti
+    Log iletileri İngilizcedir. sofascore_scraper/store'un hiçbir modülünde Türkçe satır kalmadı; ileti
     metninde ASCII dışı harf (ı, ş, ğ, ç, ö, ü) olması Türkçe bir satırın geri geldiğini gösterir. StoreError
     ve LeaseHeld metinleri log satırı değildir, burada denetlenmez.
     """

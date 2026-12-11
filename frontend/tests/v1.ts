@@ -138,7 +138,7 @@ export const change = (over: Partial<Change> = {}): Change => ({
   ...over,
 })
 
-/** The sports the server's registry flags `individual` (sofascore_scraper/sports.py; B1). */
+/** The sports the server's registry flags `individual` (sofascore_scraper/sports.py). */
 export const INDIVIDUAL = ['tennis', 'badminton', 'table-tennis', 'padel', 'snooker', 'darts', 'mma']
 
 export const sport = (slug = 'football') => ({
@@ -150,7 +150,7 @@ export const sport = (slug = 'football') => ({
   slices: ['statistics', 'team_streaks', 'pregame_form', 'h2h', 'lineups', 'incidents'].map((key) => ({ key, path: `/event/{event_id}/${key}`, required: true, default_enabled: true })),
 })
 
-/** A sport of the registry with groups and owners (P27, P28): the defaults, two odds slices and standings. */
+/** A sport of the registry with groups and owners: the defaults, two odds slices and standings. */
 export const sportWithOdds = (slug = 'football') => {
   const base = sport(slug)
   const slice = (key: string, over: Record<string, unknown> = {}) => ({

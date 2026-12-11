@@ -1,5 +1,5 @@
 """
-Kalıcı olay akışları: sıra numaralı tek bir günlük (docs/design/01-storage.md, bölüm 2.3 "Event streams").
+Kalıcı olay akışları: sıra numaralı tek bir günlük.
 
 Üreticiler bir akışa (`change`, `job`, `system`) olay ekler; her tüketici (`ssc events`,
 sink dağıtıcısı) aynı günlüğü sıra numarasıyla okur. Satırlar state.db'nin
@@ -22,7 +22,7 @@ eklemelerini `PRAGMA data_version`'ı WAIT_POLL_SECONDS aralıkla yoklayarak gö
 bildirimi yoktur).
 
 state.db üzerinde ANALYZE çalıştırılmaz: istatistik varken planlayıcı tek akışlı okumayı
-`stream_events_stream` dizini yerine rowid aralığıyla yapar (bölüm 3.7; tests/test_store_query_plans.py).
+`stream_events_stream` dizini yerine rowid aralığıyla yapar (tests/test_store_query_plans.py).
 """
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ STREAMS: Tuple[str, ...] = (CHANGE_STREAM, JOB_STREAM, SYSTEM_STREAM)
 DEFAULT_READ_LIMIT = 500
 WAIT_POLL_SECONDS = 0.2  # başka süreçlerin eklemeleri bu aralıkla yoklanır
 
-# Günlüğün saklama süresi (docs/design/01-storage.md 9.3): `prune`'un varsayılanları. Budamayı `sinks`
+# Günlüğün saklama süresi: `prune`'un varsayılanları. Budamayı `sinks`
 # dağıtıcısı (sofascore_scraper/sinks/dispatcher.py) ya da `ssc serve` saatte bir çalıştırır.
 DEFAULT_PRUNE_MAX_AGE_SECONDS = 7 * 24 * 3600.0
 DEFAULT_PRUNE_MAX_ROWS = 1_000_000
@@ -249,7 +249,7 @@ class StreamLog:
         where: List[str] = []
         params: List[Any] = []
         if len(names) == 1:
-            where.append("stream = ?")  # stream_events_stream dizini (bölüm 3.7)
+            where.append("stream = ?")  # stream_events_stream dizini
             params.append(names[0])
         where.append("seq > ?")
         params.append(after)
@@ -381,7 +381,7 @@ class StreamLog:
               max_rows: Optional[int] = DEFAULT_PRUNE_MAX_ROWS) -> int:
         """
         `max_age_s` saniyeden eski satırları ve en yeni `max_rows` satırın dışında kalanları siler; silinen
-        satır sayısını döndürür. Varsayılanlar bölüm 9.3'ünkiler (7 gün, 1.000.000 satır); None o ölçütü
+        satır sayısını döndürür. Varsayılanlar 7 gün ve 1.000.000 satırdır; None o ölçütü
         kapatır, ikisi de None ise hiçbir şey silinmez. Silinenlerin gerisinde kalmış bir tüketici bir sonraki
         `read`'de `gap=True` görür.
         """

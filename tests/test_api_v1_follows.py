@@ -6,7 +6,7 @@ API v1: takipler ve turnuva araması. Tümü çevrimdışı: SofaScore'un aramas
     tutar; yapılandırma dosyasının takibi değiştirilemez (409 `follow_managed`); yapılandırma dosyası varken yeni
     turnuva takibi ve her zaman takım, oyuncu, maç takipleri `api` satırıdır;
   * yinelenen takip 409 `follow_exists`; iş sürerken kaldırma 409;
-  * yapılandırma dosyasının devraldığı `api` satırı dosyadan çıkınca geri gelmez (ST-17, karar P21);
+  * yapılandırma dosyasının devraldığı `api` satırı dosyadan çıkınca geri gelmez;
   * `POST /tournaments/search`: tek istek, istemcinin API köküyle; sonuçların biçimi; engelleme ve ağ hatası.
 """
 from __future__ import annotations
@@ -151,7 +151,7 @@ def test_the_sport_falls_back_to_what_the_catalog_knows(leagues: Path, monkeypat
 
 
 def test_a_tournament_follow_is_kept_in_the_follows_table_without_a_config_file(leagues: Path) -> None:
-    """FX-19: leagues.txt'e yazılmaz (sonra kilitli görünürdü); her alanı yazılabilir bir `api` satırıdır."""
+    """leagues.txt'e yazılmaz (sonra kilitli görünürdü); her alanı yazılabilir bir `api` satırıdır."""
     r = client.post("/api/v1/follows", json={"entity_id": 8, "name": "LaLiga", "sport": "Football"})
     follow = data(r, 201)
     assert r.headers["location"] == "/api/v1/follows/tournament:8"
@@ -267,7 +267,7 @@ def test_removing_a_league_file_follow_edits_both_files(leagues: Path) -> None:
 
 
 def test_a_league_file_follow_is_moved_into_the_follows_table(leagues: Path, store: Store) -> None:
-    """FX-19: PATCH `origin: "api"` taşır; dosyadan çıkar, her alan yazılır, sonraki ayna geri getirmez."""
+    """PATCH `origin: "api"` taşır; dosyadan çıkar, her alan yazılır, sonraki ayna geri getirmez."""
     moved = data(client.patch("/api/v1/follows/tournament:17", json={"origin": "api", "seasons": "last:2"}))
     assert (moved["origin"], moved["seasons"], moved["sport"]) == ("api", "last:2", "football")
     assert moved["writable"] == ["name", "sport", "seasons", "slices", "enabled"]
@@ -311,7 +311,7 @@ def test_a_follow_is_not_removed_while_a_job_runs(leagues: Path, monkeypatch: py
 
 
 def test_an_api_row_taken_over_by_the_config_file_does_not_come_back(leagues: Path, store: Store) -> None:
-    """ST-17'nin açık bıraktığı durum, karar P21: dosya kazanır; dosyadan çıkan takip API'den yeniden eklenir."""
+    """Dosya kazanır; dosyadan çıkan takip API'den yeniden eklenir."""
     store.follows.add(FollowSpec(kind="tournament", entity_id=35, name="Bundesliga"), origin="api")
     apply_follows(store.data_dir, [FollowSpec(kind="tournament", entity_id=35, name="Bundesliga")], origin="config")
     assert store.follows.get("tournament", 35).origin == "config"

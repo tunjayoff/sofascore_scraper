@@ -1,5 +1,5 @@
 """
-Bilgi ve kurulum komutları (docs/design/02-services.md bölüm 4.1): veri indirmeyen, SofaScore'a bağlanmayan
+Bilgi ve kurulum komutları: veri indirmeyen, SofaScore'a bağlanmayan
 komutlar.
 
     version                        sürüm ve şema sürümleri
@@ -210,10 +210,10 @@ def describe_sports() -> List[Dict[str, Any]]:
 
 def describe_slices() -> List[Dict[str, Any]]:
     """
-    Dilim kayıt defteri (sofascore_scraper/sports.py): maç dilimleri, bahis oranları ve maç dışı dilimler (plan maddesi P28;
-    `owner`). `not_in`: dilimin istenmediği sporlar; `optional_in`: istendiği ama tamlık hesabına girmediği
-    sporlar. `selected_in`: etkin yapılandırmanın varsayılan seçiminin ([defaults] slices ve [slices.<spor>]; plan
-    maddesi P27) dilimi seçtiği ve dilimin istendiği sporlar; bir takip kendi seçimini verebilir.
+    Dilim kayıt defteri (sofascore_scraper/sports.py): maç dilimleri, bahis oranları ve maç dışı dilimler
+    (`owner`). `not_in`: dilimin istenmediği sporlar; `optional_in`: istendiği ama tamlık hesabına girmediği
+    sporlar. `selected_in`: etkin yapılandırmanın varsayılan seçiminin ([defaults] slices ve [slices.<spor>])
+    dilimi seçtiği ve dilimin istendiği sporlar; bir takip kendi seçimini verebilir.
     """
     from sofascore_scraper.services import planning
 
@@ -271,8 +271,8 @@ def describe_config() -> Dict[str, Any]:
 
 def describe_schedule_runs() -> List[Dict[str, Any]]:
     """
-    `[[schedule.task]]`in `run` adları ve her birinin seçenekleri (sofascore_scraper/jobs/scheduler.py TASK_RUNS; plan maddesi
-    FX-13): `config validate` aynı tabloyla denetler, `serve` başlarken de.
+    `[[schedule.task]]`in `run` adları ve her birinin seçenekleri (sofascore_scraper/jobs/scheduler.py TASK_RUNS):
+    `config validate` aynı tabloyla denetler, `serve` başlarken de.
     """
     from sofascore_scraper.jobs.scheduler import TASK_RUNS
 
@@ -343,7 +343,7 @@ def config_show(inv: Invocation) -> CommandResult:
         origin = row["source"] + (f": {row['from']}" if row["from"] and row["from"] != row["key"] else "")
         lines.append(f"{row['key']:<{width}} = {_value_text(row['value'])}  [{origin}]")
     # Yükleyicinin uyarıları (okunmayan eski adlar, kalkmış ayarlar) etkinleştirmede log satırı olarak
-    # yazıldı; JSON çıktısının `warnings` dizisine de girer (plan maddesi P31'in notu)
+    # yazıldı; JSON çıktısının `warnings` dizisine de girer
     return CommandResult(data=data, text="\n".join(lines), warnings=_load_warnings(loaded, logged=True))
 
 
@@ -374,13 +374,13 @@ def config_validate(inv: Invocation) -> CommandResult:
     Dosyayı ve ortamı sürece dokunmadan denetler. Geçersizse ConfigError: `config_invalid`, çıkış kodu 2.
     Sink'ler de kurulur (açılmadan): bilinmeyen bir seçenek, eksik imza anahtarı ya da veri dizininin içine
     yazan dosya sink'i burada bildirilir, komut çalışırken değil. Zamanlayıcının görevleri de `serve`in
-    denetimiyle denetlenir (`run` adı, seçenekleri, cron ifadesi; plan maddesi FX-13).
+    denetimiyle denetlenir (`run` adı, seçenekleri, cron ifadesi).
     """
     loaded = read_settings(inv)
     if loaded.settings.sinks:
         _check_sinks(loaded)
     if loaded.settings.schedule.tasks:
-        # `serve`in başlarken yaptığı denetim (run adı, seçenekleri, cron ifadesi; plan maddesi FX-13)
+        # `serve`in başlarken yaptığı denetim (run adı, seçenekleri, cron ifadesi)
         from sofascore_scraper.jobs.scheduler import check_tasks
 
         check_tasks(loaded.settings.schedule.tasks)
@@ -542,7 +542,7 @@ def legacy_config_text(legacy: Mapping[str, str], leagues: Mapping[int, str], le
                        leagues_file: str) -> str:
     """
     2.x kaynaklarının (2.x adlarıyla `.env` ve ortam: `legacy`, ad -> ham değer; leagues.txt, league_sports.json)
-    TOML karşılığı. 3.1 bu adları okumaz (plan maddesi P30; korumalı dördü 3.2'de kalktı ve yeni adları olmadan
+    TOML karşılığı. 3.1 bu adları okumaz (korumalı dördü 3.2'de kalktı ve yeni adları olmadan
     dururlarsa ayarlar yüklenmez, loader.GUARDED_NAMES): dosya onların yerini alır. Komut ayarları yüklemez:
     korumalı bir ad dururken de çalışır.
 
@@ -617,7 +617,7 @@ def _config_init_arguments(parser: argparse.ArgumentParser, t: Translator) -> No
 def config_init(inv: Invocation) -> CommandResult:
     """
     Bir yapılandırma dosyasının metnini stdout'a yazar; dosyayı kendisi oluşturmaz (uygulama yapılandırma
-    dosyasını hiçbir zaman yazmaz: 02-services.md 4.3).
+    dosyasını hiçbir zaman yazmaz).
     """
     if not inv.args.from_legacy:
         text = default_config_text()

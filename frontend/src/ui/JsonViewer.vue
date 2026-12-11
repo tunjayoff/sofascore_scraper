@@ -8,7 +8,7 @@ import { toast } from '@/ui/toast'
 import { ROOT, TREE, isContainer, search, valueAt } from '@/ui/json'
 
 /**
- * A stored payload as a collapsible tree (4.7 JsonViewer, decision 7): search over keys and values, copy
+ * A stored payload as a collapsible tree: search over keys and values, copy
  * the path or the value of the selected node, copy everything, download, and a switch to plain text. The
  * text is kept exactly as the server sent it: Copy and Download give that text, never a re-serialised
  * copy. `downloadUrl` downloads the full-size file from the server instead of from the page.

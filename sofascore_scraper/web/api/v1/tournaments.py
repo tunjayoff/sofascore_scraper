@@ -1,27 +1,26 @@
 """
-API v1: turnuvalar ve sezonlar (docs/design/02-services.md bölüm 6; docs/design/05-web-ui.md 7.2; plan maddesi P21).
+API v1: turnuvalar ve sezonlar.
 
     GET /api/v1/tournaments                         katalogdaki turnuvalar (spor, ad, takip süzgeçleri)
-    POST /api/v1/tournaments/search                 SofaScore'da ada göre arama: turnuva, takım, oyuncu (tek istek;
-                                                    takım ve oyuncu FX-19)
+    POST /api/v1/tournaments/search                 SofaScore'da ada göre arama: turnuva, takım, oyuncu (tek istek)
     GET /api/v1/catalog/suggest                     yazarken öneri: adında metin geçen kayıtlı turnuvalar ve takımlar
-                                                    (yalnızca katalog, SofaScore'a istek yok; FX-20)
+                                                    (yalnızca katalog, SofaScore'a istek yok)
     GET /api/v1/tournaments/{tournament_id}         tek turnuva, kategorisiyle
     GET /api/v1/teams/{team_id}                     tek yarışmacı (takım; bireysel sporda oyuncu ya da çift):
-                                                    cinsiyeti, milli takım olup olmadığı, ülkesi (B1)
+                                                    cinsiyeti, milli takım olup olmadığı, ülkesi
     GET /api/v1/tournaments/{tournament_id}/seasons turnuvanın sezonları, en yeni önce; `include=counts` ile sezon
-                                                    başına sayımlar (FX-13, 05-web-ui.md G17)
+                                                    başına sayımlar
     GET /api/v1/seasons/{season_id}                 tek sezon
-    GET /api/v1/seasons/{season_id}/slices          sezonun saklanan dilimleri, yüksüz (P28)
+    GET /api/v1/seasons/{season_id}/slices          sezonun saklanan dilimleri, yüksüz
     GET /api/v1/seasons/{season_id}/slices/{key}    sezonun bir dilimi (puan durumu ...), saklanan yüküyle
-    GET /api/v1/seasons/{season_id}/standings       sezonun puan durumu, satır satır (şema v1 StandingsRow; P28)
+    GET /api/v1/seasons/{season_id}/standings       sezonun puan durumu, satır satır (şema v1 StandingsRow)
 
-Kayıtlar şema v1'indir (sofascore_scraper/schema; docs/design/04-schema-v1.md): Tournament, Category, Season, Slice,
+Kayıtlar şema v1'indir (sofascore_scraper/schema; docs/schema-v1.md): Tournament, Category, Season, Slice,
 Participant. Bir turnuva kaydı iki alan ekler (ek alan eklemek sürüm artırmaz): `category` (katalogdaki kategori
 kaydı, yoksa null) ve `followed` (turnuva takip ediliyor); bir yarışmacı kaydı yalnızca `followed`'ı. Okumalar katalogdandır (QueryService) ve SofaScore'a istek atmaz; arama
 SofaScore'a sorar ve bu yüzden POST'tur (GET olsaydı başka bir site onu kullanıcının adına tetikleyebilirdi).
 
-Sezonun maç dışı dilimleri (puan durumu, sezon bilgisi, kupa ağacı, en iyiler; plan maddesi P28) varsayılan olarak
+Sezonun maç dışı dilimleri (puan durumu, sezon bilgisi, kupa ağacı, en iyiler) varsayılan olarak
 indirilmez: grupları ya da adları bir seçimde geçince eşitleme onları sezon başına bir kez, sezon sürerken
 `max_age`'den eskiyse yeniden okur.
 """
@@ -105,7 +104,7 @@ class SeasonCounts(BaseModel):
     complete: int = Field(description="Finished events with details and no missing slice.")
     completion_rate: float = Field(
         description="complete / finished_details in percent, two decimals; 0 without finished events with details. "
-                    "An event not played yet cannot miss its statistics or line-ups: it is not counted (FX-26).",
+                    "An event not played yet cannot miss its statistics or line-ups: it is not counted.",
     )
     missing: Dict[str, int] = Field(description="Slice to the number of finished events with details that miss it.")
     schedule_fetched_at_utc: Optional[str] = Field(
@@ -360,8 +359,8 @@ def suggest_catalog(
 
 async def run_while_connected(request: Request, work: Callable[[], T]) -> T:
     """
-    `work`ü bir işçi thread'inde, iptal kontrolü istemcinin bağlantısına bağlı bir istek bağlamında çalıştırır
-    (plan maddesi FX-20). İstemci bağlantıyı keserse bağlam iptal edilir: henüz gönderilmemiş SofaScore isteği
+    `work`ü bir işçi thread'inde, iptal kontrolü istemcinin bağlantısına bağlı bir istek bağlamında çalıştırır.
+    İstemci bağlantıyı keserse bağlam iptal edilir: henüz gönderilmemiş SofaScore isteği
     gönderilmez (ortak bütçede sıra beklerken kesilen istek sırasını geri verir, sofascore_scraper/throttle.py) ve `work`
     FetchCancelled ile biter. Gönderilmiş bir istek kesilemez: yanıtı gelir ve (aramada) saklanır.
     """

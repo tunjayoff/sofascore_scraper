@@ -9,7 +9,7 @@ import { lockSecondsLeft, noteAuthLock } from '@/app/session'
 import { trapTab } from '@/ui/focus'
 
 /**
- * The token prompt (6.15): covers the app whenever an API call answered 401. The token is sent once; the
+ * The token prompt: covers the app whenever an API call answered 401. The token is sent once; the
  * server answers with an HttpOnly session cookie and the app starts over, so the page never keeps it.
  * After too many wrong tokens the server refuses attempts for a while (`too_many_attempts` with
  * `Retry-After`): the prompt counts down and the button waits. The server does not say how many attempts

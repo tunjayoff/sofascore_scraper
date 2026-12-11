@@ -72,7 +72,7 @@ COPY locales/ ./locales/
 COPY --chown=app:app config/leagues.example.txt ./config/
 COPY docker/entrypoint.sh /usr/local/bin/sofascore-entrypoint
 COPY --from=frontend /build/frontend/dist ./frontend/dist
-# `ssc` komutu (pyproject.toml [project.scripts]; REN-1): proje /app'ten düzenlenebilir kipte kurulur, çünkü
+# `ssc` komutu (pyproject.toml [project.scripts]): proje /app'ten düzenlenebilir kipte kurulur, çünkü
 # sürüm, çeviriler ve web arayüzü proje klasöründen okunur (düzenlenebilir olmayan kurulum desteklenmez).
 # Bağımlılıklar yukarıda sabit sürümlerle kuruldu (--no-deps). Örnek: docker exec <konteyner> ssc status
 RUN pip install --no-deps -e . \

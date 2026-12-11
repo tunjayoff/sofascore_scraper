@@ -1,6 +1,5 @@
 """
-Maçların API'si: `EventStore` (okuma ve yazma) ve bütün okuma API'lerinin ortak türleri
-(docs/design/01-storage.md, bölüm 2.3, 3.7, 5.3, 6.2, 6.3 ve 8.4).
+Maçların API'si: `EventStore` (okuma ve yazma) ve bütün okuma API'lerinin ortak türleri.
 
 Her soru kataloğa sorulur; dosya ağacı gezilmez. Katalog bir dizindir: açılışta dosyalardan kurulur ya da
 uzlaştırılır, sonra her yazma onu günceller (sofascore_scraper/store/indexer.py). Kurulmamış katalogda bütün sorular boş
@@ -10,14 +9,14 @@ Yükler dosyadan okunur, ama yerini katalog söyler: `event_slices` satırı "y�
 (v3: `v3/events/.../<id>/<anahtar>.json.gz`; eski düzen: `<dizin>/<anahtar>.json` ya da birleşik dosya),
 demiyorsa dosyaya bakılmadan None döner. Satır dosyayı gösterirken dosya yerinde değilse (maç o sırada
 v3'e taşınmış ya da silinmiş olabilir) satır bir kez yeniden okunur ve yeni yeriyle bir kez daha denenir;
-yine yoksa PayloadMissing (bölüm 6.3).
+yine yoksa PayloadMissing.
 
 Okuyucular kilit almaz. Tek bir çağrının sorguları aynı anlık görüntüyü görür (`Catalog.read`); parça
 parça okuyan çağrılar (`iter`, `states`) her parçada yeni bir görüntü alır, böylece uzun bir dışa aktarma
 WAL'ı tutmaz. Parçalar arasında yazılan bir satır bu yüzden iki kez gelmez ama atlanabilir ya da eski
 haliyle gelebilir.
 
-Sorguların yazımı bölüm 3.7'deki dizinlere göredir ve tests/test_store_read_api.py her birinin planını
+Sorguların yazımı katalog dizinlerine göredir ve tests/test_store_read_api.py her birinin planını
 sabitler. Planlayıcının kendiliğinden çıkaramadığı üç kural: kısmi dizinlerin koşulu sorguda dizindeki
 yazımıyla ve sabit olarak geçer (`state != 'ok'`; `has_event_payload = 1 AND observed_at IS NOT NULL`;
 `status_class IN ('not_started', 'live', 'unknown')`, bu sırayla); durum sınıfları bu yüzden bağlı
@@ -27,11 +26,11 @@ Store politika bilmez: hangi dilimlerin gerektiği (`missing(required=...)`), ye
 (`refresh_candidates(window_s=...)`) ve "bitmiş" sayılan durum sınıfları çağırandan gelir.
 
 Yazma (`put`, `observe`, `reset_empty_markers`, `delete`). Olay yükleri diske yalnızca `put` ile ulaşır ve her
-yazma v3 düzenine gider (`v3/events/.../<id>/`, bölüm 4.2). Bir maça yazmanın protokolü (bölüm 6.2):
+yazma v3 düzenine gider (`v3/events/.../<id>/`). Bir maça yazmanın protokolü:
 
   1. Katalogda yarım yazma işareti (`pending_writes`), kendi işleminde.
   2. `BEGIN IMMEDIATE`: kataloğun yazma kilidi, veri dizinindeki bütün yazmaların süreçler arası kilididir.
-  3. Maçın `manifest.json`'ı diskten okunur. Maç eski düzendeyse önce v3'e yükseltilir (bölüm 5.3): bütün
+  3. Maçın `manifest.json`'ı diskten okunur. Maç eski düzendeyse önce v3'e yükseltilir: bütün
      dosyaları okunur, v3 dizini `.meta/tmp` altında kurulur, geri okunarak doğrulanır ve tek yeniden
      adlandırmayla yerine konur. Eski dizine dokunulmaz.
   4. Olay yükü değişiyor ve `on_event_change` bir satır döndürdüyse satır, yeni yükün özetiyle birlikte
@@ -50,7 +49,7 @@ kaybetmez. 1 ile 6 arasında ölen süreç işareti bırakır; bir sonraki açı
 maçı dosyalardan toparlar (`indexer.heal_v3_event`). Katalog satırları elle kurulmaz, dizinleyicinin aynı
 dosyalardan türettiği satırlardır: yazmadan sonra katalog, ağacın sıfırdan kurulmuş haline eşittir.
 
-Hazırlık dizinleri sahibinin adını taşır (karar S16): süreç `writer` kilidini tutuyorsa `writer.<rastgele>`,
+Hazırlık dizinleri sahibinin adını taşır: süreç `writer` kilidini tutuyorsa `writer.<rastgele>`,
 `live` kilidini tutuyorsa `live.<rastgele>`, hiçbirini tutmuyorsa `put.<rastgele>`. Kilidi alan yalnızca
 kendi adını taşıyan girdileri siler (sofascore_scraper/store/lease.py).
 """
@@ -590,7 +589,7 @@ ABSENT: Any = object()  # "katalogda bu dilimin yükü yok": içeriği JSON `nul
 
 def read_with_retry(locate: Callable[[], Optional[T]], read: Callable[[T], Any], absent: Any = None) -> Any:
     """
-    Bölüm 6.3: yükün yeri katalogdan alınır (`locate`; None = yük yok) ve okunur. Dosya o yerde yoksa
+    Yükün yeri katalogdan alınır (`locate`; None = yük yok) ve okunur. Dosya o yerde yoksa
     (PayloadMissing) satır bir kez yeniden okunur ve yeni yerle bir kez daha denenir. O da başarısızsa
     PayloadMissing çağırana gider. Katalog yük göstermiyorsa (ilk bakışta ya da yeniden bakışta) `absent` döner.
     """
@@ -622,7 +621,7 @@ SliceKey = Union[str, Tuple[str, str]]  # dilim anahtarı ya da (anahtar, alt an
 EventChange = Callable[[Optional[Mapping[str, Any]], Mapping[str, Any]], Optional[Mapping[str, Any]]]
 
 PENDING_KIND = "event"  # `pending_writes.kind`
-STAGING_WRITER = "writer"  # hazırlık dizininin etiketi (karar S16): süreç `writer` kilidini tutuyor
+STAGING_WRITER = "writer"  # hazırlık dizininin etiketi: süreç `writer` kilidini tutuyor
 STAGING_LIVE = "live"  # süreç `live` kilidini tutuyor
 STAGING_UNLEASED = "put"  # süreç ikisini de tutmuyor; girdi yalnızca bir günden eskiyse silinir
 BREAKER_REASON = "breaker"  # açık devre kesici: istek gönderilmedi (sofascore_scraper/breaker.BREAKER_OPEN)
@@ -642,7 +641,7 @@ STEP_INDEXED = "indexed"  # katalog satırları yazıldı
 STEP_COMMIT = "commit"  # işaret silindi, commit'ten hemen önce
 STEP_DONE = "done"  # commit edildi
 
-# Değişiklik satırının niyet dosyaları (bölüm 6.2): `<dizin>/<maç kimliği>.json`, DATA_DIR'e göre
+# Değişiklik satırının niyet dosyaları: `<dizin>/<maç kimliği>.json`, DATA_DIR'e göre
 CHANGE_INTENT_DIR = f"{layout.META_DIR}/pending_changes"
 _LOGGED_ROWS_CHECKED = 20  # niyetteki satır günlükte mi: maçın son bu kadar satırına bakılır
 
@@ -790,7 +789,7 @@ def _change_ts(payload: Mapping[str, Any]) -> Optional[int]:
 
 def manifest_from_legacy(event: LegacyEvent) -> Tuple[Manifest, Dict[str, codec.Encoded]]:
     """
-    Eski düzendeki bir maçın manifesti (bölüm 2.3'teki eşleme) ve yüklerinin yazılmaya hazır hali (dilim
+    Eski düzendeki bir maçın manifesti ve yüklerinin yazılmaya hazır hali (dilim
     anahtarı → kurallı baytlar, gzip, özet). `event`, yükleriyle okunmuş olmalıdır.
 
     Manifest dilim durumlarını, sayaçları, hata kayıtlarını ve gözlemi taşır. Zamanlar katalogdaki eski düzen
@@ -836,13 +835,13 @@ def promote_legacy(data_dir: Union[str, "os.PathLike[str]"], event: LegacyEvent,
                    checkpoint: Optional[Callable[[str], None]] = None,
                    prepared: Optional[Tuple[Manifest, Mapping[str, codec.Encoded]]] = None) -> Manifest:
     """
-    Eski düzendeki bir maçın v3 kopyasını kurar ve yerine koyar (bölüm 5.3); manifestini döndürür. `event`,
+    Eski düzendeki bir maçın v3 kopyasını kurar ve yerine koyar; manifestini döndürür. `event`,
     `LegacyReader.read_event(..., payloads=True)` sonucudur; `prepared`, aynı maç için `manifest_from_legacy`
     sonucudur (verilmezse burada hesaplanır). Katalogun yazma kilidi altında çağrılır; katalog satırlarını
     çağıran günceller.
 
     Dizin `.meta/tmp/<label>.<rastgele>` altında kurulur: yükü olan her dilim için bir `.json.gz` ve
-    `migrated_from` taşıyan manifest. Yayımlamadan önce doğrulanır (bölüm 5.4, adım 3): her dosya diskten geri
+    `migrated_from` taşıyan manifest. Yayımlamadan önce doğrulanır: her dosya diskten geri
     okunur, açılır, ayrıştırılır ve eski nesneyle karşılaştırılır; özeti manifesttekiyle karşılaştırılır.
     Uyuşmazlıkta hazırlık dizini silinir ve StoreError fırlatılır. Sonra tek yeniden adlandırmayla yerine
     konur. Eski dizine dokunulmaz ve silinmez; dilim, gözlem ya da işaret dosyası olmayan girdileri
@@ -882,7 +881,7 @@ def promote_legacy(data_dir: Union[str, "os.PathLike[str]"], event: LegacyEvent,
     return found
 
 
-# --- değişiklik satırının niyet dosyası (bölüm 6.2) ---------------------------------------------------
+# --- değişiklik satırının niyet dosyası ---------------------------------------------------------------
 #
 # Olay yükü değişirken `on_event_change`'in döndürdüğü satır, yük dosyası değiştirilmeden önce niyet dosyasına
 # yazılır: `{"event_id", "sha256" (yeni olay yükünün özeti), "row"}`. Satır günlüğe eklenince dosya silinir.
@@ -1265,7 +1264,7 @@ class EventStore:
                            scope: Optional[Scope] = None, status_classes: Sequence[str] = (),
                            include_unobserved: bool = False) -> List[int]:
         """
-        Kaydı geçici olan ve yenileme zamanı gelen maçlar (bölüm 8.3 ve 8.4), kimlik sırasıyla: olay yükü ve
+        Kaydı geçici olan ve yenileme zamanı gelen maçlar, kimlik sırasıyla: olay yükü ve
         gözlemi var, gözlem başlangıçtan `window_s` saniye geçmeden yapılmış (`observed_gap < window_s`) ve
         son gözlemin üzerinden en az `min_interval_s` saniye geçmiş. Durum sınıfına varsayılan olarak
         bakılmaz: tamamlanmışken iptale ya da bitmemiş bir duruma dönen kayıt da pencere kapanana kadar gelir.
@@ -1291,7 +1290,7 @@ class EventStore:
         return sorted(ids)
 
     def stale(self, scope: Optional[Scope] = None) -> List[int]:
-        """Daha yeni bir listenin saklanan olay yüküyle çeliştiği maçlar (bölüm 8.2, kural 3), kimlik sırasıyla."""
+        """Daha yeni bir listenin saklanan olay yüküyle çeliştiği maçlar, kimlik sırasıyla."""
         conditions, params = _scope_sql(scope)
         with self._read() as conn:
             return [int(row[0]) for row in conn.execute(
@@ -1347,7 +1346,7 @@ class EventStore:
             on_event_change: Optional[EventChange] = None,
             status_regressed: Optional[bool] = None) -> PutResult:
         """
-        Bir maçın dilim sonuçlarını saklar; olay yüklerinin diske ulaştığı tek yoldur (bölüm 2.3).
+        Bir maçın dilim sonuçlarını saklar; olay yüklerinin diske ulaştığı tek yoldur.
 
         outcomes: dilim anahtarı (ya da `(anahtar, alt anahtar)`) → `Outcome`. Anahtar `[a-z][a-z0-9_]{0,39}`,
         alt anahtar `[a-z0-9_.-]{0,80}` (LayoutError). `"event"` sonucu `ok` olmalı ve yükünün `id`'si
@@ -1388,7 +1387,7 @@ class EventStore:
 
         Maç eski düzendeyse önce v3'e yükseltilir (`PutResult.promoted`). `"event"` sonucu olmadan, saklanan
         olay yükü olmayan bir maça yazılamaz (UnknownEvent): yalnızca bir listeden bilinen maç da böyledir.
-        Bütün çağrı bölüm 6.2'deki protokolle çalışır ve kataloğa göre atomiktir. Yazma kilidi `busy_timeout`
+        Bütün çağrı yazma protokolüyle çalışır ve kataloğa göre atomiktir. Yazma kilidi `busy_timeout`
         içinde alınamazsa StoreBusy. Açık bir `Catalog.write()` bloğunun içinden çağrılmamalıdır.
         """
         _int(event_id, "event_id", minimum=0)
@@ -1408,7 +1407,7 @@ class EventStore:
         """
         Maçın `/event/{id}` yükünü gözlemler: `put(event_id, {"event": Outcome("ok", payload,
         fetched_at=observed_at)}, ...)`. Yük aynıysa dosya yazılmaz; manifestteki gözlem ve katalogdaki
-        `observed_at` / `observed_gap` ilerler (bölüm 8.4).
+        `observed_at` / `observed_gap` ilerler.
         """
         outcome = Outcome(SLICE_OK, payload, fetched_at=observed_at)
         return self.put(event_id, {EVENT_KEY: outcome}, on_event_change=on_event_change,
@@ -1466,7 +1465,7 @@ class EventStore:
         self._writable()
         return self._entity_write(event_id, lambda write: self._delete(write, event_id))
 
-    # -- yazma protokolü (bölüm 6.2) -------------------------------------------------------------------
+    # -- yazma protokolü -------------------------------------------------------------------------------
 
     def _writable(self) -> None:
         self._store._require_open()
@@ -1477,7 +1476,7 @@ class EventStore:
         """Protokolün adımları arasında çağrılır (`STEP_*`). Hiçbir şey yapmaz; testler süreci burada öldürür."""
 
     def _staging_label(self) -> str:
-        """Hazırlık dizininin sahibi (karar S16): bu sürecin tuttuğu kilit."""
+        """Hazırlık dizininin sahibi: bu sürecin tuttuğu kilit."""
         leases = self._store._leases
         if leases.held_here(STAGING_WRITER):
             return STAGING_WRITER
@@ -1555,7 +1554,7 @@ class EventStore:
         except PayloadCorrupt as exc:
             if not has_event:
                 raise
-            # Olay yükü bozuk işaretlenmiş dizinin üzerine yeni yük yazılabilmelidir (bölüm 3.6): manifest baştan
+            # Olay yükü bozuk işaretlenmiş dizinin üzerine yeni yük yazılabilmelidir: manifest baştan
             # kurulur, dizindeki okunabilen öteki yük dosyaları yazmadan sonra yeniden kaydedilir
             logger.warning(f"Event {event_id}: the manifest cannot be read and is written anew ({exc.detail or exc})")
             found = None
@@ -1697,13 +1696,13 @@ class EventStore:
 
         event_entry = found.slices.get(EVENT_KEY)
         if event_entry is None or event_entry.state != "ok" or not event_entry.has_payload:
-            # Olay yükü olmayan v3 dizini geçerli bir maç değildir (bölüm 3.4): yeniden kurma onu dizinlemez
+            # Olay yükü olmayan v3 dizini geçerli bir maç değildir: yeniden kurma onu dizinlemez
             raise UnknownEvent(event_id=event_id)
         if dirty:
             found.updated_at = max(found.updated_at, now)
 
         # --- disk: önce değişiklik satırının niyeti, sonra yükseltme ya da yeni dizin, yük dosyaları ve geçmiş
-        # üyeleri, en son manifest (bölüm 4.4 ve 6.2) ---
+        # üyeleri, en son manifest ---
         if change is not None:
             # Yükü henüz değiştirmez: yazma burada biterse niyet atılır (`_entity_write`, `recover_change`)
             write_change_intent(self._data_dir, event_id, change_sha256, change)

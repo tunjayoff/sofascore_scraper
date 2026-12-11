@@ -1,7 +1,7 @@
 """
 Eski düzen yazıcısının dondurulmuş kopyası: 3.0 öncesi sürümlerin bir maçı `match_details/` altına nasıl
-yazdığı (plan maddesi ST-21 öncesindeki `MatchDataFetcher._save_match_data`, `_match_storage_dir` ve
-`_update_slice_markers`, değiştirilmeden).
+yazdığı (`MatchDataFetcher._save_match_data`, `_match_storage_dir` ve
+`_update_slice_markers` işlevlerinin eski kopyaları, değiştirilmeden).
 
 Uygulama artık eski düzene yazmaz (maçlar `Store.events.put` ile v3'e yazılır). Testler bu kopyayı iki iş için
 kullanır:

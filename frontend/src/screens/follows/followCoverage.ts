@@ -2,14 +2,14 @@ import { v1, V1Error } from '@/api/v1/client'
 import type { EventListItem, FollowRecord, FollowSummary, TournamentSummary } from '@/api/v1/schema'
 
 /**
- * "Matches with details" of a follow (6.2; FX-24 F23, FX-26 M12): one rule for every kind. Only finished matches
+ * "Matches with details" of a follow: one rule for every kind. Only finished matches
  * count: a match not played yet cannot have statistics or line-ups, so an upcoming fixture is neither missing
  * nor covered. A league's numbers come from the data summary (`finished`, `finished_details`); `/status` counts
  * per tournament only, so a team's are counted here from its stored matches (`GET /events?participant=`, this
  * server only, at most `MAX_PAGES` pages of 200) and a single match's from its record. A player's matches cannot
  * be counted: the stored events do not say who played in them.
  *
- * Since B2 (G40) the server counts every follow in `/status` (`summary.follows`), a player's from the match ids
+ * The server counts every follow in `/status` (`summary.follows`), a player's from the match ids
  * of its last match list: `serverCoverage` reads that row, and the counting here is only for an older server.
  */
 export const MAX_PAGES = 5
@@ -43,7 +43,7 @@ function result(matches: number, details: number, more = false): FollowCoverage 
 }
 
 /**
- * A follow's coverage from its row of `/status` (B2): null while it cannot be counted (a player whose match
+ * A follow's coverage from its row of `/status`: null while it cannot be counted (a player whose match
  * list was not read yet).
  */
 export function serverCoverage(row: Pick<FollowSummary, 'finished' | 'finished_details' | 'counted'>): FollowCoverage | null {

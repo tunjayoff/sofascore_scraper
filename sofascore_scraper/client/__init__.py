@@ -1,5 +1,5 @@
 """
-SofaScore istemcisi: SofaScore'a istek atan tek katman (docs/design/02-services.md 2.4).
+SofaScore istemcisi: SofaScore'a istek atan tek katman.
 
   Client           get / get_sync: API yolu → tipli sonuç (sofascore_scraper.slices.Outcome). SofaScore'dan kaynaklanan hiçbir
                    durumda fırlatmaz; yalnızca iptal (Cancelled) ve programlama hataları dışarı çıkar.

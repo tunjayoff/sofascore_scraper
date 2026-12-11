@@ -1,11 +1,11 @@
 """
-İndirme planı katalogdan (plan maddesi RD-3): `_needs_detail_fetch`, `pending_detail_ids`, `refresh_due_ids`,
+İndirme planı katalogdan: `_needs_detail_fetch`, `pending_detail_ids`, `refresh_due_ids`,
 `collect_detail_match_ids` dosya okumaz, kataloğa sorar (`planning.event_needs`, `refresh_due_events`,
 `QueryService.detail_candidates`).
 
 Dört küme:
   * özellik testi: rastgele dilim, işaret ve gözlem durumlarında katalogdan çıkan ihtiyaç, dosyalardan elle
-    hesaplanan ihtiyaca (RD-3 öncesinin kuralı: dilim dosyaları, `_unavailable.json`, `observation.json`,
+    hesaplanan ihtiyaca (eski kural: dilim dosyaları, `_unavailable.json`, `observation.json`,
     `sofascore_scraper.refresh.refresh_due`) eşittir; yenilenecekler ve iş önbelleği de;
   * eski biçimler: düz, `_no_tournament/` ve kimliksiz lig dizinlerindeki kayıtlar yenilenir, lig süzgeci
     maçın turnuvasına bakar;
@@ -69,7 +69,7 @@ def _read(path: Path) -> Any:
 
 
 def file_need(directory: Path) -> str:
-    """RD-3 öncesinin kuralı, dosyalardan: basic.json, beklenen dilimler (işaretler hariç), gözlem."""
+    """Eski dosya tabanlı kural: basic.json, beklenen dilimler (işaretler hariç), gözlem."""
     basic = _read(directory / "basic.json")
     if not isinstance(basic, dict) or not basic:
         return NEED_FULL
@@ -104,11 +104,11 @@ def test_needs_from_the_catalog_equal_the_file_based_ones(tmp_path: Path, monkey
     expected = {str(record.event_id): file_need(fx.data_dir / record.path) for record in fx.details}
     expected[str(UNKNOWN_ID)] = NEED_FULL
     ids = sorted(expected, key=int)
-    # P13: tasarım tablosunun canlı ve bayat satırları dosya kuralının önüne geçer (canlı kayıt `none`: canlı
+    # Canlı ve bayat kuralları dosya kuralının önüne geçer (canlı kayıt `none`: canlı
     # servisin işi; daha yeni bir listenin bayatlamış saydığı kayıt `refresh`)
     from sofascore_scraper.store import open_store
 
-    # ST-27: açık kayıt (başlamamış, oynanıyor, bilinmiyor) `none`; void kayıt dilim beklemez, yalnızca yenilenir
+    # Açık kayıt (başlamamış, oynanıyor, bilinmiyor) `none`; void kayıt dilim beklemez, yalnızca yenilenir
     from sofascore_scraper.services.planning import SETTLED_CLASSES, refresh_due
     from sofascore_scraper.services.query import RefreshPolicy
 
@@ -158,7 +158,7 @@ def test_required_detail_keys_follow_the_slice_table() -> None:
 def test_refresh_reaches_every_old_form_and_the_league_filter_reads_the_tournament(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """
-    Düz, `_no_tournament/` ve kimliksiz lig dizinleri: RD-3'e kadar 2.x'in `refresh_due_ids`'inin ağaç gezintisi ilkine hiç,
+    Düz, `_no_tournament/` ve kimliksiz lig dizinleri: 2.x'in `refresh_due_ids`'inin ağaç gezintisi ilkine hiç,
     öteki ikisine lig süzgeciyle ulaşmıyordu. Pencere çok geniş: gözlemi olan her kayıt geçicidir.
     """
     fx = sf.build_fixture("legacy", tmp_path / "data")
@@ -223,7 +223,7 @@ def _summary_only_league(data_dir: Path, rows: str) -> None:
 
 
 def test_summary_rows_without_a_status_are_kept(tmp_path: Path) -> None:
-    """Durumu bilinmeyen özet satırı plana girer: özetin satırları RD-3'e kadar süzülmeden okunuyordu."""
+    """Durumu bilinmeyen özet satırı plana girer: eski okuyucu özet satırlarını süzmeden okuyordu."""
     data_dir = tmp_path / "data"
     _summary_only_league(data_dir, "match_id\n501\n502\n")
     details = details_of(data_dir)

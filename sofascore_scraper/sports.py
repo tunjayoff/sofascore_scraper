@@ -9,7 +9,7 @@ sofascore_scraper/web/api/v1/ (GET /api/v1/sports), sofascore_scraper/services/p
 Yeni spor eklemek:
   1. SPORTS'a bir SportSpec (periyot ailesindeyse `period_format`, set ailesindeyse `set_format` ile; oyuncuları
      SofaScore'da takım olarak listelenen bireysel bir sporsa `individual=True`).
-  2. Skor biçimi mevcut ailelerden (docs/all-sports/README.md, "Sınıf gerekçeleri") biri değilse
+  2. Skor biçimi mevcut ailelerden biri değilse
      sofascore_scraper/status.py'de yeni bir extract_scores dalı ve sofascore_scraper/schema'da yeni bir skor modeli.
   3. Spora özel detay uç noktası varsa DETAIL_SLICES'a bir satır (ya da var olan satırın `sports` kümesine ekleme);
      ortak bir dilim o sporda yoksa `not_in`, veri hep gelmiyorsa `optional_in` kümesine (DETAIL_SLICES'ın
@@ -40,7 +40,7 @@ ScoreFamily = Literal["football", "periods", "sets", "innings", "cricket", "figh
 #   thirds:   üç periyot (period1..period3)
 PeriodFormat = Literal["quarters", "halves", "thirds"]
 
-# Set ailesinde bir setin neyle sayıldığı (sofascore_scraper/status.py SetsScores.format; plan maddesi SP-2):
+# Set ailesinde bir setin neyle sayıldığı (sofascore_scraper/status.py SetsScores.format):
 #   games:  oyun; set tie-break'i ve match tie-break olabilir (padel; tenis kendi çizelgesini kullanır)
 #   points: sayı (voleybol, badminton, masa tenisi); tie-break yok
 #   frames: yalnızca kazanılan frame sayısı (snooker); periodN set skoru değildir
@@ -65,7 +65,7 @@ class SportSpec:
     # Set ailesinde setin birimi. None: tenis (2.x çizelgesi TennisScores, retired / walkover bayraklarıyla)
     set_format: Optional[SetFormat] = None
     # Bireysel spor: bir kişiye (ya da çifte) karşı bir kişi. SofaScore bu sporların oyuncularını (ve çiftlerini)
-    # takım olarak listeler (`homeTeam`, `/search/all`'da `type: team`); okur için onlar oyuncudur (e2e F31).
+    # takım olarak listeler (`homeTeam`, `/search/all`'da `type: team`); okur için onlar oyuncudur.
     # GET /api/v1/sports `individual` alanıyla verir; web arayüzü böyle bir "takımı" oyuncu diye gösterir.
     individual: bool = False
 
@@ -96,8 +96,8 @@ SPORTS: Tuple[SportSpec, ...] = (
         score_family="sets",
         individual=True,
     ),
-    # --- A sınıfı, periyot tabanlı sporlar (docs/all-sports/README.md, "Sınıf gerekçeleri"; plan maddesi SP-1) ---
-    # Ad: SofaScore'un tournament.category.sport.name değeri (research/all_sports/samples). Skorlar basketbolun
+    # --- Periyot tabanlı sporlar ---
+    # Ad: SofaScore'un tournament.category.sport.name değeri. Skorlar basketbolun
     # anahtarlarıyla gelir (periodN, normaltime, overtime, current); bölünüş sabittir.
     SportSpec(
         slug="american-football",
@@ -157,9 +157,9 @@ SPORTS: Tuple[SportSpec, ...] = (
         score_family="periods",
         period_format="thirds",
     ),
-    # --- A sınıfı, set tabanlı sporlar (docs/all-sports/README.md, "Sınıf gerekçeleri"; plan maddesi SP-2) ---
+    # --- Set tabanlı sporlar ---
     # Skorlar tenisin anahtarlarıyla gelir: `current` kazanılan set, `periodN` o setteki sayı ya da oyun.
-    # Çekilme ve hükmen galibiyet skorda bayrak değil, durumdur (04-schema-v1.md karar 10): bu sporların çizelgesi
+    # Çekilme ve hükmen galibiyet skorda bayrak değil, durumdur (docs/schema-v1.md): bu sporların çizelgesi
     # (SetsScores) retired / walkover taşımaz.
     SportSpec(
         slug="volleyball",
@@ -200,7 +200,7 @@ SPORTS: Tuple[SportSpec, ...] = (
         set_format="frames",
         individual=True,
     ),
-    # --- B sınıfı: kendi durum ya da skor mantığı olan sporlar (docs/all-sports/README.md; plan maddesi SP-3) ---
+    # --- Kendi durum ya da skor mantığı olan sporlar ---
     SportSpec(
         slug="baseball",
         name="Baseball",
@@ -215,7 +215,7 @@ SPORTS: Tuple[SportSpec, ...] = (
     ),
     SportSpec(
         slug="esports",
-        name="E-sports",  # SofaScore'un adı (research/all_sports/samples/esports)
+        name="E-sports",  # SofaScore'un adı
         i18n_key="sport.esports",
         score_family="sets",
         set_format="games_won",
@@ -231,7 +231,7 @@ SPORTS: Tuple[SportSpec, ...] = (
     ),
     SportSpec(
         slug="mma",
-        name="Mixed Martial Arts",  # SofaScore'un adı (research/all_sports/samples/mma)
+        name="Mixed Martial Arts",  # SofaScore'un adı
         i18n_key="sport.mma",
         score_family="fight",
         individual=True,
@@ -241,8 +241,8 @@ SPORTS: Tuple[SportSpec, ...] = (
 _BY_SLUG: Dict[str, SportSpec] = {s.slug: s for s in SPORTS}
 
 # normalize_sport'un kayıt defterinden önceki eşlemesi: alt dizgi, bu sırayla. Davranış değişmesin diye
-# korunuyor; tam eşleşme (slug / ad / alias) her zaman önce denenir. Bu yüzden "american-football" ve
-# "minifootball" (SP-1) ile "table-tennis" (SP-2) kendi slug'larına çözülür. Yeni sporlar buraya EKLENMEZ.
+# korunuyor; tam eşleşme (slug / ad / alias) her zaman önce denenir. Bu yüzden "american-football",
+# "minifootball" ve "table-tennis" kendi slug'larına çözülür. Yeni sporlar buraya EKLENMEZ.
 _LEGACY_SUBSTRINGS: Tuple[Tuple[str, str], ...] = (
     ("basket", "basketball"),
     ("tennis", "tennis"),
@@ -322,7 +322,7 @@ def is_individual(slug: object) -> bool:
 
 # --- Dilim kayıt defteri --------------------------------------------------------------------
 
-# Dilimin sahibi: yükü hangi varlığa aittir (docs/design/02-services.md 3.1). Bugün kayıtlı her dilim maçındır.
+# Dilimin sahibi: yükü hangi varlığa aittir. Bugün kayıtlı her dilim maçındır.
 SliceOwner = Literal["event", "season", "tournament", "team", "player", "sport"]
 # Maçın evresi: dilim hangi evrede var olabilir (yalnızca maç sahipli dilimlerde anlamlı)
 Phase = Literal["pre", "live", "post"]
@@ -331,7 +331,7 @@ OWNERS: Tuple[str, ...] = ("event", "season", "tournament", "team", "player", "s
 PHASES: Tuple[str, ...] = ("pre", "live", "post")
 ALL_PHASES: FrozenSet[str] = frozenset(PHASES)
 # Dilim grupları: seçimde bir dilim anahtarı yerine grup adı da yazılabilir ([defaults] slices = ["core"]).
-# P28: `season` (sezon bilgisi, kupa ağacı), `leaders` (sezonun en iyi oyuncu ve takım listeleri), `players`
+# `season` (sezon bilgisi, kupa ağacı), `leaders` (sezonun en iyi oyuncu ve takım listeleri), `players`
 # (oyuncu istatistikleri). Yeni gruplar mevcut bir dilim anahtarıyla aynı adı taşımaz: aksi halde o anahtarı
 # yazan bir yapılandırma yeni dilimleri de seçerdi.
 GROUPS: Tuple[str, ...] = ("core", "odds", "standings", "statistics", "squads", "rankings", "live",
@@ -352,14 +352,13 @@ class OddsProvider:
     country: str
 
 
-# Bilinen sağlayıcılar (B4; canlı doğrulama M20: arayüz "Bahis şirketi 1" yazıyordu). Kaynak SofaScore'un
-# `/odds/providers/{cc}/web` listesidir (2026-10-09, 11 ülke; örneği research/all_sports/samples/*/
-# odds-providers-cc-web__*.json, testin fixture'ı tests/fixtures/odds_providers/tr_web.json). Liste ülkeye göre
-# değişir; burada yalnızca kimlik, ad ve ülke durur. Listenin bahis kuponu bağlantıları (`defaultBetSlipLink`,
-# `betSlipLink`; ortaklık adresleri), renkleri ve kampanya alanları hiçbir yerde saklanmaz ve gösterilmez.
-# Uygulama bu listeyi istemez: tablo elle yenilenir. Kayıtlı örnekte yalnızca 1 ve 1528 vardır; ötekiler aynı
-# günün araştırma notlarındandır (1781, 1773, 2947: İngiltere, İspanya ve İtalya'nın bet365 ortaklıkları, adları
-# notun ülkesiyle yazıldı). Tabloda olmayan bir kimlik (ör. oran veren ama hiçbir ülke listesinde görülmeyen 5)
+# Bilinen sağlayıcılar (arayüzde kimlik yerine ad gösterilir). Kaynak SofaScore'un
+# `/odds/providers/{cc}/web` listesidir (11 ülke; testin fixture'ı tests/fixtures/odds_providers/tr_web.json).
+# Liste ülkeye göre değişir; burada yalnızca kimlik, ad ve ülke durur. Listenin bahis kuponu bağlantıları
+# (`defaultBetSlipLink`, `betSlipLink`; ortaklık adresleri), renkleri ve kampanya alanları hiçbir yerde saklanmaz ve
+# gösterilmez. Uygulama bu listeyi istemez: tablo elle yenilenir. Kayıtlı fixture'da yalnızca 1 ve 1528 vardır;
+# ötekiler aynı günün gözlemlerindendir (1781, 1773, 2947: İngiltere, İspanya ve İtalya'nın bet365 ortaklıkları, adları
+# ülkesiyle yazıldı). Tabloda olmayan bir kimlik (ör. oran veren ama hiçbir ülke listesinde görülmeyen 5)
 # adsız kalır; arayüz "Bahis şirketi 5" yazar. 1681 ("Unbranded", AU) bir ad taşımadığı için yok.
 ODDS_PROVIDERS: Tuple[OddsProvider, ...] = (
     OddsProvider(1, "bet365", "international"),  # ülke listelerindeki bet365 ortaklıklarının oran kaynağı
@@ -404,13 +403,13 @@ def odds_provider_label(provider_id: Any) -> str:
 @dataclass(frozen=True)
 class SliceSpec:
     """
-    Bir dilimin tanımı (docs/design/02-services.md 3.1). Bugünkü bütün dilimler bir maçın /event/{id} dışındaki
+    Bir dilimin tanımı. Bugünkü bütün dilimler bir maçın /event/{id} dışındaki
     detay uç noktalarıdır; yanıt maçın kaydına `key` adıyla yazılır.
 
     Varsayılanlar bugünkü davranışı verir: sahibi maç, alt anahtarı yok, her evrede istenebilir (bugün hiçbir
     yol evreye bakmaz), geçmişi tutulmaz, bir kez alınır, grubu `core`, her sporda aynı tamlık kuralı.
 
-    `not_in` ve `optional_in` tasarımdaki alanlara eklidir: aynı uç nokta bir sporda hiç yok, ötekinde her
+    `not_in` ve `optional_in` spora göre istisnaları belirtir: aynı uç nokta bir sporda hiç yok, ötekinde her
     maçta yok olabilir; dilim anahtarı ise her sporda aynı kalır (Store'un adresi spordan bağımsızdır).
     """
 
@@ -422,7 +421,7 @@ class SliceSpec:
     default_enabled: bool = True
     # True: tamlık hesabına girer (eksikse yeniden istenir, bitmiş maçta boş gelirse "yok" sayılır), tek maç
     # indirmede de istenir ve {key}.json diskten okunur. False: yalnızca toplu indirmede, en iyi çabayla.
-    # Tasarımdaki adı `counts_for_completeness` (aşağıdaki özellik); alan adı okuyucular için `required` kalır.
+    # `counts_for_completeness` özelliği bunu döndürür; alan adı okuyucular için `required` kalır.
     required: bool = True
     owner: SliceOwner = "event"
     # Alt anahtarlar: None = yok (""), bir demet (ör. ("total", "home", "away")) ya da "provider"
@@ -436,11 +435,10 @@ class SliceSpec:
     not_in: FrozenSet[str] = frozenset()
     # Dilimin istendiği ama tamlık hesabına girmediği sporlar (`required` True iken): orada veri hep gelmiyor
     optional_in: FrozenSet[str] = frozenset()
-    # Yanıtta verinin durduğu üst anahtar (P28'in dilimleri): gövde bir nesne ve bu anahtarın değeri doluysa veri
+    # Yanıtta verinin durduğu üst anahtar (oran ve maç dışı dilimler): gövde bir nesne ve bu anahtarın değeri doluysa veri
     # var. None: sofascore_scraper/slices.py'deki kural (kuralı yoksa gövdenin dolu olması yeter)
     body_key: Optional[str] = None
-    # Uç noktanın yanıt biçimi yalnızca katalogdan (docs/all-sports/endpoints.csv) biliniyor, kayıtlı örneği
-    # yok ya da örnek 404: canlı doğrulamaya kadar deneysel (docs'ta "needs live validation")
+    # Uç noktanın yanıt biçiminin kayıtlı örneği yok ya da örnek 404: canlı doğrulamaya kadar deneysel
     experimental: bool = False
 
     def __post_init__(self) -> None:
@@ -485,7 +483,7 @@ class SliceSpec:
     @property
     def counts_for_completeness(self) -> bool:
         """
-        Tasarımdaki ad: `required`. Spordan bağımsız varsayılandır (sporu bilinmeyen maç ve `optional_in`'de
+        `required` için okunaklı ad. Spordan bağımsız varsayılandır (sporu bilinmeyen maç ve `optional_in`'de
         olmayan her spor); bir sporun maçı için `counts_in(spor)`.
         """
         return self.required
@@ -509,36 +507,30 @@ class SliceSpec:
 DetailSlice = SliceSpec
 
 
-# Her sporun dilimleri, sitenin maç sayfasının istediklerinden (research/all_sports: PR #17'nin keşfi ve onarılmış
-# keşif aracının koşusu lv-20261009, PR #183; kurallar tests/sport_evidence.py'de):
+# Her sporun dilimleri, sitenin maç sayfasının istediklerinden (kurallar tests/sport_evidence.py'de):
 #   * bitmiş maçta veriyle yanıtlanan ve bitmiş maçta hiç 404 almayan dilim tamlık hesabına girer (`required`);
 #   * başlamış (canlı ya da bitmiş) bir maçta 404 alan, bitmiş maçta verisi görülmeyen dilim istenir ama tamlık
 #     hesabına girmez (`optional_in`): eksik kalınca maç yeniden doldurulmaz;
 #   * sayfa açılınca istenen bir dilim (istatistik, kadro, olaylar) o sporun eksiksiz yüklenmiş canlı ya da
 #     bitmiş maç sayfasında hiç istenmediyse o sporda istenmez (`not_in`). Eksiksiz: sayfa /event/{id}'yi ve
-#     /event/{id}/pregame-form'u istedi. Yokluk yalnızca onarılmış koşunun sayfalarından okunur (eski araç
-#     istekleri kaybediyordu). H2H ve seriler bitmiş maçta ayrı sekmededir: sekmesi açılmayan sporda yokluk
-#     kanıt sayılmaz;
+#     /event/{id}/pregame-form'u istedi. H2H ve seriler bitmiş maçta ayrı sekmededir: sekmesi açılmayan sporda
+#     yokluk kanıt sayılmaz;
 #   * hiçbir başlamamış maç sayfasının istemediği ya da orada yalnızca 404 alan dilim maç başlayınca vardır
 #     (`phases` canlı ve bitmiş). Canlı maçta yokluk evreyi daraltmaz (canlı kanıt az);
 #   * kanıt yoksa ya da yetersizse (sayfası açılmamış, 403 almış ya da yalnızca başlamamış maçı olan sporlar)
 #     bugünkü davranış kalır.
-# Futbol, basketbol ve tenis için kanıtın önerdikleri (#121) canlı doğrulamadan sonra sahibin kararıyla
-# uygulandı (FX-16, 2026-10-08): üçünde pregame_form isteğe bağlı; teniste kadro ve olaylar istenmez,
-# point_by_point tamlığa girer. Uygulama tarafı kanıt: tests/fixtures/sport_slices/slice-matrix-*.txt.
-# Ragbi, voleybol, florbol ve mini futbolda FX-31'in önerisi, en çok takip edilen üç ligin bitmiş maçlarıyla
-# (lv-20261009b) yeniden bakıldıktan sonra sahibin kararıyla uygulandı (FX-36, 2026-10-09): ragbi ve voleybolda
-# istatistik, kadro, olaylar ve pregame_form isteğe bağlı; florbolda kadro istenmez, istatistik ve pregame_form
-# isteğe bağlı, olaylar tamlığa girer (kanıtın kuralı bir bitmiş maçtaki 404'ten isteğe bağlı der; üst liglerin üç
+# Futbol, basketbol ve teniste canlı doğrulama sonrası üçünde pregame_form isteğe bağlı; teniste kadro ve
+# olaylar istenmez, point_by_point tamlığa girer. Uygulama tarafı kanıt: tests/fixtures/sport_slices/slice-matrix-*.txt.
+# Ragbi, voleybol, florbol ve mini futbolda en çok takip edilen üç ligin bitmiş maçları incelenerek uygulandı:
+# ragbi ve voleybolda istatistik, kadro, olaylar ve pregame_form isteğe bağlı; florbolda kadro istenmez,
+# istatistik ve pregame_form isteğe bağlı, olaylar tamlığa girer (bir bitmiş maçta 404 gelse de üst liglerin üç
 # maçında veriyle); mini futbolda istatistik, olaylar ve pregame_form isteğe bağlı (kadro zaten öyleydi).
-# tests/test_sport_slices.py DECIDED, docs/all-sports/README.md "Karar".
-# Kanıt tablosu: tests/fixtures/sport_slices/evidence.json (research/all_sports'tan türer; testler denetler).
+# Kuralların karar tablosu: tests/test_sport_slices.py DECIDED; kanıt tablosu: tests/fixtures/sport_slices/evidence.json.
 #
 # Sıra önemli: istek sırası ve DETAIL_SLICE_KEYS / REQUIRED_FILES sırası buradan türer
 DETAIL_SLICES: Tuple[SliceSpec, ...] = (
     # Kriket, futsal, padel: bitmiş maçta 404. E-spor, snooker: canlı maçta 404. Ragbi, voleybol, florbol, mini
-    # futbol: bitmiş maçların bir kısmında ya da hepsinde 404 (FX-36). Başlamamış maçın sayfası istemiyor
-    # (lv-20261009: 15 sporun başlamamış 15 maçı): maç başlayınca vardır
+    # futbol: bitmiş maçların bir kısmında ya da hepsinde 404. Başlamamış maçın sayfası istemiyor: maç başlayınca vardır
     SliceSpec("statistics", "/event/{event_id}/statistics",
               optional_in=frozenset({"cricket", "futsal", "padel", "esports", "snooker", "rugby", "volleyball",
                                      "floorball", "minifootball"}),
@@ -546,9 +538,8 @@ DETAIL_SLICES: Tuple[SliceSpec, ...] = (
     SliceSpec("team_streaks", "/event/{event_id}/team-streaks"),
     # Bitmiş maçta 404: Amerikan futbolu, badminton, beyzbol, kriket, dart, futsal, padel, masa tenisi. Canlı
     # maçta 404: beyzbol, e-spor, snooker. Buz hokeyi ve MMA'da bir bitmiş maçta veriyle, ötekinde 404. Futbol,
-    # basketbol, tenis: #121'in bütün bitmiş maçlarında 404 (futbolun lv-20261009'daki iki bitmiş maçında
-    # veriyle); canlı doğrulamada (2026-10-08) bazı maçta veriyle, bazısında veri yok (FX-16). Ragbi, florbol:
-    # bitmiş maçların bir kısmında 404; voleybol, mini futbol: bütün bitmiş maçlarda 404 (FX-36)
+    # basketbol, tenis: canlı doğrulamada bazı bitmiş maçlarda veriyle, bazılarında veri yok. Ragbi, florbol:
+    # bitmiş maçların bir kısmında 404; voleybol, mini futbol: bütün bitmiş maçlarda 404
     SliceSpec("pregame_form", "/event/{event_id}/pregame-form",
               optional_in=frozenset({"american-football", "badminton", "baseball", "basketball", "cricket", "darts",
                                      "football", "futsal", "ice-hockey", "mma", "padel", "esports", "snooker",
@@ -556,41 +547,39 @@ DETAIL_SLICES: Tuple[SliceSpec, ...] = (
                                      "minifootball"})),
     SliceSpec("h2h", "/event/{event_id}/h2h"),
     # Bireysel sporların sayfası kadro istemiyor (badminton, dart, MMA, padel, snooker, masa tenisi, tenis);
-    # florbolun sayfası da istemiyor (eksiksiz bitmiş ve başlamamış sayfalar; FX-36). Futsal ve mini futbolda
-    # bitmiş maçta 404; ragbide bitmiş maçların bir kısmında, voleybolda hepsinde 404 (FX-36)
+    # florbolun sayfası da istemiyor (eksiksiz bitmiş ve başlamamış sayfalar). Futsal ve mini futbolda
+    # bitmiş maçta 404; ragbide bitmiş maçların bir kısmında, voleybolda hepsinde 404
     SliceSpec("lineups", "/event/{event_id}/lineups",
               not_in=frozenset({"badminton", "darts", "mma", "padel", "snooker", "table-tennis", "tennis",
                                 "floorball"}),
               optional_in=frozenset({"futsal", "minifootball", "rugby", "volleyball"})),
     # Beyzbolun sayfası olayları istemiyor (iki bitmiş ve bir canlı maç). Futsal, ragbi, voleybol, mini futbol: bir
-    # kısım bitmiş maçta veriyle, ötekilerde 404 (FX-36). Florbolda bir bitmiş maçta 404 ama sahibin kararıyla
-    # tamlığa girer (FX-36: üst liglerin üç bitmiş maçında veriyle)
+    # kısım bitmiş maçta veriyle, ötekilerde 404. Florbolda bir bitmiş maçta 404 ama üst liglerin üç bitmiş
+    # maçında veriyle geldiği için tamlığa girer
     SliceSpec("incidents", "/event/{event_id}/incidents",
               not_in=frozenset({"baseball", "darts", "esports", "mma", "padel", "snooker", "tennis"}),
               optional_in=frozenset({"futsal", "rugby", "volleyball", "minifootball"})),
-    # Tenis, dart, badminton, masa tenisi: set, oyun (dartta leg) başına sayılar; bitmiş maçta veriyle
-    # (research/all_sports/samples/{darts,badminton,table-tennis}; tenis için canlı doğrulama da, 2026-10-08,
-    # FX-16). Başlamamış tenis, badminton ve masa tenisi maçında 404: maç başlayınca vardır
+    # Tenis, dart, badminton, masa tenisi: set, oyun (dartta leg) başına sayılar; bitmiş maçta veriyle.
+    # Başlamamış tenis, badminton ve masa tenisi maçında 404: maç başlayınca vardır
     SliceSpec("point_by_point", "/event/{event_id}/point-by-point",
               sports=frozenset({"tennis", "darts", "badminton", "table-tennis"}), phases=frozenset({"live", "post"})),
-    # E-sporda her oyunun (haritanın) durumu, kazananı ve yarı skorları (SP-3). Oyun nesneleri maç olarak
+    # E-sporda her oyunun (haritanın) durumu, kazananı ve yarı skorları. Oyun nesneleri maç olarak
     # dizinlenmez: yanıt maçın bir dilimidir. Oyunlar maç başlayınca vardır (başlamamış maçta 404); canlı ve
-    # bitmiş maçta veriyle (research/all_sports/samples/esports): tamlığa girer
+    # bitmiş maçta veriyle: tamlığa girer
     SliceSpec("esports_games", "/event/{event_id}/esports-games", sports=frozenset({"esports"}),
               phases=frozenset({"live", "post"})),
     # Kriketin skor kartı: her innings'in vuran ve atan takımı, sayı, düşen kale, over ve ekstralar. Maç
-    # başlayınca vardır (başlamamış maçta 404); bitmiş maçta veriyle (research/all_sports/samples/cricket)
+    # başlayınca vardır (başlamamış maçta 404); bitmiş maçta veriyle
     SliceSpec("innings", "/event/{event_id}/innings", sports=frozenset({"cricket"}),
               phases=frozenset({"live", "post"})),
 )
 
 
-# --- P28: bahis oranları ve maç dışı veriler ------------------------------------------------------------
+# --- Bahis oranları ve maç dışı veriler -----------------------------------------------------------------
 #
 # Hepsi varsayılan olarak kapalıdır (`default_enabled=False`) ve tamlık hesabına girmez (`required=False`): adı
 # ya da grubu bir seçimde ([defaults] slices, [slices.<spor>], takibin `slices`'ı) geçmedikçe hiç istenmez.
-# Uç noktalar docs/all-sports/endpoints.csv'den; yanıt örnekleri research/all_sports/samples altında. Örneği
-# olmayan ya da örneği 404 olan dilim `experimental`dır (canlı doğrulama projenin sonunda).
+# Örneği olmayan ya da örneği 404 olan dilim `experimental`dır (canlı doğrulama gerekir).
 #
 # Bahis oranları (grup `odds`): alt anahtar yapılandırılan sağlayıcının kimliğidir ([client] odds_provider;
 # kayıtlı örneklerin hepsi sağlayıcı 1, girişsiz). Hangi sağlayıcının döndüğü SofaScore'da ülke koduna bağlıdır;
@@ -611,7 +600,7 @@ ODDS_SLICES: Tuple[SliceSpec, ...] = (
               default_enabled=False, required=False, keep_history=True, max_age=ODDS_MAX_AGE,
               body_key="changedOdds"),
     # Oranlara göre beklenen ve gerçekleşen kazanma oranı: {"home": null | {"fractionalValue", "expected", "actual",
-    # "id"}, "away": {...}}. Bir taraf null olabilir; biçim canlı doğrulamada görüldü (2026-10-08, FX-27). Gövdenin
+    # "id"}, "away": {...}}. Bir taraf null olabilir; biçim canlı doğrulamada görüldü. Gövdenin
     # kuralı sofascore_scraper/services/pipeline.py `body_state`; şemanın Odds kaydına girmez, ham kalır
     SliceSpec("winning_odds", "/event/{event_id}/provider/{sub}/winning-odds", subs=PROVIDER_SUBS, group="odds",
               default_enabled=False, required=False, keep_history=True, max_age=ODDS_MAX_AGE),
@@ -649,8 +638,8 @@ OWNER_SLICES: Tuple[SliceSpec, ...] = (
     # Oyuncunun sezon istatistikleri; yalnızca katalogda (örnek yok). Sahibi takip edilen oyunculardır
     SliceSpec("player_statistics", "/player/{player_id}/statistics/seasons", owner="player", group="players",
               default_enabled=False, required=False, max_age=timedelta(days=1), experimental=True),
-    # Sporun sıralama listesi; alt anahtar sıralama türü: 5 ATP, 6 WTA (canlı doğrulama 2026-10-08: /rankings/5
-    # Sinner'le, /rankings/6 Rybakina ile başlıyor; FX-27 V8). Gövdesinin kaydedilmiş örneği yok
+    # Sporun sıralama listesi; alt anahtar sıralama türü: 5 ATP, 6 WTA (canlı doğrulamada /rankings/5
+    # Sinner'le, /rankings/6 Rybakina ile başlıyor). Gövdesinin kaydedilmiş örneği yok
     SliceSpec("rankings", "/rankings/{sub}", owner="sport", subs=("5", "6"), group="rankings",
               sports=frozenset({"tennis"}), default_enabled=False, required=False, max_age=timedelta(days=1),
               body_key="rankings", experimental=True),
@@ -681,9 +670,9 @@ class UnknownSliceName(ValueError):
 @dataclass(frozen=True)
 class SliceSelection:
     """
-    Kullanıcının dilim seçimi, katmanları çözülmüş halde (02-services.md 3.1: takibin `slices`'ı →
+    Kullanıcının dilim seçimi, katmanları çözülmüş halde (takibin `slices`'ı →
     `[slices.<spor>]` → `[defaults] slices` → kayıt defterinin `default_enabled`'ı). Adlar dilim anahtarı ya da
-    grup adıdır; grup adı o gruptaki bütün dilimleri seçer. Bir ad hem anahtar hem grup olabilir (tasarımda
+    grup adıdır; grup adı o gruptaki bütün dilimleri seçer. Bir ad hem anahtar hem grup olabilir (ör.
     `statistics` ikisi de): o zaman ikisini de seçer.
 
     base: None = kayıt defterinin `default_enabled` dilimleri; bir demet = yalnızca bu adlar.
@@ -761,7 +750,7 @@ def follow_slices(value: Any) -> Optional[Dict[str, Tuple[str, ...]]]:
 def resolve_selection(defaults: Optional[Iterable[str]] = None, *, sport_enable: Iterable[str] = (),
                       sport_disable: Iterable[str] = (), follow: Any = None) -> SliceSelection:
     """
-    Katmanları tek bir seçime çevirir (02-services.md 3.1; P12'nin eşlemesi):
+    Katmanları tek bir seçime çevirir:
 
       takibin {"include": [...]}       → base; sporun farkı ve varsayılanlar uygulanmaz (yalnızca bu adlar)
       [defaults] slices                → base (None: kayıt defterinin `default_enabled`'ı)

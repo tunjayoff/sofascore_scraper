@@ -4,7 +4,7 @@ Engellenen / başarısız SofaScore isteği "Sonuç yok" ya da sebepsiz bir baş
 İstek katmanı tipli hatalar fırlatır ve web katmanı onları tipli bir nedene çevirir
 (sofascore_scraper/web/upstream.py): blocked / browser / rate_limited / network / not_found / upstream.
 API v1'in arama ve bağlantı denetimi yolları bu nedenleri kullanır (tests/test_api_v1_follows.py,
-test_api_v1_status.py); 2.x'in `/api` lig arama ve sezon yenileme yolları 3.1'de kalktı (P30). Bütün testler
+test_api_v1_status.py); 2.x'in `/api` lig arama ve sezon yenileme yolları 3.1'de kalktı. Bütün testler
 çevrimdışıdır: istek katmanı (curl ya da make_api_request) sahtedir, gerçek tarayıcı conftest tarafından engellenir.
 """
 from __future__ import annotations

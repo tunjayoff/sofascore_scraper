@@ -1,5 +1,5 @@
 """
-İş olaylarının SSE akışı: `GET /api/v1/jobs/{id}/events` (docs/design/02-services.md bölüm 6).
+İş olaylarının SSE akışı: `GET /api/v1/jobs/{id}/events`.
 
 Her ileti bir iş olayıdır (sofascore_scraper/jobs/model.py: JobEvent):
 

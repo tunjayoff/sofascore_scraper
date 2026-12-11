@@ -17,7 +17,7 @@ import { startJob, waitForJob } from '@/screens/jobs/startJob'
 import JobOutput from '@/screens/jobs/JobOutput.vue'
 
 /**
- * Restore in three steps (6.11; FX-14b, the real restore of FX-13):
+ * Restore in three steps:
  *  1. Check: a dry run of the restore as a job (`restore` with `dry_run: true`): what the archive holds
  *     and whether the data folder is empty.
  *  2. Choose: restore into the empty folder, or replace the current data (moved to the trash folder

@@ -1,7 +1,7 @@
 import { v1 } from '@/api/v1/client'
 
 /**
- * The event log of one job over SSE (`GET /api/v1/jobs/{id}/events`, 05-web-ui.md 6.9).
+ * The event log of one job over SSE (`GET /api/v1/jobs/{id}/events`).
  *
  * Every message has `id: <seq>`; the browser resumes a dropped connection by itself and sends the last id
  * as `Last-Event-ID`, which the server honours. Events already seen are dropped by their `seq`, so a

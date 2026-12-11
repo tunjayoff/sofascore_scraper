@@ -2,7 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import CopyButton from '@/ui/CopyButton.vue'
 
-/** A CLI command in mono with a copy button (4.7): what the web UI leaves to the server's command line. */
+/** A CLI command in mono with a copy button: what the web UI leaves to the server's command line. */
 defineProps<{ command: string }>()
 const { t } = useI18n()
 </script>

@@ -26,20 +26,20 @@ import FollowSearch from './FollowSearch.vue'
 import { FOLLOW_KINDS, MORE_FOLLOW_KINDS, dataText, followKindReady, followName, followPath, hitPlace, hitTraits, lockReason, playerTeam, seasonsText, type FollowKind } from './followText'
 
 /**
- * The follow editor (6.3), "Add a league or team". A new follow in four steps:
- *  1. What: a league, a team or a player suggested while typing (FX-20, `FollowSearch`): follows and stored
+ * The follow editor, "Add a league or team". A new follow in four steps:
+ *  1. What: a league, a team or a player suggested while typing (`FollowSearch`): follows and stored
  *     names at once, then SofaScore's leagues, teams and players together (one search after a short pause;
  *     a hit shows its kind, sport, country, a player's team and whether it is followed already). Picking one
  *     fills the kind, the number, the name and the sport. Or anything by its SofaScore number; a single
  *     match by its number (the match page's "Follow this match" fills it in).
  *  2. Seasons: a league's seasons (current, last N, all, or chosen by name; a league never downloaded gets
- *     its season list on an explicit click, FX-13); for a team or a player the same words are a time
- *     window (FX-19); a single match has none.
- *  3. Data: the defaults or a selection of this follow (`slices`, P27).
+ *     its season list on an explicit click); for a team or a player the same words are a time
+ *     window; a single match has none.
+ *  3. Data: the defaults or a selection of this follow (`slices`).
  *  4. Review, and "Start downloading right away" (a download of this follow, `follows: [id]`).
  * `?q=` (the quick search) fills the search and runs it; `?kind=&id=&name=&sport=` fill step 1. A change
  * shows the same sections on one page; a field this follow cannot change (`writable`) is locked with the
- * reason, and a follow of the old league list can be moved here to make it editable (FX-19).
+ * reason, and a follow of the old league list can be moved here to make it editable.
  */
 const { t } = useI18n()
 const route = useRoute()
@@ -72,14 +72,14 @@ function fieldLock(field: string) {
   return original.value ? lockReason(original.value, field) : null
 }
 
-// ---- the search: suggestions while typing, every kind at once (FX-20) ----
+// ---- the search: suggestions while typing, every kind at once ----
 const searchable = computed(() => kind.value !== 'event')
 const query = ref('')
 const searchBox = ref<InstanceType<typeof FollowSearch> | null>(null)
 const nextButton = ref<HTMLButtonElement | null>(null)
 const picked = ref<TournamentHit | null>(null)
 const pickedHit = computed(() => (picked.value ? `${picked.value.kind ?? 'tournament'}:${picked.value.id}` : null))
-/** A player SofaScore lists as a team (tennis, darts …): shown as a player, followed as a team (FX-24 F31). */
+/** A player SofaScore lists as a team (tennis, darts …): shown as a player, followed as a team. */
 const pickedIndividual = computed(() => picked.value?.kind === 'team' && isIndividual(picked.value.sport))
 let picking = false
 
@@ -90,9 +90,9 @@ function pick(hit: TournamentHit) {
   picked.value = hit
   entityId.value = String(hit.id)
   name.value = followName(hit.name, k)
-  // the hit's sport comes along: a team or a player without one would not know its data types (FX-19)
+  // the hit's sport comes along: a team or a player without one would not know its data types
   if (hit.sport) sport.value = hit.sport
-  // Next is the only step left (FX-14a); the kind watcher has run by then
+  // Next is the only step left; the kind watcher has run by then
   void nextTick(() => {
     picking = false
     nextButton.value?.focus()
@@ -118,7 +118,7 @@ const stepValid = computed(() => {
   if (step.value === 2) return seasonMode.value !== 'choose' || chosenSeasons.value.length > 0
   return true
 })
-/** Seasons of a league are seasons; for a team or a player they are a time window (FX-19). */
+/** Seasons of a league are seasons; for a team or a player they are a time window. */
 const isWindow = computed(() => kind.value === 'team' || kind.value === 'player')
 
 // ---- save ----
@@ -142,7 +142,7 @@ async function create() {
     saved = true
     noteFollowAdded(f)
     toast({ kind: 'ok', text: t('ui.followEditor.added', { name: f.name }), link: { to: followPath(f), label: t('ui.followEditor.open') } })
-    // a download of this follow, with its own season choice (FX-13 `follows`)
+    // a download of this follow, with its own season choice (`follows`)
     if (syncAfter.value && f.enabled) await startJob({ kind: 'sync', spec: { follows: [f.id] } }).catch((e) => toastError(e, status.activeJob?.id))
     void router.push(followPath(f))
   } catch (e) {

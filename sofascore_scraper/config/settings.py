@@ -1,7 +1,7 @@
 """
 Ayar modeli: uygulamanın bütün ayarları, dondurulmuş (frozen) veri sınıfları olarak.
 
-Model iki şeyi birlikte anlatır (docs/design/02-services.md bölüm 4.3):
+Model iki şeyi birlikte anlatır:
 
   * bugünkü ayarlar: `.env` ve ortam değişkenleriyle verilen her anahtar (`.env.example`), bugünkü
     varsayılanlarıyla;
@@ -14,7 +14,7 @@ yazılabilir mi, açıklama). Yükleyici (sofascore_scraper/config/loader.py) ve
 
 Bu modül saftır: dosya okumaz, ortam değişkenine bakmaz, `sofascore_scraper` içinden hiçbir şeyi içe aktarmaz.
 Açıklama metinleri (`doc`) İngilizcedir: `describe config` çıktısına ve JSON Schema'ya girer, o çıktı
-yerelleştirilmez (02-services.md 4.4).
+yerelleştirilmez.
 """
 from __future__ import annotations
 
@@ -239,9 +239,9 @@ class SliceOverride:
 @dataclass(frozen=True)
 class FollowSpec:
     """
-    Bir takip. Alanlar Store'un FollowSpec'iyle aynıdır (docs/design/01-storage.md bölüm 2.3); Store bu
+    Bir takip. Alanlar Store'un FollowSpec'iyle aynıdır; Store bu
     paketi içe aktaramadığı için (katman kuralı) tür burada da tanımlıdır. Hiçbir yerde uygulanmaz:
-    tabloya yazmak ST-17'nin işidir.
+    tabloya yazmak Store takip eşitlemesinin işidir.
 
     `slices`: None = varsayılan seçim; {"include": [...]} = yalnızca bunlar; {"enable": [...],
     "disable": [...]} = varsayılana göre fark. JSON'a çevrilebilir (follows.slices_json).
@@ -259,9 +259,9 @@ class FollowSpec:
 @dataclass(frozen=True)
 class SinkSpec:
     """
-    [[sink]]: bir çıktı hedefi (02-services.md bölüm 5). `secret_env` değişkenin adıdır; değeri burada
+    [[sink]]: bir çıktı hedefi. `secret_env` değişkenin adıdır; değeri burada
     tutulmaz. `options`: türe özgü, modelin adını bilmediği anahtarlar (toplu gönderim boyutu, dosya
-    çevirme...), olduğu gibi; anlamlarını hedefin kendi kodu (P22) denetler.
+    çevirme...), olduğu gibi; anlamlarını hedefin kendi kodu denetler.
     """
 
     name: str

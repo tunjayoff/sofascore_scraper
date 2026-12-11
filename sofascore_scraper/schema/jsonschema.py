@@ -1,5 +1,5 @@
 """
-Normalleştirilmiş şema v1'in JSON Schema belgesi (`ssc describe schemas` için; docs/design/04-schema-v1.md).
+Normalleştirilmiş şema v1'in JSON Schema belgesi (`ssc describe schemas` için; docs/schema-v1.md).
 
 Belge modellerden üretilir (sofascore_scraper/schema/models.py): alan tipleri tip ipuçlarından, açıklama, birim ve kaynak
 alanın `metadata`sından gelir. Elle yazılmış ikinci bir şema yoktur, bu yüzden modelden ayrılamaz.

@@ -1,8 +1,8 @@
 """
-API v1'in dosya indirmeleri: dışa aktarma ve yedek dosyası (docs/design/05-web-ui.md 6.10 ve 6.11; plan maddesi P21).
+API v1'in dosya indirmeleri: dışa aktarma ve yedek dosyası.
 
 Dosya veri dizinindedir ve yolunu Store verir (`backups/`) ya da iş kimliğinden kurulur (`exports/`); web katmanı
-dosya sistemine dokunmaz (Store sınırı, docs/design/01-storage.md 2.4). Dosya, yanıt gönderilirken açılır
+dosya sistemine dokunmaz (Store sınırı). Dosya, yanıt gönderilirken açılır
 (Starlette FileResponse, işçi thread'inde). O ana kadar silinmişse (elle, ya da bir temizleme) yanıt v1 hata
 modeliyle 404 `not_found` olur; Starlette'in kendi hatası (düz metin 500) yerine.
 """

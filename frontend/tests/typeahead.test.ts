@@ -9,7 +9,7 @@ import { callsTo, flush, json, mockFetch } from './helpers'
 import { axeViolations, follow, mountScreen, sport, status } from './v1'
 
 /**
- * FX-20, suggestions while typing in the follow editor (the quick search's SofaScore section is in
+ * Suggestions while typing in the follow editor (the quick search's SofaScore section is in
  * newcomer.test.ts): follows and stored names at once, SofaScore from 2 characters after a pause of 350 ms,
  * a newer keystroke aborting the older request, the answers kept for the page, one list grouped by kind,
  * and the keys of a combobox. Fake timers; no request leaves the test.
@@ -118,7 +118,7 @@ describe('suggestions while typing', () => {
     await vi.advanceTimersByTimeAsync(100)
     expect(searches.map((s) => s.q)).toEqual(['la'])
     expect(JSON.parse(String(callsTo(f, 'POST /api/v1/tournaments/search')[0][1]!.body))).toEqual({ q: 'la', sport: null, kinds: ['tournament', 'team', 'player'] })
-    // FX-26 (M17): one list, the local names first, then SofaScore's own order; every row names its kind
+    // One list, the local names first, then SofaScore's own order; every row names its kind
     const options = w.findAll('[role="option"]')
     expect(options.map((o) => o.attributes('data-hit'))).toEqual(['tournament:8', 'team:6577', 'tournament:34', 'team:2699', 'player:1402912'])
     expect(options.map((o) => o.find('[data-testid="hit-kind"]').text())).toEqual(['League', 'Team', 'League', 'Team', 'Player'])
@@ -258,7 +258,7 @@ describe('suggestions while typing', () => {
     expect(hitPlace({ category: {}, country: { code: 'TR', name: null } })).toBe('Türkiye')
     setLocale('tr')
     expect(hitPlace(spain)).toBe('İspanya')
-    // FX-20 kept SofaScore's English name for its own codes and regions; FX-24 names them in the locale
+    // SofaScore's own codes and regions are named in the user's locale, not kept in SofaScore's English
     expect(hitPlace(england)).toBe('İngiltere')
     expect(hitPlace({ category: { name: 'World' }, country: null })).toBe('Dünya')
     setLocale('en')
@@ -266,8 +266,8 @@ describe('suggestions while typing', () => {
 })
 
 /**
- * FX-28 (M23): the local names by word start. "la" listed Los Angeles Lakers, Alanya Belediye, Alanyaspor,
- * Atalanta … before SofaScore's hits, and LaLiga was never in view.
+ * Local names are matched by word start. Previously, "la" listed Los Angeles Lakers, Alanya Belediye,
+ * Alanyaspor, Atalanta … before SofaScore's hits, and LaLiga was never in view.
  */
 describe('local suggestions by word start', () => {
   const team = (id: number, name: string, sportSlug = 'football') => follow({ id: `team:${id}`, kind: 'team', entity_id: id, name, sport: sportSlug })

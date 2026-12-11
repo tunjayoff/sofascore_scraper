@@ -1,17 +1,17 @@
 """
-API v1: takipler (docs/design/02-services.md bölüm 6 ve 4.3; docs/design/05-web-ui.md 6.2 - 6.4; plan maddesi P21).
+API v1: takipler.
 
     GET    /api/v1/follows                 takipler, konum sırasıyla (kind, origin, enabled ve ad süzgeçleri)
     POST   /api/v1/follows                 yeni takip
     GET    /api/v1/follows/{follow_id}     tek takip
     PATCH  /api/v1/follows/{follow_id}     alanlarını değiştirir
     DELETE /api/v1/follows/{follow_id}     kaldırır; saklanan veri silinmez, `delete_data=true` ile turnuvanınki de
-                                           silinir (bir `clear` işi; FX-19)
+                                           silinir (bir `clear` işi)
 
 Takibin kimliği `<kind>:<id>`dir (`tournament:17`). Kaynağı (`origin`) neyin değiştirilebileceğini belirler
 (`writable`): yapılandırma dosyasının takibi hiç (409 `follow_managed`), leagues.txt'in takibi yalnızca sporu ya da
 `origin: "api"` ile takip tablosuna alınır, API'nin takibi her alanı. Yeni takip her zaman takip tablosundadır
-(`origin` api; plan maddesi FX-19). Kurallar: sofascore_scraper/services/follows.py.
+(`origin` api). Kurallar: sofascore_scraper/services/follows.py.
 
 Takip kaldırma, çalışan bir iş varken reddedilir (409 `job_running`): iş lig adını ve sporunu yapılandırmadan okur
 (eski `DELETE /api/leagues/{id}` ile aynı kural).

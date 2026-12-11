@@ -1,5 +1,5 @@
 """
-API v1: yedekler (docs/design/02-services.md bölüm 6; docs/design/05-web-ui.md 6.11; plan maddesi P21).
+API v1: yedekler.
 
     GET /api/v1/backups          veri dizininin `backups/` altındaki yedekler, en yeni önce
     GET /api/v1/backups/{name}   yedek dosyasının kendisi (zip)

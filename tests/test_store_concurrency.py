@@ -204,7 +204,7 @@ def test_readers_never_see_an_invalid_payload_while_slices_are_rewritten(tmp_pat
 
 
 def test_a_reader_keeps_reading_an_event_while_it_is_promoted(tmp_path: Path) -> None:
-    """Bölüm 6.3: yükseltme sırasında okuyucu ya eski dizinden ya v3'ten okur; ikisi de aynı yüktür."""
+    """Yükseltme sırasında okuyucu ya eski dizinden ya v3'ten okur; ikisi de aynı yüktür."""
     fixture = sf.build_fixture("canonical", tmp_path / "data")
     store = open_store(fixture.data_dir)
     ids = [int(r[0]) for r in store._catalog.connection().execute(
@@ -273,7 +273,7 @@ def test_threads_writing_the_same_event_serialise_on_the_catalog_lock(tmp_path: 
 
 @pytest.mark.skipif(os.name == "nt", reason="POSIX dosya izinleri")
 def test_files_written_by_put_follow_the_umask(tmp_path: Path) -> None:
-    """Karar S12: yük dosyaları, manifest, yükseltilen dizin ve günlük parçası sürecin umask'ine uyar."""
+    """Yük dosyaları, manifest, yükseltilen dizin ve günlük parçası sürecin umask'ine uyar."""
     fixture = sf.build_fixture("canonical", tmp_path / "data")
     store = open_store(fixture.data_dir)
     previous = os.umask(0o027)

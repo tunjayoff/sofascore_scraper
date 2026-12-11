@@ -1,5 +1,5 @@
 """
-API v1: işler (docs/design/02-services.md bölüm 6 ve 2.8).
+API v1: işler.
 
     GET  /api/v1/jobs                  iş geçmişi (en yeni önce), `state`, `kind`, `origin` ve `target` süzgeçleri,
                                        imleçle sayfalama
@@ -11,7 +11,7 @@ API v1: işler (docs/design/02-services.md bölüm 6 ve 2.8).
 
 İşler iş yöneticisinden (sofascore_scraper/jobs/manager.py) okunur: komut satırından başlatılan işler de burada görünür ve
 buradan iptal edilebilir. İndirme işlerinin belirtimi istek gövdesinin alanlarıyla kaydedilir ve öyle verilir
-(plan maddesi FX-20, sofascore_scraper/services/job_spec.py; eski kayıtlar okunurken çevrilir); `names` işin adını verdiği
+(sofascore_scraper/services/job_spec.py; eski kayıtlar okunurken çevrilir); `names` işin adını verdiği
 takiplerin ve liglerin adlarını taşır. Yanıttaki iş, iş modelinin (sofascore_scraper/jobs/model.py: Job) alanlarını taşır; durum adları
 yeni modelinkilerdir (`succeeded`, `partial`, ...).
 
@@ -19,31 +19,31 @@ Başlatma: iş, web sürecinin iş deposu üzerinde (eski `/api/fetch` ile aynı
 thread'de çalışır. Belirtim (`spec`) bugünkü eşitleme servisinin belirtimidir (sofascore_scraper/services/sync.py: SyncSpec):
 
     sync     sezon listeleri → maç listeleri → maç detayları           (SyncSpec mode="full")
-             `only: "seasons"`: yalnızca sezon listeleri               (SyncSpec mode="seasons"; FX-13, G15)
-             `follows`: yalnızca adı verilen takipler; takım, oyuncu ve  (FollowsSyncSpec; FX-13, G23;
-             maç takipleri maçlarını indirir                            FX-19)
+             `only: "seasons"`: yalnızca sezon listeleri               (SyncSpec mode="seasons")
+             `follows`: yalnızca adı verilen takipler; takım, oyuncu ve  (FollowsSyncSpec)
+             maç takipleri maçlarını indirir
     fetch    yalnızca maç detayları                                     (SyncSpec mode="details")
-             `event_ids`: turnuvası bilinmese de bu maçlar              (FX-13, G16; `ssc fetch event` gibi)
+             `event_ids`: turnuvası bilinmese de bu maçlar              (`ssc fetch event` gibi)
     refresh  kayıtlı geçici maçların yeniden okunması                   (SyncSpec mode="refresh")
-             `event_ids`: yalnızca bu maçların /event'i                  (FX-13, G23)
+             `event_ids`: yalnızca bu maçların /event'i
 
-Üçü de CSV yazmaz: dışa aktarma kendi iş türüdür (`export`). Veri işleri (P21):
+Üçü de CSV yazmaz: dışa aktarma kendi iş türüdür (`export`). Veri işleri:
 
-    export   `exports/<lig ya da veri kümesi>_<tarih>_<kısa kimlik>.<uzantı>` (FX-19): normalleştirilmiş veri
+    export   `exports/<lig ya da veri kümesi>_<tarih>_<kısa kimlik>.<uzantı>`: normalleştirilmiş veri
              kümeleri (events, slices, changes; JSONL, CSV, Parquet, SQLite), 2.x'in geniş CSV'si ya da ham yükler
              (sofascore_scraper/services/data_jobs.py)
     backup   `backups/` altına yedek (BackupService)
     clear    saklanan verinin bir kısmını siler (MaintenanceService.clear); `confirm: true` ister;
-             `tournament_id` (ve isteğe bağlı `season_id`) ile yalnızca o turnuvanın verisi (FX-19,
-             MaintenanceService.clear_tournament)
+             `tournament_id` (ve isteğe bağlı `season_id`) ile yalnızca o turnuvanın verisi
+             (MaintenanceService.clear_tournament)
     rebuild  kataloğu dosyalardan yeniden kurar (MaintenanceService.rebuild_catalog)
-    restore  `dry_run: true` (varsayılan) denetler; `dry_run: false` geri yükler (FX-13, G2): `maintenance`
+    restore  `dry_run: true` (varsayılan) denetler; `dry_run: false` geri yükler: `maintenance`
              kilidiyle; geri yüklenen state.db'nin iş geçmişine işin kendi satırı korunarak taşınır
              (sofascore_scraper/store/backup.py `_load_state`), iş bitişini yine kendi satırına yazar
 
 İndirmeler, yedek ve deneme `writer` kilidiyle; temizleme, katalog ve geri yükleme `maintenance` kilidiyle
-çalışır (docs/design/02-services.md 2.8). Dışa aktarma `export` kilidiyle ve kendi iş deposuyla çalışır: veriyi
-yalnızca okur, indirme sürerken de başlar; temizleme ve geri yüklemeyi dışlar (FX-23, bulgu F14). Belirtim, alma hattı hedeflere ve aşamalara geçtiğinde değişecektir;
+çalışır. Dışa aktarma `export` kilidiyle ve kendi iş deposuyla çalışır: veriyi
+yalnızca okur, indirme sürerken de başlar; temizleme ve geri yüklemeyi dışlar. Belirtim, alma hattı hedeflere ve aşamalara geçtiğinde değişecektir;
 değişiklik OpenAPI kaydında görünür.
 """
 from __future__ import annotations
@@ -374,14 +374,14 @@ StartJob = Union[
     StartSyncJob, StartFetchJob, StartRefreshJob, StartExportJob, StartBackupJob, StartClearJob, StartRebuildJob,
     StartRestoreJob,
 ]
-# Bakım işleri `maintenance` kilidiyle çalışır (docs/design/02-services.md 2.8): başka her işi ve veri işlemini dışlar
+# Bakım işleri `maintenance` kilidiyle çalışır: başka her işi ve veri işlemini dışlar
 MAINTENANCE_LEASE = "maintenance"
 # Dışa aktarma işinin kilidi (sofascore_scraper/store/lease.py EXPORT): `writer` ile birlikte tutulabilir
 EXPORT_LEASE = "export"
 
 
 def job_model(job: JobSnapshot) -> Job:
-    """İş modelinin görüntüsü → yanıt modeli. İndirme işinin eski biçimli belirtimi gövde biçimine çevrilir (FX-20)."""
+    """İş modelinin görüntüsü → yanıt modeli. İndirme işinin eski biçimli belirtimi gövde biçimine çevrilir."""
     from sofascore_scraper.services import job_spec
 
     error = job.error
@@ -416,7 +416,7 @@ def job_targets(spec: Mapping[str, Any]) -> List[str]:
             found[f"{kind}:{value}"] = None
 
     add("tournament", spec.get("league_id"))
-    add("tournament", spec.get("tournament_id"))  # turnuvanın verisini silen `clear` (FX-19)
+    add("tournament", spec.get("tournament_id"))  # turnuvanın verisini silen `clear`
     for selection in spec.get("selections") or ():
         if isinstance(selection, Mapping):
             add("tournament", selection.get("league_id"))
@@ -541,7 +541,7 @@ def _check_targets(body: Union[StartSyncJob, StartFetchJob]) -> None:
 
 
 def _check_follows(follows: List[str]) -> None:
-    """Takipler var olmalı. Her tür eşitlenir (takım, oyuncu ve maç takipleri FX-19'dan beri)."""
+    """Takipler var olmalı. Takım, oyuncu ve maç takipleri dahil her tür eşitlenir."""
     from sofascore_scraper.services.follows import parse_follow_id
 
     service = deps.follows_service()
@@ -669,7 +669,7 @@ def start_job(response: Response, body: Annotated[StartJob, Body(discriminator="
     recorded = job_spec.record(body.kind, spec, event_ids=event_ids)
     names = job_spec.names(deps.store(), job_spec.targets(recorded))
     if names:
-        recorded[job_spec.NAMES] = names  # "Takım #42" yerine adı (FX-20)
+        recorded[job_spec.NAMES] = names  # "Takım #42" yerine adı
     job = deps.job_manager().submit(
         JobKind(body.kind),
         recorded,
@@ -717,7 +717,7 @@ def _export_body(spec: Mapping[str, Any]) -> Any:
 
         store = deps.store()
         request = export_request(spec)
-        name = export_name(store, handle.id, request)  # okunur ad (FX-19); sonucun `file` alanında
+        name = export_name(store, handle.id, request)  # okunur ad; sonucun `file` alanında
         result = run_export(store, request, export_path(str(store.data_dir), handle.id, request, name))
         result.pop("path", None)  # yol iş kaydına yazılmaz: indirme onu iş kimliğinden kurar
         return JobOutcome(result={"export": result})
@@ -798,7 +798,7 @@ def _restore_body(spec: Mapping[str, Any]) -> Any:
 
 
 def _check_clear(spec: ClearJobSpec) -> None:
-    """Turnuvanın verisini silen `clear`: `season_id` turnuvayla, kapsam `all` (FX-19)."""
+    """Turnuvanın verisini silen `clear`: `season_id` turnuvayla, kapsam `all`."""
     if spec.season_id is not None and spec.tournament_id is None:
         raise UsageError("season_id needs tournament_id.", {"fields": ["season_id"]})
     if spec.tournament_id is not None and spec.scope != "all":
@@ -808,7 +808,7 @@ def _check_clear(spec: ClearJobSpec) -> None:
 
 def _with_names(spec: Dict[str, Any]) -> Dict[str, Any]:
     """
-    Bir ligin verisini silen `clear`: ligin adı kayda yazılır (FX-20); silmeden sonra katalog onu bilmez, takibi de
+    Bir ligin verisini silen `clear`: ligin adı kayda yazılır; silmeden sonra katalog onu bilmez, takibi de
     çoğu kez kaldırılmıştır.
     """
     from sofascore_scraper.services import job_spec
@@ -831,7 +831,7 @@ def _raising(error: BaseException) -> Callable[["JobHandle"], "JobOutcome"]:
 def start_tournament_clear(tournament_id: int, *, season_id: Optional[int] = None,
                            before: Optional[Callable[[], Any]] = None) -> JobSnapshot:
     """
-    Bir turnuvanın verisini silen `clear` işi (FX-19; takip kaldırmanın `delete_data` seçeneği). İş `maintenance`
+    Bir turnuvanın verisini silen `clear` işi (takip kaldırmanın `delete_data` seçeneği). İş `maintenance`
     kilidiyle kaydedilir; `before` (takibin kaldırılması) kilit alındıktan sonra, iş yürümeden önce bu thread'de
     çalışır: hata verirse iş başarısız biter ve hata çağırana çıkar. Sonra iş arka planda yürür.
     """
@@ -896,7 +896,7 @@ def _wait_for_finished_exports() -> None:
 
 def _start_export(spec: Dict[str, Any], run: Any) -> JobSnapshot:
     """
-    Dışa aktarma işini indirmeden bağımsız başlatır (FX-23, F14). Bir iş deposu aynı anda tek iş çalıştırır ve
+    Dışa aktarma işini indirmeden bağımsız başlatır. Bir iş deposu aynı anda tek iş çalıştırır ve
     web'in deposundaki iş (indirme) `writer` kilidini tutar; dışa aktarma veriyi yalnızca okuduğu için kendi iş
     deposunda (aynı state.db, ayrı yansı) `export` kilidiyle çalışır. Depo iş bitince kapatılır. Kilit başka
     bir dışa aktarmadaysa ya da bir bakım işi (`maintenance`) sürüyorsa 409 `data_operation_running`; bitmiş

@@ -1,8 +1,8 @@
 """
-Çıktı sink'leri (docs/design/02-services.md bölüm 5): olay günlüğünü stdout'a, bir dosyaya ya da bir
+Çıktı sink'leri: olay günlüğünü stdout'a, bir dosyaya ya da bir
 webhook'a teslim eder. Canlı verinin süreçten çıktığı tek yol budur; HTTP uç noktası yoktur.
 
-Sink'ler yalnızca yapılandırma dosyasından ve ortamdan gelir (karar D11): `[[sink]]` tabloları ya da
+Sink'ler yalnızca yapılandırma dosyasından ve ortamdan gelir: `[[sink]]` tabloları ya da
 `SOFASCORE_SINKS`. HTTP API'si sink kaydetmez. Yapılandırma `SinkSpec` olarak modellenir (sofascore_scraper/config);
 türe özgü anahtarlar (`options`) burada denetlenir:
 

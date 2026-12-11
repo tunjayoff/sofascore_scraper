@@ -4,7 +4,7 @@ API v1: ayarlar ve overrides.json'ın yazarı.
   * GET her ayarı değeri, katmanı, kilidi ve yazılabilirliğiyle verir; gizli değerler maskelidir;
   * PATCH `CONFIG_DIR/overrides.json`'a yazar: değer hemen geçerlidir, `null` siler, istek bütündür;
   * yapılandırma dosyasının, ortamın ya da bir bayrağın sabitlediği (kilitli) anahtar reddedilir ve hiçbir şey
-    yazılmaz (eski rota böyle bir değeri `.env`'e yazıp başarı bildiriyordu: plan bölüm 15, satır 54);
+    yazılmaz (eski rota böyle bir değeri `.env`'e yazıp başarı bildiriyordu);
   * API'den değiştirilemeyen anahtarlar, bilinmeyen anahtarlar ve kuralına uymayan değerler reddedilir;
   * proxy parolası hiçbir yanıtta dönmez; maskeli adres geri gönderilince saklanan parola korunur;
   * veri dizini değişimi iş deposunu taşır; çalışan iş, kullanılamayan dizin ve başka sürecin kilidi ayrı
@@ -217,7 +217,7 @@ def test_a_key_pinned_by_the_environment_is_refused_and_nothing_is_written(sandb
 
 
 def test_a_key_pinned_by_the_config_file_is_refused(sandbox: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Plan bölüm 15, satır 54: dosyanın sabitlediği değer için eski rota başarı bildiriyordu ve etkisi yoktu."""
+    """Dosyanın sabitlediği değer reddedilir (eski rota başarı bildiriyordu ve etkisi yoktu)."""
     config = tmp_path / "sofascore.toml"
     config.write_text("[client]\nretries = 9\n", encoding="utf-8")
     monkeypatch.setenv("SOFASCORE_CONFIG", str(config))
@@ -420,7 +420,7 @@ def _open_stores_of(data_dir: str) -> list:
 
 def test_a_data_dir_change_closes_the_store_of_the_old_folder(data_dir_sandbox: Path) -> None:
     """
-    FX-13 (#120): değişimden sonra eski dizinin deposu bu süreçte açık kalmaz; Windows'ta eski dizin uygulama
+    Değişimden sonra eski dizinin deposu bu süreçte açık kalmaz; Windows'ta eski dizin uygulama
     çalışırken taşınabilir ya da silinebilir.
     """
     import shutil

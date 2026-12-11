@@ -17,10 +17,10 @@ import { callsTo, flush, mockFetch } from './helpers'
 import { axeViolations, event, follow, job, mountScreen, page, sport, status, v1Error } from './v1'
 
 /**
- * FX-14b, every kind of follow: teams and players found by name (`kinds`, FX-19), a single match from its
- * page, the season list of a league read before its first download (FX-13 `only: "seasons"`), a follow's
- * page with per-season counts and its jobs by target, removing a league together with its data, and
- * moving a follow of the old league list here. No request leaves the test.
+ * Every kind of follow: teams and players found by name (`kinds`), a single match from its page, the season
+ * list of a league read before its first download (`only: "seasons"`), a follow's page with per-season
+ * counts and its jobs by target, removing a league together with its data, and moving a follow of the old
+ * league list here. No request leaves the test.
  */
 const t = i18n.global.t
 let w: VueWrapper
@@ -75,7 +75,7 @@ describe('teams and players by name', () => {
     expect(await axeViolations(w.element)).toEqual([])
     await w.find('[data-testid="editor-next"]').trigger('click')
     await flush()
-    // a team's seasons are a time window (FX-19); no season list to choose from
+    // a team's seasons are a time window; no season list to choose from
     expect(w.find('[data-testid="editor-window-note"]').text()).toBe(t('ui.followEditor.windowNote.team'))
     expect(w.find('input[value="choose"]').exists()).toBe(false)
     await w.find('input[value="last"]').setValue(true)

@@ -1,5 +1,5 @@
 """
-Detay yazıcısının karakterizasyonu: indirme yollarının bıraktığı mantıksal döküm (plan maddesi ST-21).
+Detay yazıcısının karakterizasyonu: indirme yollarının bıraktığı mantıksal döküm.
 
 Dört yol sahte SofaScore ile sırayla çalıştırılır ve her adımdan sonra veri dizininin mantıksal dökümü
 (tests/store_dump.py: maç başına gözlem, dilim durumları, sayaçlar, hata kayıtları, yük özetleri ve değişiklik

@@ -22,12 +22,12 @@ import type { ScheduledRun } from '@/api/v1/schema'
 import { bytesText, num } from '@/ui/time'
 
 /**
- * Health (6.12): the state of the services, read-only, from `/api/v1/status`, with one action: the
+ * Health: the state of the services, read-only, from `/api/v1/status`, with one action: the
  * connection check (one request to SofaScore, on click only). Who holds the data folder comes from
  * the leases; the storage card from the data summary. The scheduler card lists the next run of every task
- * (`/status.schedule`, P29; shown since FX-20), with a run that was skipped last time marked.
+ * (`/status.schedule`), with a run that was skipped last time marked.
  * The connection is "Not tried yet" while no request has been answered, and amber when the last request
- * or the server's last connection check failed (FX-14a; read from `/status.connection` since FX-14b).
+ * or the server's last connection check failed (read from `/status.connection`).
  * One line names the browser profiles of the HTTP client that SofaScore challenged and that are set aside.
  */
 

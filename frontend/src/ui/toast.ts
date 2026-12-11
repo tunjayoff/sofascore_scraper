@@ -2,7 +2,7 @@ import { ref } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 
 /**
- * Toasts of the new app (4.7): short messages, bottom right (bottom on phone). Errors stay until closed,
+ * Toasts of the app: short messages, bottom right (bottom on phone). Errors stay until closed,
  * the others close after 6 s. A toast never carries the only copy of important information: the screen
  * that raised it shows the state too.
  */

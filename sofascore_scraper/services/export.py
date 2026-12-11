@@ -1,14 +1,14 @@
 """
-Dışa aktarma servisi (docs/design/02-services.md 2.7): saklanan maçlardan veri kümesi üretir.
+Dışa aktarma servisi: saklanan maçlardan veri kümesi üretir.
 
 İki tür dışa aktarma vardır:
 
-  * Veri kümeleri (plan maddesi SC-2; `DatasetSpec`): `events`, `slices` ve `changes`, normalleştirilmiş
-    şemanın (docs/design/04-schema-v1.md) kayıtları olarak JSONL, CSV, Parquet ya da SQLite; ya da saklanan
+  * Veri kümeleri (`DatasetSpec`): `events`, `slices` ve `changes`, normalleştirilmiş
+    şemanın (docs/schema-v1.md) kayıtları olarak JSONL, CSV, Parquet ya da SQLite; ya da saklanan
     ham yükler olarak (`schema="raw"`, yalnızca `events` ve `slices`). Aşağıda "Veri kümeleri" bölümü.
   * Tek profil: `legacy-wide-csv`, eski `match_details/processed/all_matches_*.csv` dosyalarının
 geniş CSV'si (maç başına bir satır: temel bilgiler, "ALL" dönemi istatistikleri, seriler, form, H2H, kadro
-sayıları). Düzleştirme 2.x'in match_data_fetcher.py modülünden buraya taşındı (plan maddesi EX-1); maçlar dosya ağacı
+sayıları). Düzleştirme 2.x'in match_data_fetcher.py modülünden buraya taşındı; maçlar dosya ağacı
 gezilerek değil, deponun okuma API'siyle bulunur (`Store.events`), yani iki düzen de (eski `match_details/`
 ağacı ve v3) aynı çağrılarla okunur.
 
@@ -21,16 +21,16 @@ Eski dışa aktarmadan farklar (yalnızca eski biçimli kayıtlarda görünür):
   * Okunamayan bir dilim yalnızca o dilimi, işlenemeyen bir maç yalnızca o maçı düşürür; eskiden bozuk bir
     olay yükü bütün dışa aktarmayı boşaltabiliyordu.
 
-EX-1'in olduğu gibi taşıdığı iki kusur giderildi (plan maddesi FX-7): `home_formation` / `away_formation`
+Eski kodun taşıdığı iki kusur giderildi: `home_formation` / `away_formation`
 doludur (SofaScore dizilişi metin olarak gönderir, `"4-2-3-1"`; eski kod nesne beklediği için bu sütunlar hep
 boştu) ve lig süzgeçli indirme artık pandas'tan geçmez: satırları birleşik dışa aktarmadakiyle aynıdır, boşluklu
 tamsayı sütunları `1.0` biçiminde çıkmaz, satır sonu her yerde `\\r\\n`'dir.
 
-Katılımcı süzgeci (B1, e2e F13: dışa aktarma yalnızca lig takibiyle süzülebiliyordu): `team_ids` takımların
+Katılımcı süzgeci: `team_ids` takımların
 (yarışmacı kimliği, `homeTeam.id`; bireysel sporlarda oyuncu ya da çift) maçlarını, `player_ids` oyuncuların (kişi
 kimliği, kadrodaki `player.id`) maçlarını seçer. İkisi tek bir süzgeçtir: maç listelenen takımlardan ya da
 oyunculardan birinindir; öteki süzgeçlerle birlikte (VE) uygulanır. Bir oyuncunun maçları iki kaynağın
-birleşimidir: önce oyuncu takibinin saklanan maç listesi (B2; state.db'nin çalışma zamanı bilgisi
+birleşimidir: önce oyuncu takibinin saklanan maç listesi (state.db'nin çalışma zamanı bilgisi
 `follow_events:player:<kimlik>`, sofascore_scraper/services/follow_sync.py `listed_events`), sonra saklanan
 kadrolar (`lineups` dilimi: ilk on bir ve yedekler; eksik oyuncular sayılmaz). Böylece takip edilen oyuncunun
 kadrosu indirilmemiş maçı da bulunur; takip edilmeyen (ya da listesi henüz okunmamış) oyuncunun kadrosu
@@ -38,8 +38,8 @@ saklanmamış maçını bu süzgeç bulmaz. Süzgeç dışa aktarmadan önce ma�
 (`ExportService.participant_events`); bunun için öteki süzgeçlerin kapsamındaki (spor, turnuva, sezon, maç)
 maçların kadroları okunur (listeden bulunan maçınki okunmaz).
 
-Servis dosya yazmaz; yalnızca istenen akışa ya da yola yazar. Web'in GET'i çıktıyı istekte üretip akıtır
-(karar D16); `ssc export --profile legacy-wide-csv` (2.x'te `--headless --csv-export`) dosyayı
+Servis dosya yazmaz; yalnızca istenen akışa ya da yola yazar. Web'in GET'i çıktıyı istekte üretip akıtır;
+`ssc export --profile legacy-wide-csv` (2.x'te `--headless --csv-export`) dosyayı
 `match_details/processed/` altına yazar (`write_legacy_csv`). Dışa aktarma kilit almaz: katalogdan okur.
 """
 from __future__ import annotations
@@ -116,7 +116,7 @@ class ExportResult:
 
     Veri kümelerinde ayrıca: events (dosyanın kapsadığı farklı maç sayısı: ham dışa aktarmada en az bir yükü yazılan
     maç, normalleştirilmişte kayıtların maçı, yani `events` kümesinde satır sayısı, dilim, değişiklik ve oranlarda
-    farklı maç; puan durumu maça bağlı değildir, 0; FX-26, canlı doğrulama M18), skipped (ham dışa aktarmada okunamayıp atlanan yükler, `ExportSkip`), schema_version (normalleştirilmiş
+    farklı maç; puan durumu maça bağlı değildir, 0), skipped (ham dışa aktarmada okunamayıp atlanan yükler, `ExportSkip`), schema_version (normalleştirilmiş
     kayıtların şema sürümü; ham ve geniş CSV için None). Ham dışa aktarmada `rows` yazılan yük sayısıdır ve
     `columns` boştur.
     """
@@ -270,7 +270,7 @@ class ExportService:
                          now: Optional[float] = None, name: Optional[str] = None) -> Optional[ExportResult]:
         """
         Birleşik dosya: `<directory>/<name>`; name verilmezse 2.x'in adı `all_matches_<epoch>.csv` (`ssc export`
-        okunur bir ad verir, FX-34: sofascore_scraper/services/data_jobs.py `local_export_name`). Dışa aktarılacak
+        okunur bir ad verir: sofascore_scraper/services/data_jobs.py `local_export_name`). Dışa aktarılacak
         maç yoksa dosya yazılmaz ve None döner (bugünkü gibi).
         """
         table = self.legacy_table(spec)
@@ -304,7 +304,7 @@ class ExportService:
             logger.warning("No downloaded match to export to CSV")
         return results
 
-    # -- katılımcı süzgeci (B1) -----------------------------------------------------------------------------
+    # -- katılımcı süzgeci ----------------------------------------------------------------------------------
 
     def participant_events(self, team_ids: Iterable[int] = (), player_ids: Iterable[int] = (),
                            scope: Optional[Scope] = None) -> Set[int]:
@@ -341,7 +341,7 @@ class ExportService:
 
     def _listed_player_events(self, players: Iterable[int], scope: Scope) -> Set[int]:
         """
-        Oyuncu takiplerinin saklanan maç listelerindeki (B2, `follow_sync.listed_events`) maçlardan katalogda ve
+        Oyuncu takiplerinin saklanan maç listelerindeki (`follow_sync.listed_events`) maçlardan katalogda ve
         kapsamda olanlar. Listesi olmayan (takip edilmeyen ya da listesi henüz okunmamış) oyuncu bir şey katmaz.
         """
         from sofascore_scraper.services.follow_sync import PLAYER, listed_events
@@ -401,7 +401,7 @@ class ExportService:
                                event_id, key, e)
         return found
 
-    # -- veri kümeleri (SC-2) -----------------------------------------------------------------------------
+    # -- veri kümeleri ------------------------------------------------------------------------------------
 
     def export_dataset(self, spec: "DatasetSpec", dest: Union[str, "os.PathLike[str]", BinaryIO], *,
                        overwrite: bool = False, allow_empty: bool = True) -> ExportResult:
@@ -452,11 +452,11 @@ class ExportService:
                    sırasıyla. Yük (`payload`) null'dır: yükler ham dışa aktarmadadır.
           changes  Change; günlüğün sıra numarasıyla (`seq`). Süzgeçten yalnızca spor, turnuva, maç ve zaman
                    aralığı uygulanır; zaman aralığı kaydın zamanıdır (`recorded_at_utc`), maçın başlangıcı değil.
-          odds     OddsLine (P28); maçlar `events` sırasıyla, her maçın `odds_all` ve `odds_featured`
+          odds     OddsLine; maçlar `events` sırasıyla, her maçın `odds_all` ve `odds_featured`
                    dilimlerinin her anlık görüntüsünün her pazar seçeneği bir satır (geçmişi olmayan dilimde
                    saklanan son yük). Oranlar yalnızca seçildilerse indirilir; yoksa veri kümesi boştur.
           standings
-                   StandingsRow (P28); süzgece uyan maçların sezonları (turnuva, sezon; ilk görülme sırasıyla),
+                   StandingsRow; süzgece uyan maçların sezonları (turnuva, sezon; ilk görülme sırasıyla),
                    her sezonun saklanan puan durumu tabloları, sıra düzeniyle.
 
         Katılımcı süzgeci (`team_ids`, `player_ids`) önce maç kimliklerine çözülür (modül belgesi).
@@ -555,29 +555,29 @@ def _check(spec: ExportSpec) -> None:
             {"dataset": spec.dataset, "format": spec.format, "profile": spec.profile})
 
 
-# -- veri kümeleri (plan maddesi SC-2) ------------------------------------------------------------------
+# -- veri kümeleri ---------------------------------------------------------------------------------------
 #
-# Kayıtlar şema katmanından gelir (sofascore_scraper/schema; docs/design/04-schema-v1.md) ve Store'un satır yazıcısıyla
+# Kayıtlar şema katmanından gelir (sofascore_scraper/schema; docs/schema-v1.md) ve Store'un satır yazıcısıyla
 # (`Store.export.rows`) yazılır; ham dışa aktarma `Store.export.raw`'dır.
 #
 #   JSONL    satır başına bir kayıt, sözleşmenin JSON'u olduğu gibi (iç içe; `to_dict()`)
 #   CSV, Parquet, SQLite
 #            düzleştirilmiş: her yaprak alan bir sütundur, adı yolun `_` ile birleşimidir (`status_class`,
-#            `score_home`, `quality_observed_at_utc`; şema belgesinin 23. kararı). Sütunlar modellerden çıkar,
-#            veriden değil: her kayıt bütün sütunlara sahiptir ve değeri olmayan sütun boştur (null; karar 22).
+#            `score_home`, `quality_observed_at_utc`). Sütunlar modellerden çıkar,
+#            veriden değil: her kayıt bütün sütunlara sahiptir ve değeri olmayan sütun boştur (null).
 #            Skor bir birleşimdir (spor ailesine göre yapı): bütün ailelerin alanları sütundur, kaydın ailesinde
 #            olmayanlar boştur. Listeler (`score_periods`, `score_sets`, `fields`) JSON metnidir; SQLite'ta da
 #            (alt tablo yok: bir dışa aktarma tek bir tablodur, adı veri kümesinin adıdır). Parquet sütunlarının
 #            türü de modellerden gelir (`column_types`): tamsayı alan, değeri olmasa da int64'tür.
 #
-# Şema sürümü kayıtta değil, kaydı taşıyan kaptadır (karar 19): dışa aktarmanın sonucunda (`ExportResult`,
+# Şema sürümü kayıtta değil, kaydı taşıyan kaptadır: dışa aktarmanın sonucunda (`ExportResult`,
 # iş kaydı, `ssc export --json`) `schema_version` olarak.
 
 DATASET_EVENTS = "events"
 DATASET_SLICES = "slices"
 DATASET_CHANGES = "changes"
-DATASET_ODDS = "odds"  # P28: bahis oranları, satır başına bir pazar seçeneği
-DATASET_STANDINGS = "standings"  # P28: puan durumu satırları
+DATASET_ODDS = "odds"  # bahis oranları, satır başına bir pazar seçeneği
+DATASET_STANDINGS = "standings"  # puan durumu satırları
 DATASETS: Tuple[str, ...] = (DATASET_EVENTS, DATASET_SLICES, DATASET_CHANGES, DATASET_ODDS, DATASET_STANDINGS)
 NORMALIZED = "normalized"
 RAW = "raw"
@@ -608,7 +608,7 @@ class DatasetFilter:
     status_classes: durum sınıfları (`not_started`, `live`, `completed`, `decided_without_play`, `void`,
         `unknown`). start_from / start_to: epoch saniye, iki uç dahil; `events` ve `slices` için maçın
         başlangıcı, `changes` için kaydın zamanı. `changes` sezon ve durum süzgeci almaz.
-    team_ids / player_ids: katılımcı süzgeci (B1; modül belgesi): bu takımlardan ya da oyunculardan birinin
+    team_ids / player_ids: katılımcı süzgeci (modül belgesi): bu takımlardan ya da oyunculardan birinin
         maçları; ikisi birlikte tek süzgeçtir, öteki alanlarla VE.
     """
 
@@ -865,7 +865,7 @@ def _write_file(path: str, chunks: Iterable[str]) -> int:
 def _league_rows(table: LegacyTable, league_id: int) -> Tuple[Dict[str, Any], ...]:
     """
     Eski lig süzgeci: `league_folder`'ı `<lig id>_` ile başlayan satırlar; sütunlar birleşik tablonunkiler kalır.
-    Satırlar birleşik dışa aktarmadaki değerleriyle yazılır (FX-7: eskiden tablo pandas'tan geçiyor, boşluklu
+    Satırlar birleşik dışa aktarmadaki değerleriyle yazılır (eskiden tablo pandas'tan geçiyor, boşluklu
     tamsayı sütunları `1.0` oluyordu). Tabloda `league_folder` sütunu hiç yoksa (yalnızca düz kayıtlar) süzgeç
     uygulanmaz ve bütün satırlar kalır: pandas'lı kodun davranışı, olduğu gibi korundu.
     """

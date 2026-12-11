@@ -154,14 +154,14 @@ def test_cli_migrate_mirrors_the_configured_leagues_first(tmp_path: Path, cli: C
     assert result.exit_code == 0, result.stdout
     assert result.data["season_lists"] == 1 and result.data["unconvertible"] == []
     assert [s.id for s in open_store(data).entities.seasons(sf.PL.id)] == [sf.PL_2627.id]
-    # Taşıma yalnızca var olan eski dizinleri okur: bağlam 2.x'in alt dizinlerini artık kurmaz (ST-28, P30)
+    # Taşıma yalnızca var olan eski dizinleri okur: bağlam 2.x'in alt dizinlerini artık kurmaz
     assert not (data / "match_details").exists() and not (data / "datasets").exists()
 
 
 def test_cli_migrate_reads_old_folders_that_exist_and_creates_none(canonical: Tuple[sf.LegacyFixture, Store],
                                                                    tmp_path: Path, cli: CliRunner) -> None:
     """
-    Bağlam `match_details/` ve `datasets/` kurmaz (ST-28, P30): var olan eski ağaç yine okunur ve taşınır; eski
+    Bağlam `match_details/` ve `datasets/` kurmaz: var olan eski ağaç yine okunur ve taşınır; eski
     dizini olmayan bir veri dizininde taşıma boş geçer ve eski dizin kurmaz.
     """
     fx, _store = canonical
@@ -201,7 +201,7 @@ def test_cli_catalog_rebuild_verify_and_reconcile(old_forms: Tuple[sf.LegacyFixt
     assert broken.exit_code == 1
     assert ("I1 no_event_directory (a catalog row without a valid event directory) match 16867839" in broken.stdout
             and "1 inconsistencies are left" in broken.stdout)
-    # Kod ve ayrıntı İngilizce kalır (Store'un metni); açıklama uygulama dilindedir (B2)
+    # Kod ve ayrıntı İngilizce kalır (Store'un metni); açıklama uygulama dilindedir
     assert "a catalog row but no valid event directory (" in broken.stdout
     turkish = cli("--data-dir", data, "--lang", "tr", "catalog", "verify")
     assert "I1 no_event_directory (katalogda satırı olan maçın geçerli bir dizini yok) maç 16867839" in turkish.stdout

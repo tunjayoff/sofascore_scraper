@@ -20,9 +20,9 @@ export function diskBytes(summary: Status['summary'] | null | undefined): number
 }
 
 /**
- * `/api/v1/status`, read every 15 s while the tab is visible (5.1): the health pill, the job pill, the
+ * `/api/v1/status`, read every 15 s while the tab is visible: the health pill, the job pill, the
  * rail's badges, Overview and Health read it from here. When the server cannot be reached the last answer
- * is kept (greyed by the shell) and the request is retried with back-off (5.2, network failure).
+ * is kept (greyed by the shell) and the request is retried with back-off on network failure.
  */
 export const useStatusStore = defineStore('v1-status', () => {
   const status = ref<Status | null>(null)
@@ -35,7 +35,7 @@ export const useStatusStore = defineStore('v1-status', () => {
 
   const offline = computed(() => error.value instanceof V1Error && error.value.code === NETWORK)
   const activeJob = computed(() => status.value?.active_job ?? null)
-  /** The connection from `/status` (`connection`, kept by the server for every browser since FX-19). */
+  /** The connection from `/status` (`connection`, kept by the server for every browser). */
   const connection = computed<ConnectionState | null>(() => connectionState(status.value))
 
   /** A connection check's answer carries the server's new connection and bridge: shown at once. */
@@ -44,9 +44,9 @@ export const useStatusStore = defineStore('v1-status', () => {
   }
 
   /**
-   * The health pill (3.3): green; amber when the connection is degraded, the last request or the last
+   * The health pill: green; amber when the connection is degraded, the last request or the last
    * connection check failed, the shared budget is unreadable or the data folder cannot be read; red when
-   * SofaScore blocks us; grey "not tried" while no request to SofaScore has been answered (FX-14a). Sinks
+   * SofaScore blocks us; grey "not tried" while no request to SofaScore has been answered. Sinks
    * are not in `/status`, so a lagging sink shows on Overview and Sinks, not in the pill.
    */
   const level = computed<HealthLevel>(() => {

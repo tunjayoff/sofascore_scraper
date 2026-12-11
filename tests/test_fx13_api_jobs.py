@@ -2,13 +2,13 @@
 API v1 işlerinin ek özellikleri (veri işleri, yenileme, takip ve indirme).
 Tümü çevrimdışı: işin gövdesi (servis çağrısı) sahtedir.
 
-  * `sync` + `only: "seasons"`: yalnızca sezon listeleri (G15);
-  * `sync` + `follows`: adı verilen turnuva takipleri; bilinmeyen takip 404, takım takibi 400 (G23);
-  * `fetch` + `event_ids`: turnuvası bilinmese de maçlar (G16), `ssc fetch event` gibi;
+  * `sync` + `only: "seasons"`: yalnızca sezon listeleri;
+  * `sync` + `follows`: adı verilen turnuva takipleri; bilinmeyen takip 404, takım takibi 400;
+  * `fetch` + `event_ids`: turnuvası bilinmese de maçlar, `ssc fetch event` gibi;
   * hedef alanları birlikte verilemez; yanlış türdeki alan 400; reddedilen istek iş kaydı bırakmaz;
-  * `GET /jobs?origin=` (G14) ve `?target=` (G12);
-  * sync işinin sonucu `failed_listings`i taşır (P14'ün notu);
-  * eşitleme işine API'den eklenen bir takip girer (FX-13'ün testi: takip, bir sonraki eşitlemenin planındadır).
+  * `GET /jobs?origin=` ve `?target=`;
+  * sync işinin sonucu `failed_listings`i taşır;
+  * eşitleme işine API'den eklenen bir takip girer (takip, bir sonraki eşitlemenin planındadır).
 """
 from __future__ import annotations
 
@@ -95,7 +95,7 @@ def start(body: Dict[str, Any]) -> Dict[str, Any]:
     return job
 
 
-# --- sezon listesi işi (G15) ---------------------------------------------------------------------------
+# --- sezon listesi işi ---------------------------------------------------------------------------------
 
 
 def test_a_season_list_job_reads_season_lists_only(jobs: JobStore, specs: List[Any]) -> None:
@@ -104,12 +104,12 @@ def test_a_season_list_job_reads_season_lists_only(jobs: JobStore, specs: List[A
     (spec,) = specs
     assert (spec.mode, spec.league_id, spec.job_phases) == ("seasons", 17, ("seasons",))
     assert job["kind"] == "sync"
-    # the body's `only`, not the service's `mode` (FX-20)
+    # the body's `only`, not the service's `mode`
     assert job["spec"] == {"league_id": 17, "selections": [], "follows": [], "only": "seasons", "event_ids": [],
                            "names": {"tournament:17": "Premier League"}}
 
 
-# --- adı verilen takipler (G23) ------------------------------------------------------------------------
+# --- adı verilen takipler ------------------------------------------------------------------------------
 
 
 def test_a_sync_of_named_follows(jobs: JobStore, store: Store, specs: List[Any]) -> None:
@@ -126,7 +126,7 @@ def test_a_sync_of_named_follows(jobs: JobStore, store: Store, specs: List[Any])
     missing = error(client.post("/api/v1/jobs", json={"kind": "sync", "spec": {"follows": ["tournament:5"]}}),
                     404, "not_found")
     assert missing["details"] == {"follows": ["tournament:5"]}
-    # FX-19: takım, oyuncu ve maç takipleri de eşitlenir (önceden 400 `unsupported`)
+    # Takım, oyuncu ve maç takipleri de eşitlenir (önceden 400 `unsupported`)
     team = start({"kind": "sync", "spec": {"follows": ["team:42"]}})
     assert specs[-1].follows == ("team:42",) and team["spec"]["follows"] == ["team:42"]
     seasons = start({"kind": "sync", "spec": {"follows": ["tournament:4242"], "only": "seasons"}})
@@ -134,7 +134,7 @@ def test_a_sync_of_named_follows(jobs: JobStore, store: Store, specs: List[Any])
     assert len(data(client.get("/api/v1/jobs"))) == 3
 
 
-# --- maç kimlikleriyle getirme (G16) -------------------------------------------------------------------
+# --- maç kimlikleriyle getirme -------------------------------------------------------------------------
 
 
 def test_a_fetch_of_events_by_id_alone(jobs: JobStore, specs: List[Any]) -> None:
@@ -149,7 +149,7 @@ def test_a_fetch_of_events_by_id_alone(jobs: JobStore, specs: List[Any]) -> None
 
 
 def test_a_refresh_of_events_by_id(jobs: JobStore, specs: List[Any]) -> None:
-    """G23: `refresh` + `event_ids`: yalnızca bu maçların /event'i (Fetch again)."""
+    """`refresh` + `event_ids`: yalnızca bu maçların /event'i (Fetch again)."""
     known = sf.NBA_A.eid or 16484334
     job = start({"kind": "refresh", "spec": {"event_ids": [known, 999999999]}})
 
@@ -187,7 +187,7 @@ def test_malformed_target_fields(jobs: JobStore, request_body: Dict[str, Any]) -
     error(client.post("/api/v1/jobs", json=request_body), 422, "invalid_request")
 
 
-# --- süzgeçler (G12, G14) ------------------------------------------------------------------------------
+# --- süzgeçler -----------------------------------------------------------------------------------------
 
 
 def test_jobs_by_origin_and_by_target(jobs: JobStore, store: Store, specs: List[Any]) -> None:
@@ -210,7 +210,7 @@ def test_jobs_by_origin_and_by_target(jobs: JobStore, store: Store, specs: List[
     assert ids("target=event:123") == [by_event["id"]]
     assert ids("target=event:77") == [by_selection["id"]] and ids("target=tournament:8") == [by_selection["id"]]
     assert ids("target=tournament:4242&origin=cli") == []
-    assert ids("target=team:1") == []  # FX-19: takım ve oyuncu takipleri de hedeftir
+    assert ids("target=team:1") == []  # takım ve oyuncu takipleri de hedeftir
     error(client.get("/api/v1/jobs?target=league:1"), 422, "invalid_request")
     assert jobs_v1.job_targets({"mode": "full"}) == []
 
@@ -237,7 +237,7 @@ def test_the_sync_result_carries_the_failed_listings(jobs: JobStore, monkeypatch
 
 def test_a_follow_added_through_the_api_is_in_the_next_sync(jobs: JobStore, store: Store,
                                                              monkeypatch: pytest.MonkeyPatch) -> None:
-    """FX-13'ün davranış değişikliği: `POST /follows` ile eklenen turnuva, bir sonraki `sync` işinde indirilir."""
+    """`POST /follows` ile eklenen turnuva, bir sonraki `sync` işinde indirilir."""
     seen: List[Any] = []
 
     def run(self: Any, spec: Any, *, handle: Any = None) -> Any:
@@ -245,7 +245,7 @@ def test_a_follow_added_through_the_api_is_in_the_next_sync(jobs: JobStore, stor
         return sync_service.SyncResult(state="succeeded", schedule_empty_seasons=0, breaker=None, progress={})
 
     monkeypatch.setattr(sync_service.SyncService, "run", run)
-    # Yapılandırma dosyası varken yeni turnuva takibi bir `api` satırıdır (leagues.txt'e yazılmaz): FX-13'ten önce
+    # Yapılandırma dosyası varken yeni turnuva takibi bir `api` satırıdır (leagues.txt'e yazılmaz): önceden
     # indirmeler yalnızca leagues.txt'i okuduğu için bu takip hiç indirilmezdi
     loaded = deps.loaded_settings()
     monkeypatch.setattr(deps, "loaded_settings",

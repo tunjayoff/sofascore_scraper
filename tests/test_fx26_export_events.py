@@ -1,5 +1,5 @@
 """
-Dışa aktarma sonucunun `events` sayacı normalleştirilmiş veri kümelerinde de dolar (FX-26, canlı doğrulama M18:
+Dışa aktarma sonucunun `events` sayacı normalleştirilmiş veri kümelerinde de dolar (önceden
 normalleştirilmiş maç dışa aktarması `"rows": 846` yanında `"events": 0` diyordu). Sayaç dosyanın kapsadığı farklı
 maç sayısıdır: maç kümesinde satır sayısı, dilim kümesinde `event_id`'si farklı maçlar; puan durumu maça bağlı
 değildir (0). Ham dışa aktarmanın ve geniş CSV'nin sayacı değişmedi.

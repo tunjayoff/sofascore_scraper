@@ -311,7 +311,7 @@ def test_an_unreadable_payload_does_not_stop_the_consumer(store: Store, caplog: 
 
 
 def test_single_stream_read_uses_the_stream_index_and_state_db_has_no_statistics(store: Store) -> None:
-    """Bölüm 3.7: tek akışlı okuma `stream_events_stream` dizinini kullanır; bu yalnızca ANALYZE çalıştırılmadıkça doğrudur."""
+    """Tek akışlı okuma `stream_events_stream` dizinini kullanır; bu yalnızca ANALYZE çalıştırılmadıkça doğrudur."""
     conn = store._state.connection()
     for n in range(300):
         store.streams.append(("live", "job", "system")[n % 3], [live(n)])

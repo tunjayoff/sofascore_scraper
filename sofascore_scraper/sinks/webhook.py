@@ -1,5 +1,5 @@
 """
-Webhook sink'i ve sözleşmesi (docs/design/02-services.md bölüm 5.3).
+Webhook sink'i ve sözleşmesi.
 
 İstek:
 
@@ -20,7 +20,7 @@ Webhook sink'i ve sözleşmesi (docs/design/02-services.md bölüm 5.3).
     olaylar bırakılır ve aralık `system.sink_dropped` olayıyla kaydedilir (dağıtıcı yapar).
   * Alıcı yinelenenleri `seq` ile ayıklar: bir çökmeden sonra aynı olaylar yeniden gelebilir.
   * İmza her denemede o anın zaman damgasıyla yeniden üretilir; alıcı `verify_signature` ile doğrulayabilir
-    ve eski zaman damgalarını reddedebilir. İmzasız gönderim ancak `allow_unsigned = true` ile (karar D12).
+    ve eski zaman damgalarını reddedebilir. İmzasız gönderim ancak `allow_unsigned = true` ile yapılır.
   * Adres kullanıcı adı ve parola taşıyorsa (`https://kullanıcı:parola@host/...`) bunlar adresten çıkarılır ve
     `Authorization: Basic` başlığı olarak gönderilir.
 

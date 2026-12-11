@@ -1,5 +1,5 @@
 """
-İndirilen bir dilimin gövdesi beklenen biçimde değilse (plan maddesi FX-5): başarısız istektir, "boş" yanıt
+İndirilen bir dilimin gövdesi beklenen biçimde değilse: başarısız istektir, "boş" yanıt
 değil.
 
 Kural (PR #25): yalnızca kesin bir "veri yok" yanıtı (HTTP 404 ya da içinde veri olmayan 200) dilimin o
@@ -7,11 +7,11 @@ maçta "yok" sayılmasına doğru sayılır; gerisi başarısızlıktır, not ed
 istenir. sofascore_scraper/slices.py'deki kurallar toplam olmadan önce okunamayan gövdede hata fırlatırdı: async hatta
 bu hata başarısız dilime dönüşüyordu, sync hatta ise maçın tamamını (toplu indirmede işin tamamını)
 düşürüyordu. Kurallar artık üç yanıt verir (veri var, veri yok, okunamadı) ve çekici okunamayan gövdeyi
-iki hatta da başarısız / "parse" olarak bildirir. P13'ten beri iki giriş noktası (lig planı ve kimliğiyle seçilen
+iki hatta da başarısız / "parse" olarak bildirir. İki giriş noktası (lig planı ve kimliğiyle seçilen
 maçlar) aynı boru hattıdır (sofascore_scraper/services/pipeline.py); testler ikisini de sınamaya devam eder.
 
 Ağ yok: istekler tests/fakes/sofascore.py'deki sahte taşıyıcıya gider; istek katmanı ve çekici gerçektir.
-Veriyi çekici Store'a yazar (plan maddesi ST-21), testler yalnızca okur: kaydın hali eski düzenin dosyaları
+Veriyi çekici Store'a yazar, testler yalnızca okur: kaydın hali eski düzenin dosyaları
 biçiminde sorulur (tests/detail_records.py `legacy_view`).
 """
 from __future__ import annotations
@@ -271,7 +271,7 @@ def test_real_empty_answer_still_counts_towards_unavailable(
     first = outcomes[0]
     assert (first["statistics"].status, first["statistics"].reason) == (SLICE_EMPTY, "empty")
     assert first["statistics"].data == {"statistics": []}
-    # 404'ün nedeni her yolda "404"tür (P13'ten önce sync hat "empty" yazıyordu)
+    # 404'ün nedeni her yolda "404"tür (eskiden sync hat "empty" yazıyordu)
     assert (first["lineups"].status, first["lineups"].reason, first["lineups"].data) == (SLICE_EMPTY, "404", None)
     stored = _stored(md, FINISHED)
     assert stored["_unavailable.json"] == {"statistics": 1, "lineups": 1}
@@ -303,7 +303,7 @@ def test_empty_point_by_point_is_no_data_on_the_async_path(
 ) -> None:
     """
     {"pointByPoint": []} kesin "veri yok" yanıtıdır (eskiden veri sayılırdı); gövde yine sonuçta durur ve
-    diske yazılır. P13'ten beri isteğe bağlı dilimin de "yok" sayımı tutulur (tamlık hesabına yine girmez).
+    diske yazılır. İsteğe bağlı dilimin de "yok" sayımı tutulur (tamlık hesabına yine girmez).
     """
     md = _fetcher(data_dir)
     outcomes = _saved_outcomes(md, monkeypatch)
@@ -345,7 +345,7 @@ def test_malformed_point_by_point_is_failed_on_the_async_path(
 def test_point_by_point_answers_for_picked_matches(fake: FakeSofaScore, tmp_path: Path,
                                                    monkeypatch: pytest.MonkeyPatch) -> None:
     """
-    Kimliğiyle seçilen maç da isteğe bağlı dilimi ister (P13'ten önce sync hat istemezdi); dilim isteği aynı üç
+    Kimliğiyle seçilen maç da isteğe bağlı dilimi ister (eskiden sync hat istemezdi); dilim isteği aynı üç
     yanıtı verir.
     """
     path = _slice_path(TENNIS, "point-by-point")
@@ -375,7 +375,7 @@ def test_falsy_malformed_body_is_a_failed_slice_on_every_path(
 ) -> None:
     """
     0 / false / "" gibi okunamayan bir statistics gövdesi her yolda kurala sorulur: başarısız / "parse", "yok"
-    sayılmaz. P13'ten önce async hat "falsy" her gövdeyi (`if data:`) kurala sormadan kesin "boş" sayıyordu.
+    sayılmaz. Eskiden async hat "falsy" her gövdeyi (`if data:`) kurala sormadan kesin "boş" sayıyordu.
     """
     fake.add(_slice_path(FINISHED, "statistics"), body)
 

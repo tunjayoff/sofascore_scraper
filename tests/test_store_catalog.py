@@ -81,7 +81,7 @@ def test_prepare_creates_every_table_and_index(cat):
     assert cat.tables() == TABLES
     assert indexes == INDEXES
     assert _pragma(conn, "application_id") == catalog.APPLICATION_ID == 0x53464331
-    assert _pragma(conn, "user_version") == catalog.CATALOG_SCHEMA == 2  # 2: P30 (iki skor sütunu kalktı)
+    assert _pragma(conn, "user_version") == catalog.CATALOG_SCHEMA == 2  # 2: iki skor sütunu kalktı
     assert cat.quick_check() == []
     assert cat.path.endswith(os.path.join(".meta", "catalog.db")) and os.path.isabs(cat.path)
     assert layout.CATALOG_DB == ".meta/catalog.db"
@@ -105,7 +105,7 @@ def test_split_statements_ignores_semicolons_in_comments_and_strings():
         catalog.split_statements("CREATE TABLE a (x);\nCREATE TABLE b (")
 
 
-# --- bağlantı ayarları (bölüm 3.2) --------------------------------------------------------------------
+# --- bağlantı ayarları --------------------------------------------------------------------------------
 
 def test_every_connection_gets_the_documented_pragmas(cat):
     conn = cat.connection()
@@ -196,7 +196,7 @@ def test_minimum_sqlite_version_is_checked(monkeypatch, tmp_path):
     assert not os.path.exists(catalog.catalog_path(tmp_path))
 
 
-# --- sürümler: user_version ve derive_version (bölüm 7.2) ---------------------------------------------
+# --- sürümler: user_version ve derive_version ---------------------------------------------------------
 
 def test_missing_catalog_is_created_and_asks_to_be_built(tmp_path):
     path = catalog.catalog_path(tmp_path)
@@ -704,7 +704,7 @@ def test_rolled_back_write_is_never_visible_to_another_process(cat, child):
     assert child.ask("count") == "0 0 0"
 
 
-# --- yerine konan dosya (bölüm 6.3) -------------------------------------------------------------------
+# --- yerine konan dosya -------------------------------------------------------------------------------
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows'ta açık veritabanı dosyasının yerine yenisi konamaz")
 def test_connection_reopens_after_the_file_was_replaced(tmp_path, monkeypatch):
@@ -959,7 +959,7 @@ def test_paths():
 # --- katmanlama ---------------------------------------------------------------------------------------
 
 def test_module_imports_only_what_the_store_may_import():
-    """Bölüm 2.1: Store yalnızca sofascore_scraper.sports, sofascore_scraper.status, sofascore_scraper.slices, sofascore_scraper.exceptions ve sofascore_scraper.version'ı içe aktarabilir."""
+    """Store yalnızca sofascore_scraper.sports, sofascore_scraper.status, sofascore_scraper.slices, sofascore_scraper.exceptions ve sofascore_scraper.version'ı içe aktarabilir."""
     code = (
         "import sys, json; import sofascore_scraper.store.catalog; "
         "print(json.dumps(sorted(m for m in sys.modules if m == 'sofascore_scraper' or m.startswith('sofascore_scraper.'))))"

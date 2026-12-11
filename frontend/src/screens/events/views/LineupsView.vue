@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { playerDisplayName, shirtOf, splitLineupPlayers, type LineupPlayer } from '@/lib/matchDetail'
 
-/** Line-ups of both sides (decision 6): formation, starters and substitutes, with shirt numbers. */
+/** Line-ups of both sides: formation, starters and substitutes, with shirt numbers. */
 type Side = { players?: LineupPlayer[]; formation?: string }
 const props = defineProps<{ payload: unknown; home: string; away: string }>()
 const { t } = useI18n()

@@ -5,7 +5,7 @@ import UiIcon from '@/ui/UiIcon.vue'
 import type { HelpTerm } from '@/app/help'
 
 /**
- * An (i) next to a word of the glossary (FX-14a): a toggletip. The button says which word it explains;
+ * An (i) next to a word of the glossary: a toggletip. The button says which word it explains;
  * a click (or Enter, Space) shows the explanation in a live region next to it, Esc or a click elsewhere
  * hides it. The same texts are in the help panel.
  */

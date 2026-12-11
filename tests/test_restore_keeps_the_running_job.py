@@ -1,5 +1,5 @@
 """
-Geri yükleme çalışan işin kaydını hiçbir an kaybettirmez (plan maddesi FX-13'ün Windows düzeltmesi).
+Geri yükleme çalışan işin kaydını hiçbir an kaybettirmez (Windows düzeltmesi).
 
 Geri yükleme yedeğin state.db'sini SQLite'ın yedekleme API'siyle açık veritabanının üzerine yazar
 (`BackupManager._load_state`). Geri yüklemeyi yapan işin (API'nin `restore` işi) satırı ve olayları korunur.

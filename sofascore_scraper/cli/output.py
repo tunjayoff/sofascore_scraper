@@ -1,5 +1,5 @@
 """
-CLI çıktı kuralları (docs/design/02-services.md bölüm 4.4).
+CLI çıktı kuralları.
 
   * stdout yalnızca sonucu taşır; loglar, uyarılar ve okunur hata metni stderr'e gider.
   * `--json` olmadan: insanlar için kısa metin, yerelleştirilmiş (locales/*.json).
@@ -13,7 +13,7 @@ CLI çıktı kuralları (docs/design/02-services.md bölüm 4.4).
     başarı) çıkış kodunda ve `data` içindedir. Hata zarfı da stdout'a yazılır: çağıran program tek bir akışı okur.
   * `--output ndjson`: akış üreten komutlar satır başına bir nesne yazar; tek seferlik komutlarda zarf tek
     satırdır.
-  * Akış komutları (`events`, `jobs tail`; plan maddesi P19): komut `Output.begin_stream()` çağırır ve
+  * Akış komutları (`events`, `jobs tail`): komut `Output.begin_stream()` çağırır ve
     satırlarını `Output.line()` ile yazar; her satır `type` alanı olan bir nesnedir. Akış başladıktan sonra
     sonuç zarfı yazılmaz (uyarılar ve notlar yine stderr'e gider). Akışın ortasındaki bir hata stdout'a tek bir
     satır olarak yazılır, `{"type":"error","error":{code,message,details},"exit_code":N}`; okunur metni metin

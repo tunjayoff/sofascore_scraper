@@ -1,11 +1,10 @@
 """
-Turnuva okuma servisi: saklanan sezon listeleri, bir sezonun program sayfaları ve turnuvanın sporu
-(docs/design/02-services.md 2.2; plan maddesi RD-5).
+Turnuva okuma servisi: saklanan sezon listeleri, bir sezonun program sayfaları ve turnuvanın sporu.
 
 Bütün okumalar deponun kataloğundan yapılır (`Store.entities`, `Store.events`); dosya adlarına ve dizin
 adlarına bakılmaz. Böylece bir ligin sezon listesi için her okuyucu aynı dosyayı seçer.
 
-Sezon listesi kuralı (docs/design/01-storage.md 5.1): bir turnuvanın birden çok sezon listesi dosyası varsa
+Sezon listesi kuralı: bir turnuvanın birden çok sezon listesi dosyası varsa
 adı ne olursa olsun **en yenisi** geçerlidir (`<id>_seasons.json`, `<id>_<ad>_seasons.json`,
 `<ad>_seasons.json`); `league_seasons.csv` yalnızca hiç JSON listesi olmayan turnuva için kullanılır.
 Okunamayan dosya (yarım kalmış JSON, UTF-8 olmayan içerik, nesne yerine dizi ya da metin) sezon listesi

@@ -1,8 +1,8 @@
 """
 İş deposu: işlerin geçmişi (state.db'nin `jobs` ve `job_events` tabloları) ve çalışan işin bellek içi yansısı.
 
-2.x'te sofascore_scraper/web/jobs.py'de, `.meta/jobs.db` üzerinde duruyordu; yöntemler ve hata sınıfları aynen taşındı
-(docs/design/01-storage.md bölüm 2.3 ve 3.1). Eski içe aktarma yolu (sofascore_scraper/web/jobs.py) 3.1'de kalktı (P30).
+2.x'te sofascore_scraper/web/jobs.py'de, `.meta/jobs.db` üzerinde duruyordu; yöntemler ve hata sınıfları aynen taşındı.
+Eski içe aktarma yolu (sofascore_scraper/web/jobs.py) 3.1'de kalktı.
 
   * Satırlar `.meta/state.db`'ye yazılır. `.meta/jobs.db`'ye 3.x dokunmaz: satırları bir kez, salt okunur
     içe aktarılır (`meta.imported_jobs_db` kaydı) ve dosya yerinde kalır; aynı dizinde başlatılan bir 2.x
@@ -10,7 +10,7 @@
   * `list_jobs` / `get_job` bugünkü 18 sütunu, bugünkü durum adlarıyla verir (eski `/api/jobs` biçimi).
     İş yöneticisinin (sofascore_scraper/jobs/manager.py) okuduğu tam kayıt `get_record` / `list_records`tadır.
 
-Süreçler arası kurallar (bölüm 6.1 ve docs/design/02-services.md 2.8):
+Süreçler arası kurallar:
   * Çalışan iş `writer` kilidini, veri işlemleri (`exclusive`) `maintenance` kilidini (yedek: `writer`) tutar.
     Aynı veri dizinini yazan ikinci bir süreç, bu süreçteki ikinci bir iş gibi JobRunningError /
     DataOperationRunningError alır.
@@ -22,8 +22,8 @@ Süreçler arası kurallar (bölüm 6.1 ve docs/design/02-services.md 2.8):
   * Yansı (`snapshot`) hâlâ süreç içidir: yalnızca bu deponun başlattığı işi gösterir.
 
 Satırdaki durum adları: running, completed (başarılı), partial (devre kesici durdurdu ya da öğe başarısız),
-failed, cancelled, interrupted. `partial` bu adımla yazılmaya başlandı; eski API onu `completed` olarak
-gösterir. Daha önce yazılmış satırlar oldukları gibi kalır (plan kararı D15).
+failed, cancelled, interrupted. `partial` durumu eski API'de `completed` olarak
+gösterilir. Daha önce yazılmış satırlar oldukları gibi kalır.
 """
 from __future__ import annotations
 
@@ -59,15 +59,15 @@ _LOCKS_DIR_NAME = os.path.basename(layout.LOCKS_DIR)
 JOB_PURPOSE = "job"
 OPERATION_PREFIX = "op:"  # "op:clear", "op:backup", ...
 # Veri dizinini değiştirmeyen, yalnızca tutarlı bir kopya isteyen işlemler `writer` alır; diğerleri
-# (silme, lig silme, DATA_DIR değişimi) `maintenance` (docs/design/01-storage.md bölüm 6.1)
+# (silme, lig silme, DATA_DIR değişimi) `maintenance`
 WRITER_OPERATIONS = frozenset({"backup"})
-# Bir işin tutabileceği kilitler (docs/design/02-services.md 2.8): indirmeler ve yedek `writer`, temizleme ve
-# katalog yeniden kurulumu `maintenance`, web'in dışa aktarma işi `export` (FX-23, F14: indirme sürerken de
+# Bir işin tutabileceği kilitler: indirmeler ve yedek `writer`, temizleme ve
+# katalog yeniden kurulumu `maintenance`, web'in dışa aktarma işi `export` (indirme sürerken de
 # çalışır; işini ayrı bir iş deposu yürütür, çünkü bir depo aynı anda tek iş çalıştırır)
 JOB_LEASES: Tuple[str, ...] = (WRITER, MAINTENANCE, EXPORT)
 EXPORT_KIND = "export"  # `export` kilidiyle çalışan işin türü (jobs.kind)
 
-# Saklama (bölüm 9.3): iş yaratılırken en yeni bu kadar satır kalır; iş başına en yeni bu kadar olay
+# Saklama: iş yaratılırken en yeni bu kadar satır kalır; iş başına en yeni bu kadar olay
 JOB_HISTORY_LIMIT = 500
 JOB_EVENTS_LIMIT = 2000
 _EVENT_PRUNE_EVERY = 100  # olay budaması her olayda değil, bu kadar olayda bir çalışır
@@ -433,7 +433,7 @@ class JobStore:
         çağırır: bağlantı, onu kullanan iş thread'inin altından kapatılmaz. İş deposu hiç kurulmadıysa, bekleyecek
         iş yoksa ya da çağıran o işin kendi thread'iyse hemen True döner; süre dolduysa uyarı yazar ve False
         döner. Ortasında olan (satırı henüz bitmemiş) bir işi beklemez: o, `close_all`'ın sözleşmesinin
-        dışındadır (docs/design/01-storage.md, bölüm 3.2).
+        dışındadır.
         """
         with _by_store_lock:
             jobs = _by_store.get(store)
@@ -520,7 +520,7 @@ class JobStore:
     def reap_stale(self) -> int:
         """
         Sahibi ölmüş işleri `interrupted` yapar ve sayısını döndürür: satırı "running" (ya da "queued") olup
-        `writer` kilidi boşta olan işler (docs/design/02-services.md 2.8, "Liveness"). Kilidi başka bir süreç
+        `writer` kilidi boşta olan işler. Kilidi başka bir süreç
         tutuyorsa hiçbir satıra dokunulmaz: o satır onun çalışan işi olabilir. Bu deponun kendi çalışan işi
         hiçbir zaman süpürülmez; depo `writer` kilidini kendisi tutuyorsa diğer bütün çalışan satırlar bayattır.
 
@@ -532,7 +532,7 @@ class JobStore:
             stale = [str(row[0]) for row in rows if str(row[0]) != self._active_id]
             if not stale:
                 return 0
-            # `export` kilidi `writer` ile birlikte tutulabilir: onu tutan dışa aktarma işi yaşıyordur (FX-23)
+            # `export` kilidi `writer` ile birlikte tutulabilir: onu tutan dışa aktarma işi yaşıyordur
             if self._leases.holder(EXPORT) is not None:
                 exports = {str(row[0]) for row in rows if row[1] == EXPORT_KIND}
                 stale = [job_id for job_id in stale if job_id not in exports]
@@ -635,7 +635,7 @@ class JobStore:
                  kullanılır ve önceki iş sahipsiz kalır. False: o durumda JobRunningError (iş yöneticisi böyle çağırır)
         lease    JOB_LEASES'ten biri. `maintenance` başka her işi ve veri işlemini dışlar (temizleme, katalog)
 
-        Satır yazılırken geçmiş budanır: en yeni JOB_HISTORY_LIMIT satır kalır (bölüm 9.3).
+        Satır yazılırken geçmiş budanır: en yeni JOB_HISTORY_LIMIT satır kalır.
         """
         if not purpose or purpose.startswith(OPERATION_PREFIX):
             raise ValueError(f"not a job lease purpose: {purpose!r}")
@@ -823,7 +823,7 @@ class JobStore:
         job_id  verilirse ve bu deponun çalışan işi o değilse hiçbir şey yazılmaz (bitmiş bir işin geç kalan
                 yazması sonraki işe karışmaz)
         state   bitiş durumu: completed/succeeded, partial, failed, cancelled, interrupted. Verilmezse `status`
-                ve yansıdan türetilir (bitiş durumu kuralı, 02-services.md 2.8): hata → failed; iptal istendiyse
+                ve yansıdan türetilir: hata → failed; iptal istendiyse
                 → cancelled; devre kesildiyse ya da başarısız öğe varsa → partial; değilse completed.
         error   işi durduran hata: {"code", "message", "details"} (`error_json`)
         """

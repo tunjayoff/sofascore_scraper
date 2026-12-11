@@ -62,7 +62,7 @@ def test_missing_file_is_created_from_example_without_any_league(make_cm):
 
 def test_with_a_configuration_file_no_league_file_is_created_but_one_is_read(make_cm, tmp_path, monkeypatch, caplog):
     """
-    F24 (FX-23): sofascore.toml kullanılırken takipler ondan ve takip tablosundan gelir; sunucu başlarken yalnızca
+    sofascore.toml kullanılırken takipler ondan ve takip tablosundan gelir; sunucu başlarken yalnızca
     yorum taşıyan bir leagues.txt yaratılıp yedeklere giriyordu. Var olan liste yine okunur ve ona lig eklenebilir.
     """
     from sofascore_scraper.config import loader

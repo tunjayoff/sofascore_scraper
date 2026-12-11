@@ -456,7 +456,7 @@ def test_pending_writes_are_reindexed_and_cleared(canonical: sf.LegacyFixture, m
 
     report = admin.reconcile()
 
-    # ST-22: maç dışı varlığın işareti de (sezon: listesi iki düzenden) yeniden dizinlenip silinir
+    # Maç dışı varlığın işareti de (sezon: listesi iki düzenden) yeniden dizinlenip silinir
     assert (report.pending, report.pending_skipped, report.changed) == (3, 0, True)
     assert rows(cat, "pending_writes") == []
     assert event_row(cat, ARS)["winner_code"] == 1 and event_row(cat, 424242) is None
@@ -705,7 +705,7 @@ def test_reconcile_on_the_shared_catalog_of_the_store_facade(canonical: sf.Legac
     data = canonical.data_dir
     store = open_store(data)
     try:
-        assert store.info(sizes=False).catalog_rebuild_reason is None  # açılış kurdu (ST-11)
+        assert store.info(sizes=False).catalog_rebuild_reason is None  # açılış kurdu
         admin = CatalogAdmin(data, store._catalog, clock=lambda: float(NOW), league_names=canonical.leagues)
         with store.lease("maintenance", purpose="op:rebuild"):
             built = admin.rebuild()

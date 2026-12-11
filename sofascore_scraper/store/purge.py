@@ -1,8 +1,7 @@
 """
-Bir turnuvanın saklanan verisinin silinmesi (plan maddesi FX-19; ilk kullanıcı incelemesinin "bir ligin verisini
-sil" eksiği). Açık bir depoda `store.purge` olarak durur.
+Bir turnuvanın saklanan verisinin silinmesi. Açık bir depoda `store.purge` olarak durur.
 
-`Store.clear` (docs/design/01-storage.md 9.3) bütün veriyi kapsama göre siler; `Purger.tournament` yalnızca bir
+`Store.clear` bütün veriyi kapsama göre siler; `Purger.tournament` yalnızca bir
 turnuvanınkini (ya da bir sezonununkini):
 
   maçlar           katalogun o turnuvaya (sezona) bağladığı her maçın v3 dizini (`v3/events/...`, geçmiş dosyaları

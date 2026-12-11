@@ -1,6 +1,5 @@
 """
-Uygulama içi zamanlayıcı (docs/design/02-services.md 2.8 ve 4.1; docs/design/00-platform.md bölüm 1; plan maddesi
-P29). İsteğe bağlıdır ve varsayılan olarak kapalıdır: yalnızca `ssc serve` barındırır (`--scheduler` ya da
+Uygulama içi zamanlayıcı. İsteğe bağlıdır ve varsayılan olarak kapalıdır: yalnızca `ssc serve` barındırır (`--scheduler` ya da
 `[schedule] enabled = true`). Görevler yapılandırma dosyasındandır:
 
     [schedule]
@@ -22,14 +21,13 @@ Bilinmeyen bir `run` adı ya da seçenek, sunucu başlamadan reddedilir (`check_
 
 Kurallar:
 
-  * Zamanlanmış bir çalışma sıradan bir iştir (P11): iş yöneticisiyle (`JobManager.submit`, arka planda)
+  * Zamanlanmış bir çalışma sıradan bir iştir: iş yöneticisiyle (`JobManager.submit`, arka planda)
     `origin=scheduler` olarak başlatılır, `writer` kilidine uyar ve iş listesinde, `job.*` olaylarında görünür.
   * Birleştirme (coalescing): görevin bir önceki çalışması hâlâ sürüyorsa yeni çalışma başlatılmaz, atlanır ve
     loglanır. Kilit başka bir işte ya da süreçteyse (CLI'den bir indirme, bir yedek) de atlanır. Kaçan
     çalışmalar biriktirilmez: sunucu kapalıyken ya da makine uykudayken geçen anlar için tek çalışma yapılır,
     sonraki an şimdiden sonraki ilk andır.
-  * `every`: görevin iş geçmişindeki son çalışmasından bir aralık sonradır (plan maddesi FX-15; sahibin
-    devrettiği karar): sunucu yeniden başlarsa sayaç baştan başlamaz. Son çalışma, aynı türde ve aynı belirtimle
+  * `every`: görevin iş geçmişindeki son çalışmasından bir aralık sonradır: sunucu yeniden başlarsa sayaç baştan başlamaz. Son çalışma, aynı türde ve aynı belirtimle
     zamanlayıcının başlattığı en yeni iştir (görevler sıralarıyla değil içerikleriyle tanınır). Geçmişte yoksa (ilk
     başlangıç) ilk çalışma zamanlayıcının başlamasından bir aralık sonradır; sunucu başlarken indirme yapılmaz.
     Aralık sunucu kapalıyken dolduysa ilk turda bir kez çalışılır. Sonrakiler önceki anın üstüne aralık eklenerek.
@@ -37,9 +35,9 @@ Kurallar:
     `a/n`, virgülle listeler, ay ve gün adları (jan, mon). Gün ve haftanın günü ikisi de kısıtlıysa biri
     tutması yeter (cron'un bilinen kuralı). 0 ve 7 pazardır.
   * `queued` durumu yazılmaz: bir çalışma ya başlar ya atlanır (iş deposu satırı kilit alındıktan sonra yazar).
-  * `prune-history` (plan maddesi FX-15; varsayılan olarak hiçbir görev yoktur): `older_than`dan eski dilim geçmişi
-    anlık görüntülerini siler (`Store.history.prune`; her dilimin en yenisi kalır). Budama `writer` kilidini ister
-    (ST-26): iş, öteki işler gibi kilidi alır; kilit başkasındaysa çalışma atlanır. İş türü `clear`'dır
+  * `prune-history` (varsayılan olarak hiçbir görev yoktur): `older_than`dan eski dilim geçmişi
+    anlık görüntülerini siler (`Store.history.prune`; her dilimin en yenisi kalır). Budama `writer` kilidini ister:
+    iş, öteki işler gibi kilidi alır; kilit başkasındaysa çalışma atlanır. İş türü `clear`'dır
     (kısmi bir temizleme; belirtimi `{"scope": "history", "older_than": ...}`).
   * Durdurma (`stop`): döngü durur; zamanlayıcının başlattığı ve hâlâ süren iş iptal edilir ve en çok
     `timeout` saniye beklenir.
@@ -284,13 +282,13 @@ def _sync_plan(mode: str) -> Callable[[Mapping[str, Any], ContextFactory], TaskP
             return sync_outcome(SyncService(ctx).run(spec, handle=handle))
 
         kind = {"full": JobKind.SYNC, "details": JobKind.FETCH, "refresh": JobKind.REFRESH}[mode]
-        # API'nin gövdesiyle aynı alanlar (FX-20); lig adı kaydedilmez (arayüz onu katalogdan okur)
+        # API'nin gövdesiyle aynı alanlar; lig adı kaydedilmez (arayüz onu katalogdan okur)
         return TaskPlan(kind=kind, spec=job_spec.record(kind.value, spec), body=body, phases=spec.job_phases)
 
     return plan
 
 
-BACKUP_SCOPES: Tuple[str, ...] = ("all", "state", "data")  # 2.x'in dört kapsamı 3.1'de kalktı (P30)
+BACKUP_SCOPES: Tuple[str, ...] = ("all", "state", "data")  # 2.x'in dört kapsamı 3.1'de kalktı
 
 
 def _backup_config_files() -> List[str]:
@@ -508,7 +506,7 @@ class Scheduler:
             except Exception:  # pragma: no cover - check_tasks görevleri kurucuda denetledi
                 continue
             spec = json.loads(json.dumps(dict(plan.spec)))
-            for job in history:  # en yeni önce; FX-20'den önceki kayıtlar (`mode`) de eşleşir
+            for job in history:  # en yeni önce; eski biçimli kayıtlar (`mode`) de eşleşir
                 if job.kind == plan.kind and job_spec.same(plan.kind.value, job.spec, spec):
                     found[position] = job
                     break

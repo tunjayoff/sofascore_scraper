@@ -16,10 +16,10 @@ if (!window.matchMedia) {
     }) as MediaQueryList
 }
 
-// The answers kept by the suggestions while typing (FX-20) live as long as the page: each test starts
+// The answers kept by the suggestions while typing live as long as the page: each test starts
 // without them. Imported late, so lib/theme.ts finds matchMedia above.
 beforeEach(async () => (await import('@/app/suggest')).clearSuggestCache())
 
-// Dialogs are shown at the end of <body> (FX-24). The tests read a screen's dialogs where they were opened,
+// Dialogs are shown at the end of <body>. The tests read a screen's dialogs where they were opened,
 // so they stay in place here; tests/e2eFindings.test.ts checks the real way.
 setTeleportDialogs(false)

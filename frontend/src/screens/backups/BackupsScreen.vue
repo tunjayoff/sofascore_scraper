@@ -17,10 +17,10 @@ import CreateBackupDialog from './CreateBackupDialog.vue'
 import RestoreDialog from './RestoreDialog.vue'
 
 /**
- * Backups (6.11): the archives in the server's backups folder, newest first, each with Download, Check (a
- * dry run of the restore) and Restore. There is no upload (decision 15): an archive must already be in the
- * backups folder. The restore dialog checks the archive, then restores it as a job (FX-13, FX-14b), with
- * `ssc backup restore` as the other way. While a job holds the data folder a banner says so (5.4).
+ * Backups: the archives in the server's backups folder, newest first, each with Download, Check (a
+ * dry run of the restore) and Restore. There is no upload: an archive must already be in the
+ * backups folder. The restore dialog checks the archive, then restores it as a job, with
+ * `ssc backup restore` as the other way. While a job holds the data folder a banner says so.
  */
 const { t } = useI18n()
 const status = useStatusStore()

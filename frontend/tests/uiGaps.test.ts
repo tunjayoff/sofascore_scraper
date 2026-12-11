@@ -9,9 +9,9 @@ import { flush, mockFetch } from './helpers'
 import { axeViolations, follow, mountScreen, setting, settingsDoc, sportWithOdds, status } from './v1'
 
 /**
- * FX-20, the small gaps FX-14b and FX-19 left: Settings › Data shows the followed sports first and the rest
- * under "Other sports"; the retired "keep empty rounds" is gone and "finished matches only" says what it
- * does; Health lists the scheduler's next runs.
+ * UI completeness checks: Settings › Data shows the followed sports first and the rest under "Other
+ * sports"; the retired "keep empty rounds" is gone and "finished matches only" says what it does; Health
+ * lists the scheduler's next runs.
  */
 const t = i18n.global.t
 let w: VueWrapper
@@ -107,7 +107,7 @@ describe('Health', () => {
     const runs = card.findAll('[data-task]')
     expect(runs).toHaveLength(3)
     expect(runs[0].text()).toContain(`${t('ui.job.kind.sync')} · Premier League`)
-    // the interval in words (FX-24 F37), was "every 6h"
+    // the interval in words (was "every 6h")
     expect(runs[0].text()).toContain('every 6 hours')
     expect(runs[1].text()).toContain('0 3 * * *')
     expect(runs[1].text()).toContain(t('ui.health.lastResult.skipped_busy'))
