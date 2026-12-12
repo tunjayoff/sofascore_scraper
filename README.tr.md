@@ -12,6 +12,13 @@
     <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-handball-scraper"><img src="docs/images/apify/handball.png" width="84" alt="Hentbol"><br><b>Hentbol</b></a></td>
     <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-esports-scraper"><img src="docs/images/apify/esports.png" width="84" alt="E-spor"><br><b>E-spor</b></a></td>
   </tr>
+  <tr>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-ice-hockey-scraper"><img src="docs/images/apify/ice-hockey.png" width="84" alt="Buz Hokeyi"><br><b>Buz Hokeyi</b></a></td>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-american-football-scraper"><img src="docs/images/apify/american-football.png" width="84" alt="Amerikan Futbolu"><br><b>Amerikan Futbolu</b></a></td>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-baseball-scraper"><img src="docs/images/apify/baseball.png" width="84" alt="Beyzbol"><br><b>Beyzbol</b></a></td>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-cricket-scraper"><img src="docs/images/apify/cricket.png" width="84" alt="Kriket"><br><b>Kriket</b></a></td>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-scraper"><img src="docs/images/apify/general.png" width="84" alt="Tüm Sporlar"><br><b>Tüm Sporlar</b></a></td>
+  </tr>
 </table>
 
 <a href="https://apify.com/tunjayoff"><img src="https://img.shields.io/badge/Apify%27da_dene_%E2%86%92-FF9012?style=for-the-badge&logo=apify&logoColor=white" height="46" alt="Apify'da dene"></a>

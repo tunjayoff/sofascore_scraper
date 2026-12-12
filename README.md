@@ -12,6 +12,13 @@
     <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-handball-scraper"><img src="docs/images/apify/handball.png" width="84" alt="Handball"><br><b>Handball</b></a></td>
     <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-esports-scraper"><img src="docs/images/apify/esports.png" width="84" alt="Esports"><br><b>Esports</b></a></td>
   </tr>
+  <tr>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-ice-hockey-scraper"><img src="docs/images/apify/ice-hockey.png" width="84" alt="Ice Hockey"><br><b>Ice Hockey</b></a></td>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-american-football-scraper"><img src="docs/images/apify/american-football.png" width="84" alt="American Football"><br><b>American Football</b></a></td>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-baseball-scraper"><img src="docs/images/apify/baseball.png" width="84" alt="Baseball"><br><b>Baseball</b></a></td>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-cricket-scraper"><img src="docs/images/apify/cricket.png" width="84" alt="Cricket"><br><b>Cricket</b></a></td>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-scraper"><img src="docs/images/apify/general.png" width="84" alt="All Sports"><br><b>All Sports</b></a></td>
+  </tr>
 </table>
 
 <a href="https://apify.com/tunjayoff"><img src="https://img.shields.io/badge/Try_it_on_Apify_%E2%86%92-FF9012?style=for-the-badge&logo=apify&logoColor=white" height="46" alt="Try it on Apify"></a>
