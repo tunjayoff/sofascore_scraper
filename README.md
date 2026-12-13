@@ -17,6 +17,13 @@
     <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-american-football-scraper"><img src="docs/images/apify/american-football.png" width="84" alt="American Football"><br><b>American Football</b></a></td>
     <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-baseball-scraper"><img src="docs/images/apify/baseball.png" width="84" alt="Baseball"><br><b>Baseball</b></a></td>
     <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-cricket-scraper"><img src="docs/images/apify/cricket.png" width="84" alt="Cricket"><br><b>Cricket</b></a></td>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-volleyball-scraper"><img src="docs/images/apify/volleyball.png" width="84" alt="Volleyball"><br><b>Volleyball</b></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-rugby-scraper"><img src="docs/images/apify/rugby.png" width="84" alt="Rugby"><br><b>Rugby</b></a></td>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-table-tennis-scraper"><img src="docs/images/apify/table-tennis.png" width="84" alt="Table Tennis"><br><b>Table Tennis</b></a></td>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-darts-scraper"><img src="docs/images/apify/darts.png" width="84" alt="Darts"><br><b>Darts</b></a></td>
+    <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-aussie-rules-scraper"><img src="docs/images/apify/aussie-rules.png" width="84" alt="Aussie Rules"><br><b>Aussie Rules</b></a></td>
     <td align="center" width="130"><a href="https://apify.com/tunjayoff/sofascore-scraper"><img src="docs/images/apify/general.png" width="84" alt="All Sports"><br><b>All Sports</b></a></td>
   </tr>
 </table>
